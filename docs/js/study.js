@@ -1,9 +1,10 @@
 /*
- * Study view: four quiz modes built from the same point data.
- *   locate   - click where the point is on the body
- *   name     - name the highlighted point
- *   function - which point matches this description
- *   channel  - which channel a point belongs to
+ * Study view: four quiz modes built from the point data, and one on treatments.
+ *   locate    - click where the point is on the body
+ *   name      - name the highlighted point
+ *   function  - which point matches this description
+ *   channel   - which channel a point belongs to
+ *   treatment - which Seifukujitsu art, handout zone or approach goes with a condition
  *
  * Questions are random by default. Deck mode instead deals every point in the pool
  * once, in shuffled order, and ends the round with a score and the points missed.
@@ -26,6 +27,58 @@ Atlas.views = Atlas.views || {};
     return words.reduce((t, w) => t.replace(new RegExp(`\\b${w}\\b`, "gi"), "____"), text);
   }
 
+  /*
+   * Treatment questions: each item has an id and builds its question with fresh distractors.
+   * They come from the Seifukujitsu arts (Handbook 2.51-2.59), the emotions in the
+   * Pathogens and Emotions handout, and the six pain types (Types of Pain handout, 3.97).
+   */
+  const ARTS = Atlas.ARTS, EMO = Object.entries(Atlas.PHASES.emotions), PAIN = Atlas.PAIN;
+  const artName = (a) => `#${a.n} ${a.jp}`;
+  const others = (list, keep, label, n = 3) => {
+    const seen = new Set([label(keep)]), out = [];
+    for (const x of shuffle(list.filter((y) => y !== keep))) { if (!seen.has(label(x))) { seen.add(label(x)); out.push(x); } if (out.length === n) break; }
+    return out;
+  };
+  /* #1 and #2 share a technique, so neither is a distractor for the other. */
+  const notTwin = (a) => (b) => !([1, 2].includes(a.n) && [1, 2].includes(b.n));
+  const choose = (right, wrong, label) => shuffle([right, ...wrong]).map((x) => ({ ok: x === right, label: label(x) }));
+  const artMore = (a) => `${Atlas.artFacts(a)}<div><button class="pt" data-art="${a.n}">Open #${a.n} in Seifukujitsu</button></div>`;
+  const emoMore = ([el, e]) => `<div class="d-section"><h4>${esc(e.e)} · ${esc(Atlas.ELEMENTS[el].name)}</h4><p style="margin:0">${esc(e.effect)}</p>
+    <div class="course-note"><b>DZRRT approach.</b> ${esc(e.tx)} <b>Zone:</b> ${esc(e.zone)}. <b>Points:</b> ${e.pts.map(Atlas.ptLink).join(", ")}<div class="src">Pathogens and Emotions handout; Handbook 3.55</div></div>
+    <div><button class="pt" data-view="phases">Open Five Phases</button></div></div>`;
+  const painMore = (t) => `<div class="d-section"><h4>${esc(t.k)} pain</h4><p style="margin:0"><b>Feels:</b> ${esc(t.feel)}. <b>Worse:</b> ${esc(t.worse)}.${t.better ? ` <b>Better:</b> ${esc(t.better)}.` : ""}</p>
+    <div class="course-note"><b>Approach.</b> ${esc(t.tx)}<div class="src">Types of Pain handout; Handbook 3.97</div></div>
+    <div><button class="pt" data-view="depth">Open Depth &amp; Pain</button></div></div>`;
+  const TREATMENTS = [
+    ...ARTS.map((a) => ({ id: `art-en-${a.n}`, miss: `${artName(a)}: its condition`, make: () => ({
+      prompt: `Seifukujitsu <b>${esc(artName(a))}</b> addresses which condition?`,
+      opts: choose(a, others(ARTS.filter(notTwin(a)), a, (x) => x.en), (x) => x.en), more: artMore(a) }) })),
+    ...ARTS.map((a) => ({ id: `art-jp-${a.n}`, miss: `The art for ${a.en.toLowerCase()}`, make: () => ({
+      prompt: `Which Seifukujitsu art addresses <b>${esc(a.en.toLowerCase())}</b>?`,
+      opts: choose(a, others(ARTS.filter(notTwin(a)), a, artName), artName), more: artMore(a) }) })),
+    ...ARTS.filter((a) => a.n !== 2).map((a) => ({ id: `art-areas-${a.n}`, miss: `${artName(a)}: its areas`, make: () => ({
+      prompt: "Which art works these areas?", clues: a.areas,
+      opts: choose(a, others(ARTS.filter(notTwin(a)), a, artName), (x) => `${artName(x)} · ${x.en}`), more: artMore(a) }) })),
+    ...EMO.map((x) => ({ id: `emo-zone-${x[0]}`, miss: `${x[1].e}: zone`, make: () => ({
+      prompt: `Which zone does the handout work for <b>${esc(x[1].e.toLowerCase())}</b>?`,
+      opts: choose(x, others(EMO, x, (y) => y[1].zone), (y) => y[1].zone), more: emoMore(x) }) })),
+    ...EMO.map((x) => ({ id: `emo-pts-${x[0]}`, miss: `${x[1].e}: points`, make: () => ({
+      prompt: `Which points does the handout use for <b>${esc(x[1].e.toLowerCase())}</b>?`,
+      opts: choose(x, others(EMO, x, (y) => y[1].pts.join(" ")), (y) => y[1].pts.map(Atlas.code).join(", ")), more: emoMore(x) }) })),
+    ...EMO.map((x) => ({ id: `emo-tx-${x[0]}`, miss: `${x[1].e}: approach`, make: () => ({
+      prompt: `Which DZRRT approach does the handout give for <b>${esc(x[1].e.toLowerCase())}</b>?`,
+      opts: choose(x, others(EMO, x, (y) => y[1].tx), (y) => y[1].tx), more: emoMore(x) }) })),
+    ...PAIN.map((t) => ({ id: `pain-type-${t.k}`, miss: `Recognize ${t.k.toLowerCase()} pain`, make: () => ({
+      prompt: "Which type of pain is this?",
+      clues: [`Feels: ${t.feel}`, `Worse: ${t.worse}`, ...(t.better ? [`Better: ${t.better}`] : [])].map((c) => c.replace(new RegExp(`\\b${t.k}\\w*`, "gi"), "____")),
+      opts: choose(t, others(PAIN, t, (y) => y.k), (y) => `${y.k} pain`), more: painMore(t) }) })),
+    ...PAIN.map((t) => ({ id: `pain-tx-${t.k}`, miss: `${t.k} pain: approach`, make: () => ({
+      prompt: `How does the handout approach <b>${esc(t.k.toLowerCase())}</b> pain?`,
+      opts: choose(t, others(PAIN, t, (y) => y.tx), (y) => y.tx), more: painMore(t) }) })),
+  ];
+  const treatmentById = Object.fromEntries(TREATMENTS.map((t) => [t.id, t]));
+  Atlas.TREATMENT_QUESTIONS = TREATMENTS.length;
+
   /* Hide a channel's names too, for Channel questions. */
   function maskChannel(text, code) {
     const ch = Atlas.CHANNELS[code];
@@ -42,17 +95,18 @@ Atlas.views = Atlas.views || {};
       deckMode: Atlas.store.get("deck", false), deck: [], deckSize: 0, round: { right: 0, missed: [] }, done: false,
     };
     root.innerHTML = `
-      <p class="view-intro">Practice until the points feel obvious. Locate builds the map in your hands, Name and Channel build recall, and Function connects each point to what it does. Turn on <b>Every point once</b> to work through the whole pool without repeats. Your best streak is saved in this browser.</p>
+      <p class="view-intro">Practice until the points feel obvious. Locate builds the map in your hands, Name and Channel build recall, and Function connects each point to what it does. Treatment asks which Seifukujitsu art, handout zone or approach goes with a condition. Turn on <b>Every question once</b> to work through the whole pool without repeats. Your best streak is saved in this browser.</p>
       <div class="study">
         <div class="stage">
           <div class="stage-bar">
             <div class="seg" id="mode">
               <button data-m="locate" aria-pressed="true">Locate</button><button data-m="name" aria-pressed="false">Name</button>
               <button data-m="function" aria-pressed="false">Function</button><button data-m="channel" aria-pressed="false">Channel</button>
+              <button data-m="treatment" aria-pressed="false">Treatment</button>
             </div>
             <div class="chips" style="align-items:center;gap:14px">
               ${Atlas.scopeSwitch("Exam: quiz on the points the course names. Everything adds the classical points.")}
-              <label class="toggle"><input type="checkbox" id="study-deck"> Every point once</label>
+              <label class="toggle"><input type="checkbox" id="study-deck"> Every question once</label>
               <button class="btn ghost" id="study-reset" type="button">Reset score</button>
             </div>
           </div>
@@ -64,8 +118,12 @@ Atlas.views = Atlas.views || {};
     const figs = [new Atlas.Figure($("#sf-front"), "front", { onBackground: onBg, onPoint: (id) => answerPoint(id) }),
       new Atlas.Figure($("#sf-back"), "back", { onBackground: onBg, onPoint: (id) => answerPoint(id) })];
 
-    /* Channel questions need a channel, so extra points sit that mode out. */
-    const pool = () => Object.values(Atlas.POINTS).filter((p) => (!S.course || Atlas.isCourse(p)) && (S.mode !== "channel" || p.ch));
+    /* Channel questions need a channel, so extra points sit that mode out. Treatment questions are all course material. */
+    const pool = () => S.mode === "treatment" ? TREATMENTS
+      : Object.values(Atlas.POINTS).filter((p) => (!S.course || Atlas.isCourse(p)) && (S.mode !== "channel" || p.ch));
+    const itemById = (id) => (S.mode === "treatment" ? treatmentById[id] : Atlas.POINTS[id]);
+    /* The id of the asked item: a point, or a treatment question. */
+    const qid = (q) => (q.p ? q.p.id : q.item.id);
 
     /* Start a fresh deck from the current pool, or from a given list of point ids. */
     function newRound(ids) {
@@ -85,12 +143,12 @@ Atlas.views = Atlas.views || {};
     function pick() {
       if (S.deckMode) {
         /* A skipped point goes to the back of the deck so the round still covers it. */
-        if (S.q && !S.answered) S.deck.push(S.q.p.id);
-        return S.deck.length ? Atlas.POINTS[S.deck.shift()] : null;
+        if (S.q && !S.answered) S.deck.push(qid(S.q));
+        return S.deck.length ? itemById(S.deck.shift()) : null;
       }
       const ps = pool();
       let p = ps[Math.floor(Math.random() * ps.length)];
-      if (S.q && ps.length > 1) while (p.id === S.q.p.id) p = ps[Math.floor(Math.random() * ps.length)];
+      if (S.q && ps.length > 1) while (p.id === qid(S.q)) p = ps[Math.floor(Math.random() * ps.length)];
       return p;
     }
 
@@ -98,6 +156,13 @@ Atlas.views = Atlas.views || {};
       const p = pick();
       if (!p) return renderSummary();
       S.answered = false;
+      if (S.mode === "treatment") {
+        $("#study-figs").hidden = true;
+        S.q = { item: p, ...p.make() };
+        S.q.shown = S.q.clues ? S.q.clues.length : 0;
+        renderCard();
+        return;
+      }
       const q = { p };
       figs.forEach((f) => f.svg.querySelectorAll(".pt-label").forEach((t) => (t.style.display = "")));
       figs.forEach((f) => { f.clearOverlay(); f.select(null); f.highlight([], []); f.zoomTo(Atlas.REGIONS.full, false); });
@@ -154,7 +219,7 @@ Atlas.views = Atlas.views || {};
 
     function score(ok) {
       S.total++; if (ok) { S.right++; S.streak++; } else S.streak = 0;
-      if (ok) S.round.right++; else S.round.missed.push(S.q.p.id);
+      if (ok) S.round.right++; else S.round.missed.push(qid(S.q));
       if (S.streak > S.best) { S.best = S.streak; Atlas.store.set("best", S.best); }
       S.answered = true;
     }
@@ -207,7 +272,7 @@ Atlas.views = Atlas.views || {};
       const seen = S.deckSize - S.deck.length;
       $("#quiz").innerHTML = `
         ${scoreHTML()}
-        ${S.deckMode ? `<div class="d-section"><span class="eyebrow">Point ${seen} of ${S.deckSize}</span>
+        ${S.deckMode ? `<div class="d-section"><span class="eyebrow">${S.mode === "treatment" ? "Question" : "Point"} ${seen} of ${S.deckSize}</span>
           <div class="progress"><span style="width:${(seen / S.deckSize) * 100}%"></span></div></div>` : ""}
         <div class="quiz-q">${q.prompt}</div>
         ${q.clues ? `<ol class="clues">${q.clues.slice(0, S.answered ? q.clues.length : q.shown).map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
@@ -215,9 +280,9 @@ Atlas.views = Atlas.views || {};
         ${q.sub ? `<p style="margin:0"${q.clues ? ' class="muted"' : ""}>${q.sub}</p>` : ""}
         ${opts}
         ${S.answered ? `<div class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</div>
-          <div class="d-section"><h4>${esc(Atlas.code(p.id))} ${esc(p.py)} · ${esc(p.en)}</h4><p style="margin:0">${esc(p.loc)}</p>
+          ${q.more || `<div class="d-section"><h4>${esc(Atlas.code(p.id))} ${esc(p.py)} · ${esc(p.en)}</h4><p style="margin:0">${esc(p.loc)}</p>
           ${p.course && p.course[0] ? `<div class="course-note">${esc(p.course[0].t)}<div class="src">${esc(p.course[0].ref)}</div></div>` : ""}
-          <div><button class="pt" data-pt="${p.id}">Open ${esc(Atlas.code(p.id))} in the Atlas</button></div></div>` : ""}
+          <div><button class="pt" data-pt="${p.id}">Open ${esc(Atlas.code(p.id))} in the Atlas</button></div></div>`}` : ""}
         <div class="kata-nav"><button class="btn" id="q-next">${S.answered ? "Next question" : "Skip"}</button></div>`;
       $("#quiz").querySelectorAll("[data-o]").forEach((b) => {
         b.addEventListener("click", () => answerOpt(Number(b.dataset.o)));
@@ -250,8 +315,10 @@ Atlas.views = Atlas.views || {};
         <div class="eyebrow">Round complete</div>
         <div class="quiz-q">${S.round.right} of ${S.deckSize} right (${pct}%)</div>
         ${missed.length
-          ? `<div class="d-section"><h4>Missed (${missed.length})</h4><div class="chips">${missed.map((id) => `<button class="chip" data-pt="${id}">${esc(Atlas.code(id))} ${esc(Atlas.POINTS[id].en)}</button>`).join("")}</div></div>`
-          : `<div class="feedback ok">A clean round. Every point right.</div>`}
+          ? `<div class="d-section"><h4>Missed (${missed.length})</h4><div class="chips">${missed.map((id) => S.mode === "treatment"
+            ? `<span class="chip">${esc(treatmentById[id].miss)}</span>`
+            : `<button class="chip" data-pt="${id}">${esc(Atlas.code(id))} ${esc(Atlas.POINTS[id].en)}</button>`).join("")}</div></div>`
+          : `<div class="feedback ok">A clean round. Every question right.</div>`}
         <div class="kata-nav">
           ${missed.length ? `<button class="btn" id="q-missed">Practice the ${missed.length} missed</button>` : ""}
           <button class="btn ${missed.length ? "ghost" : ""}" id="q-round">Start a new round</button>

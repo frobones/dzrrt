@@ -42,19 +42,27 @@ and one choice applies across the site.
 - **Kata.** Steps through the 60-step kata. Each step turns the body to the working
   area, on the correct side, and highlights the channels and points under your hands.
   The three back lines of steps 1 and 3 are drawn in both 2D and 3D.
+- **Seifukujitsu.** The Chuden Ichi arts, #1 to 22 and #50 (Handbook 2.49-2.59): each
+  art's Japanese name and the condition it addresses, where the work goes, the
+  technique in our own words, and the handbook's advice on when to refer a client to a
+  medical professional. The classical descriptions' outdated advice, such as
+  laxatives, is left out and flagged in a note. Search by number, name or condition.
 - **Body Clock.** The 24-hour channel circuit, with the channel that is active now.
 - **Five Phases.** An interactive Sheng/Ko diagram with organs, source points, emotions,
   the class handout's DZRRT treatment ideas, and the full correspondence table.
 - **Depth & Pain.** The "ocean" depth model of a channel, the layers of the channel
   system, the six pain types, and the Eight Principles.
-- **Study.** Four quiz modes:
+- **Study.** Five quiz modes:
   - Locate: click where a point is on the body.
   - Name: identify a highlighted point.
   - Function: pick the point that matches a description.
   - Channel: pick the channel a point belongs to.
+  - Treatment: match conditions to treatments: which Seifukujitsu art addresses a
+    condition and which areas it works, the handout's zone, points and approach for
+    each emotion, and how to recognize and approach each of the six pain types.
 
-  Questions are random by default. Turn on **Every point once** to go through the
-  whole pool in shuffled order, then see your score and practice the points you
+  Questions are random by default. Turn on **Every question once** to go through the
+  whole pool in shuffled order, then see your score and practice the ones you
   missed. **Reset score** clears the counts and the saved best streak.
 
 - **Two Lenses.** A bridge for people trained in Western medicine:

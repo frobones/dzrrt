@@ -339,6 +339,12 @@ a.pt, button.pt {
 
 /* ---------- Clock ---------- */
 .two-col { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.arts { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+@media (max-width: 800px) {
+  /* The card leads on a phone; the list scrolls in its own box below it. */
+  .arts #art-card { order: 1; }
+  .arts .rail { order: 2; max-height: 320px; }
+}
 .clock svg, .phases svg, .depth svg { width: 100%; height: auto; display: block; }
 .clock .seg-path { cursor: pointer; transition: opacity 0.2s; }
 .clock .seg-path:hover { opacity: 0.85; }
