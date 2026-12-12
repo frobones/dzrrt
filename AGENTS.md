@@ -354,6 +354,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/theory.js` | Five Phases, emotions, pain types, channel layers, depth zones |
 | `docs/js/data/lenses.js` | Two Lenses content: ground rules, frame shifts, complaints, muscle map, terms |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
+| `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
@@ -361,7 +362,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes |
 | `docs/js/lenses.js` | The Two Lenses view |
-| `docs/js/anatomy.js` | The Anatomy view: muscle explorer, bones and joints, and muscle quiz |
+| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with muscle groups, bones and joints, and muscle quiz |
 | `docs/models/` | 3D bones, muscles, joints and attachment surfaces (CC BY-SA 4.0, see its README) and the muscle-to-model map |
 | `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js` |
 | `docs/js/viewer3d.js` | The 3D viewer (an ES module, loaded on demand): muscles, bones, joints, attachments, points and channels |
@@ -370,7 +371,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/anatomy-3d.js` | Generated: where each Anatomy landmark sits on the 3D bones, and which model pieces make up each bone and joint |
 | `docs/js/data/anatomy-layers.js` | Hand-written: each muscle's layer (0 surface to 3 deepest) for the Peel slider; the book's order where its groups name layers, general anatomy elsewhere |
 | `docs/vendor/three-0.186.1/` | three.js 0.186.1 (MIT) with its glTF and Draco loaders, orbit controls, and the Draco decoder (Apache-2.0) |
-| `docs/js/search.js` | The header search: builds an index of points, channels, kata steps, muscles, bones, landmarks and joints, and opens a result through `Atlas.go` |
+| `docs/js/search.js` | The header search: builds an index of points, channels, kata steps, muscle groups, muscles, bones, landmarks and joints, and opens a result through `Atlas.go` |
 | `docs/vendor/fuse-7.5.0/` | Fuse.js 7.5.0 (Apache-2.0), the basic build, for typo-tolerant name matching in search |
 | `docs/js/terms.js` | The Body Terms view and its movement diagrams |
 | `docs/js/graph.js` | The connection graph built from the data files: node and link kinds, shortest routes |
@@ -395,8 +396,8 @@ Both webs draw each kind of node with `Atlas.nodeShape` (`graph.js`): shape is t
 thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
-`#m-<muscle>`, `#bone-<name>`, `#lm-<landmark>`, `#joint-<name>` and `#c-<node>`, a
-Connections node key such as `p:LI4` (names URL-encoded).
+`#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`, `#joint-<name>` and
+`#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a
 step for the browser's Back button: record it with `Atlas.setHash(hash)`, which adds a
 history entry, and pass `replace` for automatic moves such as kata Play. Never call

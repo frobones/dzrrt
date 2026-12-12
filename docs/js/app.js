@@ -85,8 +85,8 @@ window.Atlas = window.Atlas || {};
   }
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
-   * #joint-<name>, #c-<node>. The Atlas takes a point id or {ch}; Anatomy a muscle id, {bone}, {lm} or
-   * {joint}; Connections a graph node key such as "p:LI4".
+   * #joint-<name>, #g-<muscle group>, #c-<node>. The Atlas takes a point id or {ch}; Anatomy a muscle
+   * id, {group}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
     if (arg === undefined || arg === null || arg === "") return view;
@@ -97,6 +97,7 @@ window.Atlas = window.Atlas || {};
       if (arg.bone) return "bone-" + encodeURIComponent(arg.bone);
       if (arg.lm) return "lm-" + arg.lm;
       if (arg.joint) return "joint-" + encodeURIComponent(arg.joint);
+      if (arg.group) return "g-" + arg.group;
       return "m-" + arg;
     }
     return view;
@@ -104,7 +105,7 @@ window.Atlas = window.Atlas || {};
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
   const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["c-", "connections"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["c-", "connections"]];
   const viewOf = (h) => (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
 
@@ -141,6 +142,7 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("lm-")) return show("anatomy", { lm: h.slice(3) });
     if (h.startsWith("joint-")) return show("anatomy", { joint: decodeURIComponent(h.slice(6)) });
     if (h.startsWith("c-")) return show("connections", decodeURIComponent(h.slice(2)));
+    if (h.startsWith("g-")) return show("anatomy", { group: h.slice(2) });
     show(h || "atlas");
   }
 
