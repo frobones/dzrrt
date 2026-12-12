@@ -123,9 +123,22 @@ window.Atlas = window.Atlas || {};
     }).join("");
     box.innerHTML = html || `<p class="sr-none">Nothing matches "${esc(q)}". Try a point code like LI4, or part of a name.</p>`;
     box.hidden = false;
+    place();
     $("#site-q").setAttribute("aria-expanded", "true");
     setActive(shown.length ? 0 : -1);
   }
+  /**
+   * The results are wider than the search box and hang right-aligned under it, which fits while
+   * the box ends the header. Once the header wraps and the box sits at the left edge, they would
+   * run off screen, so they shift to stay 16px inside the window.
+   */
+  function place() {
+    const box = $("#site-results"), s = $(".site-search").getBoundingClientRect(), w = box.offsetWidth;
+    const left = Math.max(16 - s.left, Math.min(s.width - w, innerWidth - 16 - w - s.left));
+    box.style.left = `${left}px`;
+    box.style.right = "auto";
+  }
+  window.addEventListener("resize", () => { if (!$("#site-results").hidden) place(); });
   function setActive(i) {
     active = i;
     document.querySelectorAll("#site-results .sr-item").forEach((el) => el.setAttribute("aria-selected", String(Number(el.dataset.i) === i)));
