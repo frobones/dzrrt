@@ -52,7 +52,14 @@ and one choice applies across the site.
   the class handout's DZRRT treatment ideas, and the full correspondence table.
 - **Depth & Pain.** The "ocean" depth model of a channel, the layers of the channel
   system, the six pain types, and the Eight Principles.
-- **Study.** Five quiz modes:
+- **DZRSI Exam.** The DZRSI written exam's two subjects, summarized from the handbook
+  sections its study guides name (Handbook 5.4, 6.3):
+  - Standards of Practice: the Esoteric Principles, the Code of Ethics, legal
+    guidelines and scope, bodyworker and hygiene standards, housekeeping, boundaries
+    and informed consent, personal safety and client records
+  - History: the AJJF and DZRSI, Lomi Lomi, Professor Okazaki's life and his martial
+    and healing arts, and bodywork history in China, Japan, Europe and America
+- **Study.** Six quiz modes:
   - Locate: click where a point is on the body.
   - Name: identify a highlighted point.
   - Function: pick the point that matches a description.
@@ -60,6 +67,7 @@ and one choice applies across the site.
   - Treatment: match conditions to treatments: which Seifukujitsu art addresses a
     condition and which areas it works, the handout's zone, points and approach for
     each emotion, and how to recognize and approach each of the six pain types.
+  - DZRSI exam: 87 questions on Standards of Practice and History.
 
   Questions are random by default. Turn on **Every question once** to go through the
   whole pool in shuffled order, then see your score and practice the ones you
