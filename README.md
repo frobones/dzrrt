@@ -87,7 +87,9 @@ and one choice applies across the site.
     locations use each term
   - animated movements such as flexion, abduction and rotation, with the muscles that
     produce them
-  - a searchable glossary of landmarks, bony features and location words
+  - a searchable glossary of landmarks, bony features and location words, and the
+    abbreviations used in class and the handbook (GCT, HTJJ, the channel codes and
+    their variants), each with where it comes from
   - **Hide definitions** turns the page into a self-test
 - **Anatomy.** Bones and muscles from *Netter's Anatomy Coloring Book*, the course's
   anatomy text, cited by plate:
