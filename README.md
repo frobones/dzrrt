@@ -78,6 +78,8 @@ and one choice applies across the site.
   - a muscle explorer that defaults to the Chuden exam list (Handbook 4.55-4.61) and
     can show all 188 muscles. Each muscle shows its origin, insertion, action and
     nerve, and the channels, points and kata steps over it
+  - searching a group name such as erector spinae, rotator cuff or hamstrings lists
+    the muscles it is made of, labeled with the group
   - a 3D body you can rotate, which highlights the chosen muscle with its origin and
     insertion on the bones, and shows the ligaments. A **Peel** slider removes the
     muscles layer by layer, from the surface to the deepest, and **Hide on click** lets
