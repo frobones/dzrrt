@@ -187,14 +187,19 @@ export class Viewer3D {
    * Highlight one muscle, show its origin (red) and insertion (blue), and frame it.
    * side ("front" or "back") turns the body to the side the muscle is seen from.
    */
-  async focusMuscle(id, { frame = true, side = null } = {}) {
+  async focusMuscle(id, opts = {}) {
+    return this.focusMuscles(id ? [id] : [], opts);
+  }
+
+  /** Highlight several muscles together, such as a muscle group, with their origins and insertions. */
+  async focusMuscles(ids, { frame = true, side = null } = {}) {
     await this.ready;
-    const m = this.map[id];
-    this.focusId = m ? id : null;
-    this.focusParts = new Set(m ? m.parts : []);
-    if (m && (m.o.length || m.i.length)) await this.addLayer("attach");
+    const ms = ids.map((id) => this.map[id]).filter(Boolean);
+    this.focusId = ms.length === 1 ? ids.find((id) => this.map[id]) : null;
+    this.focusParts = new Set(ms.flatMap((m) => m.parts));
+    if (ms.some((m) => m.o.length || m.i.length)) await this.addLayer("attach");
     if (this.groups.attach) {
-      const o = new Set(m ? m.o : []), i = new Set(m ? m.i : []);
+      const o = new Set(ms.flatMap((m) => m.o)), i = new Set(ms.flatMap((m) => m.i));
       this.groups.attach.traverse((x) => {
         if (!x.isMesh) return;
         const n = partName(x);
@@ -203,9 +208,9 @@ export class Viewer3D {
       });
     }
     this.applyMuscleStyle();
-    if (m && frame) this.frame(this.meshesNamed(this.groups.muscles, this.focusParts), side);
+    if (ms.length && frame) this.frame(this.meshesNamed(this.groups.muscles, this.focusParts), side);
     this.render();
-    return Boolean(m && m.parts.length);
+    return this.focusParts.size > 0;
   }
 
   applyMuscleStyle() {

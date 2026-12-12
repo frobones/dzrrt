@@ -1,7 +1,7 @@
 /*
- * Site search: the header box finds points, channels, kata steps, muscles, bones, landmarks
- * and joints, and opens the one picked in its own tab, selected, zoomed and highlighted, in
- * that tab's 2D or 3D figure.
+ * Site search: the header box finds points, channels, kata steps, muscle groups, muscles, bones,
+ * landmarks and joints, and opens the one picked in its own tab, selected, zoomed and
+ * highlighted, in that tab's 2D or 3D figure.
  *
  * Matching runs in two passes. Every word typed must appear in an entry's names or its
  * details (actions, attachments, location...); those exact hits rank first. Then Fuse.js
@@ -15,8 +15,8 @@ window.Atlas = window.Atlas || {};
   const $ = (s) => document.querySelector(s);
   const esc = (s) => Atlas.esc(s);
   const FUSE_URL = new URL("../vendor/fuse-7.5.0/fuse.basic.min.mjs", document.currentScript.src).href;
-  /* Result groups show in this order: anatomy first, then points, then the rest. */
-  const KINDS = { muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps" };
+  /* Result groups show in this order: anatomy first (muscle groups before single muscles), then points, then the rest. */
+  const KINDS = { group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps" };
   const PER_KIND = 6;
   /* Lower case, accents dropped ("Hégǔ" -> "hegu"), so typing needs no special characters. */
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -47,6 +47,11 @@ window.Atlas = window.Atlas || {};
     for (const m of Atlas.MUSCLES) {
       add("muscle", m.n, m.group || m.region, [m.n, m.group], [m.o, m.i, m.a, m.nerve, m.region].join(" "), Boolean(m.exam),
         () => Atlas.go("anatomy", m.id));
+    }
+    for (const g of Atlas.MUSCLE_GROUPS) {
+      add("group", g.n, `Muscle group · ${g.members.length} muscles`, [g.n, ...g.aka],
+        [g.loc, g.act, ...g.members.map((id) => Atlas.MUSCLES.find((m) => m.id === id).n)].join(" "), g.exam,
+        () => Atlas.go("anatomy", { group: g.id }));
     }
     const boneNames = new Set(Atlas.BONES.map((b) => b.name));
     for (const b of Atlas.BONES) {
