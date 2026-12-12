@@ -145,8 +145,12 @@ Open <http://localhost:8765>.
 
 ## Publishing
 
-The site is static, with no build step. To publish it with GitHub Pages, choose
-**Deploy from a branch** and set the folder to `/docs`.
+The site is static, with no build step to run locally. A GitHub Actions workflow
+(`.github/workflows/pages.yml`) publishes `docs/` on every push to `main`. On the way, it
+adds a version to every script and stylesheet link, taken from the file's contents
+(`tools/site/fingerprint.mjs`). After an update, browsers then load the new files at once,
+instead of mixing a new page with old cached scripts for up to ten minutes. In the
+repository's Pages settings, the source must be **GitHub Actions**.
 
 ## Content and sources
 
