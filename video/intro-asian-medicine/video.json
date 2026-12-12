@@ -1,0 +1,76 @@
+{
+  "title": "An Introduction to Asian Medicine",
+  "theme": "look.json",
+  "size": "16:9",
+  "voice": "af_heart",
+  "music": {
+    "volume": 0.35
+  },
+  "captions": "auto",
+  "defaults": "0.6",
+  "watermark": false,
+  "heard": {
+    "Qi": [
+      "chi",
+      "she"
+    ],
+    "Tao": [
+      "dao",
+      "tau"
+    ],
+    "Yi": [
+      "e"
+    ],
+    "Gu Qi": [
+      "Gucci"
+    ],
+    "Zhen Qi": [
+      "Jun Chi"
+    ],
+    "Wei Qi": [
+      "Wei Chi",
+      "Weight Chi"
+    ],
+    "Yuan Qi": [
+      "Yu-en-chi"
+    ],
+    "Tien Qi": [
+      "Tien Chi"
+    ],
+    "dan tien": [
+      "Don Tyen"
+    ],
+    "Kong Qi": [
+      "Kong Chi"
+    ],
+    "Zong Qi": [
+      "zong chi"
+    ],
+    "Ying Qi": [
+      "Ying Chi"
+    ],
+    "Jin": [
+      "Gin"
+    ],
+    "Ye": [
+      "Yay"
+    ],
+    "Shen": [
+      "Shan"
+    ],
+    "Danzan": [
+      "Danzen"
+    ],
+    "Ryu": [
+      "Ryo"
+    ]
+  },
+  "fonts": [
+    {
+      "family": "Shippori Mincho",
+      "src": "assets/fonts/ShipporiMincho-600-latin.woff2",
+      "weight": 600
+    }
+  ],
+  "cover": "yinyang@end"
+}
