@@ -56,7 +56,7 @@ window.Atlas = window.Atlas || {};
   }
 
   /* ---------- Routing ---------- */
-  const VIEWS = ["atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
+  const VIEWS = ["intro", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
   const inited = {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "atlas";
