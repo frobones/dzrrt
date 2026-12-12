@@ -327,8 +327,13 @@ one exception, because the site is a free, personal study tool that is never sol
 ## Study site
 
 `docs/` is the Chuden Point Atlas: plain HTML, CSS and JavaScript with no build step and
-no dependencies. GitHub Pages can serve it directly from the `docs/` folder of the
-default branch.
+no dependencies. `.github/workflows/pages.yml` publishes it to GitHub Pages on every push
+to `main`, after `tools/site/fingerprint.mjs` adds a content version (`?v=<hash>`) to each
+local script and stylesheet link in `index.html` and to the viewer import in `figure3d.js`.
+Keep those links in their plain form (`<script src="js/...">`, `new URL("viewer3d.js"`):
+the script stops the deploy if it can't find them. A new script loaded with `import()`
+needs the same treatment in the fingerprint script, or browsers may pair it with stale
+cached files after an update.
 
 ### Running it locally
 
@@ -368,6 +373,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/lenses.js` | The Two Lenses view |
 | `docs/js/anatomy.js` | The Anatomy view: muscle explorer with muscle groups, bones and joints, and muscle quiz |
 | `docs/models/` | 3D bones, muscles, joints and attachment surfaces (CC BY-SA 4.0, see its README) and the muscle-to-model map |
+| `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
 | `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js` |
 | `docs/js/viewer3d.js` | The 3D viewer (an ES module, loaded on demand): muscles, bones, joints, attachments, points and channels |
 | `docs/js/figure3d.js` | Loads the viewer, wraps it in the 2D figure's methods (`Atlas.Figure3D`), and holds the shared 2D/3D choice |
