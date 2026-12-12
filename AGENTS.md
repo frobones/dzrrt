@@ -353,6 +353,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/kata.js` | The 60 kata steps, the zoom regions, and the three kata back lines |
 | `docs/js/data/theory.js` | Five Phases, emotions, pain types, channel layers, depth zones |
 | `docs/js/data/lenses.js` | Two Lenses content: ground rules, frame shifts, complaints, muscle map, terms |
+| `docs/js/data/arts.js` | The Chuden Ichi Seifukujitsu arts (#1-22, #50): condition, areas, technique in our own words, the handbook's referral advice, and heritage notes |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
@@ -360,7 +361,8 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
 | `docs/js/app.js` | Routing, the Atlas view, and the point detail panel |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
-| `docs/js/study.js` | The quiz modes |
+| `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types |
+| `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |
 | `docs/js/lenses.js` | The Two Lenses view |
 | `docs/js/anatomy.js` | The Anatomy view: muscle explorer with muscle groups, bones and joints, and muscle quiz |
 | `docs/models/` | 3D bones, muscles, joints and attachment surfaces (CC BY-SA 4.0, see its README) and the muscle-to-model map |
@@ -396,8 +398,9 @@ Both webs draw each kind of node with `Atlas.nodeShape` (`graph.js`): shape is t
 thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
-`#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`, `#joint-<name>` and
-`#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
+`#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`,
+`#joint-<name>` and `#c-<node>`, a Connections node key such as `p:LI4` (names
+URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a
 step for the browser's Back button: record it with `Atlas.setHash(hash)`, which adds a
 history entry, and pass `replace` for automatic moves such as kata Play. Never call
@@ -450,6 +453,10 @@ The site will be public, so these rules apply to everything added to it:
 - **Course facts.** Anything from the course goes in a point's `course` list or a
   view's text, written in your own words and carrying a `ref`. A ref is a handbook label
   or a handout name. Never paste handbook text.
+- **Seifukujitsu arts.** Summarize each art's technique in your own words and leave out
+  the classical descriptions' outdated advice (laxatives, lists of causes, "don't ease
+  off"); say in a `heritage` note that the classical text has it. Always carry the
+  handbook's Exposition as the art's `refer`.
 - **General TCM.** Facts from general TCM knowledge go in `fx`, which the UI labels
   "general TCM". Do not put them in `course`.
 - **Point positions.** Coordinates are on a 300 × 640 figure, given as `dx` from the

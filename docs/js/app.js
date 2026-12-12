@@ -56,7 +56,7 @@ window.Atlas = window.Atlas || {};
   }
 
   /* ---------- Routing ---------- */
-  const VIEWS = ["atlas", "kata", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "connections"];
+  const VIEWS = ["atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "connections"];
   const inited = {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "atlas";
@@ -82,16 +82,18 @@ window.Atlas = window.Atlas || {};
     if (view === "kata" && arg !== undefined && Atlas.kataGo) Atlas.kataGo(arg);
     if (view === "anatomy" && arg && Atlas.anatomyGo) Atlas.anatomyGo(arg);
     if (view === "connections" && arg) Atlas.connectionsGo(arg);
+    if (view === "arts" && arg) Atlas.artsGo(arg);
   }
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
-   * #joint-<name>, #g-<muscle group>, #c-<node>. The Atlas takes a point id or {ch}; Anatomy a muscle
+   * #joint-<name>, #g-<muscle group>, #art-<number>, #c-<node>. The Atlas takes a point id or {ch}; Anatomy a muscle
    * id, {group}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
     if (arg === undefined || arg === null || arg === "") return view;
     if (view === "atlas") return arg.ch ? "ch-" + arg.ch : "p-" + arg;
     if (view === "kata") return "kata-" + arg;
+    if (view === "arts") return "art-" + arg;
     if (view === "connections") return "c-" + encodeURIComponent(arg);
     if (view === "anatomy") {
       if (arg.bone) return "bone-" + encodeURIComponent(arg.bone);
@@ -105,7 +107,7 @@ window.Atlas = window.Atlas || {};
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
   const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["c-", "connections"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["c-", "connections"]];
   const viewOf = (h) => (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
 
@@ -143,15 +145,20 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("joint-")) return show("anatomy", { joint: decodeURIComponent(h.slice(6)) });
     if (h.startsWith("c-")) return show("connections", decodeURIComponent(h.slice(2)));
     if (h.startsWith("g-")) return show("anatomy", { group: h.slice(2) });
+    if (h.startsWith("art-")) return show("arts", Number(h.slice(4)));
     show(h || "atlas");
   }
 
-  /* Any [data-pt] button anywhere opens that point in the Atlas. */
+  /* Any [data-pt] button anywhere opens that point in the Atlas; [data-kata], [data-art] and [data-view] open theirs. */
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-pt]");
     if (b) { e.preventDefault(); Atlas.go("atlas", b.dataset.pt); return; }
     const k = e.target.closest("[data-kata]");
-    if (k) { e.preventDefault(); Atlas.go("kata", Number(k.dataset.kata)); }
+    if (k) { e.preventDefault(); Atlas.go("kata", Number(k.dataset.kata)); return; }
+    const a = e.target.closest("[data-art]");
+    if (a) { e.preventDefault(); Atlas.go("arts", Number(a.dataset.art)); return; }
+    const v = e.target.closest("button[data-view]");
+    if (v) { e.preventDefault(); Atlas.go(v.dataset.view); }
   });
 
   /* ---------- Atlas view ---------- */
