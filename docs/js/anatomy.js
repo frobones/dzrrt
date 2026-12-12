@@ -287,12 +287,25 @@ Atlas.views = Atlas.views || {};
       if (b && viewer) peelTo(viewer, Math.max(0, Math.min(PEEL.length - 1, Number($("#mus-peel").value) + Number(b.dataset.peel))));
     });
     $("#mus-showall").addEventListener("click", () => { if (viewer) viewer.showAll(); });
+    /*
+     * The filter matches a muscle's name or its group. A muscle found through its group (typing
+     * "erector" finds iliocostalis) names the group under it, and the group gets a line above the
+     * list, so a group the exam names as one item shows as the muscles it is made of.
+     */
     const renderList = (q = "") => {
       const ql = q.trim().toLowerCase();
-      $("#mus-items").innerHTML = REGIONS.map(([label, regs]) => {
-        const ms = list.filter((m) => regs.includes(m.region) && (!ql || `${m.n} ${m.group || ""}`.toLowerCase().includes(ql)));
-        return ms.length ? `<h4>${label}</h4>${ms.map((m) => `<button data-mid="${m.id}" aria-pressed="${m.id === S.muscle}">${esc(m.n)}${m.v ? "" : ' <span class="muted">·</span>'}</button>`).join("")}` : "";
-      }).join("") || `<p class="muted">No muscles match "${esc(q)}".</p>`;
+      const viaGroup = (m) => Boolean(ql && m.group && m.group.toLowerCase().includes(ql) && !m.n.toLowerCase().includes(ql));
+      const shown = list.filter((m) => !ql || m.n.toLowerCase().includes(ql) || viaGroup(m));
+      const groups = [...new Set(shown.filter(viaGroup).map((m) => m.group))];
+      const head = groups.map((g) => {
+        const n = shown.filter((m) => m.group === g).length;
+        return `<p class="anat-group">${esc(g[0].toUpperCase() + g.slice(1))}: ${n} muscle${n === 1 ? "" : "s"}</p>`;
+      }).join("");
+      $("#mus-items").innerHTML = head + (REGIONS.map(([label, regs]) => {
+        const ms = shown.filter((m) => regs.includes(m.region));
+        return ms.length ? `<h4>${label}</h4>${ms.map((m) => `<button data-mid="${m.id}" aria-pressed="${m.id === S.muscle}">${esc(m.n)}${m.v ? "" : ' <span class="muted">·</span>'}${viaGroup(m) ? `<small class="anat-sub">${esc(m.group)}</small>` : ""}</button>`).join("")}` : "";
+      }).join("") || `<p class="muted">No muscles match "${esc(q)}".</p>`);
+      $("#anat-body .anat-count").textContent = `${shown.length === list.length ? "" : `${shown.length} of `}${list.length} muscles${Atlas.examOnly() ? " on the exam list" : ""}`;
     };
     const pick = (id) => {
       S.muscle = id;
