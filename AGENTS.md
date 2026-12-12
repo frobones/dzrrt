@@ -354,6 +354,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/theory.js` | Five Phases, emotions, pain types, channel layers, depth zones |
 | `docs/js/data/lenses.js` | Two Lenses content: ground rules, frame shifts, complaints, muscle map, terms |
 | `docs/js/data/arts.js` | The Chuden Ichi Seifukujitsu arts (#1-22, #50): condition, areas, technique in our own words, the handbook's referral advice, and heritage notes |
+| `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
@@ -361,7 +362,8 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
 | `docs/js/app.js` | Routing, the Atlas view, and the point detail panel |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
-| `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types |
+| `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the DZRSI exam questions |
+| `docs/js/dzrsi.js` | The DZRSI Exam view: Standards of Practice and History |
 | `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |
 | `docs/js/lenses.js` | The Two Lenses view |
 | `docs/js/anatomy.js` | The Anatomy view: muscle explorer with muscle groups, bones and joints, and muscle quiz |
