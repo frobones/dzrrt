@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A study page that curates one full day of a bodywork class from its live captions. A colored timeline of the day opens into sections with summaries, technique steps, cautions and exam hints, with flashcards, a scored quiz, a glossary and an index of points and arts. Ink-on-paper look, like lecture notes or a course review guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe4,#16140f);--card:light-dark(#fffdf8,#1f1c16);--ink:light-dark(#1d1a15,#ece6d8);--mute:light-dark(#6b6457,#a69e8e);
+--line:light-dark(#ddd4c2,#3a352b);--red:light-dark(#b3362a,#e5735f);--redbg:light-dark(#f6e3dc,#3a1f19);
+--lecture:light-dark(#2f5d7c,#79a9cc);--demo:light-dark(#b3362a,#e5735f);--practice:light-dark(#4b7343,#8dbb83);--qa:light-dark(#a8761f,#d9ab55);--review:light-dark(#6d6f78,#a7aab3);--break:light-dark(#cfc6b4,#4a443a);--admin:light-dark(#cfc6b4,#4a443a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho",Georgia,serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:26px}h3{font-size:20px}
+a{color:var(--red)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding:clamp(24px,4vw,48px) 0 18px;border-bottom:1px solid var(--line)}
+.sub{color:var(--mute);margin:8px 0 22px}
+.day{position:relative;height:74px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--line)}
+.day button{position:absolute;top:0;border:0;border-radius:0;padding:6px 4px;min-height:0;height:100%;text-align:left;font-size:13px;line-height:1.2;color:#fff;overflow:hidden;border-right:1px solid var(--bg)}
+.day button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.day button.done::after{content:"✓";position:absolute;right:4px;bottom:2px;font-size:13px}
+.day .k-break,.day .k-admin{color:var(--mute)}
+.hours{position:relative;height:20px;color:var(--mute);font-size:13px;margin-top:6px}.hours span{position:absolute;transform:translateX(-50%)}.hours span:first-child{transform:none}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:14px;color:var(--mute)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:10px;min-height:44px;font-weight:500}
+nav a[aria-current=true]{background:var(--ink);color:var(--bg)}
+main{padding:24px 0 64px}
+.view{display:none}.view.on{display:block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.tools input[type=search]{flex:1 1 240px;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 12px;min-height:40px}
+.chip[aria-pressed=false]{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.seg{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.seg>summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.seg>summary::-webkit-details-marker{display:none}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;padding-top:3px;white-space:nowrap}
+.seg h3{font-size:19px}
+.kind{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-top:4px}
+.sum{grid-column:2/4;color:var(--ink);margin:4px 0 0}
+.seg.done{opacity:.72}
+.seg.done h3::after{content:"  ✓";color:var(--practice)}
+.body{padding:0 18px 18px;display:grid;gap:16px}
+.body h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.body ul,.body ol{margin:0;padding-left:20px}.body li{margin:3px 0}
+.hint{background:var(--redbg);border-radius:10px;padding:10px 14px}
+.hint h4{color:var(--red)}
+.tech{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tech b{display:block;font-family:"Shippori Mincho",serif;font-size:17px}
+.tech .why{color:var(--mute);font-size:15px;margin:2px 0 8px}
+.warn{color:var(--red);font-size:15px}
+.qa dt{font-weight:600}.qa dd{margin:2px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;color:var(--ink)}
+a.tag:hover{border-color:var(--red);color:var(--red)}
+blockquote{margin:0;font-family:"Shippori Mincho",serif;font-size:18px;border-left:3px solid var(--line);padding-left:12px}
+.rev{display:flex;align-items:center;gap:10px;font-weight:500}
+.rev input{width:22px;height:22px;accent-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.grid .tech{background:var(--card)}
+.tech .at{font-size:13px;color:var(--mute);text-decoration:none;display:inline-block;margin-top:8px}
+.stage{max-width:720px;margin:0 auto}
+.flash{perspective:1200px;min-height:280px}
+.face{background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:280px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:12px;cursor:pointer}
+.face .lab{font-size:13px;color:var(--mute)}
+.face .txt{font-family:"Shippori Mincho",serif;font-size:clamp(20px,3vw,28px);line-height:1.3}
+.face.back{border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;align-items:center}
+.count{color:var(--mute);font-size:14px;text-align:center;margin-top:10px}
+.q{font-family:"Shippori Mincho",serif;font-size:24px;line-height:1.3;margin:6px 0 16px}
+.choices{display:grid;gap:8px}
+.choices button{text-align:left;padding:12px 16px}
+.choices button.right{border-color:var(--practice);background:light-dark(#e3efdf,#203220)}
+.choices button.wrong{border-color:var(--red);background:var(--redbg)}
+.why{margin-top:12px}
+.score{display:flex;gap:16px;justify-content:center;font-size:15px;color:var(--mute);margin-bottom:12px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.gl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gl b{font-family:"Shippori Mincho",serif;font-size:17px}
+.gl p{margin:4px 0 0;font-size:15px}
+.idx section{margin-bottom:24px}
+.idx ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.idx li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.idx li b{min-width:9em}
+.lost{margin-top:28px;color:var(--mute);font-size:15px}
+.lost summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:24px;text-align:center}
+@media(max-width:600px){.seg>summary{grid-template-columns:minmax(0,1fr)}.sum{grid-column:1}.seg>summary .rev{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 id="ttl">__TITLE__</h1>
+    <p class="sub" id="sub">__SUBTITLE__</p>
+    <div class="day" id="day" aria-label="The class day"></div>
+    <div class="hours" id="hours"></div>
+    <div class="prog"><span id="progtxt">0 reviewed</span><div class="bar"><i id="progbar"></i></div></div>
+  </div>
+</header>
+<nav><div class="wrap" id="tabs">
+  <a href="#timeline">Timeline</a><a href="#techniques">Techniques</a><a href="#flashcards">Flashcards</a><a href="#quiz">Quiz</a><a href="#glossary">Glossary</a><a href="#index">Points and arts</a>
+</div></nav>
+<main><div class="wrap">
+  <section class="view" id="v-timeline">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search the day: scalenes, GB 20, ankle" aria-label="Search the day">
+      <div id="kinds" class="tools" style="margin:0"></div>
+      <button id="openall" type="button">Open all</button>
+    </div>
+    <div id="segs"></div>
+    <details class="lost"><summary>What the captions lost</summary><ul id="lost"></ul></details>
+  </section>
+  <section class="view" id="v-techniques"><div class="tools"><input type="search" id="tq" placeholder="Filter techniques" aria-label="Filter techniques"></div><div class="grid" id="techs"></div></section>
+  <section class="view" id="v-flashcards"><div class="stage">
+    <div class="flash" id="card"></div>
+    <div class="row"><button id="prev" type="button">Previous</button><button id="flip" type="button">Flip</button><button id="again" type="button">Again</button><button id="got" type="button">Got it</button><button id="next" type="button">Next</button></div>
+    <div class="row"><button id="shuf" type="button">Shuffle</button><button id="onlymiss" type="button" aria-pressed="false">Only cards I missed</button><button id="resetc" type="button">Reset</button></div>
+    <p class="count" id="ccount"></p>
+  </div></section>
+  <section class="view" id="v-quiz"><div class="stage" id="quizbox"></div></section>
+  <section class="view" id="v-glossary"><div class="tools"><input type="search" id="gq" placeholder="Find a term" aria-label="Find a term"></div><div class="gl" id="gl"></div></section>
+  <section class="view idx" id="v-index"><div id="idx"></div></section>
+</div></main>
+<footer><div class="wrap">Made from live captions of one class, which mishear words; check anything that matters against the handbook and your instructor. This is what the class taught, in paraphrase, not medical advice. Point, art and kata links open the Chuden Point Atlas.</div></footer>
+<script>
+{
+const SITE="https://frobones.github.io/dzrrt/";
+const KIND={lecture:"Lecture",demo:"Demo",practice:"Practice",qa:"Q&A",review:"Review",break:"Break",admin:"Admin"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("cr-"+document.title+"-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("cr-"+document.title+"-"+k,JSON.stringify(v))}catch{}}};
+let D=null,done=new Set(store.get("done",[])),kinds=new Set(store.get("kinds",["lecture","demo","practice","qa","review"]));
+const segId=s=>"s"+s.start.replace(":","");
+const pointLink=p=>{const id=p.replace(/\s+/g,"");return D.sitePoints.includes(id)?`<a class="tag" href="${SITE}#p-${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(p)}</a>`:`<span class="tag">${esc(p)}</span>`};
+const artLink=a=>{const m=/^#(\d+)/.exec(a);return m?`<a class="tag" href="${SITE}#art-${m[1]}" target="_blank" rel="noopener">${esc(a)}</a>`:`<span class="tag">${esc(a)}</span>`};
+const kataLink=k=>`<a class="tag" href="${SITE}#kata-${k}" target="_blank" rel="noopener">Kata step ${esc(k)}</a>`;
+const jump=t=>{const s=D.segments.find(x=>x.start<=t&&t<=x.end)||D.segments.find(x=>x.start>=t);return s?`<a class="at" href="#${segId(s)}" data-seg="${segId(s)}">From ${esc(t)}: ${esc(s.title)}</a>`:""};
+
+function day(){
+  const a=Math.floor(mins(D.segments[0].start)/60)*60,b=mins(D.segments.at(-1).end)+3,el=document.getElementById("day");
+  const H=document.getElementById("hours"),f=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");const hs=[];for(let t=a;t<=b-30;t+=(b-a>360?120:60))hs.push(t);H.innerHTML=hs.map(t=>`<span style="left:${(t-a)/(b-a)*100}%">${f(t)}</span>`).join("");
+  el.innerHTML=D.segments.map(s=>{const l=(mins(s.start)-a)/(b-a)*100,w=Math.max(.4,(Math.min(mins(s.end),b)-mins(s.start))/(b-a)*100);
+    return `<button type="button" class="k-${s.kind}${done.has(segId(s))?" done":""}" style="left:${l}%;width:${w}%;background:var(--${s.kind})" data-seg="${segId(s)}" title="${esc(s.start+"–"+s.end+" · "+s.title)}"><span>${w>4?esc(s.title):""}</span></button>`}).join("");
+}
+function prog(){const n=D.segments.filter(s=>!["break","admin"].includes(s.kind)).length,k=[...done].filter(id=>D.segments.some(s=>segId(s)===id&&!["break","admin"].includes(s.kind))).length;
+  document.getElementById("progtxt").textContent=`${k} of ${n} teaching sections reviewed`;document.getElementById("progbar").style.width=(k/n*100)+"%"}
+const list=(h,a,cls="")=>a&&a.length?`<div class="${cls}"><h4>${h}</h4><ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
+const techHTML=(t,s)=>`<div class="tech"><b>${esc(t.name)}</b>${t.purpose?`<p class="why">${esc(t.purpose)}</p>`:""}${t.steps?.length?`<ol>${t.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}${(t.cautions||[]).map(c=>`<p class="warn">Caution: ${esc(c)}</p>`).join("")}${s?`<a class="at" href="#${segId(s)}" data-seg="${segId(s)}">${esc(s.start)} · ${esc(s.title)}</a>`:""}</div>`;
+function segHTML(s){
+  const id=segId(s),tags=[...(s.points||[]).map(pointLink),...(s.arts||[]).map(artLink),...(s.kata||[]).map(kataLink)].join("");
+  return `<details class="seg${done.has(id)?" done":""}" id="${id}"><summary><span class="time">${esc(s.start)}–${esc(s.end)}</span><div><h3>${esc(s.title)}</h3><div class="kind"><i class="dot" style="background:var(--${s.kind})"></i>${KIND[s.kind]||esc(s.kind)}</div></div>
+  <label class="rev" onclick="event.stopPropagation()"><input type="checkbox" data-done="${id}" ${done.has(id)?"checked":""}> Reviewed</label><p class="sum">${esc(s.summary)}</p></summary>
+  <div class="body">
+  ${s.examHints?.length?`<div class="hint"><h4>Flagged as important</h4><ul>${s.examHints.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+  ${list("Key points",s.keyPoints)}
+  ${s.techniques?.length?`<div><h4>Techniques</h4><div class="grid">${s.techniques.map(t=>techHTML(t)).join("")}</div></div>`:""}
+  ${s.theory?.length?`<div><h4>Theory</h4><ul>${s.theory.map(t=>`<li><b>${esc(t.term)}</b>: ${esc(t.explanation)}</li>`).join("")}</ul></div>`:""}
+  ${s.qa?.length?`<div><h4>Questions from class</h4><dl class="qa">${s.qa.map(q=>`<dt>${esc(q.q)}</dt><dd>${esc(q.a)}</dd>`).join("")}</dl></div>`:""}
+  ${list("Pearls",s.pearls)}
+  ${s.quotes?.length?`<div><h4>In the instructor's words</h4>${s.quotes.map(q=>`<blockquote>“${esc(q.text)}” <span class="time">${esc(q.time)}</span></blockquote>`).join("")}</div>`:""}
+  ${tags?`<div><h4>Points, arts and kata</h4><div class="tags">${tags}</div></div>`:""}
+  </div></details>`}
+function timeline(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const segs=D.segments.filter(s=>kinds.has(s.kind)&&(!q||JSON.stringify(s).toLowerCase().includes(q)));
+  document.getElementById("segs").innerHTML=segs.length?segs.map(segHTML).join(""):`<p class="empty">Nothing matches. Try another word, or turn on more kinds of section.</p>`;
+  if(q)document.querySelectorAll("#segs details").forEach(d=>d.open=true);
+}
+function kindChips(){document.getElementById("kinds").innerHTML=Object.keys(KIND).map(k=>`<button type="button" class="chip" data-kind="${k}" aria-pressed="${kinds.has(k)}"><i class="dot" style="background:var(--${k})"></i>${KIND[k]}</button>`).join("")}
+function techs(){const q=document.getElementById("tq").value.trim().toLowerCase();
+  const all=D.segments.flatMap(s=>(s.techniques||[]).map(t=>[t,s])).filter(([t])=>!q||JSON.stringify(t).toLowerCase().includes(q));
+  document.getElementById("techs").innerHTML=all.length?all.map(([t,s])=>techHTML(t,s)).join(""):`<p class="empty">No technique matches.</p>`}
+function gloss(){const q=document.getElementById("gq").value.trim().toLowerCase();
+  const g=D.glossary.filter(x=>!q||(x.term+" "+x.def).toLowerCase().includes(q));
+  document.getElementById("gl").innerHTML=g.length?g.map(x=>`<div><b>${esc(x.term)}</b><p>${esc(x.def)}</p></div>`).join(""):`<p class="empty">No term matches.</p>`}
+function index(){
+  const group=(f,lab,link)=>{const m=new Map();D.segments.forEach(s=>(s[f]||[]).forEach(v=>{if(!m.has(v))m.set(v,[]);m.get(v).push(s)}));
+    const rows=[...m].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true}));
+    return rows.length?`<section><h2>${lab}</h2><ul>${rows.map(([v,ss])=>`<li><b>${link(v)}</b>${ss.map(s=>`<a href="#${segId(s)}" data-seg="${segId(s)}">${esc(s.start)} ${esc(s.title)}</a>`).join(" · ")}</li>`).join("")}</ul></section>`:""};
+  document.getElementById("idx").innerHTML=group("points","Points",pointLink)+group("arts","Seifukujitsu arts",artLink)+group("kata","Kata steps",kataLink);
+}
+/* flashcards */
+let order=[],ci=0,flipped=false,missed=new Set(store.get("missed",[])),known=new Set(store.get("known",[])),onlyMiss=false;
+const cardKey=c=>c.front.slice(0,60);
+function deck(){order=D.flashcards.map((c,i)=>i).filter(i=>!onlyMiss||missed.has(cardKey(D.flashcards[i])));ci=Math.min(ci,Math.max(0,order.length-1))}
+function card(){const el=document.getElementById("card");
+  if(!order.length){el.innerHTML=`<div class="face"><p class="txt">No missed cards left.</p><p class="lab">Turn off "Only cards I missed" to see the whole deck.</p></div>`;document.getElementById("ccount").textContent="";return}
+  const c=D.flashcards[order[ci]];
+  el.innerHTML=`<div class="face${flipped?" back":""}" id="face" role="button" tabindex="0" aria-label="Flip card"><span class="lab">${flipped?"Answer":"Question"} · ${esc(c.time||"")}</span><p class="txt">${esc(flipped?c.back:c.front)}</p>${flipped?jump(c.time||""):`<span class="lab">Tap or press space to flip</span>`}</div>`;
+  document.getElementById("ccount").textContent=`Card ${ci+1} of ${order.length} · ${known.size} marked got it · ${missed.size} to practise`}
+function mark(ok){if(!order.length)return;const k=cardKey(D.flashcards[order[ci]]);if(ok){known.add(k);missed.delete(k)}else{missed.add(k);known.delete(k)}
+  store.set("known",[...known]);store.set("missed",[...missed]);if(onlyMiss&&ok){deck()}else ci=(ci+1)%order.length;flipped=false;card()}
+/* quiz */
+let qs=[],qi=0,score={right:0,wrong:0},answered=false,wrongs=[];
+function newQuiz(list){qs=(list||D.quiz.map((q,i)=>i)).slice().sort(()=>Math.random()-.5);qi=0;score={right:0,wrong:0};wrongs=[];answered=false;quiz()}
+function quiz(){const box=document.getElementById("quizbox");
+  if(qi>=qs.length){box.innerHTML=`<div class="face"><p class="lab">Done</p><p class="txt">${score.right} of ${qs.length} right</p><div class="row">${wrongs.length?`<button id="retry" type="button">Retry the ${wrongs.length} I missed</button>`:""}<button id="again2" type="button">New round</button></div></div>`;return}
+  const q=D.quiz[qs[qi]];
+  box.innerHTML=`<div class="score"><span>Question ${qi+1} of ${qs.length}</span><span>${score.right} right</span><span>${score.wrong} missed</span></div><p class="q">${esc(q.q)}</p><div class="choices">${q.choices.map((c,i)=>`<button type="button" data-c="${i}">${esc(c)}</button>`).join("")}</div><div class="why" id="why"></div>`}
+function answer(i){if(answered)return;answered=true;const q=D.quiz[qs[qi]],ok=i===q.answer;ok?score.right++:(score.wrong++,wrongs.push(qs[qi]));
+  document.querySelectorAll(".choices button").forEach((b,j)=>{if(j===q.answer)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+  document.getElementById("why").innerHTML=`<p><b>${ok?"Right.":"Not quite."}</b> ${esc(q.why||"")}</p>${jump(q.time||"")}<div class="row"><button type="button" id="nextq">Next question</button></div>`;document.getElementById("nextq").focus()}
+/* routing */
+const VIEWS=["timeline","techniques","flashcards","quiz","glossary","index"];
+function route(){let h=location.hash.slice(1);let seg=null;if(/^s\d{4}$/.test(h)){seg=h;h="timeline"}if(!VIEWS.includes(h))h="timeline";
+  VIEWS.forEach(v=>document.getElementById("v-"+v).classList.toggle("on",v===h));
+  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h));
+  if(seg)openSeg(seg)}
+function openSeg(id){let el=document.getElementById(id);
+  if(!el){const s=D.segments.find(x=>segId(x)===id);if(s){kinds.add(s.kind);store.set("kinds",[...kinds]);document.getElementById("q").value="";kindChips();timeline();el=document.getElementById(id)}}
+  if(el){el.open=true;el.scrollIntoView({block:"start"})}}
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-seg]");if(s){e.preventDefault();if(location.hash==="#"+s.dataset.seg)openSeg(s.dataset.seg);else location.hash=s.dataset.seg;return}
+  const k=e.target.closest("[data-kind]");if(k){const v=k.dataset.kind;kinds.has(v)?kinds.delete(v):kinds.add(v);store.set("kinds",[...kinds]);kindChips();timeline();return}
+  const c=e.target.closest("[data-c]");if(c){answer(Number(c.dataset.c));return}
+  const id=e.target.id;
+  if(id==="nextq"){qi++;answered=false;quiz()}else if(id==="retry")newQuiz(wrongs);else if(id==="again2")newQuiz();
+  else if(id==="flip"||e.target.closest("#face")){flipped=!flipped;card()}else if(id==="next"){if(order.length){ci=(ci+1)%order.length;flipped=false;card()}}else if(id==="prev"){if(order.length){ci=(ci-1+order.length)%order.length;flipped=false;card()}}
+  else if(id==="got")mark(true);else if(id==="again")mark(false);
+  else if(id==="shuf"){order.sort(()=>Math.random()-.5);ci=0;flipped=false;card()}
+  else if(id==="onlymiss"){onlyMiss=!onlyMiss;e.target.setAttribute("aria-pressed",onlyMiss);deck();flipped=false;card()}
+  else if(id==="resetc"){known.clear();missed.clear();store.set("known",[]);store.set("missed",[]);onlyMiss=false;document.getElementById("onlymiss").setAttribute("aria-pressed","false");deck();ci=0;flipped=false;card()}
+  else if(id==="openall"){const all=[...document.querySelectorAll("#segs details")],open=!all.every(d=>d.open);all.forEach(d=>d.open=open);e.target.textContent=open?"Close all":"Open all"}
+});
+document.addEventListener("change",e=>{const id=e.target.dataset.done;if(!id)return;e.target.checked?done.add(id):done.delete(id);store.set("done",[...done]);
+  document.getElementById(id)?.classList.toggle("done",e.target.checked);day();prog()});
+document.addEventListener("keydown",e=>{if(!document.getElementById("v-flashcards").classList.contains("on")||e.target.matches("input"))return;
+  if(e.key===" "){e.preventDefault();flipped=!flipped;card()}else if(e.key==="ArrowRight"&&order.length){ci=(ci+1)%order.length;flipped=false;card()}else if(e.key==="ArrowLeft"&&order.length){ci=(ci-1+order.length)%order.length;flipped=false;card()}});
+document.getElementById("q").addEventListener("input",timeline);
+document.getElementById("tq").addEventListener("input",techs);
+document.getElementById("gq").addEventListener("input",gloss);
+window.addEventListener("hashchange",route);
+fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;
+  document.getElementById("lost").innerHTML=D.uncertain.map(x=>`<li>${esc(x)}</li>`).join("");
+  day();prog();kindChips();timeline();techs();gloss();index();deck();card();newQuiz();route()})
+ .catch(()=>{document.getElementById("segs").innerHTML=`<p class="empty">The class notes didn't load. Reload the page to try again.</p>`;route()});
+}
+</script>
+</body>
+</html>
