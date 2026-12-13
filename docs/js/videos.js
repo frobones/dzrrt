@@ -153,9 +153,6 @@ Atlas.views = Atlas.views || {};
           <div class="videos-player"></div>
         </div>
       </div>`;
-    /* Keep the episode list pinned just below the sticky header, whose height changes as it wraps. */
-    const header = document.querySelector("header.top");
-    new ResizeObserver(() => view.style.setProperty("--below-header", `${header.offsetHeight + 12}px`)).observe(header);
     view.querySelector(".videos-rail").addEventListener("click", (e) => {
       const b = e.target.closest("[data-ep]");
       if (!b) return;
