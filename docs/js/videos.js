@@ -19,6 +19,11 @@ Atlas.views = Atlas.views || {};
       about: "The Yin Zang and Yang Fu organs, the six pairs, what each organ does, the Triple Burner, the extraordinary organs, and the Life Gate.",
       ref: "Handbook 3.41-3.45, 3.96",
     },
+    {
+      id: "channels",
+      about: "The six layers of channels from the skin to the deepest vessels, what each kind does, the daily circuit, how disease moves inward, and what the hands reach.",
+      ref: "Handbook 3.26-3.36, 3.58",
+    },
   ];
   let view = null, cur = null;
 
