@@ -498,6 +498,12 @@ window.Atlas = window.Atlas || {};
   Atlas.views = Atlas.views || {};
   window.addEventListener("DOMContentLoaded", () => {
     initTheme();
+    /* Sticky panels sit below the header via --below-header; the header grows as its tabs wrap. */
+    const header = $("header.top");
+    new ResizeObserver(() => {
+      const covered = getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0;
+      document.documentElement.style.setProperty("--below-header", `${covered + 12}px`);
+    }).observe(header);
     /* Back and Forward fire popstate, and a tab link also fires hashchange; handle each move once. */
     const onNav = () => { if (location.hash !== shownHash) fromHash(); };
     window.addEventListener("popstate", onNav);

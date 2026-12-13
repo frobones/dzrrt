@@ -143,7 +143,7 @@ a.pt, button.pt {
 
 /* ---------- Atlas layout ---------- */
 .atlas { display: grid; grid-template-columns: 250px minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
-.rail { display: grid; gap: 16px; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; }
+.rail { display: grid; gap: 16px; position: sticky; top: var(--below-header, 76px); max-height: calc(100vh - var(--below-header, 76px) - 16px); overflow: auto; }
 .rail h3 { font-family: var(--f-body); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
 .ch-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .ch-btn {
@@ -214,7 +214,7 @@ a.pt, button.pt {
 .tooltip b { font-family: var(--f-mono); }
 
 /* ---------- Detail panel ---------- */
-.detail { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; display: grid; gap: 14px; }
+.detail { position: sticky; top: var(--below-header, 76px); max-height: calc(100vh - var(--below-header, 76px) - 16px); overflow: auto; display: grid; gap: 14px; }
 /* The bottom-sheet bar shows only while the details are a sheet on a phone. */
 .sheet-bar { display: none; }
 .detail .empty { color: var(--muted); }
@@ -268,7 +268,7 @@ a.pt, button.pt {
 
 /* Connections */
 .cx-explore, .cx-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
-.cx-split > .cx-card { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; }
+.cx-split > .cx-card { position: sticky; top: var(--below-header, 76px); max-height: calc(100vh - var(--below-header, 76px) - 16px); overflow: auto; }
 .cx-start { margin-bottom: 12px; max-width: 640px; }
 .cx-start + datalist + .cx-error { margin: -4px 0 12px; }
 .cx-stage { display: grid; gap: 10px; }
@@ -321,7 +321,7 @@ a.pt, button.pt {
 
 /* ---------- Kata ---------- */
 .kata { display: grid; grid-template-columns: 300px minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
-.kata-list { max-height: calc(100vh - 110px); overflow: auto; position: sticky; top: 76px; padding: 8px; }
+.kata-list { max-height: calc(100vh - var(--below-header, 76px) - 34px); overflow: auto; position: sticky; top: var(--below-header, 76px); padding: 8px; }
 .kata-list h4 { margin: 12px 8px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .kata-list button {
   display: grid; grid-template-columns: 3.2em 1fr; gap: 6px; width: 100%; text-align: left; border: 0; background: transparent;
@@ -330,7 +330,7 @@ a.pt, button.pt {
 .kata-list button .n { font-family: var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .kata-list button[aria-current="true"] { background: var(--ink); color: var(--paper); }
 .kata-list button[aria-current="true"] .n { color: inherit; }
-.kata-card { position: sticky; top: 76px; display: grid; gap: 12px; }
+.kata-card { position: sticky; top: var(--below-header, 76px); display: grid; gap: 12px; }
 .kata-num { font-family: var(--f-display); font-size: 56px; line-height: 1; }
 .kata-nav { display: flex; gap: 8px; flex-wrap: wrap; }
 .progress { height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
@@ -377,7 +377,7 @@ a.pt, button.pt {
   .videos-split { grid-template-columns: 1fr; }
   .videos-rail { position: static; max-height: none; overflow: visible; order: 2; }
 }
-.dz-card { display: grid; gap: 8px; scroll-margin-top: 150px; }
+.dz-card { display: grid; gap: 8px; scroll-margin-top: var(--below-header, 150px); }
 .dz-card h3 { margin: 0; }
 .dz-card h4 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .dz-card ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
@@ -415,7 +415,7 @@ a.pt, button.pt {
 
 /* ---------- Study ---------- */
 .study { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
-.quiz-card { display: grid; gap: 12px; position: sticky; top: 76px; }
+.quiz-card { display: grid; gap: 12px; position: sticky; top: var(--below-header, 76px); }
 .quiz-q { font-family: var(--f-display); font-size: 22px; }
 .options { display: grid; gap: 6px; }
 .options button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 12px; }
@@ -587,7 +587,7 @@ rect.d-mv { stroke: none; fill: var(--accent); opacity: 0.85; }
 .anat-list button[aria-pressed="true"] .anat-sub { color: inherit; opacity: 0.75; }
 #mus-figs .figure svg, #bone-figs .figure svg { max-height: calc(100vh - 200px); }
 .fig-dim { opacity: 0.45; }
-.anat-card { display: grid; gap: 10px; align-content: start; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; }
+.anat-card { display: grid; gap: 10px; align-content: start; position: sticky; top: var(--below-header, 76px); max-height: calc(100vh - var(--below-header, 76px) - 16px); overflow: auto; }
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .exam-tag { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
 .oia p { margin: 2px 0 0; }
@@ -634,7 +634,7 @@ rect.d-mv { stroke: none; fill: var(--accent); opacity: 0.85; }
 .v3d-host[hidden] { display: none; }
 .anat-figcol .figures[hidden] { display: none; }
 .anat-quiz-grid { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 1fr); gap: 16px; align-items: start; }
-.anat-quiz-grid .anat-quiz { position: sticky; top: 76px; }
+.anat-quiz-grid .anat-quiz { position: sticky; top: var(--below-header, 76px); }
 #aq-3d { height: min(72vh, 680px); }
 .aq-where { margin: 0; font-size: 13px; }
 .plate-more summary { cursor: pointer; font-weight: 600; }
