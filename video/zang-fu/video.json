@@ -1,0 +1,85 @@
+{
+  "title": "Zang and Fu",
+  "theme": "../_shared/look.json",
+  "size": "16:9",
+  "voice": "af_heart",
+  "music": {
+    "volume": 0.35
+  },
+  "captions": "auto",
+  "defaults": "0.6",
+  "watermark": false,
+  "heard": {
+    "Qi": [
+      "chi",
+      "she",
+      "chief"
+    ],
+    "Yi": [
+      "e"
+    ],
+    "Shen": [
+      "Shan"
+    ],
+    "Yang": [
+      "young"
+    ],
+    "Fu": [
+      "food",
+      "flu"
+    ],
+    "Zang": [
+      "D'sang"
+    ],
+    "four limbs": [
+      "forelimbs"
+    ],
+    "San Jiao": [
+      "Saun Jayao"
+    ],
+    "neither": [
+      "in either"
+    ],
+    "break down": [
+      "breakdown"
+    ],
+    "Pericardium": [
+      "Paracardium"
+    ],
+    "Gall Bladder": [
+      "gallbladder"
+    ],
+    "Ming Men": [
+      "Mingman"
+    ],
+    "judgement": [
+      "judgment"
+    ],
+    "Yuan Qi": [
+      "Yuan"
+    ],
+    "Life Gate": [
+      "lifegate"
+    ],
+    "Chuden": [
+      "Chudin"
+    ],
+    "Ichi": [
+      "Ikai"
+    ],
+    "Shu": [
+      "shoe"
+    ],
+    "back line": [
+      "Backline"
+    ]
+  },
+  "fonts": [
+    {
+      "family": "Shippori Mincho",
+      "src": "assets/fonts/ShipporiMincho-600-latin.woff2",
+      "weight": 600
+    }
+  ],
+  "cover": "pairs@end"
+}
