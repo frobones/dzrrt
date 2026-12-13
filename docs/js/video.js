@@ -53,9 +53,29 @@ window.Atlas = window.Atlas || {};
       V.chapters.forEach((c, i) => { if (video.currentTime >= c.t) cur = i; });
       buttons.forEach((b, i) => b.setAttribute("aria-current", String(i === cur)));
     });
+    /* Mark the chapter at the start, before the video has played. */
+    buttons.forEach((b, i) => b.setAttribute("aria-current", String(i === 0)));
     /* Leaving the tab hides the view, so stop the sound with it. */
     new MutationObserver(() => { if (!view.classList.contains("active")) video.pause(); })
       .observe(view, { attributes: true, attributeFilter: ["class"] });
     return video;
+  };
+
+  /**
+   * Cue `video` (from Atlas.videoPlayer) to chapter `n` of `V` without playing it, for a link
+   * such as #v-causes~2. The chapter list shows it as current.
+   */
+  Atlas.videoCue = function (video, V, n) {
+    const c = V.chapters[n];
+    if (!c) return;
+    const seek = () => { video.currentTime = c.t; };
+    if (video.readyState >= 1) seek(); else video.addEventListener("loadedmetadata", seek, { once: true });
+    video.closest(".video-layout").querySelectorAll(".video-chapters [data-ch]")
+      .forEach((b, i) => b.setAttribute("aria-current", String(i === n)));
+  };
+  /** A link's "id~n" split into the video id and a chapter number, or null when there is none. */
+  Atlas.videoArg = (arg) => {
+    const [id, n] = String(arg).split("~");
+    return { id, ch: n === undefined || n === "" || Number.isNaN(Number(n)) ? null : Number(n) };
   };
 })();

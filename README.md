@@ -16,20 +16,22 @@ The header has five places:
 - **Learn** opens a menu of the study pages, grouped by exam: Asian Medicine, Anatomy,
   Kata and arts, and the DZRSI exam.
 - **Practice** holds the **Daily review** and the Study quizzes. The review shows a few
-  cards each day, mixed across the four exams. Each card asks only what its exam asks:
-  a point's location, channel, course notes and caution; a muscle's origin, insertion
-  and action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; the points a kata
-  step presses; an art's condition and where the work goes; and the DZRSI exam's
-  questions. Say the answer, show it, and mark whether you got it. A card you get comes
-  back after 1, 3, 7, 16, then 35 days; one you miss comes back tomorrow. Up to 15 new
-  cards join each day. Under **Your progress** you can save a copy of your progress as a
-  file, open one on another device, or reset it.
+  cards each day, mixed across the four exams. Each card asks only what its exam asks: a
+  point's location, channel, course notes and caution; a muscle's origin, insertion and
+  action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; the points a kata step
+  presses; an art's condition and where the work goes; and the DZRSI exam's questions.
+  Say the answer, show it, and mark whether you got it. A card you get comes back after
+  1, 3, 7, 16, then 35 days; one you miss comes back tomorrow. Up to 15 new cards join
+  each day, most examined first: the Long Life points, then the points the kata names,
+  and the muscles the course works before the rest. Under **Your progress** you can save
+  a copy of your progress as a file, open one on another device, or reset it.
 
-  Practice also has the **Study guide checklists**, each exam's handbook study guide as
-  topics to tick off, each linked to the page and video chapter that cover it, and
-  **Client cases**, made-up clients whose sessions you work out step by step: read a case
-  worked, then with some steps blank, then with all of them blank. Each case always shows
-  its referral and contraindication notes.
+  Practice also has the **Study guide checklists**: each exam's handbook study guide as
+  topics to tick off, each linked to the page and video chapter that cover it. A topic
+  whose review cards you all know asks whether you are ready to tick it. **Client
+  cases** are made-up clients whose sessions you work out step by step: read a case
+  worked, then with some steps blank, then with all of them blank. Each case always
+  shows its referral and contraindication notes.
 - **Explore** opens the Atlas, Anatomy and Connections, the tools for browsing the body.
 - **Videos** is the narrated exam series.
 
@@ -37,6 +39,9 @@ The header has five places:
 becomes a quiz: say the answer, then tap the bar to check it, and mark how you did once
 every bar is open. Each card's own Test me button does the same for that card alone.
 Cards fold their other sections, and each fold remembers whether you left it open.
+Labels come in three looks: a filled **Exam** badge for what a written exam covers, an
+outlined badge for course facts such as "Long Life point", and a muted dashed badge for
+general TCM or anatomy and approximations.
 
 **Search** sits in the header on every page (press `/` to jump to it). It finds points,
 channels, kata steps, muscles, bones, landmarks and joints by name, code or pinyin,
@@ -62,7 +67,8 @@ and one choice applies across the site.
   ideas the Asian Medicine exam opens with: the Tao and Yi, Yin and Yang, Qi and its
   types, Blood and Body Fluids, Jing, Shen and the Three Treasures, and how they meet
   DZRRT (Handbook 3.9-3.25, 3.58). It has captions, a chapter list that jumps through
-  the video, and the full transcript.
+  the video, and the full transcript. A link such as `#intro~3` opens it cued to a
+  chapter, as `#v-causes~7` does for an episode.
 - **Videos.** The exam video series, made the same way: 16 episodes, one topic each,
   each with captions, chapters and a transcript. Nine cover Asian Medicine (Five
   Phases through bodywork traditions), five cover Anatomy (body terms through organs),
@@ -73,7 +79,9 @@ and one choice applies across the site.
   points that link the channels. A 3D toggle shows a body you can turn, with the
   points on the muscle surface. Atlas and Kata start in 2D and Anatomy in 3D; each tab
   remembers your choice.
-  - Filter the points by channel, point type, or text ("headache" shows every headache point).
+  - Filter the points by text ("headache" shows every headache point), with quick
+    **Long Life point** and **In the kata** filters beside it; channel, layer and point
+    type filters fold under **More filters**, which shows how many are on.
   - Switch between the primary and sinew channel layers, and watch the direction of Qi
     flow: moving dashes in 2D, arrowheads travelling along the channels in 3D.
   - Point names appear as you zoom in, or all the time with **Always show labels**.
@@ -97,7 +105,9 @@ and one choice applies across the site.
 - **Depth & Pain.** The "ocean" depth model of a channel, the layers of the channel
   system, the six pain types, and the Eight Principles.
 - **DZRSI Exam.** The DZRSI written exam's two subjects, summarized from the handbook
-  sections its study guides name (Handbook 5.4, 6.3):
+  sections its study guides name (Handbook 5.4, 6.3). Each section has a **Check
+  yourself** fold with its quiz questions, answers hidden; your ratings join the Daily
+  review:
   - Standards of Practice: the Esoteric Principles, the Code of Ethics, legal
     guidelines and scope, bodyworker and hygiene standards, housekeeping, boundaries
     and informed consent, personal safety and client records
@@ -153,7 +163,9 @@ and one choice applies across the site.
     movers follow the book's summaries of upper and lower limb muscles (plates 3-24 and
     3-32). Clicking a muscle in a tour shows it alone with a short summary, without
     leaving the tour. The card also says where the kata, arts and class work the area,
-    with the handbook's cautions
+    with the handbook's cautions. A tour runs in four steps (the region, its movements,
+    its muscles, the course and cautions) with Next and Back; **See it all** shows every
+    step on one card, and the site remembers that choice
   - for every exam muscle, a fuller card: where the muscle sits and when you use it, how to find it
     by touch, where the course works it, and what you may notice when it's tight or
     weak (marked as general anatomy, not course material)

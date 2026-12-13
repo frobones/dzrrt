@@ -16,6 +16,14 @@ window.Atlas = window.Atlas || {};
   };
   Atlas.store = store;
 
+  /* ---------- Badges ---------- */
+  /*
+   * Three looks, one meaning each: "exam" (on a written exam), "course" (from the course
+   * material; its source is in tip or beside it) and "general" (general TCM or anatomy, or an
+   * approximation). .exam-tag and .tag-outside are the exam and general looks too.
+   */
+  Atlas.badge = (kind, text, tip) => `<span class="badge badge-${kind}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</span>`;
+
   /* ---------- Folding card sections ---------- */
   /*
    * A card shows its essentials and folds the rest. Each fold remembers whether you left it
@@ -151,6 +159,7 @@ window.Atlas = window.Atlas || {};
     if (view === "review") Atlas.reviewRefresh();
     if (view === "guides") Atlas.guidesGo(arg);
     if (view === "cases") Atlas.casesGo(arg);
+    if (view === "intro" && arg !== undefined && arg !== null) Atlas.introGo(arg);
     if (view === "atlas" && arg && arg.ch) showChannel(arg.ch);
     else if (view === "atlas" && arg && Atlas.POINTS[arg]) {
       /* A classical point only shows under Everything; a search or channel filter hiding it is cleared. */
@@ -172,7 +181,8 @@ window.Atlas = window.Atlas || {};
   }
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
-   * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video>, #sg-<study guide>, #case-<client case>. The Atlas takes a point id or {ch}; Anatomy a muscle
+   * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video> (or #v-<video>~<chapter>, and #intro~<chapter>), #sg-<study guide>,
+   * #case-<client case>. The Atlas takes a point id or {ch}; Anatomy a muscle
    * id, {group}, {region}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
@@ -183,6 +193,7 @@ window.Atlas = window.Atlas || {};
     if (view === "videos") return "v-" + arg;
     if (view === "guides") return "sg-" + arg;
     if (view === "cases") return "case-" + arg;
+    if (view === "intro") return "intro~" + arg;
     if (view === "connections") return "c-" + encodeURIComponent(arg);
     if (view === "anatomy") {
       if (arg.bone) return "bone-" + encodeURIComponent(arg.bone);
@@ -197,7 +208,7 @@ window.Atlas = window.Atlas || {};
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
   const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body", videos: "#view-videos .videos-main" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["intro~", "intro"]];
   const viewOf = (h) => (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
 
@@ -241,6 +252,7 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("v-")) return show("videos", h.slice(2));
     if (h.startsWith("sg-")) return show("guides", h.slice(3));
     if (h.startsWith("case-")) return show("cases", h.slice(5));
+    if (h.startsWith("intro~")) return show("intro", Atlas.videoArg(h).ch);
     show(h || "today");
   }
 
@@ -273,7 +285,9 @@ window.Atlas = window.Atlas || {};
           <div class="panel"><label class="eyebrow" for="q">Filter points</label>
             <input id="q" class="search" type="search" placeholder="headache, LI4, anger…" aria-describedby="q-hint" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
             <p class="muted" id="q-hint" style="font-size:12.5px;margin:6px 0 10px">Shows only the matching points on the body.</p>
-            ${Atlas.scopeSwitch("Exam: the points the course names. Everything adds the classical points that link the channels.")}</div>
+            ${Atlas.scopeSwitch("Exam: the points the course names. Everything adds the classical points that link the channels.")}
+            <div class="chips quick-filters" id="quick" role="group" aria-label="Quick filters">${QUICK.map((c) =>
+              `<button class="chip" data-cat="${c}" aria-pressed="false" title="${esc(Atlas.CATEGORIES[c].tip)}">${esc(Atlas.CATEGORIES[c].label)}</button>`).join("")}</div></div>
           <details class="panel fold rail-more" data-fold="atlas-filters">
             <summary>More filters <span class="filter-count" id="filter-count"></span></summary>
             <div class="rail-more-body">
@@ -360,12 +374,14 @@ window.Atlas = window.Atlas || {};
     $("#ch-all").addEventListener("click", () => { A.chans = new Set(Object.keys(Atlas.CHANNELS)); refresh(); });
     $("#ch-none").addEventListener("click", () => { A.chans = new Set(); refresh(); });
     document.addEventListener("scopechange", (e) => { A.course = e.detail; refresh(); });
-    $("#cats").addEventListener("click", (e) => {
+    const toggleCat = (e) => {
       const b = e.target.closest("[data-cat]"); if (!b) return;
       const k = b.dataset.cat;
       if (A.cats.has(k)) A.cats.delete(k); else A.cats.add(k);
       refresh();
-    });
+    };
+    $("#cats").addEventListener("click", toggleCat);
+    $("#quick").addEventListener("click", toggleCat);
     $("#regions").addEventListener("click", (e) => {
       const b = e.target.closest("[data-region]"); if (!b) return;
       A.figs.forEach((f) => f.zoomTo(Atlas.REGIONS[b.dataset.region]));
@@ -391,7 +407,7 @@ window.Atlas = window.Atlas || {};
 
   function refresh() {
     document.querySelectorAll("#chs [data-ch]").forEach((b) => b.setAttribute("aria-pressed", A.chans.has(b.dataset.ch) ? "true" : "false"));
-    document.querySelectorAll("#cats [data-cat]").forEach((b) => b.setAttribute("aria-pressed", A.cats.has(b.dataset.cat) ? "true" : "false"));
+    document.querySelectorAll("#cats [data-cat], #quick [data-cat]").forEach((b) => b.setAttribute("aria-pressed", A.cats.has(b.dataset.cat) ? "true" : "false"));
     const notes = {
       primary: "Primary channels: the organ pathways. Points live here. Dashes run in the direction of Qi flow.",
       sinew: "Sinew (myofascial) channels: the broad layer DZRRT massages directly. No points. Flow always runs from the fingers and toes toward the trunk.",
@@ -401,7 +417,7 @@ window.Atlas = window.Atlas || {};
     A.figs.forEach((f) => { f.setLayer(A.layer); f.showChannels(A.chans); f.filterPoints(matches); });
     const n = Object.values(Atlas.POINTS).filter(matches).length;
     $("#count").textContent = `${n} of ${Object.keys(Atlas.POINTS).length} points`;
-    const on = (A.chans.size < Object.keys(Atlas.CHANNELS).length ? 1 : 0) + A.cats.size + (A.layer !== "primary" ? 1 : 0);
+    const on = (A.chans.size < Object.keys(Atlas.CHANNELS).length ? 1 : 0) + [...A.cats].filter((c) => !QUICK.includes(c)).length + (A.layer !== "primary" ? 1 : 0);
     $("#filter-count").textContent = on ? `${on} on` : "";
   }
 
@@ -455,6 +471,9 @@ window.Atlas = window.Atlas || {};
     A.figs.forEach((f) => { f.highlight([code], []); f.zoomTo(Atlas.REGIONS.full); });
   }
   Atlas.selectPoint = selectPoint;
+
+  /* Categories offered beside the search, before More filters. */
+  const QUICK = ["longlife", "kata"];
 
   /* ---------- Detail panel ---------- */
   /* Course points are review cards: Test me hides their tested facts (review.js). */
@@ -534,7 +553,7 @@ window.Atlas = window.Atlas || {};
     const notes = (p.course || []).map((c) => `<div class="course-note">${esc(c.t)}<div class="src">${esc(c.ref)}</div></div>`).join("");
     const fx = `<ul>${p.fx.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`;
     const caution = p.caut ? `<div class="caution"><b>Caution.</b> ${esc(p.caut)}</div>` : "";
-    const cats = p.cats.map((c) => `<span class="chip" title="${esc(Atlas.CATEGORIES[c].tip)}">${esc(Atlas.CATEGORIES[c].label)}</span>`).join("");
+    const cats = p.cats.map((c) => Atlas.badge(Atlas.CATEGORIES[c].course ? "course" : "general", Atlas.CATEGORIES[c].label, Atlas.CATEGORIES[c].tip)).join("");
     return {
       head: `<div class="d-head">
         <div class="d-hz" style="color:${Atlas.pointColor(p)}">${esc(p.hz)}</div>

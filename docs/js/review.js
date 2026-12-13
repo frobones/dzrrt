@@ -95,16 +95,21 @@ Atlas.views = Atlas.views || {};
   /** Every exam card, built from the site's data. Each: { key, exam, kind, title, sub, facts, context, ref, open }. */
   function buildDeck() {
     const deck = [];
-    /* New cards come in deck order, so the Long Life points are met first. */
-    const ll = (p) => (p.cats.includes("longlife") ? 0 : 1);
-    Object.values(Atlas.POINTS).filter((p) => Atlas.isCourse(p)).sort((a, b) => ll(a) - ll(b)).forEach((p) => deck.push({
+    /*
+     * New cards join in deck order, most examined first: Long Life points, then points the kata
+     * names, then other course points; muscles the course works (those with course notes) before
+     * the rest. Sorting is stable, so each band keeps the data order.
+     */
+    const ptRank = (p) => (p.cats.includes("longlife") ? 0 : p.cats.includes("kata") ? 1 : 2);
+    const mRank = (m) => ((Atlas.MUSCLE_GUIDE[m.id] || { course: [] }).course.length ? 0 : 1);
+    Object.values(Atlas.POINTS).filter((p) => Atlas.isCourse(p)).sort((a, b) => ptRank(a) - ptRank(b)).forEach((p) => deck.push({
       key: "p:" + p.id, exam: "Asian Medicine", kind: "Point", title: Atlas.code(p.id), sub: `${p.py} · ${p.en}`,
       facts: facts([["Where", p.loc], ["Channel", p.ch ? plainMeta(p.ch) : "An extra point, on none of the 14 channels"],
         ["In the course", (p.course || []).map((c) => `${c.t} (${c.ref})`).join(" ")], ["Caution", p.caut]]),
       context: Atlas.kataSteps(p.id).length ? `Pressed at kata step ${Atlas.kataSteps(p.id).map((s) => s.n).join(", ")}.` : "",
       open: "#p-" + p.id,
     }));
-    Atlas.MUSCLES.filter((m) => m.exam && (m.o || m.i || m.a)).forEach((m) => deck.push({
+    Atlas.MUSCLES.filter((m) => m.exam && (m.o || m.i || m.a)).sort((a, b) => mRank(a) - mRank(b)).forEach((m) => deck.push({
       key: "m:" + m.id, exam: "Anatomy", kind: "Muscle", title: m.n, sub: m.group || m.region,
       facts: facts([["Origin", m.o], ["Insertion", m.i], ["Action", m.a]]), ref: `Netter plate ${m.plate}`, open: "#m-" + m.id,
     }));
@@ -173,8 +178,11 @@ Atlas.views = Atlas.views || {};
   const testing = () => Atlas.store.get("testme", false);
   const cardTesting = (card) => card.classList.contains("tm-on") || (testing() && !card.classList.contains("tm-off"));
 
-  /** Wrap a card's tested facts. key names the card in progress, such as "p:LI4". */
-  Atlas.testCard = (key, inner) => `<div class="tm" data-card="${esc(key)}">
+  /**
+   * Wrap a card's tested facts. key names the card in progress, such as "p:LI4". hidden starts
+   * this card in Test me whatever the header switch says, for self-check questions.
+   */
+  Atlas.testCard = (key, inner, hidden = false) => `<div class="tm${hidden ? " tm-on" : ""}" data-card="${esc(key)}">
     <div class="tm-bar"><span class="tm-hint muted">Say each answer, then tap its bar.</span><button class="chip tm-toggle" type="button">Test me</button></div>
     ${inner}
     <div class="tm-rate" hidden><span>How did you do?</span><button class="btn ghost" type="button" data-rate="again">Missed some</button><button class="btn" type="button" data-rate="good">Got them all</button></div>

@@ -64,7 +64,10 @@ Atlas.views = Atlas.views || {};
       <details class="plate-more"><summary>Plate ${esc(p.id)}: ${esc(p.t)}</summary><p>${esc(p.d)}</p></details>
       ${(p.clin || []).map((c) => `<div class="note-box"><b>${esc(c.t)}.</b> ${esc(c.d)}</div>`).join("")}`).join("")}</div>` : "";
   }
-  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, dim: Atlas.dim("anatomy") };
+  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, tstep: 0, dim: Atlas.dim("anatomy") };
+  /* A region tour runs as steps; "See it all" shows every step on one card, and is remembered. */
+  const TOUR = ["The region", "Movements", "Its muscles", "Course and cautions"];
+  const tourAll = () => Atlas.store.get("tourAll", false);
   let viewer = null, viewerRequest = 0;
   /* The panel re-renders on a deep link or a scope change; only the newest request may keep its viewer. */
   async function makeViewer(host, opts) {
@@ -200,6 +203,7 @@ Atlas.views = Atlas.views || {};
       S.group = null;
       S.move = null;
       S.rmus = null;
+      S.tstep = 0;
       if (S.panel === "muscles" && S.reselect && S.reselect(arg)) return;
       panel("muscles");
       return;
@@ -384,11 +388,21 @@ Atlas.views = Atlas.views || {};
       S.group = null;
       S.move = null;
       S.rmus = null;
+      S.tstep = 0;
       press();
       showRegion(regionById[id], figs);
     };
     $("#mus-card").addEventListener("click", (e) => {
       if (!S.region) return;
+      const ts = e.target.closest("[data-tstep]"), ta = e.target.closest("[data-tall]");
+      if (ts || ta) {
+        if (ts) S.tstep = Number(ts.dataset.tstep);
+        else Atlas.store.set("tourAll", !tourAll());
+        showRegion(regionById[S.region], figs);
+        const card = $("#mus-card");
+        if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
+        return;
+      }
       /* A muscle picked inside the region card is shown in place; the region stays open. */
       const m = e.target.closest("[data-rmus]");
       if (m) {
@@ -481,17 +495,29 @@ Atlas.views = Atlas.views || {};
         <p class="muted" style="margin:6px 0 0">${d3 ? `Main movers are bright orange on the 3D body and helpers pale, with the other muscles faded${mv.help.some((id) => (Atlas.MUSCLE_LAYERS[id] ?? 0) < Math.min(...mv.prime.map((p) => Atlas.MUSCLE_LAYERS[p] ?? 0))) ? "; helpers that lie over the main movers are peeled away" : ""}.` : "Their lines of pull are drawn on the figures."} Main movers follow ${r.plates.includes("3-24") ? "the book's summary of upper limb muscles (plate 3-24)" : r.plates.includes("3-32") ? "the book's summary of lower limb muscles (plate 3-32)" : "each muscle's action in the book"}; helpers come from each muscle's own action.</p>
         <button class="chip" data-rmove="">Show the whole ${esc(r.n.toLowerCase())}</button>
       </div>` : "";
-    return `<div class="card-top"><span class="eyebrow">Body region</span></div>
+    const steps = [
+      `<p>${esc(r.intro[0])}</p>
+      ${r.intro.length > 1 ? `<div class="d-section"><h4>How it works together</h4>${r.intro.slice(1).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}`,
+      `<div class="d-section"><h4>Movements</h4><p class="muted" style="margin:0 0 6px">Pick one to see which muscles make it.</p>
+        ${r.parts.map((pt) => moveRow(pt.id, pt.n)).join("")}${box}</div>`,
+      `<div class="d-section"><h4>Its muscles</h4>${r.teams.map((t) => `<div class="team"><b>${esc(t.n)}</b><p class="muted">${esc(t.d)}</p><div class="chips">${t.members.map(chip).join("")}</div>${t === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>`,
+      `<div class="d-section"><h4>In the course</h4><ul class="guide-course">${r.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul></div>
+      ${r.cautions.map((c) => `<div class="note-box"><b>Caution.</b> ${esc(c.t)} <span class="src">${esc(c.ref)}</span></div>`).join("")}
+      ${fromPlates(r.plates)}`,
+    ];
+    const all = tourAll(), i = Math.min(S.tstep, steps.length - 1);
+    return `<div class="card-top"><span class="eyebrow">Body region</span>
+        <button class="chip tour-all" type="button" data-tall aria-pressed="${all}">${all ? "Show as steps" : "See it all"}</button></div>
       <h3 class="lens-muscle">${esc(r.n)}</h3>
       <div class="src">Netter plates ${r.plates.map(esc).join(", ")}</div>
-      <p>${esc(r.intro[0])}</p>
-      <div class="d-section"><h4>Movements</h4><p class="muted" style="margin:0 0 6px">Pick one to see which muscles make it.</p>
-        ${r.parts.map((pt) => moveRow(pt.id, pt.n)).join("")}${box}</div>
-      <div class="d-section"><h4>Its muscles</h4>${r.teams.map((t) => `<div class="team"><b>${esc(t.n)}</b><p class="muted">${esc(t.d)}</p><div class="chips">${t.members.map(chip).join("")}</div>${t === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>
-      ${r.intro.length > 1 ? `<div class="d-section"><h4>How it works together</h4>${r.intro.slice(1).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
-      <div class="d-section"><h4>In the course</h4><ul class="guide-course">${r.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul></div>
-      ${r.cautions.map((c) => `<div class="note-box"><b>Caution.</b> ${esc(c.t)} <span class="src">${esc(c.ref)}</span></div>`).join("")}
-      ${fromPlates(r.plates)}`;
+      ${all ? steps.join("") : `<ol class="tour-steps" aria-label="Tour steps">${TOUR.map((t, k) =>
+        `<li><button type="button" data-tstep="${k}" aria-current="${k === i ? "step" : "false"}"><span>${k + 1}</span>${t}</button></li>`).join("")}</ol>
+      <div class="tour-body">${steps[i]}</div>
+      <div class="tour-nav">
+        <button class="btn ghost" type="button" data-tstep="${i - 1}"${i === 0 ? " disabled" : ""}>← ${i > 0 ? TOUR[i - 1] : "Back"}</button>
+        <span class="muted">${i + 1} of ${TOUR.length}</span>
+        <button class="btn" type="button" data-tstep="${i + 1}"${i === TOUR.length - 1 ? " disabled" : ""}>${i < TOUR.length - 1 ? TOUR[i + 1] : "Next"} →</button>
+      </div>`}`;
   }
   /** One muscle, summed up inside the region card, with the way to its full card and back to the region. */
   function regionMuscle(r, id) {

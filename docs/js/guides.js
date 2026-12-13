@@ -2,7 +2,8 @@
  * The Study guide checklists view: each exam's handbook study guide (data/guides.js) as a list
  * of topics to tick off. A tick is your own judgment that you know the topic; topics with
  * review cards also show how many of those cards you know. Ticks are kept with the rest of
- * your progress (Atlas.progress), so they are saved and opened with it.
+ * your progress (Atlas.progress), so they are saved and opened with it. A topic whose cards are
+ * all known suggests a tick, but only you tick it.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -27,6 +28,7 @@ Atlas.views = Atlas.views || {};
         <div class="sg-meta"><span class="src">Handbook ${esc(it.ref)}</span>${it.go.map(([h, l]) => `<a href="#${esc(h)}">${esc(l)}</a>`).join("")}</div>
         ${cards.length ? `<div class="sg-cards"><div class="today-meter"><span style="width:${Math.round((known / cards.length) * 100)}%"></span></div>
           <span class="muted">${known} of ${cards.length} review card${cards.length > 1 ? "s" : ""} known</span></div>` : ""}
+        ${!on && cards.length && known === cards.length ? `<p class="sg-ready">Ready to tick? You know all its review cards; tick it if you can also explain it.</p>` : ""}
       </div></li>`;
   }
 
