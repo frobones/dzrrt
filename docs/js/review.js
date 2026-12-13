@@ -143,7 +143,58 @@ Atlas.views = Atlas.views || {};
       key: "dz:" + q.id, exam: "DZRSI exam", kind: q.part === "history" ? "History" : "Standards of Practice", title: q.q, sub: "",
       facts: [["Answer", q.a]], ref: "Handbook " + q.ref, open: "#dzrsi",
     }));
-    return deck;
+    [["foundations", "Foundations"], ["chuden", "Chuden Ichi"]].forEach(([page, kind]) => Atlas.ASIAN[page].sections.forEach((s) =>
+      s.cards.forEach((c) => deck.push({
+        key: "am:" + c.id, exam: "Asian Medicine", kind, title: c.q, sub: s.t,
+        facts: [["Answer", c.a]], ref: "Handbook " + s.ref, open: "#am-" + s.id,
+      }))));
+    const mName = (id) => Atlas.MUSCLES.find((m) => m.id === id).n;
+    Atlas.MUSCLE_REGIONS.forEach((r) => r.moves.forEach((mv) => deck.push({
+      key: `mv:${r.id}:${mv.id}`, exam: "Anatomy", kind: "Movement", title: mv.n, sub: `${mv.term.split(":")[0]} · ${r.n}`,
+      facts: facts([["Main movers", mv.prime.map(mName).join(", ")]]),
+      context: mv.help.length ? `Helped by ${mv.help.map(mName).join(", ")}.` : "",
+      ref: `Netter plates ${r.plates.join(", ")}`, open: "#r-" + r.id,
+    })));
+    const T = Atlas.TERMS, listed = "Handbook 4.5-4.7 lists the term; the definition is general anatomy";
+    T.directions.forEach((d) => deck.push({
+      key: "tm:dir-" + d.id, exam: "Anatomy", kind: "Body term", title: `${d.a} and ${d.b}`, sub: "Directions",
+      facts: [[d.a, d.da], [d.b, d.db]], context: d.ex, ref: listed, open: "#terms",
+    }));
+    T.planes.forEach((p) => deck.push({
+      key: "tm:plane-" + p.id, exam: "Anatomy", kind: "Body term", title: p.t, sub: "Planes",
+      facts: [["How it divides the body", p.d]], context: p.ex, ref: listed, open: "#terms",
+    }));
+    T.moves.filter((m) => m.b && m.ref.startsWith("Handbook")).forEach((m) => deck.push({
+      key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: `${m.a.t} and ${m.b.t}`, sub: "Movements",
+      facts: [[m.a.t, m.a.d], [m.b.t, m.b.d]], ref: m.ref, open: "#terms",
+    }));
+    T.glossary.filter((g) => g.cat === "soft").forEach((g) => deck.push({
+      key: "tm:g-" + g.t.toLowerCase(), exam: "Anatomy", kind: "Body term", title: g.t, sub: "Soft tissue",
+      facts: [["Meaning", g.d]], ref: g.src, open: "#terms",
+    }));
+    /* The glossary describes some landmarks in pairs (ASIS, the epicondyles); a landmark of its own carries a note instead. */
+    const PAIR = { asis: "ASIS", psis: "PSIS", med_epi: "Medial and lateral epicondyles", lat_epi: "Medial and lateral epicondyles",
+      med_mall: "Medial and lateral malleoli", lat_mall: "Medial and lateral malleoli" };
+    Object.entries(Atlas.LANDMARKS).filter(([, l]) => l.palp).forEach(([id, l]) => {
+      const g = T.glossary.find((x) => x.t === (PAIR[id] || l.n));
+      deck.push({
+        key: "lm:" + id, exam: "Anatomy", kind: "Landmark", title: l.n, sub: "A landmark you palpate",
+        facts: [["Bone", l.b], ["Where you feel it", l.note || (g && g.d)]], ref: "Handbook 4.64", open: "#lm-" + id,
+      });
+    });
+    /*
+     * New cards join each exam in this order (the sort is stable): Asian Medicine starts with the
+     * Long Life points, the Five Phases and the study guide topics; Anatomy with the body terms and
+     * landmarks, then muscles, then movements.
+     */
+    const band = (c) => {
+      if (c.kind === "Foundations" || c.kind === "Five Phases" || c.kind === "Body term" || c.kind === "Landmark") return 1;
+      if (c.kind === "Point") return Atlas.POINTS[c.key.slice(2)].cats.includes("longlife") ? 0 : 2;
+      if (c.kind === "Chuden Ichi" || c.kind === "Muscle") return 2;
+      if (c.kind === "Movement") return 3;
+      return 0;
+    };
+    return deck.sort((a, b) => band(a) - band(b));
   }
   let deckCache = null;
   Atlas.deck = () => deckCache || (deckCache = buildDeck());

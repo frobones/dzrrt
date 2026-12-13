@@ -36,6 +36,7 @@ Atlas.views = Atlas.views || {};
       lm: { kind: "Landmark", n: id },
       c: { kind: "Connections", n: id },
       case: { kind: "Client case", n: (Atlas.CASES.find((x) => x.id === id) || {}).n },
+      am: { kind: "Asian Medicine", n: (Atlas.ASIAN.foundations.sections.concat(Atlas.ASIAN.chuden.sections).find((x) => x.id === id) || {}).t },
       sg: { kind: "Study guide", n: ((Atlas.GUIDES.find((x) => x.id === id) || {}).n || id) + " checklist" },
     };
     return names[pre] || null;
