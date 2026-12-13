@@ -39,6 +39,11 @@ Atlas.views = Atlas.views || {};
       about: "The three causes of disease: the six external pathogens, the seven emotions with the handout's treatment zones, and the miscellaneous causes.",
       ref: "Handbook 3.50-3.56",
     },
+    {
+      id: "bones",
+      about: "The skull, spine and limb bones, the palpable landmarks on the exam list, and the knee's ligaments and menisci.",
+      ref: "Handbook 4.54, 4.64; Netter plates 2-2 to 2-18",
+    },
   ];
   let view = null, cur = null;
 
