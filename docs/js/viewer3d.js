@@ -13,7 +13,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const MODELS = "models/";
 const COLORS = {
-  bones: 0xe9e1cf, muscles: 0xa9443c, joints: 0x8fb39a, origin: 0xd94b2b, insertion: 0x2f6fd6, focus: 0xff8a3d,
+  bones: 0xe9e1cf, muscles: 0xa9443c, joints: 0x8fb39a, origin: 0xd94b2b, insertion: 0x2f6fd6, focus: 0xff8a3d, helper: 0xf2c39b,
   ligament: 0x3f8f5a, spot: 0x24324d, kataLine: 0xffc266,
 };
 /* Flow arrows sit FLOW_GAP metres apart along each channel and travel FLOW_SPEED metres a second. */
@@ -65,7 +65,9 @@ export class Viewer3D {
     this.opts = opts;
     this.groups = {};
     this.focusParts = new Set();
+    this.helpParts = new Set();
     this.hiddenParts = new Set();
+    this.clearedParts = new Set();
     this.hiddenKeys = new Set();
     this.peel = 0;
     this.lit = new Set();
@@ -99,6 +101,7 @@ export class Viewer3D {
       bones: material(COLORS.bones), muscles: material(COLORS.muscles), joints: material(COLORS.joints),
       faded: material(COLORS.muscles, { transparent: true, opacity: 0.12, depthWrite: false }),
       focus: material(COLORS.focus, { emissive: 0x5a1e00 }),
+      helper: material(COLORS.helper, { emissive: 0x2a1404 }),
       origin: material(COLORS.origin, { emissive: 0x3a0a00, polygonOffset: true, polygonOffsetFactor: -2 }),
       insertion: material(COLORS.insertion, { emissive: 0x001a3a, polygonOffset: true, polygonOffsetFactor: -2 }),
       litBone: material(COLORS.focus, { emissive: 0x5a1e00 }),
@@ -191,15 +194,22 @@ export class Viewer3D {
     return this.focusMuscles(id ? [id] : [], opts);
   }
 
-  /** Highlight several muscles together, such as a muscle group, with their origins and insertions. */
-  async focusMuscles(ids, { frame = true, side = null } = {}) {
+  /**
+   * Highlight several muscles together, such as a muscle group, with their origins and insertions.
+   * help: muscles that assist, drawn in a lighter color and framed with the rest.
+   * attach false leaves the origins and insertions off, for a whole region at once.
+   */
+  async focusMuscles(ids, { frame = true, side = null, help = [], attach = true, reveal = true } = {}) {
     await this.ready;
     const ms = ids.map((id) => this.map[id]).filter(Boolean);
-    this.focusId = ms.length === 1 ? ids.find((id) => this.map[id]) : null;
+    const hs = help.map((id) => this.map[id]).filter(Boolean);
+    this.focusId = ms.length === 1 && !hs.length ? ids.find((id) => this.map[id]) : null;
     this.focusParts = new Set(ms.flatMap((m) => m.parts));
-    if (ms.some((m) => m.o.length || m.i.length)) await this.addLayer("attach");
+    this.helpParts = new Set(hs.flatMap((m) => m.parts).filter((n) => !this.focusParts.has(n)));
+    const shown = attach ? ms : [];
+    if (shown.some((m) => m.o.length || m.i.length)) await this.addLayer("attach");
     if (this.groups.attach) {
-      const o = new Set(ms.flatMap((m) => m.o)), i = new Set(ms.flatMap((m) => m.i));
+      const o = new Set(shown.flatMap((m) => m.o)), i = new Set(shown.flatMap((m) => m.i));
       this.groups.attach.traverse((x) => {
         if (!x.isMesh) return;
         const n = partName(x);
@@ -207,8 +217,11 @@ export class Viewer3D {
         x.material = i.has(n) ? this.mats.insertion : this.mats.origin;
       });
     }
+    this.clearedParts = new Set();
     this.applyMuscleStyle();
-    if (ms.length && frame) this.frame(this.meshesNamed(this.groups.muscles, this.focusParts), side);
+    const lit = this.meshesNamed(this.groups.muscles, new Set([...this.focusParts, ...this.helpParts]));
+    if (ms.length && reveal) this.clearView(lit, this.viewDir(side));
+    if (ms.length && frame) this.frame(lit, side);
     this.render();
     return this.focusParts.size > 0;
   }
@@ -219,11 +232,11 @@ export class Viewer3D {
     const fadeRest = this.ghost || (this.focusParts.size > 0 && this.fade);
     g.traverse((o) => {
       if (!o.isMesh) return;
-      const n = partName(o), isFocus = this.focusParts.has(n);
+      const n = partName(o), isFocus = this.focusParts.has(n), isHelp = this.helpParts.has(n);
       const layer = this.partLayer[n] ?? (this.superficial.has(n) ? 0 : 2);
-      o.visible = !this.hiddenParts.has(n) && (isFocus || layer >= this.peel);
-      o.material = isFocus ? this.mats.focus : fadeRest ? this.mats.faded : this.mats.muscles;
-      o.renderOrder = isFocus ? 1 : 0;
+      o.visible = !this.hiddenParts.has(n) && !this.clearedParts.has(n) && (isFocus || isHelp || layer >= this.peel);
+      o.material = isFocus ? this.mats.focus : isHelp ? this.mats.helper : fadeRest ? this.mats.faded : this.mats.muscles;
+      o.renderOrder = isFocus || isHelp ? 1 : 0;
     });
     this.render();
   }
@@ -316,6 +329,50 @@ export class Viewer3D {
     return out;
   }
 
+  /** The direction from the target to the camera: straight in from the front or back, or the current view. */
+  viewDir(side) {
+    return side ? new THREE.Vector3(0, 0, side === "back" ? -1 : 1)
+      : this.camera.position.clone().sub(this.controls.target).normalize();
+  }
+
+  /**
+   * Hide the muscles that lie between the camera direction and the lit muscles, so a deep muscle
+   * is seen whatever its layer. Rays run from in front of sample points on the lit muscles back
+   * toward them; any other visible muscle a ray crosses before it reaches a lit muscle is hidden
+   * until the next focus. Muscles beside the lit ones stay, for context.
+   */
+  clearView(lit, dir) {
+    if (!lit.length) return;
+    this.scene.updateMatrixWorld();
+    const litSet = new Set(lit), box = new THREE.Box3();
+    lit.forEach((m) => box.expandByObject(m));
+    const reach = box.getSize(new THREE.Vector3()).length() + 2;
+    /* Only muscles whose box overlaps the lit box can cover it, which keeps the ray tests few. */
+    const near = [];
+    this.groups.muscles.traverse((o) => {
+      if (!o.isMesh || !o.visible || litSet.has(o)) return;
+      if (new THREE.Box3().setFromObject(o).intersectsBox(box)) near.push(o);
+    });
+    if (!near.length) return;
+    const ray = new THREE.Raycaster(), v = new THREE.Vector3(), back = dir.clone().negate();
+    const per = Math.max(8, Math.ceil(120 / lit.length));
+    const cleared = new Set();
+    for (const m of lit) {
+      const pos = m.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / per));
+      for (let k = 0; k < pos.count; k += step) {
+        v.fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld);
+        ray.set(v.clone().addScaledVector(dir, reach), back);
+        for (const hit of ray.intersectObjects([...near, ...lit], false)) {
+          if (litSet.has(hit.object)) break;
+          cleared.add(partName(hit.object));
+        }
+      }
+    }
+    if (!cleared.size) return;
+    this.clearedParts = cleared;
+    this.applyMuscleStyle();
+  }
+
   /** Point the camera at a set of meshes (and extra points), from the given side or the current direction. */
   frame(meshes, side = null, points = []) {
     if (!meshes.length && !points.length) return;
@@ -324,8 +381,7 @@ export class Viewer3D {
     points.forEach((p) => box.expandByPoint(p));
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const dir = side ? new THREE.Vector3(0, 0, side === "back" ? -1 : 1)
-      : this.camera.position.clone().sub(this.controls.target).normalize();
+    const dir = this.viewDir(side);
     const dist = Math.max(size, 0.25) / (2 * Math.tan((this.camera.fov * Math.PI) / 360)) * 1.15;
     this.tween(center, center.clone().add(dir.multiplyScalar(dist)));
   }

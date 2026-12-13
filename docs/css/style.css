@@ -762,3 +762,24 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
   .ch-flow, .d-part.spin, .demo .d-part, .demo .d-palm { animation: none !important; }
   * { transition: none !important; }
 }
+
+/* Body regions in the Anatomy muscle explorer */
+.guide-does { font-size: 15.5px; margin: 6px 0 8px; }
+.guide-course { margin: 0; padding-left: 18px; }
+.guide-course li { margin: 4px 0; }
+.guide-course .src, .note-box .src { display: inline; }
+.move-row { margin: 6px 0; }
+.move-row .chips { margin-top: 4px; }
+.move-box { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.move-box p { margin: 0 0 6px; }
+.move-box .oia { margin: 6px 0; }
+.move-box .chips { margin-top: 4px; }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.swatch.prime { background: #ff8a3d; }
+.swatch.help { background: #f2c39b; }
+.team { margin: 8px 0 12px; }
+.team p { margin: 2px 0 6px; }
+.rmus-box { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid #ff8a3d; border-radius: 10px; background: var(--surface-2); }
+.rmus-box p { margin: 4px 0; }
+.rmus-box .oia { margin: 6px 0; }
+.rmus-box .chips { margin-top: 8px; }

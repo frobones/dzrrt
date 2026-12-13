@@ -112,8 +112,22 @@ and one choice applies across the site.
     lights all its muscles together on the 3D body, peeled down so a deep group shows,
     and its card gives the group's location and primary actions. Searching a group's
     name, or a worksheet's wording such as "wrist and finger extensors", finds it
+  - body region tours, head to foot: **Neck**, **Shoulder**, **Back**, **Abdomen and
+    breathing**, **Elbow, forearm and hand**, **Hip and thigh**, and **Lower leg and
+    foot**. Each lights its muscles together on the 3D body and lists them in working
+    teams. Movement buttons such as "Lift the arm out to the side" or "Point the foot"
+    light the main movers in bright orange and the helpers pale; for the limbs the main
+    movers follow the book's summaries of upper and lower limb muscles (plates 3-24 and
+    3-32). Clicking a muscle in a tour shows it alone with a short summary, without
+    leaving the tour. The card also says where the kata, arts and class work the area,
+    with the handbook's cautions
+  - for every exam muscle, a fuller card: what the muscle does for you, how to find it
+    by touch, where the course works it, and what you may notice when it's tight or
+    weak (marked as general anatomy, not course material)
   - a 3D body you can rotate, which highlights the chosen muscle with its origin and
-    insertion on the bones, and shows the ligaments. A **Peel** slider removes the
+    insertion on the bones, and shows the ligaments. Muscles that lie in front of the
+    chosen one are hidden until the next pick, so even a deep muscle such as the psoas
+    is in plain view. A **Peel** slider removes the
     muscles layer by layer, from the surface to the deepest, and **Hide on click** lets
     you remove single muscles that are in the way. Otherwise, click any muscle on
     the model to open it. A 2D toggle shows its line of pull on

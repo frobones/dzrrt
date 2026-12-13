@@ -379,6 +379,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
+| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles in teams, its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words function, tight-or-weak signs (general anatomy), how to find it, and course links |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
@@ -398,7 +399,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `tools/video/publish_video.mjs` | Copies a render into `docs/media/<id>/` under a new version, re-encoding the video with ffmpeg to stay under GitHub's file limit, and writes `docs/js/data/video-<id>.js` |
 | `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |
 | `docs/js/lenses.js` | The Two Lenses view |
-| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with muscle groups, bones and joints, and muscle quiz |
+| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, bones and joints, and muscle quiz |
 | `docs/models/` | 3D bones, muscles, joints and attachment surfaces (CC BY-SA 4.0, see its README) and the muscle-to-model map |
 | `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
 | `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js` |
@@ -434,8 +435,8 @@ thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
 `#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`,
-`#joint-<name>`, `#v-<video>` and `#c-<node>`, a Connections node key such as `p:LI4`
-(names URL-encoded).
+`#joint-<name>`, `#r-<body region>`, `#v-<video>` and `#c-<node>`, a Connections
+node key such as `p:LI4` (names URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a
 step for the browser's Back button: record it with `Atlas.setHash(hash)`, which adds a
 history entry, and pass `replace` for automatic moves such as kata Play. Never call
@@ -522,6 +523,9 @@ The site will be public, so these rules apply to everything added to it:
   handbook's Exposition as the art's `refer`.
 - **General TCM.** Facts from general TCM knowledge go in `fx`, which the UI labels
   "general TCM". Do not put them in `course`.
+- **General anatomy.** A muscle guide's `tight` text comes from general anatomy, not the
+  course, and the card labels it so. Keep course links in its `course` list, each with a
+  `ref`.
 - **Point positions.** Coordinates are on a 300 × 640 figure, given as `dx` from the
   midline plus `y`, and are approximate. Check a new point against its neighbours in
   the browser.
