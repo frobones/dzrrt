@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
-<meta name="claude:search" content="A study page that curates one full day of a bodywork class from its live captions. A colored timeline of the day opens into sections with summaries, technique steps, cautions and exam hints, with flashcards, a scored quiz, a glossary and an index of points and arts. Ink-on-paper look, like lecture notes or a course review guide.">
+<meta name="claude:search" content="A study page that curates one full day of a bodywork class from its live captions. A one-page summary of the day sits over a colored timeline that opens into sections with summaries, technique steps, cautions and exam hints, with flashcards, a scored quiz, a glossary and an index of points and arts. Ink-on-paper look, like lecture notes or a course review guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -100,6 +100,16 @@ blockquote{margin:0;font-family:"Shippori Mincho",serif;font-size:18px;border-le
 .lost summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);font-size:14px}
 .empty{color:var(--mute);padding:24px;text-align:center}
+.lede{font-family:"Shippori Mincho",Georgia,serif;font-size:clamp(20px,2.6vw,26px);line-height:1.35;margin:4px 0 24px;max-width:60ch}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.theme{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.theme h3{font-size:19px}.theme ul{margin:4px 0 0;padding-left:20px}.theme li{margin:4px 0}
+.theme .more{margin-top:auto;padding-top:6px;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:20px}
+.box{border-radius:14px;padding:16px 18px}.box h2{font-size:22px;margin-bottom:8px}.box ul{margin:0;padding-left:20px}.box li{margin:6px 0}
+.keep{background:var(--card);border:1px solid var(--line)}
+.care{background:var(--redbg)}.care h2{color:var(--red)}
+.covered{margin-top:20px}.covered h2{font-size:22px;margin-bottom:10px}
 @media(max-width:600px){.seg>summary{grid-template-columns:minmax(0,1fr)}.sum{grid-column:1}.seg>summary .rev{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -115,9 +125,18 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);fo
   </div>
 </header>
 <nav><div class="wrap" id="tabs">
-  <a href="#timeline">Timeline</a><a href="#techniques">Techniques</a><a href="#flashcards">Flashcards</a><a href="#quiz">Quiz</a><a href="#glossary">Glossary</a><a href="#index">Points and arts</a>
+  <a href="#summary">Summary</a><a href="#timeline">Timeline</a><a href="#techniques">Techniques</a><a href="#flashcards">Flashcards</a><a href="#quiz">Quiz</a><a href="#glossary">Glossary</a><a href="#index">Points and arts</a>
 </div></nav>
 <main><div class="wrap">
+  <section class="view" id="v-summary">
+    <p class="lede" id="lede"></p>
+    <div class="themes" id="themes"></div>
+    <div class="cols">
+      <div class="box keep"><h2>Remember</h2><ul id="remember"></ul></div>
+      <div class="box care"><h2>Be careful</h2><ul id="cautions"></ul></div>
+    </div>
+    <div class="covered"><h2>Points and arts covered</h2><div class="tags" id="covered"></div></div>
+  </section>
   <section class="view" id="v-timeline">
     <div class="tools">
       <input type="search" id="q" placeholder="Search the day: scalenes, GB 20, ankle" aria-label="Search the day">
@@ -190,6 +209,13 @@ function techs(){const q=document.getElementById("tq").value.trim().toLowerCase(
 function gloss(){const q=document.getElementById("gq").value.trim().toLowerCase();
   const g=D.glossary.filter(x=>!q||(x.term+" "+x.def).toLowerCase().includes(q));
   document.getElementById("gl").innerHTML=g.length?g.map(x=>`<div><b>${esc(x.term)}</b><p>${esc(x.def)}</p></div>`).join(""):`<p class="empty">No term matches.</p>`}
+function summary(){const g=D.digest;document.querySelector('#tabs a[href="#summary"]').hidden=!g;if(!g)return;
+  document.getElementById("lede").textContent=g.headline;
+  document.getElementById("themes").innerHTML=g.themes.map(t=>`<div class="theme"><span class="time">${esc(t.when)}</span><h3>${esc(t.title)}</h3><ul>${t.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><a class="more" href="#${esc(t.seg)}" data-seg="${esc(t.seg)}">Open in the timeline</a></div>`).join("");
+  document.getElementById("remember").innerHTML=g.remember.map(x=>`<li>${esc(x)}</li>`).join("");
+  document.getElementById("cautions").innerHTML=g.cautions.map(x=>`<li>${esc(x)}</li>`).join("");
+  const pts=[...new Set(D.segments.flatMap(s=>s.points||[]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),arts=[...new Set(D.segments.flatMap(s=>s.arts||[]))];
+  document.getElementById("covered").innerHTML=[...arts.map(artLink),...pts.map(pointLink)].join("");}
 function index(){
   const group=(f,lab,link)=>{const m=new Map();D.segments.forEach(s=>(s[f]||[]).forEach(v=>{if(!m.has(v))m.set(v,[]);m.get(v).push(s)}));
     const rows=[...m].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true}));
@@ -218,8 +244,8 @@ function answer(i){if(answered)return;answered=true;const q=D.quiz[qs[qi]],ok=i=
   document.querySelectorAll(".choices button").forEach((b,j)=>{if(j===q.answer)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
   document.getElementById("why").innerHTML=`<p><b>${ok?"Right.":"Not quite."}</b> ${esc(q.why||"")}</p>${jump(q.time||"")}<div class="row"><button type="button" id="nextq">Next question</button></div>`;document.getElementById("nextq").focus()}
 /* routing */
-const VIEWS=["timeline","techniques","flashcards","quiz","glossary","index"];
-function route(){let h=location.hash.slice(1);let seg=null;if(/^s\d{4}$/.test(h)){seg=h;h="timeline"}if(!VIEWS.includes(h))h="timeline";
+const VIEWS=["summary","timeline","techniques","flashcards","quiz","glossary","index"];
+function route(){let h=location.hash.slice(1);let seg=null;if(/^s\d{4}$/.test(h)){seg=h;h="timeline"}if(!VIEWS.includes(h)||(h==="summary"&&!D?.digest))h=D?.digest?"summary":"timeline";
   VIEWS.forEach(v=>document.getElementById("v-"+v).classList.toggle("on",v===h));
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h));
   if(seg)openSeg(seg)}
@@ -249,7 +275,7 @@ document.getElementById("gq").addEventListener("input",gloss);
 window.addEventListener("hashchange",route);
 fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;
   document.getElementById("lost").innerHTML=D.uncertain.map(x=>`<li>${esc(x)}</li>`).join("");
-  day();prog();kindChips();timeline();techs();gloss();index();deck();card();newQuiz();route()})
+  summary();day();prog();kindChips();timeline();techs();gloss();index();deck();card();newQuiz();route()})
  .catch(()=>{document.getElementById("segs").innerHTML=`<p class="empty">The class notes didn't load. Reload the page to try again.</p>`;route()});
 }
 </script>
