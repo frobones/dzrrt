@@ -122,11 +122,11 @@ export function sidePanel(s, title, lines, { sub = null, at = 0, x = null, color
 /** The front and back figures side by side on the left, each labelled, for tracing. */
 export function figurePair(s, at = -1) {
   const u = unit(s);
-  const front = figure(s, s.cx - s.safe.w * 0.37, { view: 'front' });
-  const back = figure(s, s.cx - s.safe.w * 0.13, { view: 'back' });
+  const front = figure(s, s.cx - s.safe.w * 0.41, { view: 'front' });
+  const back = figure(s, s.cx - s.safe.w * 0.11, { view: 'back' });
   drawFigure(s, front, at);
   drawFigure(s, back, at);
-  s.text('front', { x: front.x + u * 14, y: front.at(150, 30)[1], size: u * 3.2, color: 'muted', align: 'left', at });
-  s.text('back', { x: back.x + u * 14, y: back.at(150, 30)[1], size: u * 3.2, color: 'muted', align: 'left', at });
+  s.text('front', { x: front.x - u * 7, y: front.at(150, 30)[1], size: u * 3.2, color: 'muted', align: 'right', at });
+  s.text('back', { x: back.x - u * 7, y: back.at(150, 30)[1], size: u * 3.2, color: 'muted', align: 'right', at });
   return { front, back };
 }
