@@ -64,6 +64,11 @@ Atlas.views = Atlas.views || {};
       about: "The skull, spine and limb bones, the palpable landmarks on the exam list, and the knee's ligaments and menisci.",
       ref: "Handbook 4.54, 4.64; Netter plates 2-2 to 2-18",
     },
+    {
+      id: "muscles-limbs",
+      about: "The exam muscles of the shoulder, arm, hip and leg: where each starts and ends, and the line it pulls along.",
+      ref: "Handbook 4.57-4.61; Netter plates 3-14 to 3-30",
+    },
   ];
   let view = null, cur = null;
 
