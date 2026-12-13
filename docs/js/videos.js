@@ -107,7 +107,7 @@ Atlas.views = Atlas.views || {};
       ref: "Handbook 6.3-6.12",
     },
   ];
-  let view = null, cur = null;
+  let view = null, cur = null, player = null;
 
   function pick(id) {
     const ep = SERIES.find((e) => e.id === id) || SERIES[0];
@@ -117,7 +117,7 @@ Atlas.views = Atlas.views || {};
     view.querySelector(".videos-now").innerHTML = `<h2>${esc(V.title)}</h2>
       <p class="src">${clock(V.duration)} · ${esc(ep.ref)}</p>
       <p class="ep-about">${esc(ep.about)}</p>`;
-    Atlas.videoPlayer(view.querySelector(".videos-player"), V, view);
+    player = Atlas.videoPlayer(view.querySelector(".videos-player"), V, view);
   }
 
   const EXAMS = [...new Set(SERIES.map((e) => e.exam))];
@@ -162,8 +162,10 @@ Atlas.views = Atlas.views || {};
     pick(SERIES[0].id);
   };
 
-  /** Open episode `id` (a deep link or a pick). */
-  Atlas.videosGo = function (id) {
+  /** Open episode `arg` (a deep link or a pick): an id, or "id~n" to cue chapter n. */
+  Atlas.videosGo = function (arg) {
+    const { id, ch } = Atlas.videoArg(arg);
     if (id !== cur) pick(id);
+    if (ch !== null) Atlas.videoCue(player, Atlas.VIDEOS[cur], ch);
   };
 })();

@@ -223,6 +223,18 @@ answers.
 - **Shoden and Chuden muscle charts disagree** on several attachments, including the
   rhomboids, splenius, pectoralis minor and serratus posterior inferior. For Chuden
   questions, use the Chuden chart (4.55–4.61) and note the discrepancy.
+- **The Chuden chart differs from Netter**, which the site's muscle data follows, on these
+  rows (checked against plates 3-9, 3-10, 3-17 and 3-18):
+  - Serratus posterior superior inserts on ribs 2-5 in the chart, 2-4 in Netter.
+  - Splenius capitis arises from C7-T4 in the chart, C7-T3 in Netter.
+  - The rhomboids insert on the medial border "from superior angle to spine" in the
+    chart. Netter runs major from the level of the spine to the inferior angle.
+  - Teres major adducts the arm in the chart; Netter says it extends the arm.
+  - Supraspinatus "initiates" abduction in the chart; Netter says it helps deltoid abduct.
+  - Pectoralis minor lowers the scapula's lateral edge and protracts it in the chart;
+    Netter says it depresses and stabilizes the scapula.
+  - Serratus anterior protracts the scapula in the chart; Netter says it rotates the
+    scapula upward and pulls it forward.
 
 ### Section 6 (History)
 - **Dates conflict with standard history.** These are noted from outside knowledge.
@@ -368,7 +380,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 
 | Path | Contents |
 | --- | --- |
-| `docs/index.html` | Page shell, tab navigation, script order |
+| `docs/index.html` | Page shell, the empty navigation that `app.js` fills, script order |
 | `docs/css/style.css` | All styles. Colors are tokens on `:root`, with dark mode overrides |
 | `docs/js/data/channels.js` | Channels, their drawn paths, horary times, and point categories |
 | `docs/js/data/points-1.js`, `points-2.js` | The points. The field list is documented at the top of `points-1.js` |
@@ -383,7 +395,13 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
-| `docs/js/app.js` | Routing, the Atlas view, and the point detail panel |
+| `docs/js/app.js` | Routing, the header navigation (`Atlas.NAV`: Today, Learn, Practice, Explore, Videos), what you have opened (`Atlas.seen`, `Atlas.recent`), the Atlas view, and the point detail panel |
+| `docs/js/today.js` | The Today view, the front page: Start here, the day's review, where you left off, and the study pages by exam with how much of each is known |
+| `docs/js/data/guides.js` | The exam study guides (Handbook 3.4-3.8, 4.54, 2.2-2.3, 5.4, 6.3) as checklist topics in our own words, each with its handbook label, links to the pages and videos that cover it, and the review cards that count towards it |
+| `docs/js/guides.js` | The Study guide checklists view; ticks are saved through `Atlas.progress` |
+| `docs/js/data/cases.js` | Client cases: a made-up client, the steps of working out the session (each with its source), and the referral notes |
+| `docs/js/cases.js` | The Client cases view: worked, partly blank and blank |
+| `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the DZRSI exam questions |
 | `docs/js/dzrsi.js` | The DZRSI Exam view: Standards of Practice and History |
@@ -419,6 +437,24 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 Scripts are classic (not ES modules) and share one global, `window.Atlas`. Load order
 in `index.html` matters: data first, then `body.js`, then the views.
 
+A new page needs a `view-<name>` section in `index.html`, its name in `VIEWS`
+(`app.js`), and a place in `Atlas.NAV`, which builds both the header menus and Today's
+exam cards.
+
+Cards show their exam essentials first and fold the rest with `Atlas.fold(key, title,
+body)` (`app.js`), which remembers each fold's open state by key. A card that is a
+review card wraps its tested facts in `Atlas.testCard(key, html)` and each fact in
+`Atlas.ans(html)`, using the same key as its entry in the review deck (`p:LI4`,
+`m:<muscle>`, `ph:wood`, `k:<step>`, `art:<n>`, `dz:<question>`); a new kind of card
+needs a deck entry in `review.js` too. Progress is read and written only through
+`Atlas.progress`, so a later account backend replaces that one object.
+
+Labels use `Atlas.badge(kind, text, tip)` (`app.js`), one look per meaning: `exam`,
+`course` or `general` (general TCM or anatomy, and approximations). The older `exam-tag`
+and `tag-outside` classes share the exam and general looks. Each DZRSI question names
+the section that covers it (`sec` in `data/dzrsi.js`), which places it in that section's
+Check yourself fold; a new question needs one.
+
 The one exception is the 3D viewer, `viewer3d.js`, an ES module that `anatomy.js` loads
 with `import()` the first time the 3D view opens. The import map in `index.html` points
 `three` at the vendored copy. **3D rendering uses three.js only**; upgrade it by
@@ -435,8 +471,9 @@ thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
 `#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`,
-`#joint-<name>`, `#r-<body region>`, `#v-<video>` and `#c-<node>`, a Connections
-node key such as `p:LI4` (names URL-encoded).
+`#joint-<name>`, `#r-<body region>`, `#v-<video>` (`#v-<video>~<chapter>` cues a
+chapter, and `#intro~<chapter>` the intro's), `#sg-<study guide>`, `#case-<client case>`
+and `#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a
 step for the browser's Back button: record it with `Atlas.setHash(hash)`, which adds a
 history entry, and pass `replace` for automatic moves such as kata Play. Never call

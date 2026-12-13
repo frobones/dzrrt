@@ -532,7 +532,7 @@ Atlas.MUSCLE_GUIDE = {
   "serratus-posterior-superior": {
     does: "A thin sheet under the rhomboids, from the base of the neck out to the upper ribs. A breathing helper that joins in when you breathe in deeply.",
     tight: "A deep ache under the upper shoulder blade, often with shallow breathing.",
-    find: "Under the rhomboids and the top of the shoulder blade, from C7-T3 out to ribs 2 to 4. It can't be felt on its own; move the shoulder blade aside by bringing the arm across the chest.",
+    find: "Under the rhomboids and the top of the shoulder blade, from C7-T3 out to ribs 2 to 5. It can't be felt on its own; move the shoulder blade aside by bringing the arm across the chest.",
     course: [],
   },
   "serratus-posterior-inferior": {

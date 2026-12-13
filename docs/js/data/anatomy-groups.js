@@ -92,3 +92,29 @@ Atlas.MUSCLE_GROUPS = [
     act: "Evert the foot, turning the sole outward, and weakly point it (plantarflexion).",
   },
 ];
+
+/*
+ * The exam muscles in the order of the handbook's exam chart (Handbook 4.55-4.61), head and
+ * trunk first, then the arm, then the leg. Groups the chart names as one row are expanded to
+ * their members. New review cards for muscles join in this order.
+ */
+Atlas.EXAM_MUSCLE_ORDER = [
+  "platysma", "sternocleidomastoid", "anterior-scalene", "middle-scalene", "posterior-scalene",
+  "serratus-posterior-superior", "serratus-posterior-inferior", "trapezius",
+  "latissimus-dorsi", "rhomboid-minor", "rhomboid-major", "splenius-capitis",
+  "splenius-cervicis", "iliocostalis", "longissimus", "spinalis", "semispinalis", "multifidi",
+  "rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique",
+  "transversus-abdominis", "diaphragm", "quadratus-lumborum", "levator-scapulae",
+  "teres-major", "supraspinatus", "infraspinatus", "teres-minor", "subscapularis",
+  "pectoralis-major", "pectoralis-minor", "serratus-anterior", "deltoid", "coracobrachialis",
+  "triceps-brachii", "brachialis", "biceps-brachii", "flexor-carpi-radialis",
+  "palmaris-longus", "flexor-carpi-ulnaris", "flexor-digitorum-superficialis",
+  "brachioradialis", "extensor-carpi-radialis-longus", "extensor-carpi-radialis-brevis",
+  "extensor-digitorum", "extensor-carpi-ulnaris", "gluteus-maximus", "gluteus-medius",
+  "gluteus-minimus", "piriformis", "psoas-major", "iliacus", "semitendinosus",
+  "semimembranosus", "biceps-femoris-long-head", "biceps-femoris-short-head",
+  "tensor-fasciae-latae", "sartorius", "rectus-femoris", "vastus-lateralis", "vastus-medialis",
+  "vastus-intermedius", "adductor-magnus", "adductor-brevis", "adductor-longus", "gracilis",
+  "tibialis-anterior", "fibularis-peroneus-longus", "fibularis-peroneus-brevis",
+  "gastrocnemius", "soleus", "tibialis-posterior"
+];

@@ -22,32 +22,22 @@
         <p>Points, channels and the kata of the Chuden Ichi program</p>
       </div>
     </div>
-    <nav class="tabs" aria-label="Views">
-      <a href="#intro">Intro</a>
-      <a href="#videos">Videos</a>
-      <a href="#atlas">Atlas</a>
-      <a href="#kata">Kata</a>
-      <a href="#arts">Seifukujitsu</a>
-      <a href="#clock">Body Clock</a>
-      <a href="#phases">Five Phases</a>
-      <a href="#depth">Depth &amp; Pain</a>
-      <a href="#study">Study</a>
-      <a href="#lenses">Two Lenses</a>
-      <a href="#terms">Body Terms</a>
-      <a href="#anatomy">Anatomy</a>
-      <a href="#dzrsi">DZRSI Exam</a>
-      <a href="#connections">Connections</a>
-    </nav>
+    <nav class="tabs" id="nav" aria-label="Main"></nav>
     <div class="site-search" role="search">
       <input id="site-q" class="search" type="search" placeholder="Search  ( / )" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-results"
         aria-label="Search points, channels, kata steps, muscles, bones, landmarks and joints">
       <div class="site-results" id="site-results" role="listbox" aria-label="Search results" hidden></div>
     </div>
+    <button class="theme-btn" id="testme" type="button" aria-pressed="false" title="Hide the tested facts on every card, so you can quiz yourself as you read">Test me: off</button>
     <button class="theme-btn" id="theme" type="button">Theme: auto</button>
   </header>
 
   <main>
+    <section class="view" id="view-today" aria-label="Today"></section>
+    <section class="view" id="view-review" aria-label="Daily review"></section>
+    <section class="view" id="view-guides" aria-label="Study guide checklists"></section>
+    <section class="view" id="view-cases" aria-label="Client cases"></section>
     <section class="view" id="view-intro" aria-label="Introduction to Asian Medicine video"></section>
     <section class="view" id="view-videos" aria-label="Exam videos"></section>
     <section class="view" id="view-atlas" aria-label="Atlas"></section>
@@ -80,6 +70,8 @@
   <script src="js/data/terms.js"></script>
   <script src="js/data/arts.js"></script>
   <script src="js/data/dzrsi.js"></script>
+  <script src="js/data/guides.js"></script>
+  <script src="js/data/cases.js"></script>
   <script src="js/data/video-intro.js"></script>
   <script src="js/data/video-five-phases.js"></script>
   <script src="js/data/video-zang-fu.js"></script>
@@ -116,6 +108,10 @@
   <script src="js/video.js"></script>
   <script src="js/intro.js"></script>
   <script src="js/videos.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/guides.js"></script>
+  <script src="js/cases.js"></script>
+  <script src="js/today.js"></script>
   <script src="js/graph.js"></script>
   <script src="js/connections.js"></script>
   <script src="js/search.js"></script>

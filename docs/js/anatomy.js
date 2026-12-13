@@ -58,13 +58,16 @@ Atlas.views = Atlas.views || {};
     ...Object.fromEntries(["pronator-teres", "pronator-quadratus", "supinator", "biceps-brachii"].map((id) => [id, ["3-20"]])),
   };
   /** The book's summary of each plate, folded away, and its clinical notes. */
-  function fromPlates(ids) {
+  function fromPlates(ids, head = true) {
     const ps = [...new Set(ids)].map((id) => PLATE[id]).filter(Boolean);
-    return ps.length ? `<div class="d-section"><h4>From the book</h4>${ps.map((p) => `
+    return ps.length ? `<div class="d-section">${head ? "<h4>From the book</h4>" : ""}${ps.map((p) => `
       <details class="plate-more"><summary>Plate ${esc(p.id)}: ${esc(p.t)}</summary><p>${esc(p.d)}</p></details>
       ${(p.clin || []).map((c) => `<div class="note-box"><b>${esc(c.t)}.</b> ${esc(c.d)}</div>`).join("")}`).join("")}</div>` : "";
   }
-  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, dim: Atlas.dim("anatomy") };
+  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, tstep: 0, dim: Atlas.dim("anatomy") };
+  /* A region tour runs as steps; "See it all" shows every step on one card, and is remembered. */
+  const TOUR = ["The region", "Movements", "Its muscles", "Course and cautions"];
+  const tourAll = () => Atlas.store.get("tourAll", false);
   let viewer = null, viewerRequest = 0;
   /* The panel re-renders on a deep link or a scope change; only the newest request may keep its viewer. */
   async function makeViewer(host, opts) {
@@ -158,6 +161,12 @@ Atlas.views = Atlas.views || {};
   }
   /* Muscles whose line of pull passes under a point; used by the Atlas detail panel. */
   Atlas.musclesUnder = (pid) => Atlas.MUSCLES.filter((m) => pointsOver(m).includes(pid));
+  /* The same muscles, closest line of pull first; the Atlas card names the nearest few. */
+  Atlas.musclesNear = (pid) => {
+    const p = Atlas.POINTS[pid];
+    const dist = (m) => Math.min(...Atlas.positions(p, m.v).flatMap((xy) => segments(m).map(([a, b]) => segDist(xy, a, b))));
+    return Atlas.musclesUnder(pid).map((m) => ({ m, d: dist(m) })).sort((a, b) => a.d - b.d).map((x) => x.m);
+  };
   const kataFor = (pts) => Atlas.KATA.filter((s, i) => s.pts.some((p) => pts.includes(p)) && Atlas.KATA.findIndex((x) => x.n === s.n) === i);
   const movesFor = (m) => { const seen = new Set(); return MOVES.filter(([re, id]) => re.test(m.a || "") && !seen.has(id) && seen.add(id)); };
 
@@ -194,6 +203,7 @@ Atlas.views = Atlas.views || {};
       S.group = null;
       S.move = null;
       S.rmus = null;
+      S.tstep = 0;
       if (S.panel === "muscles" && S.reselect && S.reselect(arg)) return;
       panel("muscles");
       return;
@@ -378,11 +388,21 @@ Atlas.views = Atlas.views || {};
       S.group = null;
       S.move = null;
       S.rmus = null;
+      S.tstep = 0;
       press();
       showRegion(regionById[id], figs);
     };
     $("#mus-card").addEventListener("click", (e) => {
       if (!S.region) return;
+      const ts = e.target.closest("[data-tstep]"), ta = e.target.closest("[data-tall]");
+      if (ts || ta) {
+        if (ts) S.tstep = Number(ts.dataset.tstep);
+        else Atlas.store.set("tourAll", !tourAll());
+        showRegion(regionById[S.region], figs);
+        const card = $("#mus-card");
+        if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
+        return;
+      }
       /* A muscle picked inside the region card is shown in place; the region stays open. */
       const m = e.target.closest("[data-rmus]");
       if (m) {
@@ -438,26 +458,27 @@ Atlas.views = Atlas.views || {};
 
   /** A muscle's facts from the book, shared by the Anatomy card and the Connections card. */
   Atlas.muscleFacts = function (m) {
-    const row = (k, v) => v ? `<div class="oia"><span class="eyebrow">${k}</span><p>${esc(v)}</p></div>` : "";
+    const box = (k, v) => v ? `<div class="oia"><span class="eyebrow">${k}</span><p>${Atlas.ans(esc(v), k)}</p></div>` : "";
     const g = Atlas.MUSCLE_GUIDE[m.id], rs = regionsOf[m.id] || [];
+    const plates = fromPlates([m.plate, ...(RELATED_PLATES[m.id] || [])], false);
     return `<div class="card-top"><span class="eyebrow">${esc(m.group || m.region)}</span>${examTag(m)}</div>
       <h3 class="lens-muscle">${esc(m.n)}</h3>
       <div class="src">Netter plate ${esc(m.plate)}</div>
       ${g ? `<p class="guide-does">${esc(g.does)}</p>` : ""}
-      ${row("Origin", m.o)}${row("Insertion", m.i)}${row("Action", m.a)}${row("Nerve", m.nerve)}
+      ${m.o || m.i || m.a ? (m.exam ? (h) => Atlas.testCard("m:" + m.id, h) : (h) => h)(`<div class="oia-grid">${box("Origin", m.o)}${box("Insertion", m.i)}${box("Action", m.a)}</div>`) : ""}
       ${!m.o && !m.i ? `<p class="muted" style="margin:0">The book names this muscle without giving its attachments.</p>` : ""}
+      ${m.chart ? `<div class="note-box">${Atlas.badge("exam", "Exam chart")} ${esc(m.chart)}</div>` : ""}
       ${m.note ? `<div class="note-box">${esc(m.note)}</div>` : ""}
-      ${g ? guideFacts(g) : ""}
-      ${rs.length ? `<div class="d-section"><div class="chips">${rs.map((r) => `<button class="chip" data-region="${r.id}">See the whole ${esc(r.n.toLowerCase())} and its movements</button>`).join("")}</div></div>` : ""}
-      ${fromPlates([m.plate, ...(RELATED_PLATES[m.id] || [])])}`;
+      ${rs.length ? `<p class="context-line">Region tours: ${rs.map((r) => `<button class="chip" data-region="${r.id}">${esc(r.n)}</button>`).join(" ")}</p>` : ""}
+      <div class="folds">
+        ${g ? Atlas.fold("m-find", "How to find it", `<p>${esc(g.find)}</p>`) : ""}
+        ${g ? Atlas.fold("m-tight", `When it's tight or weak ${GEN_ANAT}`, `<p>${esc(g.tight)}</p>`) : ""}
+        ${g && g.course.length ? Atlas.fold("m-course", `In the course <span class="fold-sum">${g.course.length} note${g.course.length > 1 ? "s" : ""}</span>`,
+          `<ul class="guide-course">${g.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul>`) : ""}
+        ${m.nerve ? Atlas.fold("m-nerve", `Nerve <span class="fold-sum">${esc(m.nerve)}</span>`, `<p>${esc(m.nerve)}</p>`) : ""}
+        ${plates ? Atlas.fold("m-plates", "From the book", plates) : ""}
+      </div>`;
   };
-
-  /** What a muscle means in practice: when it is tight or weak, how to find it, and where the course works it. */
-  function guideFacts(g) {
-    return `<div class="d-section"><h4>When it's tight or weak ${GEN_ANAT}</h4><p>${esc(g.tight)}</p></div>
-      <div class="d-section"><h4>How to find it</h4><p>${esc(g.find)}</p></div>
-      ${g.course.length ? `<div class="d-section"><h4>In the course</h4><ul class="guide-course">${g.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul></div>` : ""}`;
-  }
 
   /** A region's card: what it is, its movements, its muscles in teams, and where the course works it. */
   function regionFacts(r, mv, mid) {
@@ -475,17 +496,29 @@ Atlas.views = Atlas.views || {};
         <p class="muted" style="margin:6px 0 0">${d3 ? `Main movers are bright orange on the 3D body and helpers pale, with the other muscles faded${mv.help.some((id) => (Atlas.MUSCLE_LAYERS[id] ?? 0) < Math.min(...mv.prime.map((p) => Atlas.MUSCLE_LAYERS[p] ?? 0))) ? "; helpers that lie over the main movers are peeled away" : ""}.` : "Their lines of pull are drawn on the figures."} Main movers follow ${r.plates.includes("3-24") ? "the book's summary of upper limb muscles (plate 3-24)" : r.plates.includes("3-32") ? "the book's summary of lower limb muscles (plate 3-32)" : "each muscle's action in the book"}; helpers come from each muscle's own action.</p>
         <button class="chip" data-rmove="">Show the whole ${esc(r.n.toLowerCase())}</button>
       </div>` : "";
-    return `<div class="card-top"><span class="eyebrow">Body region</span></div>
+    const steps = [
+      `<p>${esc(r.intro[0])}</p>
+      ${r.intro.length > 1 ? `<div class="d-section"><h4>How it works together</h4>${r.intro.slice(1).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}`,
+      `<div class="d-section"><h4>Movements</h4><p class="muted" style="margin:0 0 6px">Pick one to see which muscles make it.</p>
+        ${r.parts.map((pt) => moveRow(pt.id, pt.n)).join("")}${box}</div>`,
+      `<div class="d-section"><h4>Its muscles</h4>${r.teams.map((t) => `<div class="team"><b>${esc(t.n)}</b><p class="muted">${esc(t.d)}</p><div class="chips">${t.members.map(chip).join("")}</div>${t === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>`,
+      `<div class="d-section"><h4>In the course</h4><ul class="guide-course">${r.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul></div>
+      ${r.cautions.map((c) => `<div class="note-box"><b>Caution.</b> ${esc(c.t)} <span class="src">${esc(c.ref)}</span></div>`).join("")}
+      ${fromPlates(r.plates)}`,
+    ];
+    const all = tourAll(), i = Math.min(S.tstep, steps.length - 1);
+    return `<div class="card-top"><span class="eyebrow">Body region</span>
+        <button class="chip tour-all" type="button" data-tall aria-pressed="${all}">${all ? "Show as steps" : "See it all"}</button></div>
       <h3 class="lens-muscle">${esc(r.n)}</h3>
       <div class="src">Netter plates ${r.plates.map(esc).join(", ")}</div>
-      <p>${esc(r.intro[0])}</p>
-      <div class="d-section"><h4>Movements</h4><p class="muted" style="margin:0 0 6px">Pick one to see which muscles make it.</p>
-        ${r.parts.map((pt) => moveRow(pt.id, pt.n)).join("")}${box}</div>
-      <div class="d-section"><h4>Its muscles</h4>${r.teams.map((t) => `<div class="team"><b>${esc(t.n)}</b><p class="muted">${esc(t.d)}</p><div class="chips">${t.members.map(chip).join("")}</div>${t === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>
-      ${r.intro.length > 1 ? `<div class="d-section"><h4>How it works together</h4>${r.intro.slice(1).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
-      <div class="d-section"><h4>In the course</h4><ul class="guide-course">${r.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul></div>
-      ${r.cautions.map((c) => `<div class="note-box"><b>Caution.</b> ${esc(c.t)} <span class="src">${esc(c.ref)}</span></div>`).join("")}
-      ${fromPlates(r.plates)}`;
+      ${all ? steps.join("") : `<ol class="tour-steps" aria-label="Tour steps">${TOUR.map((t, k) =>
+        `<li><button type="button" data-tstep="${k}" aria-current="${k === i ? "step" : "false"}"><span>${k + 1}</span>${t}</button></li>`).join("")}</ol>
+      <div class="tour-body">${steps[i]}</div>
+      <div class="tour-nav">
+        <button class="btn ghost" type="button" data-tstep="${i - 1}"${i === 0 ? " disabled" : ""}>← ${i > 0 ? TOUR[i - 1] : "Back"}</button>
+        <span class="muted">${i + 1} of ${TOUR.length}</span>
+        <button class="btn" type="button" data-tstep="${i + 1}"${i === TOUR.length - 1 ? " disabled" : ""}>${i < TOUR.length - 1 ? TOUR[i + 1] : "Next"} →</button>
+      </div>`}`;
   }
   /** One muscle, summed up inside the region card, with the way to its full card and back to the region. */
   function regionMuscle(r, id) {
@@ -712,7 +745,6 @@ Atlas.views = Atlas.views || {};
       draw();
       $("#bone-card").innerHTML = `<span class="eyebrow">Handbook 4.64</span><h3 class="lens-muscle">Palpable landmarks</h3>
         <p style="margin:0">The bony landmarks the handbook expects you to find by touch. Pick one to see what attaches to it.</p>
-        <p class="muted" style="margin:0">The handbook's list also names a calcaneal spur, which is an abnormal growth, and the maxillary sinus, an air space beside the nose; neither is marked here.</p>
         <div class="anat-list">${palpIds.map((k) => `<button data-lm="${k}">${esc(Atlas.LANDMARKS[k].n)}</button>`).join("")}</div>
         <div id="lm-out"></div>`;
     }
@@ -762,7 +794,8 @@ Atlas.views = Atlas.views || {};
     function selectLandmark(id) {
       $("#bone-card").querySelectorAll("[data-lm]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.lm === id)));
       const ms = Atlas.MUSCLES.filter((m) => m.v && [...m.ol, ...m.il].includes(id));
-      $("#lm-out").innerHTML = `<div class="d-section"><h4>Attaches here</h4>${ms.length ? `<div class="chips">${ms.map(muscleChip).join("")}</div>` : `<p class="muted" style="margin:0">No muscle in this atlas is placed on it.</p>`}</div>`;
+      const note = Atlas.LANDMARKS[id].note;
+      $("#lm-out").innerHTML = `${note ? `<div class="note-box">${esc(note)}</div>` : ""}<div class="d-section"><h4>Attaches here</h4>${ms.length ? `<div class="chips">${ms.map(muscleChip).join("")}</div>` : `<p class="muted" style="margin:0">No muscle in this atlas is placed on it.</p>`}</div>`;
       sel = { kind: "lm", id, side: sel.side };
       draw();
     }
