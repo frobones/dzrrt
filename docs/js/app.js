@@ -81,7 +81,9 @@ window.Atlas = window.Atlas || {};
       { n: "Kata and arts", ref: "Handbook 2.2", items: [["kata", "Kata"], ["arts", "Seifukujitsu"]] },
       { n: "DZRSI exam", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
-    { id: "practice", n: "Practice", view: "study" },
+    { id: "practice", n: "Practice", groups: [
+      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
+    ] },
     { id: "explore", n: "Explore", groups: [
       { items: [["atlas", "Atlas", "Points and channels on the body"], ["anatomy", "Anatomy", "Muscles and bones in 3D"], ["connections", "Connections", "How any two things are linked"]] },
     ] },
@@ -134,7 +136,7 @@ window.Atlas = window.Atlas || {};
   Atlas.recent = () => store.get("recent", []);
 
   /* ---------- Routing ---------- */
-  const VIEWS = ["today", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
+  const VIEWS = ["today", "review", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
   const inited = {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "today";
@@ -145,6 +147,7 @@ window.Atlas = window.Atlas || {};
     remember(view, hashFor(view, arg));
     if (!inited[view]) { inited[view] = true; (view === "atlas" ? initAtlas : Atlas.views[view])(); }
     if (view === "today") Atlas.todayRefresh();
+    if (view === "review") Atlas.reviewRefresh();
     if (view === "atlas" && arg && arg.ch) showChannel(arg.ch);
     else if (view === "atlas" && arg && Atlas.POINTS[arg]) {
       /* A classical point only shows under Everything; a search or channel filter hiding it is cleared. */
@@ -447,6 +450,9 @@ window.Atlas = window.Atlas || {};
   Atlas.selectPoint = selectPoint;
 
   /* ---------- Detail panel ---------- */
+  /* Course points are review cards: Test me hides their tested facts (review.js). */
+  const testable = (p, html) => (Atlas.isCourse(p) ? Atlas.testCard("p:" + p.id, html) : html);
+  const tested = (html, label) => Atlas.ans(html, label);
   /* Muscles near a point named on its card before the rest fold under "more". */
   const NEAR_SHOWN = 4;
   function kataSteps(id) { return Atlas.KATA.filter((s) => s.pts.includes(id)); }
@@ -482,13 +488,13 @@ window.Atlas = window.Atlas || {};
     box.innerHTML = `
       ${Atlas.sheetBar("Close the point details")}
       ${part.head}
-      <dl class="essentials">
-        <div><dt>Where</dt><dd>${esc(p.loc)}</dd></div>
-        <div><dt>Channel</dt><dd>${ch ? `<button class="chip" id="solo" style="color:${Atlas.elColor(p.ch)}" title="Show only this channel"><span class="dot"></span>${esc(ch.name)} ${esc(ch.hz)}</button>
-          <span class="muted"> ${Atlas.channelMeta(p.ch)}</span>` : `<span class="muted">Extra point, not on one of the 14 channels.</span>`}</dd></div>
-        ${p.course && p.course.length ? `<div><dt>In the course</dt><dd>${part.notes}</dd></div>` : ""}
-      </dl>
-      ${part.caution}
+      ${testable(p, `<dl class="essentials">
+        <div><dt>Where</dt><dd>${tested(esc(p.loc), "Where")}</dd></div>
+        <div><dt>Channel</dt><dd>${tested(ch ? `<button class="chip" id="solo" style="color:${Atlas.elColor(p.ch)}" title="Show only this channel"><span class="dot"></span>${esc(ch.name)} ${esc(ch.hz)}</button>
+          <span class="muted"> ${Atlas.channelMeta(p.ch)}</span>` : `<span class="muted">Extra point, not on one of the 14 channels.</span>`, "Channel")}</dd></div>
+        ${p.course && p.course.length ? `<div><dt>In the course</dt><dd>${tested(part.notes, "In the course")}</dd></div>` : ""}
+        ${p.caut ? `<div><dt>Never</dt><dd>${tested(part.caution, "Caution")}</dd></div>` : ""}
+      </dl>`)}
       ${steps.length ? `<p class="context-line">In the kata: ${steps.map((s) => `<button class="chip" data-kata="${Atlas.KATA.indexOf(s)}">Step ${esc(s.n)} · ${esc(s.t)}</button>`).join(" ")}</p>` : ""}
       <div class="folds">
         ${Atlas.fold("pt-find", "Finding it by touch", `<p>${esc(p.find)}</p>`)}

@@ -83,7 +83,7 @@ Atlas.views = Atlas.views || {};
         <div class="progress"><span style="width:${((i + 1) / Atlas.KATA.length) * 100}%"></span></div>
         ${Atlas.kataFacts(i)}
         ${s.ch.length ? `<div class="d-section"><h4>Channels under your hands</h4><div class="chips">${s.ch.map((c) => `<span class="chip" style="color:${Atlas.elColor(c)}"><span class="dot"></span>${esc(Atlas.CHANNELS[c].name)}</span>`).join("")}</div></div>` : ""}
-        ${s.pts.length ? `<div class="d-section"><h4>Points</h4><div>${s.pts.map((id) => `${Atlas.ptLink(id)} <span class="muted">${esc(Atlas.POINTS[id].en)}</span>`).join("<br>")}</div></div>` : ""}
+        ${s.pts.length ? ((h) => (Atlas.inDeck("k:" + s.n) ? Atlas.testCard("k:" + s.n, h) : h))(`<div class="d-section"><h4>Points</h4>${Atlas.ans(`<div>${s.pts.map((id) => `${Atlas.ptLink(id)} <span class="muted">${esc(Atlas.POINTS[id].en)}</span>`).join("<br>")}</div>`, "Points")}</div>`) : ""}
         <div class="kata-nav">
           <button class="btn ghost" id="k-prev" ${i === 0 ? "disabled" : ""}>← Previous</button>
           <button class="btn" id="k-play">${timer ? "Pause" : "Play"}</button>
@@ -212,9 +212,11 @@ Atlas.views = Atlas.views || {};
     const src = Object.values(Atlas.POINTS).filter((p) => chs.includes(p.ch) && p.cats.includes("source"));
     return `<div class="eyebrow">Phase</div>
         <div class="big-stat" style="color:var(${e.color})">${e.hz} ${e.name}</div>
-        <ul style="margin:0;padding-left:18px">
-          <li>Nourishes <b>${name(P.order[(i + 1) % 5])}</b>, is nourished by <b>${name(P.order[(i + 4) % 5])}</b></li>
-          <li>Controls <b>${name(P.order[(i + 2) % 5])}</b>, is controlled by <b>${name(P.order[(i + 3) % 5])}</b></li></ul>
+        ${Atlas.testCard("ph:" + k, `<dl class="essentials">
+          <div><dt>Nourishes (Sheng)</dt><dd>${Atlas.ans(`<b>${name(P.order[(i + 1) % 5])}</b> <span class="muted">· nourished by ${name(P.order[(i + 4) % 5])}</span>`, "Nourishes")}</dd></div>
+          <div><dt>Controls (Ko)</dt><dd>${Atlas.ans(`<b>${name(P.order[(i + 2) % 5])}</b> <span class="muted">· controlled by ${name(P.order[(i + 3) % 5])}</span>`, "Controls")}</dd></div>
+          <div><dt>Zang and Fu</dt><dd>${Atlas.ans(esc(chs.map((c) => Atlas.CHANNELS[c].name).join(", ")), "Zang and Fu")}</dd></div>
+          <div><dt>Emotion</dt><dd>${Atlas.ans(esc(P.emotions[k].e), "Emotion")}</dd></div></dl>`)}
         <div class="d-section"><h4>Organs and channels</h4><div class="chips">${chs.map((c) => `<span class="chip" style="color:var(${e.color})"><span class="dot"></span>${c} ${esc(Atlas.CHANNELS[c].name)} (${Atlas.CHANNELS[c].yy})</span>`).join("")}</div></div>
         <div class="d-section"><h4>Source points</h4><div>${src.map((p) => `${Atlas.ptLink(p.id)} <span class="muted">${esc(p.en)}</span>`).join(" · ")}</div></div>
         <div class="d-section"><h4>Emotion: ${esc(P.emotions[k].e)}</h4>${Atlas.emotionFacts(k)}</div>

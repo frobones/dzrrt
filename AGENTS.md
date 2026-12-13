@@ -384,7 +384,8 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
 | `docs/js/app.js` | Routing, the header navigation (`Atlas.NAV`: Today, Learn, Practice, Explore, Videos), what you have opened (`Atlas.seen`, `Atlas.recent`), the Atlas view, and the point detail panel |
-| `docs/js/today.js` | The Today view, the front page: Start here, where you left off, and the study pages by exam |
+| `docs/js/today.js` | The Today view, the front page: Start here, the day's review, where you left off, and the study pages by exam with how much of each is known |
+| `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the DZRSI exam questions |
 | `docs/js/dzrsi.js` | The DZRSI Exam view: Standards of Practice and History |
@@ -422,6 +423,14 @@ in `index.html` matters: data first, then `body.js`, then the views.
 
 A new page needs a `view-<name>` section in `index.html`, its name in `VIEWS` (`app.js`), and
 a place in `Atlas.NAV`, which builds both the header menus and Today's exam cards.
+
+Cards show their exam essentials first and fold the rest with `Atlas.fold(key, title, body)`
+(`app.js`), which remembers each fold's open state by key. A card that is a review card
+wraps its tested facts in `Atlas.testCard(key, html)` and each fact in `Atlas.ans(html)`,
+using the same key as its entry in the review deck (`p:LI4`, `m:<muscle>`, `ph:wood`,
+`k:<step>`, `art:<n>`, `dz:<question>`); a new kind of card needs a deck entry in
+`review.js` too. Progress is read and written only through `Atlas.progress`, so a later
+account backend replaces that one object.
 
 The one exception is the 3D viewer, `viewer3d.js`, an ES module that `anatomy.js` loads
 with `import()` the first time the 3D view opens. The import map in `index.html` points

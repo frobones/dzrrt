@@ -9,14 +9,28 @@ each one to the kata, the Five Phases, and the course's pain and emotion materia
 The header has five places:
 
 - **Today** is the front page. A first visit gets a short "Start here" path (the intro
-  video, the four Long Life points, a practice quiz). After that it shows where you left
-  off and the study pages grouped by exam, each with its handbook study guide. What you
-  have opened is remembered in this browser only.
+  video, the four Long Life points, a first daily review). After that it shows the cards
+  due for review, where you left off, and the study pages grouped by exam, each with its
+  handbook study guide and how much of it you know. What you have opened and reviewed is
+  remembered in this browser only.
 - **Learn** opens a menu of the study pages, grouped by exam: Asian Medicine, Anatomy,
   Kata and arts, and the DZRSI exam.
-- **Practice** is the Study quizzes.
+- **Practice** holds the **Daily review** and the Study quizzes. The review shows a few
+  cards each day, mixed across the four exams. Each card asks only what its exam asks:
+  a point's location, channel, course notes and caution; a muscle's origin, insertion
+  and action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; the points a kata
+  step presses; an art's condition and where the work goes; and the DZRSI exam's
+  questions. Say the answer, show it, and mark whether you got it. A card you get comes
+  back after 1, 3, 7, 16, then 35 days; one you miss comes back tomorrow. Up to 15 new
+  cards join each day. Under **Your progress** you can save a copy of your progress as a
+  file, open one on another device, or reset it.
 - **Explore** opens the Atlas, Anatomy and Connections, the tools for browsing the body.
 - **Videos** is the narrated exam series.
+
+**Test me** in the header hides the tested facts on every card as you read, so a page
+becomes a quiz: say the answer, then tap the bar to check it, and mark how you did once
+every bar is open. Each card's own Test me button does the same for that card alone.
+Cards fold their other sections, and each fold remembers whether you left it open.
 
 **Search** sits in the header on every page (press `/` to jump to it). It finds points,
 channels, kata steps, muscles, bones, landmarks and joints by name, code or pinyin,

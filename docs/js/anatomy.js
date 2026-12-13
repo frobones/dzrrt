@@ -444,14 +444,14 @@ Atlas.views = Atlas.views || {};
 
   /** A muscle's facts from the book, shared by the Anatomy card and the Connections card. */
   Atlas.muscleFacts = function (m) {
-    const box = (k, v) => v ? `<div class="oia"><span class="eyebrow">${k}</span><p>${esc(v)}</p></div>` : "";
+    const box = (k, v) => v ? `<div class="oia"><span class="eyebrow">${k}</span><p>${Atlas.ans(esc(v), k)}</p></div>` : "";
     const g = Atlas.MUSCLE_GUIDE[m.id], rs = regionsOf[m.id] || [];
     const plates = fromPlates([m.plate, ...(RELATED_PLATES[m.id] || [])], false);
     return `<div class="card-top"><span class="eyebrow">${esc(m.group || m.region)}</span>${examTag(m)}</div>
       <h3 class="lens-muscle">${esc(m.n)}</h3>
       <div class="src">Netter plate ${esc(m.plate)}</div>
       ${g ? `<p class="guide-does">${esc(g.does)}</p>` : ""}
-      ${m.o || m.i || m.a ? `<div class="oia-grid">${box("Origin", m.o)}${box("Insertion", m.i)}${box("Action", m.a)}</div>` : ""}
+      ${m.o || m.i || m.a ? (m.exam ? (h) => Atlas.testCard("m:" + m.id, h) : (h) => h)(`<div class="oia-grid">${box("Origin", m.o)}${box("Insertion", m.i)}${box("Action", m.a)}</div>`) : ""}
       ${!m.o && !m.i ? `<p class="muted" style="margin:0">The book names this muscle without giving its attachments.</p>` : ""}
       ${m.note ? `<div class="note-box">${esc(m.note)}</div>` : ""}
       ${rs.length ? `<p class="context-line">Region tours: ${rs.map((r) => `<button class="chip" data-region="${r.id}">${esc(r.n)}</button>`).join(" ")}</p>` : ""}

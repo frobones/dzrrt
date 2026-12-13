@@ -16,10 +16,11 @@ Atlas.views = Atlas.views || {};
   Atlas.artFacts = function (a) {
     return `<span class="eyebrow">Seifukujitsu #${a.n}</span>
       <h3 class="lens-muscle">${esc(a.jp)}</h3>
-      <p style="margin:0;font-size:17px">${esc(a.en)}</p>
       ${a.words ? `<p class="muted" style="margin:0">${esc(a.words)}</p>` : ""}
+      ${Atlas.testCard("art:" + a.n, `<dl class="essentials">
+        <div><dt>Condition</dt><dd>${Atlas.ans(`<span style="font-size:17px">${esc(a.en)}</span>`, "Condition")}</dd></div>
+        <div><dt>Where the work goes</dt><dd>${Atlas.ans(`<ul>${a.areas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, "Where the work goes")}</dd></div></dl>`)}
       ${a.refer ? `<div class="caution"><b>Refer.</b> ${esc(Atlas.ARTS_REFER[a.refer])}</div>` : ""}
-      <div class="d-section"><h4>Where the work goes</h4><ul>${a.areas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <div class="d-section"><h4>Technique</h4><p style="margin:0">${esc(a.tech)}</p></div>
       ${a.heritage ? `<div class="note-box"><b>Heritage note.</b> ${esc(a.heritage)}</div>` : ""}
       <div class="src">Handbook ${esc(a.ref)}</div>`;
