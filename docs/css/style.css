@@ -358,6 +358,7 @@ a.pt, button.pt {
 .video-transcript h4 { margin: 18px 0 6px; font-family: var(--f-display); font-size: 18px; }
 .video-time { border: 0; background: none; padding: 0; color: var(--accent); font: 13px var(--f-mono); text-decoration: underline; cursor: pointer; }
 @media (max-width: 900px) { .video-layout { grid-template-columns: 1fr; } }
+.videos-list-title { margin: 24px 0 12px; }
 .video-episodes { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .video-episodes button { width: 100%; height: 100%; display: grid; gap: 4px; align-content: start; text-align: left; padding: 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); min-height: 44px; }
 .video-episodes button:hover { background: var(--surface-2); }

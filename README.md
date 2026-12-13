@@ -30,10 +30,12 @@ and one choice applies across the site.
   types, Blood and Body Fluids, Jing, Shen and the Three Treasures, and how they meet
   DZRRT (Handbook 3.9-3.25, 3.58). It has captions, a chapter list that jumps through
   the video, and the full transcript.
-- **Videos.** The exam video series, made the same way, one topic per episode, each
-  with captions, chapters and a transcript. The first is the Five Phases (Handbook
-  3.37-3.40, 3.91-3.95): what belongs to each phase, the Sheng and Ko cycles, how to
-  draw the diagram, the Five Spirits and the personality types.
+- **Videos.** The exam video series, made the same way: 16 episodes, one topic each,
+  each with captions, chapters and a transcript. Nine cover Asian Medicine (Five
+  Phases through bodywork traditions), five cover Anatomy (body terms through organs),
+  and two cover the DZRSI exam (Standards of Practice and History). The player sits
+  at the top of the tab, above the episode list, and picking an episode brings it
+  into view.
 - **Atlas.** Flat front and back figures with every course point plus the classical
   points that link the channels. A 3D toggle shows a body you can turn, with the
   points on the muscle surface. Atlas and Kata start in 2D and Anatomy in 3D; each tab

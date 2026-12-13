@@ -99,12 +99,22 @@ Atlas.views = Atlas.views || {};
     Atlas.videoPlayer(view.querySelector(".videos-player"), Atlas.VIDEOS[ep.id], view);
   }
 
+  /* Bring the player into view below the header, which stays on screen only on wide pages. */
+  function showPlayer() {
+    const header = document.querySelector("header.top");
+    const covered = getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0;
+    const top = view.querySelector(".videos-player").getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, Math.max(0, top - covered - 12));
+  }
+
   Atlas.views.videos = function () {
     view = document.querySelector("#view-videos");
     view.innerHTML = `
       <p class="view-intro">Narrated videos for the Chuden Ichi written exams, one topic each, in our own words with the
         handbook pages for every chapter. New to the material? Start with the <a href="#intro">Intro</a>. These are a
         traditional framework for the bodywork, not medical advice.</p>
+      <div class="videos-player"></div>
+      <h2 class="videos-list-title">All episodes</h2>
       <ol class="video-episodes">${SERIES.map((e) => {
         const V = Atlas.VIDEOS[e.id];
         return `<li><button type="button" data-ep="${e.id}">
@@ -113,11 +123,12 @@ Atlas.views = Atlas.views || {};
           <span class="src">${Math.round(V.duration / 60)} min · ${esc(e.ref)}</span>
           <span class="ep-about">${esc(e.about)}</span>
         </button></li>`;
-      }).join("")}</ol>
-      <div class="videos-player"></div>`;
+      }).join("")}</ol>`;
     view.querySelector(".video-episodes").addEventListener("click", (e) => {
       const b = e.target.closest("[data-ep]");
-      if (b && b.dataset.ep !== cur) Atlas.go("videos", b.dataset.ep);
+      if (!b) return;
+      if (b.dataset.ep === cur) showPlayer();
+      else Atlas.go("videos", b.dataset.ep);
     });
     pick(SERIES[0].id);
   };
@@ -125,5 +136,6 @@ Atlas.views = Atlas.views || {};
   /** Open episode `id` (a deep link or a pick). */
   Atlas.videosGo = function (id) {
     if (id !== cur) pick(id);
+    showPlayer();
   };
 })();
