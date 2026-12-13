@@ -344,20 +344,27 @@ a.pt, button.pt {
 .dz-jump .chip { text-decoration: none; }
 .dz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
 /* Intro: the video beside its chapter list, which drops below it on narrow screens. */
-.intro-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; margin-bottom: 16px; }
-.intro-player { display: grid; gap: 6px; min-width: 0; }
-.intro-player video { width: 100%; aspect-ratio: 16 / 9; background: var(--ink); border-radius: var(--r); box-shadow: var(--shadow); }
-.intro-chapters h3 { margin: 0 0 8px; }
-.intro-chapters ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.intro-chapters button { width: 100%; text-align: left; border: 0; background: transparent; padding: 8px; border-radius: 8px; min-height: 44px; }
-.intro-chapters button:hover { background: var(--surface-2); }
-.intro-chapters button[aria-current="true"] { background: var(--ink); color: var(--paper); }
-.intro-chapters button[aria-current="true"] .src { color: inherit; }
-.intro-transcript summary { cursor: pointer; font-weight: 600; }
-.intro-transcript section { max-width: 70ch; }
-.intro-transcript h4 { margin: 18px 0 6px; font-family: var(--f-display); font-size: 18px; }
-.intro-time { border: 0; background: none; padding: 0; color: var(--accent); font: 13px var(--f-mono); text-decoration: underline; cursor: pointer; }
-@media (max-width: 900px) { .intro-layout { grid-template-columns: 1fr; } }
+.video-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; margin-bottom: 16px; }
+.video-player { display: grid; gap: 6px; min-width: 0; }
+.video-player video { width: 100%; aspect-ratio: 16 / 9; background: var(--ink); border-radius: var(--r); box-shadow: var(--shadow); }
+.video-chapters h3 { margin: 0 0 8px; }
+.video-chapters ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.video-chapters button { width: 100%; text-align: left; border: 0; background: transparent; padding: 8px; border-radius: 8px; min-height: 44px; }
+.video-chapters button:hover { background: var(--surface-2); }
+.video-chapters button[aria-current="true"] { background: var(--ink); color: var(--paper); }
+.video-chapters button[aria-current="true"] .src { color: inherit; }
+.video-transcript summary { cursor: pointer; font-weight: 600; }
+.video-transcript section { max-width: 70ch; }
+.video-transcript h4 { margin: 18px 0 6px; font-family: var(--f-display); font-size: 18px; }
+.video-time { border: 0; background: none; padding: 0; color: var(--accent); font: 13px var(--f-mono); text-decoration: underline; cursor: pointer; }
+@media (max-width: 900px) { .video-layout { grid-template-columns: 1fr; } }
+.video-episodes { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.video-episodes button { width: 100%; height: 100%; display: grid; gap: 4px; align-content: start; text-align: left; padding: 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); min-height: 44px; }
+.video-episodes button:hover { background: var(--surface-2); }
+.video-episodes button[aria-current="true"] { border-color: var(--ink); box-shadow: var(--shadow); }
+.video-episodes img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.video-episodes .ep-title { font-family: var(--f-display); font-size: 17px; }
+.video-episodes .ep-about { font-size: 14px; color: var(--muted); }
 .dz-card { display: grid; gap: 8px; scroll-margin-top: 150px; }
 .dz-card h3 { margin: 0; }
 .dz-card h4 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }

@@ -1,6 +1,6 @@
 {
   "title": "An Introduction to Asian Medicine",
-  "theme": "look.json",
+  "theme": "../_shared/look.json",
   "size": "16:9",
   "voice": "af_heart",
   "music": {
