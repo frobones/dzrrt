@@ -30,6 +30,11 @@ Atlas.views = Atlas.views || {};
       ref: "Handbook 3.30-3.32, 3.64-3.81",
     },
     {
+      id: "leg-channels",
+      about: "The six leg channels with Du and Ren traced on the body: where each begins and ends, its Yin-Yang name, Phase and hours, and the kata points along it.",
+      ref: "Handbook 3.30-3.35, 3.64-3.81",
+    },
+    {
       id: "causes",
       about: "The three causes of disease: the six external pathogens, the seven emotions with the handout's treatment zones, and the miscellaneous causes.",
       ref: "Handbook 3.50-3.56",
