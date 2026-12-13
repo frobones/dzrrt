@@ -82,7 +82,8 @@ window.Atlas = window.Atlas || {};
       { n: "DZRSI exam", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
     { id: "practice", n: "Practice", groups: [
-      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
+      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["guides", "Study guide checklists", "Tick off each exam's topics as you learn them"],
+        ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
       { items: [["atlas", "Atlas", "Points and channels on the body"], ["anatomy", "Anatomy", "Muscles and bones in 3D"], ["connections", "Connections", "How any two things are linked"]] },
@@ -136,7 +137,7 @@ window.Atlas = window.Atlas || {};
   Atlas.recent = () => store.get("recent", []);
 
   /* ---------- Routing ---------- */
-  const VIEWS = ["today", "review", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
+  const VIEWS = ["today", "review", "guides", "cases", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
   const inited = {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "today";
@@ -148,6 +149,8 @@ window.Atlas = window.Atlas || {};
     if (!inited[view]) { inited[view] = true; (view === "atlas" ? initAtlas : Atlas.views[view])(); }
     if (view === "today") Atlas.todayRefresh();
     if (view === "review") Atlas.reviewRefresh();
+    if (view === "guides") Atlas.guidesGo(arg);
+    if (view === "cases") Atlas.casesGo(arg);
     if (view === "atlas" && arg && arg.ch) showChannel(arg.ch);
     else if (view === "atlas" && arg && Atlas.POINTS[arg]) {
       /* A classical point only shows under Everything; a search or channel filter hiding it is cleared. */
@@ -169,7 +172,7 @@ window.Atlas = window.Atlas || {};
   }
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
-   * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video>. The Atlas takes a point id or {ch}; Anatomy a muscle
+   * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video>, #sg-<study guide>, #case-<client case>. The Atlas takes a point id or {ch}; Anatomy a muscle
    * id, {group}, {region}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
@@ -178,6 +181,8 @@ window.Atlas = window.Atlas || {};
     if (view === "kata") return "kata-" + arg;
     if (view === "arts") return "art-" + arg;
     if (view === "videos") return "v-" + arg;
+    if (view === "guides") return "sg-" + arg;
+    if (view === "cases") return "case-" + arg;
     if (view === "connections") return "c-" + encodeURIComponent(arg);
     if (view === "anatomy") {
       if (arg.bone) return "bone-" + encodeURIComponent(arg.bone);
@@ -192,7 +197,7 @@ window.Atlas = window.Atlas || {};
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
   const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body", videos: "#view-videos .videos-main" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"]];
   const viewOf = (h) => (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
 
@@ -234,6 +239,8 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("r-")) return show("anatomy", { region: h.slice(2) });
     if (h.startsWith("art-")) return show("arts", Number(h.slice(4)));
     if (h.startsWith("v-")) return show("videos", h.slice(2));
+    if (h.startsWith("sg-")) return show("guides", h.slice(3));
+    if (h.startsWith("case-")) return show("cases", h.slice(5));
     show(h || "today");
   }
 

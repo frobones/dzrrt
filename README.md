@@ -24,6 +24,12 @@ The header has five places:
   back after 1, 3, 7, 16, then 35 days; one you miss comes back tomorrow. Up to 15 new
   cards join each day. Under **Your progress** you can save a copy of your progress as a
   file, open one on another device, or reset it.
+
+  Practice also has the **Study guide checklists**, each exam's handbook study guide as
+  topics to tick off, each linked to the page and video chapter that cover it, and
+  **Client cases**, made-up clients whose sessions you work out step by step: read a case
+  worked, then with some steps blank, then with all of them blank. Each case always shows
+  its referral and contraindication notes.
 - **Explore** opens the Atlas, Anatomy and Connections, the tools for browsing the body.
 - **Videos** is the narrated exam series.
 

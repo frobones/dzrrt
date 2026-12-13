@@ -37,7 +37,8 @@ Atlas.views = Atlas.views || {};
   }
 
   const KEY = "progress";
-  const load = () => Atlas.store.get(KEY, { v: 1, cards: {}, days: {} });
+  const EMPTY = () => ({ v: 1, cards: {}, days: {}, checks: {} });
+  const load = () => ({ checks: {}, ...Atlas.store.get(KEY, EMPTY()) });
   const save = (p) => { Atlas.store.set(KEY, p); document.dispatchEvent(new CustomEvent("progresschange")); };
 
   Atlas.progress = {
@@ -59,19 +60,27 @@ Atlas.views = Atlas.views || {};
     reviewedOn: (day) => (load().days[day] || {}).reviewed || 0,
     addedOn: (day) => (load().days[day] || {}).added || 0,
     known: (key) => ((load().cards[key] || {}).box || 0) >= KNOWN_BOX,
+    /** Study guide items you have ticked as known (guides.js), by key such as "sg:asian:tao". */
+    checked: (key) => Boolean(load().checks[key]),
+    check(key, on) {
+      const p = load();
+      if (on) p.checks[key] = today(); else delete p.checks[key];
+      save(p);
+    },
     started: () => Object.keys(load().cards).length > 0,
     export: () => JSON.stringify({ app: "chuden-point-atlas", ...load() }, null, 1),
     /** Replace progress with a saved copy; throws on a file that isn't one. */
     import(text) {
       const p = JSON.parse(text);
-      if (!p || p.app !== "chuden-point-atlas" || p.v !== 1 || typeof p.cards !== "object" || typeof p.days !== "object") {
+      const obj = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
+      if (!obj(p) || p.app !== "chuden-point-atlas" || p.v !== 1 || !obj(p.cards) || !obj(p.days) || (p.checks !== undefined && !obj(p.checks))) {
         throw new Error("This file is not a saved copy of your Atlas progress.");
       }
       const valid = Object.values(p.cards).every((r) => Number.isInteger(r.box) && /^\d{4}-\d{2}-\d{2}$/.test(r.due));
       if (!valid) throw new Error("This saved copy is damaged, so nothing was changed.");
-      save({ v: 1, cards: p.cards, days: p.days });
+      save({ v: 1, cards: p.cards, days: p.days, checks: p.checks || {} });
     },
-    reset: () => save({ v: 1, cards: {}, days: {} }),
+    reset: () => save(EMPTY()),
     today,
     addDays,
   };
@@ -327,7 +336,7 @@ Atlas.views = Atlas.views || {};
       document.querySelector("#rv-io-msg").textContent = "Saved a copy to your downloads.";
       return;
     }
-    if (e.target.closest("#rv-reset") && window.confirm("Forget all your review progress on this device? This can't be undone unless you saved a copy.")) {
+    if (e.target.closest("#rv-reset") && window.confirm("Forget all your review progress and study guide ticks on this device? This can't be undone unless you saved a copy.")) {
       Atlas.progress.reset();
       startSession();
       render();

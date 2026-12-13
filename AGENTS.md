@@ -385,6 +385,10 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
 | `docs/js/app.js` | Routing, the header navigation (`Atlas.NAV`: Today, Learn, Practice, Explore, Videos), what you have opened (`Atlas.seen`, `Atlas.recent`), the Atlas view, and the point detail panel |
 | `docs/js/today.js` | The Today view, the front page: Start here, the day's review, where you left off, and the study pages by exam with how much of each is known |
+| `docs/js/data/guides.js` | The exam study guides (Handbook 3.4-3.8, 4.54, 2.2-2.3, 5.4, 6.3) as checklist topics in our own words, each with its handbook label, links to the pages and videos that cover it, and the review cards that count towards it |
+| `docs/js/guides.js` | The Study guide checklists view; ticks are saved through `Atlas.progress` |
+| `docs/js/data/cases.js` | Client cases: a made-up client, the steps of working out the session (each with its source), and the referral notes |
+| `docs/js/cases.js` | The Client cases view: worked, partly blank and blank |
 | `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the DZRSI exam questions |
@@ -448,7 +452,8 @@ thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
 `#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`,
-`#joint-<name>`, `#r-<body region>`, `#v-<video>` and `#c-<node>`, a Connections
+`#joint-<name>`, `#r-<body region>`, `#v-<video>`, `#sg-<study guide>`, `#case-<client case>`
+and `#c-<node>`, a Connections
 node key such as `p:LI4` (names URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a
 step for the browser's Back button: record it with `Atlas.setHash(hash)`, which adds a

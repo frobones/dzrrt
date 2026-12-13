@@ -932,3 +932,39 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
 .today-meter span { display: block; height: 100%; background: var(--good); }
 .today-known { font-size: 12.5px; margin: 4px 0 0; }
 .essentials dd ul { margin: 0; padding-left: 18px; }
+
+/* ---------- Study guide checklists ---------- */
+.guides { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.sg-tabs { flex-wrap: wrap; }
+.sg-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sg-head h2 { margin: 0; }
+.sg-total { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.sg-total .today-meter { margin: 0; }
+.sg-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.sg-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sg-item input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--good); cursor: pointer; }
+.sg-item label { cursor: pointer; font-weight: 500; }
+.sg-item.done label { color: var(--muted); }
+.sg-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 13px; align-items: baseline; }
+.sg-cards { display: grid; grid-template-columns: 120px auto; gap: 8px; align-items: center; margin-top: 6px; font-size: 12.5px; }
+.sg-cards .today-meter { margin: 0; }
+.today-guides { font-size: 13px; margin: 8px 0 0; }
+
+/* ---------- Client cases ---------- */
+.cases-split { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr); gap: 16px; align-items: start; }
+.cases-list ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.cases-list button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 8px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; }
+.cases-list button[aria-current="true"] { background: var(--surface-2); border-color: var(--line); }
+.cases-list button span { font-size: 12.5px; }
+.case-card { display: flex; flex-direction: column; gap: 12px; }
+.case-card h2 { margin: 0; }
+.case-client { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.case-client p { margin: 4px 0 0; }
+.case-hint { margin: 0; font-size: 13px; }
+.case-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; }
+.case-steps p { margin: 4px 0 0; }
+.case-blank { display: block; width: 100%; height: 2.4em; margin-top: 6px; border: 0; border-radius: 6px; background: var(--surface-2); cursor: pointer; }
+.case-blank:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); }
+.case-refer ul { margin: 4px 0 0; padding-left: 18px; }
+.case-refer p { margin: 6px 0 0; }
+@media (max-width: 800px) { .cases-split { grid-template-columns: minmax(0, 1fr); } }
