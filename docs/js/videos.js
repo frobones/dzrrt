@@ -65,9 +65,29 @@ Atlas.views = Atlas.views || {};
       ref: "Handbook 4.54, 4.64; Netter plates 2-2 to 2-18",
     },
     {
+      id: "muscles-trunk",
+      about: "The exam muscles of the neck, back and abdomen, and the breathing muscles: where each starts and ends, and the line it pulls along.",
+      ref: "Handbook 4.55-4.57; Netter plates 3-1 to 3-17",
+    },
+    {
       id: "muscles-limbs",
       about: "The exam muscles of the shoulder, arm, hip and leg: where each starts and ends, and the line it pulls along.",
       ref: "Handbook 4.57-4.61; Netter plates 3-14 to 3-30",
+    },
+    {
+      id: "organs",
+      about: "The body systems, the major organs and where they sit, the heart's two loops and its valves, and the pulses you can feel.",
+      ref: "Handbook 4.54, 4.63; Netter plates in chapters 1 and 5-11",
+    },
+    {
+      id: "standards",
+      about: "The Esoteric Principles, the Code of Ethics, legal limits, Universal Precautions, housekeeping, boundaries, consent, safety and records.",
+      ref: "Handbook 5.4-5.22",
+    },
+    {
+      id: "history",
+      about: "The AJJF and DZRSI, Professor Okazaki's life and arts, and the bodywork traditions of China, Japan, Europe and America.",
+      ref: "Handbook 6.3-6.12",
     },
   ];
   let view = null, cur = null;
