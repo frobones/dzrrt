@@ -3,7 +3,8 @@
 
 Usage: merge.py WORKDIR REPO OUTDIR --title TITLE --subtitle SUBTITLE
 
-Reads WORKDIR/notes*.json and WORKDIR/speakers.json (from split.py), and the
+Reads WORKDIR/notes*.json, WORKDIR/speakers.json (from split.py), WORKDIR/digest.json
+(the one-page summary, once the curator has written it; see SKILL.md), and the
 site data under REPO/docs. Writes OUTDIR/data.json and OUTDIR/index.html (from
 the skill's page template), then reports, and exits non-zero
 if any check fails:
@@ -91,8 +92,20 @@ def main() -> None:
     wanted = {p for s in segs for p in s.get("points", [])}
     site_points = sorted({p.replace(" ", "") for p in wanted} & set(site["points"]))
 
+    digest_path = a.workdir / "digest.json"
+    digest = json.loads(digest_path.read_text(encoding="utf-8")) if digest_path.exists() else None
+    if digest is not None:
+        seg_ids = {"s" + s["start"].replace(":", "") for s in segs}
+        for key in ("headline", "themes", "remember", "cautions"):
+            if not digest.get(key):
+                problems.append(f"digest.json lacks {key}")
+        for t in digest.get("themes", []):
+            if t.get("seg") not in seg_ids:
+                problems.append(f"digest theme '{t.get('title')}' links to no segment: {t.get('seg')}")
+
     data = {
         "meta": {"title": a.title, "subtitle": a.subtitle},
+        "digest": digest,
         "segments": segs,
         "glossary": sorted(gloss.values(), key=lambda g: g["term"].lower()),
         "flashcards": cards,
@@ -120,6 +133,8 @@ def main() -> None:
         kinds[s["kind"]] = kinds.get(s["kind"], 0) + 1
     print(f"{len(segs)} segments {kinds}; {len(gloss)} terms, {len(cards)} cards, {len(quiz)} quiz, {len(unc)} uncertain")
     print("site points:", " ".join(site_points))
+    if digest is None:
+        print("\nNo digest.json yet: the Summary tab stays hidden until you write one.")
     if pron:
         print(f"\n{len(pron)} sentences use gendered pronouns; rewrite them:")
         for p in pron:

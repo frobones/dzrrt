@@ -48,17 +48,33 @@ Work in a scratch folder, `WORK`, inside the session scratchpad (or `temp/`).
    sentence in `WORK/notes*.json` ("the instructor", "the client", "they"), then merge again
    until it exits 0. Edit the notes rather than `data.json`, so a rerun keeps the fix.
 
-4. **Spot-check content.** Open two or three segments in `data.json` and read them: a
+4. **Write the one-page summary.** The full notes are a lot to take in, so the page opens
+   on a Summary tab. Read the merged `data.json` condensed (each teaching segment's
+   title, summary, exam hints and technique cautions) and write `WORK/digest.json`:
+
+   ```json
+   {"headline": "one sentence on what the day was about",
+    "themes": [{"title": "", "when": "10:19–10:51", "seg": "s1019", "items": ["..."]}],
+    "remember": ["..."], "cautions": ["..."]}
+   ```
+
+   Group the day into five to seven themes in time order, each with two to five short
+   items in plain words. `seg` is the theme's first segment (`s` plus its start time
+   without the colon). `remember` holds the exam hints and key ideas (about six);
+   `cautions` holds the safety and referral points (about eight). Use only what the notes
+   say. Then rerun the merge, which adds the summary and checks its links.
+
+5. **Spot-check content.** Open two or three segments in `data.json` and read them: a
    technique demo and a Q&A. Check that the points and arts named are right for what was
    taught and that nothing reads as medical advice.
 
-5. **Look at the page.** The browser pane is usually not signed in to claude.ai, so test
+6. **Look at the page.** The browser pane is usually not signed in to claude.ai, so test
    a local copy: `python3 .claude/skills/class-review/scripts/preview.py <outdir>
    temp/class-review-preview.html` inlines the data. Open it in the browser pane
-   (`file://` URL) and check the day bar, opening a segment from it, search, a flashcard
+   (`file://` URL) and check the Summary tab, the day bar, opening a segment from it, search, a flashcard
    flip and a quiz answer. Delete the copy afterwards.
 
-6. **Publish.** Read the artifacts guide (`pages` topic) if this session has not. Publish
+7. **Publish.** Read the artifacts guide (`pages` topic) if this session has not. Publish
    `index.html` and `data.json` together with `publish_files`, title as in step 3, icon
    `notes`. It starts private to the user. Give them the link, and say what the captions
    lost (the `uncertain` list's main gaps).
@@ -67,6 +83,8 @@ Work in a scratch folder, `WORK`, inside the session scratchpad (or `temp/`).
 
 `assets/index.html` is the template; `merge.py` fills in the title and subtitle. It shows:
 
+- a Summary tab, shown first: the headline, the themes with links into the timeline,
+  Remember and Be careful lists, and the points and arts covered;
 - a day bar, each segment a block colored by kind (lecture, demo, practice, Q&A, review,
   break, admin) and placed by its clock time;
 - the timeline: summary, flagged-as-important hints, key points, technique steps with
