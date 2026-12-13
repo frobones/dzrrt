@@ -170,7 +170,7 @@ Atlas.P("SJ5", { py: "Wàiguān", hz: "外关", en: "Outer Pass", ch: "SJ", v: "
 
 Atlas.P("SJ14", { py: "Jiānliáo", hz: "肩髎", en: "Shoulder Crevice", ch: "SJ", v: "back", dx: 54, y: 146, z: "p",
   cats: [], loc: "Back of the shoulder, in the hollow behind and below the acromion when the arm is raised.", find: "The back of the two shoulder hollows (LI 15 is the front one).",
-  fx: ["Shoulder pain, frozen shoulder"], caut: "Frozen shoulder: never force the joint (Handbook 2.13).", rel: ["LI15", "SI9"] });
+  fx: ["Shoulder pain, frozen shoulder"], caut: "Frozen shoulder: never force the joint (Handbook 2.14).", rel: ["LI15", "SI9"] });
 
 Atlas.P("SJ17", { py: "Yìfēng", hz: "翳风", en: "Wind Screen", ch: "SJ", v: "back", dx: 26, y: 82, z: "h",
   also: [{ v: "front", dx: 29, y: 76 }],

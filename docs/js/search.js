@@ -16,7 +16,7 @@ window.Atlas = window.Atlas || {};
   const esc = (s) => Atlas.esc(s);
   const FUSE_URL = new URL("../vendor/fuse-7.5.0/fuse.basic.min.mjs", document.currentScript.src).href;
   /* Result groups show in this order: anatomy first (muscle groups before single muscles), then points, then the rest. */
-  const KINDS = { group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts" };
+  const KINDS = { region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts" };
   const PER_KIND = 6;
   /* Lower case, accents dropped ("Hégǔ" -> "hegu"), so typing needs no special characters. */
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -51,6 +51,12 @@ window.Atlas = window.Atlas || {};
     for (const a of Atlas.ARTS) {
       add("art", `#${a.n} ${a.jp}`, a.en, [a.jp, a.en, `#${a.n}`, `art ${a.n}`], [a.tech, ...a.areas].join(" "), true,
         () => Atlas.go("arts", a.n));
+    }
+    for (const r of Atlas.MUSCLE_REGIONS) {
+      const ms = r.teams.flatMap((t) => t.members);
+      add("region", r.n, `Body region · ${ms.length} muscles and their movements`, [r.n, ...r.aka],
+        [...r.intro, ...r.moves.map((x) => `${x.n} ${x.term}`), ...ms.map((id) => Atlas.MUSCLES.find((m) => m.id === id).n)].join(" "), true,
+        () => Atlas.go("anatomy", { region: r.id }));
     }
     for (const g of Atlas.MUSCLE_GROUPS) {
       add("group", g.n, `Muscle group · ${g.members.length} muscles`, [g.n, ...g.aka],

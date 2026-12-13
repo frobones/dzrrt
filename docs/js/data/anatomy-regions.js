@@ -1,0 +1,880 @@
+/*
+ * Body regions for the Anatomy muscle explorer: a guided tour of one area's muscles, head to
+ * foot. A region lists its muscles in working teams, the movements they make, and where the
+ * course works the area. Main movers for the limbs follow the book's summaries of upper and
+ * lower limb muscles (Netter plates 3-24 and 3-32); for the neck and trunk, which have no
+ * summary plate, they follow each muscle's action in its plate. Helpers come from each
+ * muscle's own action. Muscles off the exam list may appear where the book names them as main
+ * movers; the card marks them "(Everything)".
+ *
+ * Region fields: id, n (name), aka (other names to search by), plates, parts [{id, n}] (the
+ * movement rows), intro (paragraphs in our own words), teams [{n, d, members}],
+ * moves [{id, n, term, of (a part id), prime, help}], course [{t, ref}], cautions [{t, ref}].
+ *
+ * Atlas.MUSCLE_GUIDE adds to an exam muscle's card, keyed by muscle id:
+ *   does: what it does for you, in plain words (from its action in the book).
+ *   tight: what you may notice when it is tight or weak. General anatomy, not course material;
+ *     the card labels it so. Keep it to common, uncontroversial signs.
+ *   find: how to find it by touch, using the site's bony landmarks.
+ *   course: [{t, ref}] where course material names it: the kata, arts, slides and class.
+ */
+window.Atlas = window.Atlas || {};
+
+Atlas.MUSCLE_REGIONS = [
+  {
+    id: "neck", n: "Neck", aka: ["neck muscles", "cervical", "head and neck", "stiff neck"],
+    plates: ["3-7", "3-8", "3-9", "3-10"],
+    parts: [{ id: "head", n: "The head and neck" }, { id: "ribs", n: "Breathing" }],
+    intro: [
+      "The neck carries the head on seven small cervical vertebrae and lets it nod, tip and turn. The front and sides hold the sternocleidomastoid and the scalenes; the back holds layers of muscle from the trapezius on top to the splenius and semispinalis underneath.",
+      "Neck muscles do double duty. The scalenes also lift the first two ribs when you breathe hard, and the trapezius and levator scapulae also move the shoulder blade, so a tense shoulder and a stiff neck usually go together.",
+    ],
+    teams: [
+      { n: "Front and sides", d: "Bend and turn the head and neck, and lift the upper ribs in hard breathing.",
+        members: ["sternocleidomastoid", "anterior-scalene", "middle-scalene", "posterior-scalene", "platysma"] },
+      { n: "Back of the neck", d: "Hold the head up and tip it back, layer under layer from the trapezius down.",
+        members: ["splenius-capitis", "splenius-cervicis", "semispinalis", "trapezius", "levator-scapulae"] },
+    ],
+    moves: [
+      { id: "flex", n: "Nod the head forward", term: "Flexion", of: "head", prime: ["sternocleidomastoid"], help: [] },
+      { id: "extend", n: "Tip the head back", term: "Extension", of: "head", prime: ["splenius-capitis", "splenius-cervicis", "semispinalis"], help: [] },
+      { id: "side", n: "Tip the ear toward the shoulder", term: "Lateral flexion", of: "head", prime: ["anterior-scalene", "middle-scalene", "posterior-scalene", "sternocleidomastoid"], help: ["splenius-capitis", "splenius-cervicis"] },
+      { id: "rotate", n: "Turn the head", term: "Rotation: the sternocleidomastoid turns the face to the opposite side, the splenius to the same side", of: "head", prime: ["sternocleidomastoid", "splenius-capitis", "splenius-cervicis"], help: ["semispinalis"] },
+      { id: "ribs-up", n: "Lift the upper ribs", term: "Accessory inspiration", of: "ribs", prime: ["anterior-scalene", "middle-scalene", "posterior-scalene"], help: [] },
+    ],
+    course: [
+      { t: "Kata step 2 works the neck: the sub-occipitals, C5-6, an upper trapezius lift and circles beside C2, with Long Life point GB 20.", ref: "Handbook 2.35" },
+      { t: "The kata finishes on the neck in steps 49 to 51: fingertip circles from T2 up to C1, ironing strokes, then a gentle stretch to center, left and right. Step 58 returns to GB 20.", ref: "Handbook 2.46, 2.47" },
+      { t: "Many arts work the neck: the back and sides of the neck at the base of the skull for eye and nose conditions (#1-#3), the side and front of the neck for the tonsils (#6), and the neck muscles for headache (#9).", ref: "Handbook 2.51-2.53" },
+      { t: "GB 20 sits in the hollow between the trapezius and sternocleidomastoid attachments below the skull.", ref: "Meridian slide 9" },
+    ],
+    cautions: [
+      { t: "Neck stretch: never more than 90 degrees, and skip it for frail or elderly clients, atherosclerosis or unexplained dizziness.", ref: "Handbook 2.46" },
+      { t: "Atherosclerosis: don't stretch the neck or work the front of the neck.", ref: "Handbook 2.10" },
+      { t: "Disc injury: avoid deep pressure anywhere that produces radiating pain.", ref: "Handbook 2.12" },
+    ],
+  },
+  {
+    id: "shoulder", n: "Shoulder", aka: ["shoulder girdle", "shoulder joint", "scapula muscles", "shoulder blade"],
+    plates: ["2-10", "2-11", "3-17", "3-18", "3-24"],
+    parts: [{ id: "arm", n: "The arm" }, { id: "blade", n: "The shoulder blade" }],
+    intro: [
+      "The shoulder is two working parts. The shoulder girdle, the clavicle and the scapula, glides over the back of the rib cage and is tied to the trunk only by the clavicle. The glenohumeral joint, a shallow ball and socket, hangs from it.",
+      "A shallow socket and a loose capsule make it the body's most mobile joint and one of the most often dislocated. Four rotator cuff tendons hold the head of the humerus in the socket. Past about 20 degrees of lifting the arm out to the side, the scapula starts to turn so the socket faces up, so arm and shoulder blade always work together.",
+    ],
+    teams: [
+      { n: "Shoulder-blade movers", d: "Anchor the scapula to the spine and ribs and steer it: up, down, together, apart, and turning the socket up or down.",
+        members: ["trapezius", "levator-scapulae", "rhomboid-minor", "rhomboid-major", "serratus-anterior", "pectoralis-minor"] },
+      { n: "Rotator cuff", d: "Four small muscles from the scapula to the top of the humerus that keep the ball centered in its socket while the big muscles move the arm.",
+        members: ["supraspinatus", "infraspinatus", "teres-minor", "subscapularis"] },
+      { n: "Big movers of the arm", d: "Large muscles from the trunk and scapula to the humerus that lift, lower and turn the arm.",
+        members: ["deltoid", "pectoralis-major", "latissimus-dorsi", "teres-major", "coracobrachialis"] },
+      { n: "From the arm", d: "Two arm muscles whose long heads cross the shoulder and help it.",
+        members: ["biceps-brachii", "triceps-brachii"] },
+    ],
+    moves: [
+      { id: "flex", n: "Raise the arm forward", term: "Flexion", of: "arm", prime: ["pectoralis-major", "coracobrachialis"], help: ["deltoid", "biceps-brachii"] },
+      { id: "extend", n: "Swing the arm back", term: "Extension", of: "arm", prime: ["latissimus-dorsi", "teres-major"], help: ["deltoid"] },
+      { id: "abduct", n: "Lift the arm out to the side", term: "Abduction", of: "arm", prime: ["deltoid", "supraspinatus"], help: [] },
+      { id: "adduct", n: "Bring the arm down to the side", term: "Adduction", of: "arm", prime: ["pectoralis-major", "latissimus-dorsi"], help: ["coracobrachialis", "subscapularis"] },
+      { id: "rot-in", n: "Turn the arm in", term: "Medial rotation", of: "arm", prime: ["subscapularis", "teres-major", "pectoralis-major", "latissimus-dorsi"], help: ["deltoid"] },
+      { id: "rot-out", n: "Turn the arm out", term: "Lateral rotation", of: "arm", prime: ["infraspinatus", "teres-minor"], help: ["deltoid"] },
+      { id: "elevate", n: "Shrug", term: "Elevation", of: "blade", prime: ["levator-scapulae", "trapezius"], help: [] },
+      { id: "depress", n: "Pull the shoulder blade down", term: "Depression", of: "blade", prime: ["pectoralis-minor"], help: ["trapezius"] },
+      { id: "protract", n: "Push the shoulder blade forward", term: "Protraction", of: "blade", prime: ["serratus-anterior"], help: [] },
+      { id: "retract", n: "Squeeze the shoulder blades together", term: "Retraction", of: "blade", prime: ["rhomboid-minor", "rhomboid-major", "trapezius"], help: [] },
+      { id: "rot-up", n: "Turn the socket up", term: "Upward rotation", of: "blade", prime: ["serratus-anterior", "trapezius"], help: [] },
+      { id: "rot-down", n: "Turn the socket down", term: "Downward rotation", of: "blade", prime: ["rhomboid-minor", "rhomboid-major"], help: ["levator-scapulae"] },
+    ],
+    course: [
+      { t: "The prone kata works the shoulder in steps 5 to 8: three arcs around the scapula over the upper trapezius, SI 11 in the infraspinatus, ironing strokes, then the shoulder joint itself.", ref: "Handbook 2.37" },
+      { t: "Supine, steps 27 to 29 work the hollow below the clavicle, the front of the shoulder joint and the biceps.", ref: "Handbook 2.41" },
+      { t: "Art #20 Kata no Kori, shoulder stiffness: heat, General Circulation Therapy, and deep work on the stiff muscles, without over-treating.", ref: "Handbook 2.58" },
+      { t: "Three channels cross the shoulder: Small Intestine over the back of the scapula, Large Intestine and San Jiao over the joint, Gall Bladder over the top. The handout's zone for anger and stress is the top of the shoulders.", ref: "Meridian slides; Pathogens handout" },
+      { t: "In class, the area around the scapula was described as stagnating along the outer UB line where it meets the SI myofascial channel; the trapezius and rhomboids share the scapula, so easing the back lets the shoulder settle.", ref: "Class, 12 December 2026" },
+    ],
+    cautions: [
+      { t: "Frozen shoulder: never force the joint.", ref: "Handbook 2.14" },
+      { t: "Rotator cuff syndrome: don't force the joint, and use deep pressure with caution.", ref: "Handbook 2.17" },
+      { t: "Shoulder joint work in the kata: don't over-abduct or over-rotate.", ref: "Handbook 2.37" },
+    ],
+  },
+  {
+    id: "back", n: "Back", aka: ["spine", "back muscles", "low back", "lower back", "spinal muscles", "posture"],
+    plates: ["3-9", "3-10", "3-14"],
+    parts: [{ id: "spine", n: "The spine" }, { id: "ribs", n: "The ribs" }],
+    intro: [
+      "The back is built in layers. On top, the trapezius, latissimus dorsi and rhomboids move the shoulder blades and arms. Under them, two thin serratus posterior muscles help with breathing. Deepest are the true back muscles: the erector spinae, three long columns from the sacrum to the skull, and the short transversospinalis muscles that link one vertebra to the next.",
+      "The erector spinae hold you upright and arch the spine; the small deep muscles steady each segment and twist it. In the low back the quadratus lumborum joins in, bending the trunk to the side and holding the twelfth rib.",
+    ],
+    teams: [
+      { n: "Erector spinae", d: "Three long columns either side of the spine that straighten it and bend it to the side.",
+        members: ["iliocostalis", "longissimus", "spinalis"] },
+      { n: "Deep spinal muscles", d: "Short muscles from vertebra to vertebra that steady and twist the spine.",
+        members: ["semispinalis", "multifidi", "rotatores"] },
+      { n: "Low back", d: "Bends the trunk to the side and anchors the last rib.",
+        members: ["quadratus-lumborum"] },
+      { n: "Breathing helpers", d: "Thin muscles over the ribs that help lift or lower them.",
+        members: ["serratus-posterior-superior", "serratus-posterior-inferior"] },
+      { n: "On top", d: "Shoulder and arm movers that cover the back (see the shoulder).",
+        members: ["trapezius", "latissimus-dorsi", "rhomboid-major", "rhomboid-minor"] },
+    ],
+    moves: [
+      { id: "extend", n: "Arch the back", term: "Extension", of: "spine", prime: ["iliocostalis", "longissimus", "spinalis"], help: ["semispinalis", "quadratus-lumborum", "rotatores"] },
+      { id: "side", n: "Bend to the side", term: "Lateral flexion", of: "spine", prime: ["quadratus-lumborum", "iliocostalis", "longissimus"], help: ["spinalis"] },
+      { id: "rotate", n: "Twist", term: "Rotation", of: "spine", prime: ["semispinalis", "rotatores"], help: [] },
+      { id: "steady", n: "Hold the spine steady", term: "Stabilization", of: "spine", prime: ["multifidi"], help: ["rotatores"] },
+      { id: "ribs-up", n: "Lift the upper ribs", term: "Rib elevation", of: "ribs", prime: ["serratus-posterior-superior"], help: [] },
+      { id: "ribs-down", n: "Lower the lower ribs", term: "Rib depression", of: "ribs", prime: ["serratus-posterior-inferior"], help: [] },
+    ],
+    course: [
+      { t: "The prone kata traces three lines down the back. Line 1, right beside the spine, is the Hua Tuo Jia Ji points; Lines 2 and 3 follow the Bladder channel over the erector spinae.", ref: "Handbook 2.35; Meridian slides 2-3" },
+      { t: "Step 3 works each line with fingertip circles, palm circles and a forearm rock; step 4 the thoracic area; step 14 the spaces between T1 and T5.", ref: "Handbook 2.36-2.38" },
+      { t: "Step 15 rocks the sacrum, and step 26 percusses the lower lumbar area to signal the client to turn over.", ref: "Handbook 2.39, 2.40" },
+      { t: "Many arts work beside the spine: headache (#9), stomach and intestine disorders from T7 down (#10), ringing in the ear (#13), skin disease in the lumbar region (#16) and intercostal neuralgia (#17).", ref: "Handbook 2.53-2.57" },
+    ],
+    cautions: [
+      { t: "Disc injury: avoid deep pressure anywhere that produces radiating pain.", ref: "Handbook 2.12" },
+      { t: "Scoliosis: follow the spine's actual curve when working the back.", ref: "Handbook 2.18" },
+      { t: "Sciatica: avoid areas that increase the symptoms.", ref: "Handbook 2.18" },
+    ],
+  },
+  {
+    id: "core", n: "Abdomen and breathing", aka: ["core", "abdominals", "abs", "trunk", "belly", "breathing muscles", "respiration"],
+    plates: ["3-11", "3-12", "3-14"],
+    parts: [{ id: "trunk", n: "The trunk" }, { id: "breath", n: "Breathing" }],
+    intro: [
+      "The abdomen has no bones in front, so four layered muscles make its wall: the rectus abdominis down the middle, and the external oblique, internal oblique and transversus abdominis wrapping the sides with their fibers crossing like plywood. Together they bend and twist the trunk and squeeze the belly.",
+      "Behind, the psoas major and quadratus lumborum form the back wall. Above, the dome of the diaphragm does most of quiet breathing: it pulls down to draw air in and relaxes to let it out.",
+    ],
+    teams: [
+      { n: "Abdominal wall", d: "Bend and twist the trunk, and squeeze the belly to support the organs.",
+        members: ["rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique", "transversus-abdominis"] },
+      { n: "Back wall", d: "Deep muscles behind the organs that bend the trunk and link it to the hip.",
+        members: ["quadratus-lumborum", "psoas-major"] },
+      { n: "Breathing", d: "The diaphragm and the muscles between the ribs.",
+        members: ["diaphragm", "external-intercostals", "internal-intercostals"] },
+    ],
+    moves: [
+      { id: "flex", n: "Curl the trunk forward", term: "Flexion", of: "trunk", prime: ["rectus-abdominis"], help: ["external-abdominal-oblique", "internal-abdominal-oblique", "psoas-major"] },
+      { id: "rotate", n: "Twist the trunk", term: "Rotation", of: "trunk", prime: ["external-abdominal-oblique", "internal-abdominal-oblique"], help: [] },
+      { id: "side", n: "Bend to the side", term: "Lateral flexion", of: "trunk", prime: ["quadratus-lumborum"], help: ["psoas-major"] },
+      { id: "brace", n: "Brace the belly", term: "Compression of the abdomen", of: "trunk", prime: ["transversus-abdominis"], help: ["rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique"] },
+      { id: "inhale", n: "Breathe in", term: "Inspiration", of: "breath", prime: ["diaphragm"], help: ["external-intercostals", "quadratus-lumborum"] },
+      { id: "ribs-down", n: "Pull the ribs down", term: "Rib depression", of: "breath", prime: ["internal-intercostals"], help: [] },
+    ],
+    course: [
+      { t: "Kata step 37 works the abdomen with the knees bent: the umbilicus, the four quadrants, the hara points and the perimeter clockwise.", ref: "Handbook 2.43" },
+      { t: "Several arts include the abdomen: asthma (#8), stomach and intestine disorders (#10), cough and bronchitis (#12), ringing in the ear (#13) and stomach ulcer, lightly (#14).", ref: "Handbook 2.53-2.55" },
+      { t: "Art #17, intercostal neuralgia, strokes between the ribs in time with the breath.", ref: "Handbook 2.57" },
+    ],
+    cautions: [
+      { t: "Skip the abdomen for an aneurysm, hernia, ulcer or pregnancy.", ref: "Handbook 2.43" },
+      { t: "Abdominal aortic aneurysm: skip the abdominal work entirely.", ref: "Handbook 2.10" },
+      { t: "Hiatal hernia: without specific training, skip the abdominal work.", ref: "Handbook 2.15" },
+    ],
+  },
+  {
+    id: "forearm", n: "Elbow, forearm and hand", aka: ["elbow", "forearm", "wrist", "hand", "grip", "arm muscles", "lower arm"],
+    plates: ["3-19", "3-20", "3-21", "3-22", "3-24"],
+    parts: [{ id: "elbow", n: "The elbow" }, { id: "forearm", n: "Turning the forearm" }, { id: "wrist", n: "The wrist and fingers" }],
+    intro: [
+      "The elbow is a hinge: muscles in front of the arm bend it and the triceps behind straightens it. Below the elbow the radius rolls around the ulna, turning the palm down and up.",
+      "Most forearm muscles start near the elbow and send long tendons to the wrist and fingers. As a rule, the front (palm side) group, from the medial epicondyle, bends the wrist and fingers, and the back group, from the lateral epicondyle, straightens them. That is why tennis elbow, an overuse of the wrist extensors, hurts at the elbow.",
+    ],
+    teams: [
+      { n: "Elbow benders", d: "Muscles in front of the elbow that bend it.",
+        members: ["biceps-brachii", "brachialis", "brachioradialis"] },
+      { n: "Elbow straighteners", d: "Muscles behind the elbow that straighten it.",
+        members: ["triceps-brachii", "anconeus"] },
+      { n: "Forearm turners", d: "Roll the radius to turn the palm down or up.",
+        members: ["pronator-teres", "pronator-quadratus", "supinator"] },
+      { n: "Wrist and finger flexors", d: "The palm side of the forearm, from the medial epicondyle: bend the wrist and fingers.",
+        members: ["flexor-carpi-radialis", "palmaris-longus", "flexor-carpi-ulnaris", "flexor-digitorum-superficialis", "flexor-digitorum-profundus"] },
+      { n: "Wrist and finger extensors", d: "The back of the forearm, from the lateral epicondyle: straighten the wrist and fingers.",
+        members: ["extensor-carpi-radialis-longus", "extensor-carpi-radialis-brevis", "extensor-digitorum", "extensor-carpi-ulnaris"] },
+    ],
+    moves: [
+      { id: "e-flex", n: "Bend the elbow", term: "Elbow flexion", of: "elbow", prime: ["brachialis", "biceps-brachii"], help: ["brachioradialis", "pronator-teres"] },
+      { id: "e-ext", n: "Straighten the elbow", term: "Elbow extension", of: "elbow", prime: ["triceps-brachii", "anconeus"], help: [] },
+      { id: "pronate", n: "Turn the palm down", term: "Pronation", of: "forearm", prime: ["pronator-teres", "pronator-quadratus"], help: [] },
+      { id: "supinate", n: "Turn the palm up", term: "Supination", of: "forearm", prime: ["supinator", "biceps-brachii"], help: [] },
+      { id: "w-flex", n: "Bend the wrist forward", term: "Wrist flexion", of: "wrist", prime: ["flexor-carpi-radialis", "flexor-carpi-ulnaris"], help: ["palmaris-longus", "flexor-digitorum-superficialis", "flexor-digitorum-profundus"] },
+      { id: "w-ext", n: "Bend the wrist back", term: "Wrist extension", of: "wrist", prime: ["extensor-carpi-radialis-longus", "extensor-carpi-radialis-brevis", "extensor-carpi-ulnaris"], help: ["extensor-digitorum"] },
+      { id: "w-abd", n: "Tip the hand toward the thumb", term: "Abduction (radial deviation)", of: "wrist", prime: ["flexor-carpi-radialis", "extensor-carpi-radialis-longus", "extensor-carpi-radialis-brevis"], help: [] },
+      { id: "w-add", n: "Tip the hand toward the little finger", term: "Adduction (ulnar deviation)", of: "wrist", prime: ["flexor-carpi-ulnaris", "extensor-carpi-ulnaris"], help: [] },
+      { id: "grip", n: "Curl the fingers", term: "Finger flexion at the middle and end joints", of: "wrist", prime: ["flexor-digitorum-superficialis", "flexor-digitorum-profundus"], help: [] },
+      { id: "f-ext", n: "Straighten the fingers", term: "Finger extension at the knuckles", of: "wrist", prime: ["extensor-digitorum"], help: [] },
+    ],
+    course: [
+      { t: "Prone, kata steps 9 to 12 work the triceps along the Small Intestine, San Jiao and Large Intestine channels, the palm side of the forearm at PC 6 and LU 7, the palm, and a rock from the elbow.", ref: "Handbook 2.38" },
+      { t: "Supine, step 29 works the biceps along the Heart, Pericardium and Lung channels and step 30 presses LI 11 at the elbow crease.", ref: "Handbook 2.41" },
+      { t: "Steps 31 to 36 stroke the back of the forearm along San Jiao, press Long Life point LI 4 in the thenar space, work between the metacarpals and each finger, and seal off the fingertips.", ref: "Handbook 2.42" },
+    ],
+    cautions: [
+      { t: "Tennis elbow is inflammation of the tendons at the lateral epicondyle; with tendinitis, apply pressure only as tolerated.", ref: "Handbook 2.18, 2.19" },
+      { t: "Carpal tunnel syndrome: avoid working an area that increases the symptoms.", ref: "Handbook 2.12" },
+    ],
+  },
+  {
+    id: "hip", n: "Hip and thigh", aka: ["hip", "thigh", "knee", "buttock", "glutes", "pelvis", "upper leg"],
+    plates: ["3-14", "3-15", "3-25", "3-26", "3-27", "3-28", "3-32"],
+    parts: [{ id: "hip", n: "The hip" }, { id: "knee", n: "The knee" }],
+    intro: [
+      "The hip is a deep ball and socket, far more stable than the shoulder, and the muscles around it are the body's largest. Each side of the thigh has its own job: the front (quadriceps) straightens the knee, the back (hamstrings) swings the leg back and bends the knee, and the inside (adductors) brings the legs together.",
+      "The buttock muscles extend the hip and, just as important, the gluteus medius and minimus keep the pelvis level every time you stand on one leg. Several thigh muscles cross both hip and knee, so tightness in one joint often shows up in the other.",
+    ],
+    teams: [
+      { n: "Front of the hip", d: "Lift the thigh forward.",
+        members: ["psoas-major", "iliacus", "tensor-fasciae-latae"] },
+      { n: "Buttock", d: "Swing the leg back and out, and keep the pelvis level when you stand on one leg.",
+        members: ["gluteus-maximus", "gluteus-medius", "gluteus-minimus"] },
+      { n: "Deep hip rotators", d: "Small muscles under the gluteus maximus that turn the leg out and seat the ball in its socket.",
+        members: ["piriformis", "obturator-internus", "gemellus-superior", "gemellus-inferior"] },
+      { n: "Quadriceps", d: "The front of the thigh: four heads that straighten the knee.",
+        members: ["rectus-femoris", "vastus-lateralis", "vastus-medialis", "vastus-intermedius"] },
+      { n: "Hamstrings", d: "The back of the thigh: swing the leg back and bend the knee.",
+        members: ["semitendinosus", "semimembranosus", "biceps-femoris-long-head", "biceps-femoris-short-head"] },
+      { n: "Inner thigh", d: "Bring the legs together.",
+        members: ["adductor-longus", "adductor-brevis", "adductor-magnus", "gracilis"] },
+      { n: "Across the thigh", d: "A long strap from the front of the hip across the thigh to the inside of the knee.",
+        members: ["sartorius"] },
+    ],
+    moves: [
+      { id: "h-flex", n: "Lift the knee", term: "Hip flexion", of: "hip", prime: ["psoas-major", "iliacus", "rectus-femoris", "sartorius"], help: ["tensor-fasciae-latae", "adductor-brevis"] },
+      { id: "h-ext", n: "Swing the leg back", term: "Hip extension", of: "hip", prime: ["gluteus-maximus", "semitendinosus", "semimembranosus", "biceps-femoris-long-head"], help: ["adductor-magnus"] },
+      { id: "h-abd", n: "Lift the leg out to the side", term: "Hip abduction", of: "hip", prime: ["gluteus-medius", "gluteus-minimus", "tensor-fasciae-latae"], help: ["sartorius"] },
+      { id: "h-add", n: "Bring the legs together", term: "Hip adduction", of: "hip", prime: ["adductor-longus", "adductor-brevis", "adductor-magnus"], help: ["gracilis"] },
+      { id: "h-rot-in", n: "Turn the leg in", term: "Medial rotation", of: "hip", prime: ["gluteus-medius", "gluteus-minimus"], help: ["tensor-fasciae-latae", "adductor-longus"] },
+      { id: "h-rot-out", n: "Turn the leg out", term: "Lateral rotation", of: "hip", prime: ["obturator-internus", "gemellus-superior", "gemellus-inferior", "piriformis"], help: ["gluteus-maximus", "sartorius"] },
+      { id: "k-flex", n: "Bend the knee", term: "Knee flexion", of: "knee", prime: ["semitendinosus", "semimembranosus", "biceps-femoris-long-head", "biceps-femoris-short-head", "gracilis", "sartorius", "gastrocnemius"], help: [] },
+      { id: "k-ext", n: "Straighten the knee", term: "Knee extension", of: "knee", prime: ["rectus-femoris", "vastus-lateralis", "vastus-medialis", "vastus-intermedius"], help: ["tensor-fasciae-latae"] },
+      { id: "k-rot-in", n: "Turn the shin in (knee bent)", term: "Medial rotation of the knee", of: "knee", prime: ["semitendinosus", "semimembranosus"], help: ["gracilis"] },
+      { id: "k-rot-out", n: "Turn the shin out (knee bent)", term: "Lateral rotation of the knee", of: "knee", prime: ["biceps-femoris-long-head", "biceps-femoris-short-head"], help: [] },
+    ],
+    course: [
+      { t: "Prone, kata steps 15 to 19 rock the sacrum, work the gluteal muscles and the sciatic area at GB 30, the hamstring attachment at the gluteal crease, then the hamstrings along the Kidney, Bladder and Gall Bladder channels to UB 40 behind the knee.", ref: "Handbook 2.39" },
+      { t: "Supine, step 38 works the quadriceps along the Liver, Spleen and Stomach channels, step 39 four points around the kneecap, and step 48 (Nishi) lifts and vibrates the leg.", ref: "Handbook 2.44, 2.45" },
+      { t: "The Gall Bladder channel runs down the side of the thigh over the IT band and tensor fasciae latae.", ref: "Meridian slide 4" },
+      { t: "Art #19, sciatica: heat to the low back and buttocks, General Circulation Therapy, deep elbow work around the sciatic foramen, then joint movements of the legs.", ref: "Handbook 2.58" },
+    ],
+    cautions: [
+      { t: "Sciatica: avoid areas that increase the symptoms.", ref: "Handbook 2.18" },
+      { t: "A strain or sprain, such as a groin pull: don't work directly on the site for at least six weeks; work around it as tolerated.", ref: "Handbook 2.18" },
+      { t: "Pain with redness and swelling in a limb could be a blood clot: have the client contact their medical provider right away.", ref: "Handbook 2.11" },
+      { t: "Varicose veins: don't rub them.", ref: "Handbook 2.19" },
+    ],
+  },
+  {
+    id: "leg", n: "Lower leg and foot", aka: ["calf", "shin", "ankle", "foot", "lower leg", "Achilles"],
+    plates: ["3-29", "3-30", "3-32"],
+    parts: [{ id: "ankle", n: "The ankle and foot" }, { id: "toes", n: "The toes" }],
+    intro: [
+      "The lower leg has three muscle compartments. The front, along the shin, pulls the foot and toes up. The outside, over the fibula, turns the sole outward. The back, the calf, points the foot and curls the toes, and lifts the whole body onto the toes with every step.",
+      "The two big calf muscles, gastrocnemius and soleus, share the Achilles tendon, the strongest tendon in the body. Deeper calf tendons run behind the inner ankle bone into the sole and help hold up the arch.",
+    ],
+    teams: [
+      { n: "Front of the shin", d: "Pull the foot and toes up, so they clear the ground as you walk.",
+        members: ["tibialis-anterior", "extensor-digitorum-longus", "extensor-hallucis-longus"] },
+      { n: "Outside of the leg", d: "Turn the sole outward and steady the ankle.",
+        members: ["fibularis-peroneus-longus", "fibularis-peroneus-brevis"] },
+      { n: "Calf", d: "Point the foot and lift the heel; the gastrocnemius also bends the knee.",
+        members: ["gastrocnemius", "soleus", "plantaris"] },
+      { n: "Deep calf", d: "Point the foot, turn the sole in, curl the toes and support the arch.",
+        members: ["tibialis-posterior", "flexor-digitorum-longus", "flexor-hallucis-longus", "popliteus"] },
+    ],
+    moves: [
+      { id: "plantar", n: "Point the foot", term: "Plantarflexion", of: "ankle", prime: ["gastrocnemius", "soleus", "tibialis-posterior", "flexor-digitorum-longus", "flexor-hallucis-longus"], help: ["fibularis-peroneus-longus", "fibularis-peroneus-brevis", "plantaris"] },
+      { id: "dorsi", n: "Pull the foot up", term: "Dorsiflexion", of: "ankle", prime: ["tibialis-anterior", "extensor-digitorum-longus", "extensor-hallucis-longus"], help: [] },
+      { id: "evert", n: "Turn the sole out", term: "Eversion", of: "ankle", prime: ["fibularis-peroneus-longus", "fibularis-peroneus-brevis"], help: [] },
+      { id: "invert", n: "Turn the sole in", term: "Inversion", of: "ankle", prime: ["tibialis-anterior", "tibialis-posterior"], help: [] },
+      { id: "t-flex", n: "Curl the toes", term: "Toe flexion", of: "toes", prime: ["flexor-digitorum-longus", "flexor-hallucis-longus"], help: [] },
+      { id: "t-ext", n: "Lift the toes", term: "Toe extension", of: "toes", prime: ["extensor-digitorum-longus", "extensor-hallucis-longus"], help: [] },
+    ],
+    course: [
+      { t: "Prone, kata step 20 works the gastrocnemius along the Kidney, Bladder (lighter) and Gall Bladder channels; steps 21 to 24 the Achilles tendon, the heel, the sole and Long Life point KD 1.", ref: "Handbook 2.40" },
+      { t: "Supine, step 40 presses Long Life point ST 36 on the tibialis anterior below the knee, and step 41 works three lines down the lower leg.", ref: "Handbook 2.44; Meridian slide 7" },
+      { t: "The Liver and Spleen channels both run up the inside of the lower leg, so work there reaches both.", ref: "Meridian slide 6" },
+      { t: "Steps 42 to 47 circle the ankle bones, work between the metatarsals and each toe, seal off the toes and rotate the ankle.", ref: "Handbook 2.45" },
+    ],
+    cautions: [
+      { t: "Varicose veins: don't rub them. Phlebitis: don't rub the limb.", ref: "Handbook 2.17, 2.19" },
+      { t: "Pain with redness and swelling in a limb could be a blood clot: have the client contact their medical provider right away.", ref: "Handbook 2.11" },
+      { t: "A tender calcaneal spur: no pressure on the tender area.", ref: "Handbook 2.12" },
+      { t: "A sprained ankle: don't work directly on the site for at least six weeks; work around it as tolerated.", ref: "Handbook 2.18" },
+    ],
+  },
+];
+
+Atlas.MUSCLE_GUIDE = {
+  trapezius: {
+    does: "Shrugs your shoulders, pulls the shoulder blades back, and turns them so you can lift your arm overhead. Its upper part also helps hold up the head.",
+    tight: "The upper part tightens with stress and desk work: shoulders creep up toward the ears, the neck aches, and tension headaches are common.",
+    find: "Pinch the ridge between the side of the neck and the acromion: that is the upper trapezius. The middle part lies flat between the spine and the spine of the scapula; ask the client to squeeze the shoulder blades together and it firms up.",
+    course: [
+      { t: "Kata step 5 works three arcs around the scapula over the upper trapezius; step 2 includes an upper trapezius lift.", ref: "Handbook 2.35, 2.37" },
+      { t: "GB 21 sits at the top of the trapezius.", ref: "Meridian slide 9" },
+    ],
+  },
+  "levator-scapulae": {
+    does: "Lifts the shoulder blade, as in a shrug, and tips the socket down. With the shoulder fixed it helps bend and turn the neck.",
+    tight: "A stiff neck that won't turn fully, with an ache at the top inner corner of the shoulder blade, often from carrying bags on one shoulder or holding a phone with the shoulder.",
+    find: "Just above the superior angle of the scapula, under the trapezius. Have the client make a tiny shrug and feel the cord-like band tighten as it runs up toward the side of the neck.",
+    course: [
+      { t: "Named with the upper trapezius as a cause of a stiff shoulder in the Two Lenses page.", ref: "Muscle chart, Handbook 4.57-4.58" },
+    ],
+  },
+  "rhomboid-minor": {
+    does: "Pulls the shoulder blade toward the spine and holds it against the ribs.",
+    tight: "Usually overstretched and weak rather than short: rounded shoulders leave an ache between the shoulder blades.",
+    find: "Between the spinous processes at C7 and T1 and the medial border of the scapula, level with the spine of the scapula, under the trapezius. Have the client lift the back of a hand off the small of the back to make it work.",
+    course: [
+      { t: "Several arts work between the shoulder blades, among them #12 cough and bronchitis and #21 insomnia.", ref: "Handbook 2.55, 2.58" },
+    ],
+  },
+  "rhomboid-major": {
+    does: "Pulls the shoulder blade toward the spine, holds it against the ribs, and turns the socket down.",
+    tight: "Usually overstretched and weak rather than short: rounded shoulders leave an ache between the shoulder blades.",
+    find: "Between the spinous processes of T2 to T5 and the medial border of the scapula down to the inferior angle, under the trapezius. The fibers run down and out at a slant.",
+    course: [
+      { t: "Several arts work between the shoulder blades, among them #12 cough and bronchitis and #21 insomnia.", ref: "Handbook 2.55, 2.58" },
+    ],
+  },
+  "serratus-anterior": {
+    does: "Holds the shoulder blade flat against the ribs, pushes it forward when you reach or push, and turns it so you can raise the arm overhead.",
+    tight: "When it is weak the inner edge of the shoulder blade lifts off the ribs (winging), and pushing or reaching overhead feels weak.",
+    find: "On the side of the rib cage below the armpit, where its finger-like slips sit on the upper ribs. Ask the client to push gently against a wall and feel them stand out.",
+    course: [],
+  },
+  "pectoralis-minor": {
+    does: "Pulls the shoulder blade forward and down against the chest and steadies it.",
+    tight: "Pulls the shoulder forward into a rounded posture. Nerves and vessels to the arm run under it, so a tight pectoralis minor may go with tingling in the arm.",
+    find: "Under the pectoralis major, just below and in from the coracoid process. Reach in gently from the front edge of the armpit; the area is sensitive.",
+    course: [],
+  },
+  supraspinatus: {
+    does: "Starts lifting the arm out to the side and keeps the ball of the humerus seated while the deltoid takes over.",
+    tight: "Its tendon can be pinched under the acromion with repeated overhead use, giving pain partway up when you lift the arm to the side. The book singles out this tendon as especially vulnerable.",
+    find: "In the hollow above the spine of the scapula, through the trapezius. Its tendon runs under the acromion to the greater tubercle at the top of the humerus.",
+    course: [
+      { t: "Rotator cuff syndrome: don't force the joint, and use deep pressure with caution.", ref: "Handbook 2.17" },
+    ],
+  },
+  infraspinatus: {
+    does: "Turns the arm out, as when you reach back to throw, and helps hold the ball in its socket.",
+    tight: "An ache at the back of the shoulder that can spread to the front, and trouble reaching behind the back.",
+    find: "The flat area of the scapula below its spine. Have the client turn the arm out against light resistance to feel it work.",
+    course: [
+      { t: "Long Life point SI 11 sits in the middle of the infraspinatus; kata step 6 presses it.", ref: "Handbook 2.37; Meridian slide 5" },
+      { t: "The Small Intestine channel covers the back of the shoulder here.", ref: "Meridian slide 5" },
+    ],
+  },
+  "teres-minor": {
+    does: "Turns the arm out with the infraspinatus and helps hold the ball in its socket.",
+    tight: "Pain at the back of the shoulder, like the infraspinatus, often after throwing or lifting.",
+    find: "Along the upper part of the lateral border of the scapula, between the infraspinatus above and the teres major below. It works when the arm turns out.",
+    course: [
+      { t: "Rotator cuff syndrome: don't force the joint, and use deep pressure with caution.", ref: "Handbook 2.17" },
+    ],
+  },
+  subscapularis: {
+    does: "Turns the arm in and holds the front of the ball in its socket.",
+    tight: "Limits turning the arm out and reaching overhead. It is strained in front dislocations of the shoulder, which the book puts at about 95% of shoulder dislocations.",
+    find: "On the front face of the scapula, against the ribs. With the client's arm relaxed and slightly out, reach gently into the back of the armpit; only its edge can be felt.",
+    course: [
+      { t: "Rotator cuff syndrome: don't force the joint, and use deep pressure with caution.", ref: "Handbook 2.17" },
+    ],
+  },
+  deltoid: {
+    does: "The cap of the shoulder. Its middle part lifts the arm out to the side; the front part helps raise and turn it in, the back part helps swing it back and turn it out.",
+    tight: "Tires and aches with long overhead work; weakness makes lifting the arm out to the side hard.",
+    find: "The rounded cap from the lateral clavicle, acromion and spine of the scapula down to the deltoid tuberosity halfway down the side of the humerus.",
+    course: [
+      { t: "Kata steps 8 and 28 work the shoulder joint under it, back and front, at LI 15 and SJ 14. Don't over-abduct or over-rotate the joint.", ref: "Handbook 2.37, 2.41" },
+    ],
+  },
+  "pectoralis-major": {
+    does: "The big chest muscle: brings the arm across the body, raises it forward, turns it in, and pulls it down from a raised position.",
+    tight: "Rounds the shoulders forward and limits reaching overhead and back.",
+    find: "The front of the chest from the clavicle and sternum to the front fold of the armpit, which is mostly this muscle.",
+    course: [
+      { t: "Supine kata step 27 works the hollow below the clavicle at LU 1, and step 28 the front of the shoulder joint.", ref: "Handbook 2.41" },
+    ],
+  },
+  "latissimus-dorsi": {
+    does: "The broad back muscle: pulls the arm down and back, as in climbing or rowing, and turns it in.",
+    tight: "Limits raising the arm overhead, and its pull through the thoracolumbar fascia can tug on the low back.",
+    find: "The back fold of the armpit, and down the side of the back toward the low back and the iliac crest. Have the client press the arm down against your hand.",
+    course: [
+      { t: "Kata step 8 rocks the back of the shoulder joint, the teres muscles and the latissimus dorsi with the forearm.", ref: "Handbook 2.37" },
+    ],
+  },
+  "teres-major": {
+    does: "Swings the arm back and turns it in, working with the latissimus dorsi.",
+    tight: "Limits reaching overhead.",
+    find: "On the lower lateral border of the scapula near the inferior angle, forming part of the back fold of the armpit with the latissimus.",
+    course: [
+      { t: "Kata step 8 rocks the back of the shoulder joint, the teres muscles and the latissimus dorsi with the forearm.", ref: "Handbook 2.37" },
+    ],
+  },
+  coracobrachialis: {
+    does: "Helps raise the arm forward and bring it toward the body.",
+    tight: "An ache at the front of the shoulder and inner upper arm.",
+    find: "On the inner upper arm just below the armpit, between the biceps and triceps, running up to the coracoid process.",
+    course: [],
+  },
+  "biceps-brachii": {
+    does: "Bends the elbow and turns the palm up; its long head also helps raise the arm forward.",
+    tight: "Its long head tendon runs in a groove at the front of the shoulder and inside the joint capsule, and can ache there with overuse.",
+    find: "The front of the upper arm. The long head tendon can be felt in its groove at the front of the shoulder when the arm turns in and out.",
+    course: [
+      { t: "Supine kata step 29 works the biceps along the Heart, Pericardium and Lung channels.", ref: "Handbook 2.41" },
+    ],
+  },
+  "triceps-brachii": {
+    does: "Straightens the elbow; its long head also steadies the shoulder when the arm is raised.",
+    tight: "Limits raising the arm fully overhead with the elbow bent.",
+    find: "The back of the upper arm. The long head comes out from under the back of the shoulder between the teres minor and teres major.",
+    course: [
+      { t: "Prone kata step 9 works the back of the arm along the Small Intestine, San Jiao and Large Intestine channels.", ref: "Handbook 2.38" },
+    ],
+  },
+  platysma: {
+    does: "A thin sheet just under the skin of the neck that tenses the neck skin and pulls the corners of the mouth and the jaw down, as in a grimace.",
+    tight: "Rarely a source of complaint on its own; it shows as cords on the front of the neck when someone strains or grimaces.",
+    find: "Have the client pull the corners of the mouth down and tense the neck: thin vertical ridges stand out over the front of the neck from the jaw to the collarbone.",
+    course: [],
+  },
+  sternocleidomastoid: {
+    does: "The strap down the side of the neck. One side tips the head toward that shoulder and turns the face to the other side; both together nod the head forward.",
+    tight: "A stiff neck that won't turn fully, a forward-head posture, and headaches around the forehead, eyes or ear.",
+    find: "Turn the client's head to one side: the rope on the other side of the neck stands out from behind the ear (mastoid process) to the top of the sternum and clavicle.",
+    course: [
+      { t: "GB 20 sits in the hollow between its attachment and the trapezius, below the skull.", ref: "Meridian slide 9" },
+      { t: "Atherosclerosis: don't work the front of the neck, where it lies.", ref: "Handbook 2.10" },
+    ],
+  },
+  "anterior-scalene": {
+    does: "Tips the neck to the side and lifts the first rib when you breathe hard.",
+    tight: "Nerves and the artery to the arm pass between the scalenes, so a tight scalene may go with tingling or aching in the arm and hand, as well as a stiff neck.",
+    find: "Deep in the side of the neck behind the sternocleidomastoid, just above the clavicle. Work gently; nerves and vessels run here.",
+    course: [],
+  },
+  "middle-scalene": {
+    does: "Tips the neck to the side and lifts the first rib when you breathe hard.",
+    tight: "A stiff neck, and with the anterior scalene it can squeeze the nerves to the arm, giving tingling in the arm and hand.",
+    find: "The side of the neck, behind the anterior scalene and in front of the levator scapulae, above the clavicle. Have the client sniff hard and feel it tighten.",
+    course: [],
+  },
+  "posterior-scalene": {
+    does: "Tips the neck to the side and lifts the second rib when you breathe hard.",
+    tight: "Adds to neck stiffness and an ache at the base of the neck, often with shallow, upper-chest breathing.",
+    find: "The lowest and deepest scalene, at the base of the side of the neck just in front of the levator scapulae and under the edge of the trapezius.",
+    course: [],
+  },
+  "splenius-capitis": {
+    does: "Tips the head back; one side turns the face to the same side and tips the head toward that shoulder.",
+    tight: "Pain at the back of the neck and the base of the skull, sometimes headaches over the top of the head.",
+    find: "Under the trapezius between the upper neck spinous processes and the mastoid process. Its edge can be felt in the floor of the triangle behind the sternocleidomastoid.",
+    course: [
+      { t: "Kata step 2 works the sub-occipital area and beside C2 under it, and step 49 works up from T2 to C1.", ref: "Handbook 2.35, 2.46" },
+    ],
+  },
+  "splenius-cervicis": {
+    does: "Tips the neck back; one side turns and tips the neck toward its own side.",
+    tight: "A stiff neck and an ache at the base of the neck.",
+    find: "Below the splenius capitis, from the upper thoracic spinous processes up to the top cervical transverse processes, under the trapezius. It is hard to feel apart from its neighbors.",
+    course: [
+      { t: "Kata step 49 works the neck in fingertip circles from T2 up to C1.", ref: "Handbook 2.46" },
+    ],
+  },
+  semispinalis: {
+    does: "Tips the head, neck and upper back back, and twists them to the opposite side.",
+    tight: "Headaches at the base of the skull and a stiff, aching back of the neck, common with long hours looking down.",
+    find: "The thick ropes either side of the spine at the back of the neck, under the trapezius. Have the client lift the head slightly while lying face down and feel them firm up.",
+    course: [
+      { t: "Kata step 2 works the sub-occipital area at the base of the skull, where it attaches, with GB 20.", ref: "Handbook 2.35" },
+    ],
+  },
+  iliocostalis: {
+    does: "The outer column of the erector spinae: holds you upright, arches the spine and bends it to the side.",
+    tight: "Low back ache and stiffness, often on one side, especially after long standing or lifting.",
+    find: "The outer edge of the muscle ridge beside the spine, running up to the angles of the ribs. In the low back it is the firm column just inside the quadratus lumborum.",
+    course: [
+      { t: "Kata Lines 2 and 3 follow the Bladder channel down the erector spinae.", ref: "Handbook 2.35; Meridian slides 2-3" },
+    ],
+  },
+  longissimus: {
+    does: "The middle and longest column of the erector spinae: holds you upright, arches the spine and bends it and the head to the side.",
+    tight: "A tight, aching band either side of the spine in the low or mid back.",
+    find: "The thickest part of the muscle ridge either side of the spine, about two fingers out from the spinous processes. Have the client lift the head and shoulders while prone.",
+    course: [
+      { t: "Kata Lines 2 and 3 follow the Bladder channel down the erector spinae, with the Shu points.", ref: "Handbook 2.35; Meridian slides 2-3" },
+    ],
+  },
+  spinalis: {
+    does: "The innermost column of the erector spinae, right beside the spinous processes: arches the spine.",
+    tight: "Stiffness and tenderness right beside the spine in the mid back.",
+    find: "Right beside the spinous processes in the thoracic spine, inside the longissimus.",
+    course: [
+      { t: "Kata Line 1, right beside the spine, is the Hua Tuo Jia Ji points.", ref: "Handbook 2.35; Meridian slide 3" },
+    ],
+  },
+  multifidi: {
+    does: "Many short bundles that each span two to four vertebrae and hold the spine steady segment by segment.",
+    tight: "Deep, local pain right beside the spine; they often weaken after a back injury, leaving the spine less steady.",
+    find: "Deep in the groove right beside the spinous processes, thickest in the low back over the sacrum. You feel them through the erector spinae.",
+    course: [
+      { t: "Kata Line 1 works right beside the spine at the Hua Tuo Jia Ji points, and step 14 the spaces between T1 and T5.", ref: "Handbook 2.35, 2.38" },
+    ],
+  },
+  "serratus-posterior-superior": {
+    does: "A thin muscle under the rhomboids that helps lift the upper ribs as you breathe in.",
+    tight: "A deep ache under the upper shoulder blade, often with shallow breathing.",
+    find: "Under the rhomboids and the top of the shoulder blade, from C7-T3 out to ribs 2 to 4. It can't be felt on its own; move the shoulder blade aside by bringing the arm across the chest.",
+    course: [],
+  },
+  "serratus-posterior-inferior": {
+    does: "A thin muscle in the low back that helps pull the lower ribs down.",
+    tight: "A nagging ache at the bottom of the rib cage in the back.",
+    find: "Under the latissimus dorsi, from T11-L2 out to the last four ribs. It can't be felt on its own, but you work over it along the lower ribs.",
+    course: [],
+  },
+  "quadratus-lumborum": {
+    does: "The square muscle of the low back between the last rib and the iliac crest: bends the trunk to the side, helps arch the low back, and holds the last rib steady when you breathe in.",
+    tight: "One of the most common sources of low back pain: an ache across the low back and hip, worse turning over in bed or standing from sitting, and a hip that seems hitched up on one side.",
+    find: "With the client side-lying, press in between the twelfth rib and the iliac crest, just outside the erector spinae, angling toward the spine.",
+    course: [
+      { t: "Lumbar work beside the spine in art #16 and the low back work for sciatica in art #19 reach it.", ref: "Handbook 2.56, 2.58" },
+    ],
+  },
+  "external-abdominal-oblique": {
+    does: "The outer layer of the side of the belly: bends and twists the trunk, and squeezes the belly to support the organs.",
+    tight: "Weakness lets the belly sag forward and gives a weaker cough and twist; strain gives pain along the side of the belly.",
+    find: "On the side of the belly between the lower ribs and the iliac crest; fibers run down and in like hands in front pockets. Have the client twist against light resistance.",
+    course: [
+      { t: "Kata step 37 works the abdomen, including its perimeter.", ref: "Handbook 2.43" },
+    ],
+  },
+  "internal-abdominal-oblique": {
+    does: "The middle layer of the side of the belly, its fibers crossing the external oblique: bends and twists the trunk and squeezes the belly.",
+    tight: "As for the external oblique: a weaker trunk, or pain along the side of the belly after strain.",
+    find: "Under the external oblique; it can't be felt apart from it. It works when the client twists toward the same side.",
+    course: [
+      { t: "Kata step 37 works the abdomen, including its perimeter.", ref: "Handbook 2.43" },
+    ],
+  },
+  "transversus-abdominis": {
+    does: "The deepest layer, wrapping the belly like a corset: squeezes the belly to support the organs and steady the low back.",
+    tight: "Weakness goes with a sagging belly and poor support for the low back.",
+    find: "Under the obliques; it can't be felt on its own. Have the client draw the navel in toward the spine and feel the lower belly firm.",
+    course: [
+      { t: "Kata step 37 works the abdomen with the knees bent.", ref: "Handbook 2.43" },
+    ],
+  },
+  "rectus-abdominis": {
+    does: "The 'six-pack' down the front of the belly: curls the trunk forward and squeezes the belly.",
+    tight: "Weakness lets the pelvis tip forward and the low back sway; tightness pulls the chest down into a slumped posture.",
+    find: "Either side of the midline from the pubic bone to the lower ribs and xiphoid. Have the client lift the head off the table and feel both strips firm.",
+    course: [
+      { t: "Kata step 37 works the abdomen: the umbilicus, the four quadrants and the hara points along its length.", ref: "Handbook 2.43" },
+    ],
+  },
+  "psoas-major": {
+    does: "With the iliacus, the strongest hip flexor: lifts the thigh forward, and from below helps bend and balance the trunk when sitting.",
+    tight: "Long sitting shortens it: the low back sways and aches, and it's hard to stand fully upright or straighten the hip.",
+    find: "Deep in the belly beside the lumbar spine. Only with training: with the knees bent, sink slowly in at the side of the rectus abdominis and have the client lift the thigh slightly to feel it firm.",
+    course: [],
+  },
+  diaphragm: {
+    does: "The main muscle of breathing, a dome under the lungs: it pulls down to draw air in, and relaxes to let air out.",
+    tight: "Shallow, upper-chest breathing, a feeling of not getting a full breath, and stitches under the ribs.",
+    find: "It lies inside the rib cage and can't be felt directly; feel the belly rise as the client breathes in, and work gently just under the edge of the lower ribs.",
+    course: [
+      { t: "Kata step 37 works up to the edge of the ribs at CV 12 and around the abdomen's perimeter.", ref: "Handbook 2.43" },
+      { t: "The asthma art (#8) works the chest, abdomen and back to ease breathing.", ref: "Handbook 2.53" },
+    ],
+  },
+  brachialis: {
+    does: "The strongest elbow bender, under the biceps: bends the elbow in any position of the hand.",
+    tight: "An ache at the front of the elbow and difficulty straightening the arm fully.",
+    find: "On either side of the biceps in the lower half of the front of the arm; push the biceps aside and feel it under as the client bends the elbow.",
+    course: [
+      { t: "Supine kata step 29 works the front of the arm along the Heart, Pericardium and Lung channels.", ref: "Handbook 2.41" },
+    ],
+  },
+  "flexor-carpi-radialis": {
+    does: "Bends the wrist and tips the hand toward the thumb.",
+    tight: "An ache on the palm side of the forearm and wrist with gripping work.",
+    find: "On the palm side of the forearm; its tendon is the prominent one toward the thumb side of the wrist when the client bends the wrist against resistance.",
+    course: [
+      { t: "Kata step 10 works the palm side of the forearm at PC 6 and LU 7.", ref: "Handbook 2.38" },
+    ],
+  },
+  "palmaris-longus": {
+    does: "Helps bend the wrist and tightens the fascia of the palm. Missing in about one person in ten.",
+    tight: "Rarely a problem on its own.",
+    find: "Touch the thumb and little finger together and bend the wrist slightly: its thin tendon stands out in the middle of the wrist, if the client has one.",
+    course: [
+      { t: "PC 6 sits between its tendon and the flexor carpi radialis; kata step 10 works there.", ref: "Handbook 2.38" },
+    ],
+  },
+  "flexor-carpi-ulnaris": {
+    does: "Bends the wrist and tips the hand toward the little finger.",
+    tight: "Pain at the inner elbow and along the little-finger side of the forearm with gripping.",
+    find: "Along the little-finger edge of the palm side of the forearm, ending at the pisiform, the small bump at the base of the palm.",
+    course: [
+      { t: "Kata step 10 works the palm side of the forearm.", ref: "Handbook 2.38" },
+    ],
+  },
+  "flexor-digitorum-superficialis": {
+    does: "Bends the middle joints of the four fingers, and helps bend the wrist, as in a grip.",
+    tight: "A tired, aching forearm and stiff fingers after long gripping or typing.",
+    find: "Deep to the wrist flexors in the middle of the palm side of the forearm. Have the client wiggle the fingers and feel it move.",
+    course: [
+      { t: "Kata step 10 works the palm side of the forearm, and steps 33-34 the hand and fingers.", ref: "Handbook 2.38, 2.42" },
+    ],
+  },
+  brachioradialis: {
+    does: "Bends the elbow, most strongly with the thumb pointing up, as when lifting a mug.",
+    tight: "An ache on the thumb side of the forearm near the elbow.",
+    find: "With the thumb up, have the client bend the elbow against resistance: it is the bulge on the thumb side of the forearm just below the elbow.",
+    course: [
+      { t: "Kata step 30 presses LI 11 at the outer end of the elbow crease, at its upper end.", ref: "Handbook 2.41" },
+    ],
+  },
+  "extensor-carpi-radialis-longus": {
+    does: "Bends the wrist back and tips the hand toward the thumb; important in a strong grip.",
+    tight: "Pain at the outer elbow with gripping and lifting, part of the tennis elbow picture.",
+    find: "Just behind the brachioradialis on the thumb side of the forearm, near the elbow. Have the client make a fist and bend the wrist back.",
+    course: [
+      { t: "Supine kata step 31 strokes the back of the forearm along the San Jiao channel.", ref: "Handbook 2.42" },
+    ],
+  },
+  "extensor-carpi-radialis-brevis": {
+    does: "Bends the wrist back and tips the hand toward the thumb; probably the key wrist extensor in a grip.",
+    tight: "Its tendon is the one usually involved in tennis elbow: pain just below the outer elbow when gripping or lifting.",
+    find: "From the lateral epicondyle, under and behind the longus. Press just below the lateral epicondyle while the client makes a fist.",
+    course: [
+      { t: "Tennis elbow is inflammation of the tendons at the lateral epicondyle; with tendinitis, use pressure only as tolerated.", ref: "Handbook 2.18, 2.19" },
+    ],
+  },
+  "extensor-digitorum": {
+    does: "Straightens the four fingers at the knuckles and helps bend the wrist back.",
+    tight: "Aching on the back of the forearm and stiff fingers after typing or piano playing.",
+    find: "The middle of the back of the forearm. Have the client lift the fingers and watch the tendons stand out on the back of the hand.",
+    course: [
+      { t: "Supine kata step 31 strokes the back of the forearm along the San Jiao channel, at SJ 4 and SJ 5.", ref: "Handbook 2.42" },
+    ],
+  },
+  "extensor-carpi-ulnaris": {
+    does: "Bends the wrist back and tips the hand toward the little finger.",
+    tight: "Pain on the little-finger side of the back of the wrist.",
+    find: "Along the back of the ulna, the little-finger side of the forearm. Its tendon is felt just beside the head of the ulna at the wrist.",
+    course: [
+      { t: "Supine kata step 31 strokes the back of the forearm.", ref: "Handbook 2.42" },
+    ],
+  },
+  iliacus: {
+    does: "With the psoas major, lifts the thigh forward and steadies the hip joint.",
+    tight: "Like the psoas: a swayed low back and a hip that won't straighten fully after long sitting.",
+    find: "Inside the bowl of the pelvis, just inside the iliac crest near the ASIS. Sink in gently with the client's knees bent.",
+    course: [],
+  },
+  "gluteus-maximus": {
+    does: "The buttock, the strongest muscle in the body: straightens the hip, as in standing up from a chair or climbing stairs, and helps turn the leg out.",
+    tight: "Weakness makes climbing and rising from a chair hard and puts more load on the low back.",
+    find: "The bulk of the buttock, from the sacrum and back of the ilium down and out to the iliotibial tract. It firms when the client squeezes the buttocks.",
+    course: [
+      { t: "Prone kata step 16 works the gluteal muscles, and step 18 the gluteal crease.", ref: "Handbook 2.39" },
+    ],
+  },
+  "gluteus-medius": {
+    does: "Lifts the leg out to the side and, above all, keeps the pelvis level each time you stand on one leg.",
+    tight: "Weakness makes the pelvis drop to the other side with each step; tightness aches over the side of the hip and outer buttock.",
+    find: "The upper outer buttock, just below the iliac crest and above the greater trochanter. Have the client lift the leg out to the side while lying on the other side.",
+    course: [
+      { t: "Prone kata step 16 works the gluteal muscles.", ref: "Handbook 2.39" },
+      { t: "The Gall Bladder channel runs over the side of the hip, through GB 29 and GB 30.", ref: "Meridian slide 4" },
+    ],
+  },
+  "gluteus-minimus": {
+    does: "Works with the gluteus medius: lifts the leg out to the side, turns it in, and keeps the pelvis level when walking.",
+    tight: "Pain that can run down the outside of the thigh and lower leg, easily mistaken for sciatica.",
+    find: "Under the gluteus medius, in front of it, just behind the tensor fasciae latae and above the greater trochanter.",
+    course: [
+      { t: "Prone kata step 16 works the gluteal muscles.", ref: "Handbook 2.39" },
+    ],
+  },
+  piriformis: {
+    does: "Turns the straightened leg out, helps lift the bent leg out to the side, and seats the head of the femur in its socket.",
+    tight: "Deep buttock pain; the sciatic nerve runs right beside it, so a tight piriformis may go with pain down the back of the leg.",
+    find: "Deep under the gluteus maximus on a line from the side of the sacrum to the top of the greater trochanter. Find the midpoint and press in slowly.",
+    course: [
+      { t: "Prone kata step 17 works the sciatic area at GB 30 (Huantiao); piriformis is felt in the gluteal kata.", ref: "Handbook 2.39, 4.25" },
+      { t: "Art #19, sciatica, uses deep elbow work around the sciatic foramen, where the piriformis passes.", ref: "Handbook 2.58" },
+    ],
+  },
+  "tensor-fasciae-latae": {
+    does: "Lifts the leg forward and out, turns it in, and through the iliotibial tract helps hold the knee straight.",
+    tight: "Tightness along the outside of the thigh and the iliotibial tract, sometimes with pain at the outer knee in runners.",
+    find: "Just below and behind the ASIS on the front of the hip. Have the client turn the leg in and lift it slightly.",
+    course: [
+      { t: "The Gall Bladder channel runs down the side of the thigh over the IT band and tensor fasciae latae.", ref: "Meridian slide 4" },
+    ],
+  },
+  semitendinosus: {
+    does: "An inner hamstring: swings the leg back, bends the knee, and turns the bent knee in.",
+    tight: "Tight hamstrings make it hard to touch the toes and pull on the low back; strains are common in sprinters.",
+    find: "The back of the thigh toward the inside; its long, cord-like tendon stands out at the inner back of the knee when the client bends it.",
+    course: [
+      { t: "Prone kata steps 18 and 19 work the hamstring attachment at the gluteal crease, then the hamstrings along the Kidney, Bladder and Gall Bladder channels.", ref: "Handbook 2.39" },
+    ],
+  },
+  semimembranosus: {
+    does: "An inner hamstring, under the semitendinosus: swings the leg back, bends the knee, and turns the bent knee in.",
+    tight: "As for the other hamstrings: tight backs of the thighs, limited forward bending, and a pull on the low back.",
+    find: "Either side of the semitendinosus tendon at the inner back of the knee, deeper and broader.",
+    course: [
+      { t: "Prone kata step 19 works the hamstrings to the popliteal area at UB 40.", ref: "Handbook 2.39" },
+    ],
+  },
+  "biceps-femoris-long-head": {
+    does: "The outer hamstring: swings the leg back, bends the knee, and turns the bent knee out.",
+    tight: "The hamstring most often strained, with pain at the back of the thigh.",
+    find: "The outer back of the thigh; its tendon stands out at the outer back of the knee on its way to the head of the fibula.",
+    course: [
+      { t: "Prone kata step 19 works the hamstrings along the Kidney, Bladder and Gall Bladder channels.", ref: "Handbook 2.39; Meridian slide 2" },
+    ],
+  },
+  "biceps-femoris-short-head": {
+    does: "Bends the knee and turns it out. It doesn't cross the hip, so it isn't counted as a true hamstring.",
+    tight: "Adds to tightness at the outer back of the knee.",
+    find: "Under the long head in the lower outer back of the thigh, just above the knee.",
+    course: [
+      { t: "Prone kata step 19 works the hamstrings down to the popliteal area.", ref: "Handbook 2.39" },
+    ],
+  },
+  sartorius: {
+    does: "Lifts the thigh, turns it out and bends the knee, as in sitting cross-legged; it crosses both hip and knee.",
+    tight: "Rarely a problem on its own; it can ache along the inside of the knee.",
+    find: "From the ASIS diagonally across the front of the thigh to the inner knee. Have the client put the heel of one foot on the other shin and feel it run across.",
+    course: [
+      { t: "Supine kata step 38 works the front of the thigh along the Liver, Spleen and Stomach channels.", ref: "Handbook 2.44" },
+    ],
+  },
+  "rectus-femoris": {
+    does: "The middle of the quadriceps and the only head that crosses the hip: straightens the knee and helps lift the thigh.",
+    tight: "Tightness tips the pelvis forward and makes the low back sway; strains happen in kicking and sprinting.",
+    find: "Down the middle of the front of the thigh from just below the ASIS to the kneecap. Have the client straighten the knee and lift the leg.",
+    course: [
+      { t: "Supine kata step 38 works the quadriceps along the Liver, Spleen and Stomach channels, at ST 34 and SP 10.", ref: "Handbook 2.44" },
+    ],
+  },
+  "vastus-lateralis": {
+    does: "The largest quadriceps head, on the outside of the thigh: straightens the knee.",
+    tight: "Tightness on the outside of the thigh and pain at the outer knee; it can pull the kneecap out of line.",
+    find: "The outer front of the thigh, under the iliotibial tract. Have the client tighten the thigh with the knee straight.",
+    course: [
+      { t: "Supine kata step 38 works the quadriceps, and ST 34 sits above the outer corner of the kneecap.", ref: "Handbook 2.44" },
+      { t: "The Gall Bladder channel runs down the outside of the thigh over it.", ref: "Meridian slide 4" },
+    ],
+  },
+  "vastus-medialis": {
+    does: "The inner quadriceps head, the teardrop bulge above the inner knee: straightens the knee and keeps the kneecap tracking straight.",
+    tight: "Weakness lets the kneecap drift out, giving pain at the front of the knee.",
+    find: "The teardrop bulge just above and inside the kneecap when the client tightens the thigh.",
+    course: [
+      { t: "Supine kata steps 38 and 39 work the quadriceps and four points around the kneecap, including SP 10 over this muscle.", ref: "Handbook 2.44" },
+    ],
+  },
+  "vastus-intermedius": {
+    does: "The deepest quadriceps head, under the rectus femoris: straightens the knee.",
+    tight: "Adds to stiffness when bending the knee.",
+    find: "It lies directly on the front of the femur under the rectus femoris and can't be felt on its own.",
+    course: [
+      { t: "Supine kata step 38 works the quadriceps.", ref: "Handbook 2.44" },
+    ],
+  },
+  "adductor-longus": {
+    does: "Brings the leg in toward the other one and helps turn it in.",
+    tight: "The muscle most often hurt in a groin pull: pain high in the inner thigh near the pubic bone.",
+    find: "With the client's knee bent and the leg turned out, the tight cord running from the pubic bone down the inner thigh is its tendon.",
+    course: [
+      { t: "A strain such as a groin pull: don't work directly on the site for at least six weeks.", ref: "Handbook 2.18" },
+    ],
+  },
+  "adductor-brevis": {
+    does: "Brings the leg in and helps lift it forward.",
+    tight: "Adds to tightness in the inner thigh and the groin.",
+    find: "Under the adductor longus, high in the inner thigh; it can't be felt on its own.",
+    course: [],
+  },
+  "adductor-magnus": {
+    does: "The largest and strongest adductor: brings the leg in; its front part helps lift the thigh and its back part helps swing it back like a hamstring.",
+    tight: "Tight inner thighs limit spreading the legs; it can also be strained in a groin pull.",
+    find: "The bulk of the inner thigh behind the other adductors, down to the adductor tubercle just above the inner knee.",
+    course: [
+      { t: "Supine kata step 38 works the inner thigh along the Liver channel.", ref: "Handbook 2.44" },
+    ],
+  },
+  gracilis: {
+    does: "A slender strap down the inner thigh that brings the leg in and helps bend the knee and turn it in.",
+    tight: "Adds to tight inner thighs and an ache at the inner knee.",
+    find: "The most superficial muscle of the inner thigh, from the pubic bone to the inside of the upper tibia; its tendon is felt at the inner back of the bent knee.",
+    course: [
+      { t: "Supine kata step 38 works the inner thigh along the Liver channel.", ref: "Handbook 2.44" },
+    ],
+  },
+  "tibialis-anterior": {
+    does: "Pulls the foot up so the toes clear the ground when you walk, and turns the sole in.",
+    tight: "Overuse gives pain along the front of the shin (anterior shin splints); weakness makes the foot slap down when walking.",
+    find: "Right beside the sharp front edge of the tibia, on the outside. Have the client pull the foot up and feel it bulge; its tendon stands out at the front of the ankle.",
+    course: [
+      { t: "Long Life point ST 36 sits on it below and outside the knee; supine kata step 40 presses it.", ref: "Handbook 2.44; Meridian slide 7" },
+      { t: "Kata step 41 works three lines down the lower leg.", ref: "Handbook 2.44" },
+    ],
+  },
+  "fibularis-peroneus-longus": {
+    does: "Turns the sole of the foot out, helps point the foot, and steadies the ankle; its tendon crosses under the foot to the big toe side.",
+    tight: "Weakness goes with repeated ankle sprains; tightness aches along the outside of the lower leg.",
+    find: "On the outside of the lower leg, from just below the head of the fibula down. Have the client turn the sole out and feel it work; its tendon passes behind the lateral malleolus.",
+    course: [
+      { t: "The Gall Bladder channel runs down the outside of the leg over it, through GB 34.", ref: "Meridian slide 4; Handbook 2.44" },
+    ],
+  },
+  "fibularis-peroneus-brevis": {
+    does: "Turns the sole of the foot out and helps point the foot.",
+    tight: "Can be injured with the ankle in a rolled-ankle sprain; pain on the outside of the foot.",
+    find: "Under the longus in the lower outside of the leg; its tendon runs behind the lateral malleolus to the bump on the outside of the foot (base of the fifth metatarsal).",
+    course: [
+      { t: "Supine kata step 42 circles the malleoli, where its tendon passes.", ref: "Handbook 2.45" },
+    ],
+  },
+  gastrocnemius: {
+    does: "The calf: points the foot, lifts the heel as you walk and run, and helps bend the knee.",
+    tight: "Calf cramps, especially at night, and a tight Achilles that limits pulling the foot up.",
+    find: "The two bulges of the upper calf, inner and outer heads, from just above the back of the knee down to the Achilles tendon. Have the client rise onto the toes.",
+    course: [
+      { t: "Prone kata step 20 works the gastrocnemius along the Kidney, Bladder (lighter pressure) and Gall Bladder channels, at UB 57.", ref: "Handbook 2.40" },
+      { t: "Step 21 works the Achilles tendon between the ankle bones.", ref: "Handbook 2.40" },
+    ],
+  },
+  soleus: {
+    does: "The flat calf muscle under the gastrocnemius: points the foot and holds the leg steady over the foot when standing.",
+    tight: "A tight, aching lower calf and Achilles; limits squatting with the heels down.",
+    find: "Either side of the gastrocnemius in the lower half of the calf. With the knee bent, have the client press the ball of the foot down.",
+    course: [
+      { t: "Prone kata steps 20 and 21 work the calf and the Achilles tendon it shares.", ref: "Handbook 2.40" },
+    ],
+  },
+  "tibialis-posterior": {
+    does: "The deepest calf muscle: points the foot, turns the sole in, and holds up the arch.",
+    tight: "Repeated pulling of its tendon is the main cause of shin splints along the inner shin; weakness lets the arch fall.",
+    find: "Deep in the calf; it can't be felt directly. Its tendon passes just behind the medial malleolus when the client turns the sole in.",
+    course: [
+      { t: "The Liver and Spleen channels run up the inside of the lower leg over it, through SP 6.", ref: "Meridian slide 6; Handbook 2.44" },
+      { t: "Kata step 42 circles the medial malleolus at KD 3 and KD 6, where its tendon passes.", ref: "Handbook 2.45" },
+    ],
+  },
+};
