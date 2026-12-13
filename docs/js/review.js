@@ -97,11 +97,11 @@ Atlas.views = Atlas.views || {};
     const deck = [];
     /*
      * New cards join in deck order, most examined first: Long Life points, then points the kata
-     * names, then other course points; muscles the course works (those with course notes) before
-     * the rest. Sorting is stable, so each band keeps the data order.
+     * names, then other course points; muscles in the order of the exam chart. Sorting is stable,
+     * so each band of points keeps the data order.
      */
     const ptRank = (p) => (p.cats.includes("longlife") ? 0 : p.cats.includes("kata") ? 1 : 2);
-    const mRank = (m) => ((Atlas.MUSCLE_GUIDE[m.id] || { course: [] }).course.length ? 0 : 1);
+    const mRank = (m) => Atlas.EXAM_MUSCLE_ORDER.indexOf(m.id);
     Object.values(Atlas.POINTS).filter((p) => Atlas.isCourse(p)).sort((a, b) => ptRank(a) - ptRank(b)).forEach((p) => deck.push({
       key: "p:" + p.id, exam: "Asian Medicine", kind: "Point", title: Atlas.code(p.id), sub: `${p.py} · ${p.en}`,
       facts: facts([["Where", p.loc], ["Channel", p.ch ? plainMeta(p.ch) : "An extra point, on none of the 14 channels"],

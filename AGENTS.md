@@ -223,6 +223,18 @@ answers.
 - **Shoden and Chuden muscle charts disagree** on several attachments, including the
   rhomboids, splenius, pectoralis minor and serratus posterior inferior. For Chuden
   questions, use the Chuden chart (4.55–4.61) and note the discrepancy.
+- **The Chuden chart differs from Netter**, which the site's muscle data follows, on these
+  rows (checked against plates 3-9, 3-10, 3-17 and 3-18):
+  - Serratus posterior superior inserts on ribs 2-5 in the chart, 2-4 in Netter.
+  - Splenius capitis arises from C7-T4 in the chart, C7-T3 in Netter.
+  - The rhomboids insert on the medial border "from superior angle to spine" in the
+    chart. Netter runs major from the level of the spine to the inferior angle.
+  - Teres major adducts the arm in the chart; Netter says it extends the arm.
+  - Supraspinatus "initiates" abduction in the chart; Netter says it helps deltoid abduct.
+  - Pectoralis minor lowers the scapula's lateral edge and protracts it in the chart;
+    Netter says it depresses and stabilizes the scapula.
+  - Serratus anterior protracts the scapula in the chart; Netter says it rotates the
+    scapula upward and pulls it forward.
 
 ### Section 6 (History)
 - **Dates conflict with standard history.** These are noted from outside knowledge.

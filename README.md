@@ -23,7 +23,7 @@ The header has five places:
   Say the answer, show it, and mark whether you got it. A card you get comes back after
   1, 3, 7, 16, then 35 days; one you miss comes back tomorrow. Up to 15 new cards join
   each day, most examined first: the Long Life points, then the points the kata names,
-  and the muscles the course works before the rest. Under **Your progress** you can save
+  and the muscles in the order of the handbook's exam chart. Under **Your progress** you can save
   a copy of your progress as a file, open one on another device, or reset it.
 
   Practice also has the **Study guide checklists**: each exam's handbook study guide as
