@@ -24,6 +24,11 @@ Atlas.views = Atlas.views || {};
       about: "The six layers of channels from the skin to the deepest vessels, what each kind does, the daily circuit, how disease moves inward, and what the hands reach.",
       ref: "Handbook 3.26-3.36, 3.58",
     },
+    {
+      id: "causes",
+      about: "The three causes of disease: the six external pathogens, the seven emotions with the handout's treatment zones, and the miscellaneous causes.",
+      ref: "Handbook 3.50-3.56",
+    },
   ];
   let view = null, cur = null;
 
