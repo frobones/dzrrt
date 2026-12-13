@@ -167,7 +167,8 @@ repository's Pages settings, the source must be **GitHub Actions**.
 
 The Intro and Videos tabs play narrated videos made with
 [explainroo](https://github.com/vincentsch/explainroo) 0.6.2, one project per video in
-`video/`: `video/intro-asian-medicine/` and `video/five-phases/`. In each, `script.md`
+`video/`: `video/intro-asian-medicine/` for the intro and one folder per exam episode,
+such as `video/five-phases/`. In each, `script.md`
 holds the narration with a handbook reference for each scene, and `scenes.js` the
 drawings. Every video shares the ink-wash look (`video/_shared/look.json`) and drawing
 helpers (`video/_shared/ink.js`). The voice and the renderer run on your computer; nothing

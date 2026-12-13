@@ -393,7 +393,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/media/<id>/` | Each video's rendered files, captions and cover, named by version (`five-phases-v1.mp4`) |
 | `video/_shared/` | What every video shares: the ink-wash look (`look.json`) and the drawing helpers (`ink.js`) |
 | `video/intro-asian-medicine/` | The intro video's explainroo project: `script.md`, `scenes.js`, `video.json` and the title font |
-| `video/five-phases/` | The Five Phases video's explainroo project, laid out like the intro's |
+| `video/<episode>/` | One explainroo project per exam episode (`five-phases`, `zang-fu`, ...), laid out like the intro's |
 | `tools/video/sync_shared.mjs` | Copies `video/_shared/*.js` into a project's gitignored `lib/` before a render |
 | `tools/video/publish_video.mjs` | Copies a render into `docs/media/<id>/` under a new version, re-encoding the video with ffmpeg to stay under GitHub's file limit, and writes `docs/js/data/video-<id>.js` |
 | `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |

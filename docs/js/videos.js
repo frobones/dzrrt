@@ -14,6 +14,11 @@ Atlas.views = Atlas.views || {};
       about: "The five phases and what belongs to each, the Sheng and Ko cycles, how to draw the diagram, the Five Spirits, and the personality types.",
       ref: "Handbook 3.37-3.40, 3.91-3.95",
     },
+    {
+      id: "zang-fu",
+      about: "The Yin Zang and Yang Fu organs, the six pairs, what each organ does, the Triple Burner, the extraordinary organs, and the Life Gate.",
+      ref: "Handbook 3.41-3.45, 3.96",
+    },
   ];
   let view = null, cur = null;
 
