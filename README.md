@@ -33,9 +33,9 @@ and one choice applies across the site.
 - **Videos.** The exam video series, made the same way: 16 episodes, one topic each,
   each with captions, chapters and a transcript. Nine cover Asian Medicine (Five
   Phases through bodywork traditions), five cover Anatomy (body terms through organs),
-  and two cover the DZRSI exam (Standards of Practice and History). The player sits
-  at the top of the tab, above the episode list, and picking an episode brings it
-  into view.
+  and two cover the DZRSI exam (Standards of Practice and History). The episodes
+  are listed beside the player, grouped by exam; on a phone the list follows the
+  player.
 - **Atlas.** Flat front and back figures with every course point plus the classical
   points that link the channels. A 3D toggle shows a body you can turn, with the
   points on the muscle surface. Atlas and Kata start in 2D and Anatomy in 3D; each tab

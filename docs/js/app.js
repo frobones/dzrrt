@@ -107,7 +107,7 @@ window.Atlas = window.Atlas || {};
     return view;
   }
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
-  const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body" };
+  const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body", videos: "#view-videos .videos-main" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
   const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["c-", "connections"], ["v-", "videos"]];
   const viewOf = (h) => (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
