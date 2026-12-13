@@ -149,7 +149,9 @@ and one choice applies across the site.
   anatomy text, cited by plate:
   - a muscle explorer that defaults to the Chuden exam list (Handbook 4.55-4.61) and
     can show all 188 muscles. Each muscle shows its origin, insertion, action and
-    nerve, and the channels, points and kata steps over it
+    nerve, and the channels, points and kata steps over it. On the eight exam muscles
+    where the handbook's exam chart words an attachment or action differently from
+    Netter, an **Exam chart** note says how, and the answer given covers both
   - the muscle groups the exam names, such as the erector spinae, rotator cuff and
     thigh adductors, plus the transversospinalis, at the top of the list. Picking one
     lights all its muscles together on the 3D body, peeled down so a deep group shows,

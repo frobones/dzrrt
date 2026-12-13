@@ -467,6 +467,7 @@ Atlas.views = Atlas.views || {};
       ${g ? `<p class="guide-does">${esc(g.does)}</p>` : ""}
       ${m.o || m.i || m.a ? (m.exam ? (h) => Atlas.testCard("m:" + m.id, h) : (h) => h)(`<div class="oia-grid">${box("Origin", m.o)}${box("Insertion", m.i)}${box("Action", m.a)}</div>`) : ""}
       ${!m.o && !m.i ? `<p class="muted" style="margin:0">The book names this muscle without giving its attachments.</p>` : ""}
+      ${m.chart ? `<div class="note-box">${Atlas.badge("exam", "Exam chart")} ${esc(m.chart)}</div>` : ""}
       ${m.note ? `<div class="note-box">${esc(m.note)}</div>` : ""}
       ${rs.length ? `<p class="context-line">Region tours: ${rs.map((r) => `<button class="chip" data-region="${r.id}">${esc(r.n)}</button>`).join(" ")}</p>` : ""}
       <div class="folds">
