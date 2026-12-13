@@ -121,7 +121,7 @@ and one choice applies across the site.
     3-32). Clicking a muscle in a tour shows it alone with a short summary, without
     leaving the tour. The card also says where the kata, arts and class work the area,
     with the handbook's cautions
-  - for every exam muscle, a fuller card: what the muscle does for you, how to find it
+  - for every exam muscle, a fuller card: where the muscle sits and when you use it, how to find it
     by touch, where the course works it, and what you may notice when it's tight or
     weak (marked as general anatomy, not course material)
   - a 3D body you can rotate, which highlights the chosen muscle with its origin and

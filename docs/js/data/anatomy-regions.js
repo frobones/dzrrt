@@ -12,7 +12,8 @@
  * moves [{id, n, term, of (a part id), prime, help}], course [{t, ref}], cautions [{t, ref}].
  *
  * Atlas.MUSCLE_GUIDE adds to an exam muscle's card, keyed by muscle id:
- *   does: what it does for you, in plain words (from its action in the book).
+ *   does: where it sits and when you use it, in plain words. The card shows the book's action
+ *     right after it, so don't restate the action here.
  *   tight: what you may notice when it is tight or weak. General anatomy, not course material;
  *     the card labels it so. Keep it to common, uncontroversial signs.
  *   find: how to find it by touch, using the site's bony landmarks.
@@ -308,7 +309,7 @@ Atlas.MUSCLE_REGIONS = [
 
 Atlas.MUSCLE_GUIDE = {
   trapezius: {
-    does: "Shrugs your shoulders, pulls the shoulder blades back, and turns them so you can lift your arm overhead. Its upper part also helps hold up the head.",
+    does: "The big diamond over the upper back and neck. You use it every time you carry a bag on your shoulder, reach overhead, or brace your shoulders against a load.",
     tight: "The upper part tightens with stress and desk work: shoulders creep up toward the ears, the neck aches, and tension headaches are common.",
     find: "Pinch the ridge between the side of the neck and the acromion: that is the upper trapezius. The middle part lies flat between the spine and the spine of the scapula; ask the client to squeeze the shoulder blades together and it firms up.",
     course: [
@@ -317,7 +318,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "levator-scapulae": {
-    does: "Lifts the shoulder blade, as in a shrug, and tips the socket down. With the shoulder fixed it helps bend and turn the neck.",
+    does: "A strap under the trapezius from the top of the neck to the top inner corner of the shoulder blade. It works when you shrug, carry a bag on one shoulder, or hold a phone against your ear.",
     tight: "A stiff neck that won't turn fully, with an ache at the top inner corner of the shoulder blade, often from carrying bags on one shoulder or holding a phone with the shoulder.",
     find: "Just above the superior angle of the scapula, under the trapezius. Have the client make a tiny shrug and feel the cord-like band tighten as it runs up toward the side of the neck.",
     course: [
@@ -325,7 +326,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "rhomboid-minor": {
-    does: "Pulls the shoulder blade toward the spine and holds it against the ribs.",
+    does: "The upper, smaller of the two rhomboids, under the trapezius between the spine and the shoulder blade. Used whenever you pull, as in rowing or opening a heavy door.",
     tight: "Usually overstretched and weak rather than short: rounded shoulders leave an ache between the shoulder blades.",
     find: "Between the spinous processes at C7 and T1 and the medial border of the scapula, level with the spine of the scapula, under the trapezius. Have the client lift the back of a hand off the small of the back to make it work.",
     course: [
@@ -333,7 +334,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "rhomboid-major": {
-    does: "Pulls the shoulder blade toward the spine, holds it against the ribs, and turns the socket down.",
+    does: "The larger rhomboid, just below the minor, under the trapezius. It braces the shoulder blade when you pull toward you and keeps good posture against rounded shoulders.",
     tight: "Usually overstretched and weak rather than short: rounded shoulders leave an ache between the shoulder blades.",
     find: "Between the spinous processes of T2 to T5 and the medial border of the scapula down to the inferior angle, under the trapezius. The fibers run down and out at a slant.",
     course: [
@@ -341,19 +342,19 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "serratus-anterior": {
-    does: "Holds the shoulder blade flat against the ribs, pushes it forward when you reach or push, and turns it so you can raise the arm overhead.",
+    does: "Finger-like slips along the side of the ribs under the armpit, the 'boxer's muscle'. You use it to punch, push a door open, or do a push-up.",
     tight: "When it is weak the inner edge of the shoulder blade lifts off the ribs (winging), and pushing or reaching overhead feels weak.",
     find: "On the side of the rib cage below the armpit, where its finger-like slips sit on the upper ribs. Ask the client to push gently against a wall and feel them stand out.",
     course: [],
   },
   "pectoralis-minor": {
-    does: "Pulls the shoulder blade forward and down against the chest and steadies it.",
+    does: "A small muscle under the pectoralis major, from the coracoid process to the upper ribs. It steadies the shoulder blade when you push down, as when getting up from a chair with your arms.",
     tight: "Pulls the shoulder forward into a rounded posture. Nerves and vessels to the arm run under it, so a tight pectoralis minor may go with tingling in the arm.",
     find: "Under the pectoralis major, just below and in from the coracoid process. Reach in gently from the front edge of the armpit; the area is sensitive.",
     course: [],
   },
   supraspinatus: {
-    does: "Starts lifting the arm out to the side and keeps the ball of the humerus seated while the deltoid takes over.",
+    does: "The top member of the rotator cuff, in the hollow above the spine of the scapula. Its tendon runs under the acromion, and it does the first part of lifting the arm to the side.",
     tight: "Its tendon can be pinched under the acromion with repeated overhead use, giving pain partway up when you lift the arm to the side. The book singles out this tendon as especially vulnerable.",
     find: "In the hollow above the spine of the scapula, through the trapezius. Its tendon runs under the acromion to the greater tubercle at the top of the humerus.",
     course: [
@@ -361,7 +362,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   infraspinatus: {
-    does: "Turns the arm out, as when you reach back to throw, and helps hold the ball in its socket.",
+    does: "The rotator cuff muscle on the flat back of the scapula below its spine. Used when you reach back to throw, brush your hair, or put on a jacket.",
     tight: "An ache at the back of the shoulder that can spread to the front, and trouble reaching behind the back.",
     find: "The flat area of the scapula below its spine. Have the client turn the arm out against light resistance to feel it work.",
     course: [
@@ -370,7 +371,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "teres-minor": {
-    does: "Turns the arm out with the infraspinatus and helps hold the ball in its socket.",
+    does: "A small rotator cuff muscle along the outer edge of the shoulder blade, just below the infraspinatus. It partners with the infraspinatus in throwing and reaching back.",
     tight: "Pain at the back of the shoulder, like the infraspinatus, often after throwing or lifting.",
     find: "Along the upper part of the lateral border of the scapula, between the infraspinatus above and the teres major below. It works when the arm turns out.",
     course: [
@@ -378,7 +379,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   subscapularis: {
-    does: "Turns the arm in and holds the front of the ball in its socket.",
+    does: "The rotator cuff muscle on the front of the shoulder blade, between it and the ribs. It guards the front of the shoulder joint and works when you tuck in a shirt or reach behind your back.",
     tight: "Limits turning the arm out and reaching overhead. It is strained in front dislocations of the shoulder, which the book puts at about 95% of shoulder dislocations.",
     find: "On the front face of the scapula, against the ribs. With the client's arm relaxed and slightly out, reach gently into the back of the armpit; only its edge can be felt.",
     course: [
@@ -386,7 +387,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   deltoid: {
-    does: "The cap of the shoulder. Its middle part lifts the arm out to the side; the front part helps raise and turn it in, the back part helps swing it back and turn it out.",
+    does: "The rounded cap of the shoulder, in three parts: front, middle and back. Each part takes the arm a different way, which is why it works in almost every arm movement, from waving to carrying a tray.",
     tight: "Tires and aches with long overhead work; weakness makes lifting the arm out to the side hard.",
     find: "The rounded cap from the lateral clavicle, acromion and spine of the scapula down to the deltoid tuberosity halfway down the side of the humerus.",
     course: [
@@ -394,7 +395,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "pectoralis-major": {
-    does: "The big chest muscle: brings the arm across the body, raises it forward, turns it in, and pulls it down from a raised position.",
+    does: "The big fan-shaped chest muscle, from the clavicle and sternum to the front fold of the armpit. Used in pushing, hugging, and throwing underhand.",
     tight: "Rounds the shoulders forward and limits reaching overhead and back.",
     find: "The front of the chest from the clavicle and sternum to the front fold of the armpit, which is mostly this muscle.",
     course: [
@@ -402,7 +403,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "latissimus-dorsi": {
-    does: "The broad back muscle: pulls the arm down and back, as in climbing or rowing, and turns it in.",
+    does: "The broadest muscle of the back, from the low back and pelvis up to the inside of the upper arm. It powers climbing, rowing, swimming and pushing up from a chair's armrests.",
     tight: "Limits raising the arm overhead, and its pull through the thoracolumbar fascia can tug on the low back.",
     find: "The back fold of the armpit, and down the side of the back toward the low back and the iliac crest. Have the client press the arm down against your hand.",
     course: [
@@ -410,7 +411,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "teres-major": {
-    does: "Swings the arm back and turns it in, working with the latissimus dorsi.",
+    does: "A thick muscle from the lower corner of the shoulder blade to the humerus, the 'little helper' of the latissimus dorsi. Together they form the back fold of the armpit.",
     tight: "Limits reaching overhead.",
     find: "On the lower lateral border of the scapula near the inferior angle, forming part of the back fold of the armpit with the latissimus.",
     course: [
@@ -418,13 +419,13 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   coracobrachialis: {
-    does: "Helps raise the arm forward and bring it toward the body.",
+    does: "A small muscle high on the inner upper arm, from the coracoid process to the humerus. It works with the pectoralis major when you bring the arm forward and in.",
     tight: "An ache at the front of the shoulder and inner upper arm.",
     find: "On the inner upper arm just below the armpit, between the biceps and triceps, running up to the coracoid process.",
     course: [],
   },
   "biceps-brachii": {
-    does: "Bends the elbow and turns the palm up; its long head also helps raise the arm forward.",
+    does: "The two-headed muscle on the front of the upper arm. It's strongest when you turn a key or a screwdriver with the elbow bent, and when you lift a box held palms up.",
     tight: "Its long head tendon runs in a groove at the front of the shoulder and inside the joint capsule, and can ache there with overuse.",
     find: "The front of the upper arm. The long head tendon can be felt in its groove at the front of the shoulder when the arm turns in and out.",
     course: [
@@ -432,7 +433,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "triceps-brachii": {
-    does: "Straightens the elbow; its long head also steadies the shoulder when the arm is raised.",
+    does: "The three-headed muscle on the back of the upper arm, the only muscle there. You use it to push, to press up from a chair, and to throw.",
     tight: "Limits raising the arm fully overhead with the elbow bent.",
     find: "The back of the upper arm. The long head comes out from under the back of the shoulder between the teres minor and teres major.",
     course: [
@@ -440,13 +441,13 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   platysma: {
-    does: "A thin sheet just under the skin of the neck that tenses the neck skin and pulls the corners of the mouth and the jaw down, as in a grimace.",
+    does: "A thin sheet just under the skin of the front of the neck, more a skin muscle than a mover. It shows as cords on the neck when someone grimaces or strains.",
     tight: "Rarely a source of complaint on its own; it shows as cords on the front of the neck when someone strains or grimaces.",
     find: "Have the client pull the corners of the mouth down and tense the neck: thin vertical ridges stand out over the front of the neck from the jaw to the collarbone.",
     course: [],
   },
   sternocleidomastoid: {
-    does: "The strap down the side of the neck. One side tips the head toward that shoulder and turns the face to the other side; both together nod the head forward.",
+    does: "The strap down the side of the neck from behind the ear to the top of the sternum and clavicle. It works whenever you turn your head to look over your shoulder or lift your head off the pillow.",
     tight: "A stiff neck that won't turn fully, a forward-head posture, and headaches around the forehead, eyes or ear.",
     find: "Turn the client's head to one side: the rope on the other side of the neck stands out from behind the ear (mastoid process) to the top of the sternum and clavicle.",
     course: [
@@ -455,25 +456,25 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "anterior-scalene": {
-    does: "Tips the neck to the side and lifts the first rib when you breathe hard.",
+    does: "The front scalene, deep in the side of the neck behind the sternocleidomastoid. Nerves and the artery to the arm pass close beside it, between it and the middle scalene.",
     tight: "Nerves and the artery to the arm pass between the scalenes, so a tight scalene may go with tingling or aching in the arm and hand, as well as a stiff neck.",
     find: "Deep in the side of the neck behind the sternocleidomastoid, just above the clavicle. Work gently; nerves and vessels run here.",
     course: [],
   },
   "middle-scalene": {
-    does: "Tips the neck to the side and lifts the first rib when you breathe hard.",
+    does: "The largest scalene, in the side of the neck between the anterior scalene and the levator scapulae. It joins in when you breathe hard, as after climbing stairs.",
     tight: "A stiff neck, and with the anterior scalene it can squeeze the nerves to the arm, giving tingling in the arm and hand.",
     find: "The side of the neck, behind the anterior scalene and in front of the levator scapulae, above the clavicle. Have the client sniff hard and feel it tighten.",
     course: [],
   },
   "posterior-scalene": {
-    does: "Tips the neck to the side and lifts the second rib when you breathe hard.",
+    does: "The smallest and deepest scalene, at the base of the side of the neck. It is the only one that reaches the second rib.",
     tight: "Adds to neck stiffness and an ache at the base of the neck, often with shallow, upper-chest breathing.",
     find: "The lowest and deepest scalene, at the base of the side of the neck just in front of the levator scapulae and under the edge of the trapezius.",
     course: [],
   },
   "splenius-capitis": {
-    does: "Tips the head back; one side turns the face to the same side and tips the head toward that shoulder.",
+    does: "A broad band at the back of the neck under the trapezius, from the upper spine to the base of the skull. It holds the head up when you look down at a phone or a book.",
     tight: "Pain at the back of the neck and the base of the skull, sometimes headaches over the top of the head.",
     find: "Under the trapezius between the upper neck spinous processes and the mastoid process. Its edge can be felt in the floor of the triangle behind the sternocleidomastoid.",
     course: [
@@ -481,7 +482,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "splenius-cervicis": {
-    does: "Tips the neck back; one side turns and tips the neck toward its own side.",
+    does: "The lower partner of the splenius capitis, from the upper thoracic spine to the top neck vertebrae. It steadies the neck when you look around or up.",
     tight: "A stiff neck and an ache at the base of the neck.",
     find: "Below the splenius capitis, from the upper thoracic spinous processes up to the top cervical transverse processes, under the trapezius. It is hard to feel apart from its neighbors.",
     course: [
@@ -489,7 +490,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   semispinalis: {
-    does: "Tips the head, neck and upper back back, and twists them to the opposite side.",
+    does: "Thick ropes either side of the spine at the back of the neck, under the splenius. Part of the deep back muscles, it is what you feel working at the base of the skull after long hours looking down.",
     tight: "Headaches at the base of the skull and a stiff, aching back of the neck, common with long hours looking down.",
     find: "The thick ropes either side of the spine at the back of the neck, under the trapezius. Have the client lift the head slightly while lying face down and feel them firm up.",
     course: [
@@ -497,7 +498,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   iliocostalis: {
-    does: "The outer column of the erector spinae: holds you upright, arches the spine and bends it to the side.",
+    does: "The outer column of the erector spinae, from the pelvis up to the ribs and neck. It works all day to keep you upright against gravity, and when you lean to one side.",
     tight: "Low back ache and stiffness, often on one side, especially after long standing or lifting.",
     find: "The outer edge of the muscle ridge beside the spine, running up to the angles of the ribs. In the low back it is the firm column just inside the quadratus lumborum.",
     course: [
@@ -505,7 +506,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   longissimus: {
-    does: "The middle and longest column of the erector spinae: holds you upright, arches the spine and bends it and the head to the side.",
+    does: "The middle and longest column of the erector spinae, from the sacrum all the way to the skull. It is the thick ridge you feel either side of the spine in the low back.",
     tight: "A tight, aching band either side of the spine in the low or mid back.",
     find: "The thickest part of the muscle ridge either side of the spine, about two fingers out from the spinous processes. Have the client lift the head and shoulders while prone.",
     course: [
@@ -513,7 +514,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   spinalis: {
-    does: "The innermost column of the erector spinae, right beside the spinous processes: arches the spine.",
+    does: "The innermost and smallest column of the erector spinae, right beside the spinous processes, mostly in the mid back and neck.",
     tight: "Stiffness and tenderness right beside the spine in the mid back.",
     find: "Right beside the spinous processes in the thoracic spine, inside the longissimus.",
     course: [
@@ -521,7 +522,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   multifidi: {
-    does: "Many short bundles that each span two to four vertebrae and hold the spine steady segment by segment.",
+    does: "Many short bundles in the groove beside the spine, each spanning two to four vertebrae, thickest in the low back. They work quietly under every movement, keeping each segment of the spine in line.",
     tight: "Deep, local pain right beside the spine; they often weaken after a back injury, leaving the spine less steady.",
     find: "Deep in the groove right beside the spinous processes, thickest in the low back over the sacrum. You feel them through the erector spinae.",
     course: [
@@ -529,19 +530,19 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "serratus-posterior-superior": {
-    does: "A thin muscle under the rhomboids that helps lift the upper ribs as you breathe in.",
+    does: "A thin sheet under the rhomboids, from the base of the neck out to the upper ribs. A breathing helper that joins in when you breathe in deeply.",
     tight: "A deep ache under the upper shoulder blade, often with shallow breathing.",
     find: "Under the rhomboids and the top of the shoulder blade, from C7-T3 out to ribs 2 to 4. It can't be felt on its own; move the shoulder blade aside by bringing the arm across the chest.",
     course: [],
   },
   "serratus-posterior-inferior": {
-    does: "A thin muscle in the low back that helps pull the lower ribs down.",
+    does: "A thin sheet under the latissimus dorsi in the low back, reaching out to the last four ribs. A breathing helper that steadies the lower ribs.",
     tight: "A nagging ache at the bottom of the rib cage in the back.",
     find: "Under the latissimus dorsi, from T11-L2 out to the last four ribs. It can't be felt on its own, but you work over it along the lower ribs.",
     course: [],
   },
   "quadratus-lumborum": {
-    does: "The square muscle of the low back between the last rib and the iliac crest: bends the trunk to the side, helps arch the low back, and holds the last rib steady when you breathe in.",
+    does: "The square muscle deep in the low back between the last rib and the iliac crest. It works when you lean to one side, hitch one hip up, or carry a heavy bag in one hand.",
     tight: "One of the most common sources of low back pain: an ache across the low back and hip, worse turning over in bed or standing from sitting, and a hip that seems hitched up on one side.",
     find: "With the client side-lying, press in between the twelfth rib and the iliac crest, just outside the erector spinae, angling toward the spine.",
     course: [
@@ -549,7 +550,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "external-abdominal-oblique": {
-    does: "The outer layer of the side of the belly: bends and twists the trunk, and squeezes the belly to support the organs.",
+    does: "The outer layer of the side of the belly, its fibers running down and in like hands in your front pockets. It works when you twist to look behind you, cough, or sit up.",
     tight: "Weakness lets the belly sag forward and gives a weaker cough and twist; strain gives pain along the side of the belly.",
     find: "On the side of the belly between the lower ribs and the iliac crest; fibers run down and in like hands in front pockets. Have the client twist against light resistance.",
     course: [
@@ -557,7 +558,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "internal-abdominal-oblique": {
-    does: "The middle layer of the side of the belly, its fibers crossing the external oblique: bends and twists the trunk and squeezes the belly.",
+    does: "The middle layer of the side of the belly, its fibers crossing the external oblique at a right angle. The two obliques work as a pair when you twist the trunk.",
     tight: "As for the external oblique: a weaker trunk, or pain along the side of the belly after strain.",
     find: "Under the external oblique; it can't be felt apart from it. It works when the client twists toward the same side.",
     course: [
@@ -565,7 +566,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "transversus-abdominis": {
-    does: "The deepest layer, wrapping the belly like a corset: squeezes the belly to support the organs and steady the low back.",
+    does: "The deepest layer of the abdominal wall, its fibers running around the belly like a corset. It tightens when you cough, laugh, lift something heavy or breathe out forcefully.",
     tight: "Weakness goes with a sagging belly and poor support for the low back.",
     find: "Under the obliques; it can't be felt on its own. Have the client draw the navel in toward the spine and feel the lower belly firm.",
     course: [
@@ -573,7 +574,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "rectus-abdominis": {
-    does: "The 'six-pack' down the front of the belly: curls the trunk forward and squeezes the belly.",
+    does: "The 'six-pack' down the front of the belly from the pubic bone to the lower ribs, crossed by three tendinous bands. It works when you sit up from lying down.",
     tight: "Weakness lets the pelvis tip forward and the low back sway; tightness pulls the chest down into a slumped posture.",
     find: "Either side of the midline from the pubic bone to the lower ribs and xiphoid. Have the client lift the head off the table and feel both strips firm.",
     course: [
@@ -581,13 +582,13 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "psoas-major": {
-    does: "With the iliacus, the strongest hip flexor: lifts the thigh forward, and from below helps bend and balance the trunk when sitting.",
+    does: "A long muscle deep in the belly beside the lumbar spine, joining the iliacus to reach the thigh as the iliopsoas. Used every time you climb a step, walk uphill, or sit up from lying down.",
     tight: "Long sitting shortens it: the low back sways and aches, and it's hard to stand fully upright or straighten the hip.",
     find: "Deep in the belly beside the lumbar spine. Only with training: with the knees bent, sink slowly in at the side of the rectus abdominis and have the client lift the thigh slightly to feel it firm.",
     course: [],
   },
   diaphragm: {
-    does: "The main muscle of breathing, a dome under the lungs: it pulls down to draw air in, and relaxes to let air out.",
+    does: "A dome-shaped sheet under the lungs that separates the chest from the abdomen, reaching about T8. It does most of the work of quiet breathing, all day and all night.",
     tight: "Shallow, upper-chest breathing, a feeling of not getting a full breath, and stitches under the ribs.",
     find: "It lies inside the rib cage and can't be felt directly; feel the belly rise as the client breathes in, and work gently just under the edge of the lower ribs.",
     course: [
@@ -596,7 +597,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   brachialis: {
-    does: "The strongest elbow bender, under the biceps: bends the elbow in any position of the hand.",
+    does: "The strongest elbow bender, lying under the biceps on the front of the lower upper arm. It does the work whatever the hand is holding, palm up, palm down or in between.",
     tight: "An ache at the front of the elbow and difficulty straightening the arm fully.",
     find: "On either side of the biceps in the lower half of the front of the arm; push the biceps aside and feel it under as the client bends the elbow.",
     course: [
@@ -604,7 +605,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "flexor-carpi-radialis": {
-    does: "Bends the wrist and tips the hand toward the thumb.",
+    does: "A wrist flexor on the palm side of the forearm, toward the thumb side, running from the medial epicondyle to the base of the index finger's metacarpal. Used in gripping and in flicking the wrist.",
     tight: "An ache on the palm side of the forearm and wrist with gripping work.",
     find: "On the palm side of the forearm; its tendon is the prominent one toward the thumb side of the wrist when the client bends the wrist against resistance.",
     course: [
@@ -612,7 +613,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "palmaris-longus": {
-    does: "Helps bend the wrist and tightens the fascia of the palm. Missing in about one person in ten.",
+    does: "A slim wrist flexor in the middle of the palm side of the forearm, with a long thin tendon at the wrist. Missing in about one person in ten, with little effect.",
     tight: "Rarely a problem on its own.",
     find: "Touch the thumb and little finger together and bend the wrist slightly: its thin tendon stands out in the middle of the wrist, if the client has one.",
     course: [
@@ -620,7 +621,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "flexor-carpi-ulnaris": {
-    does: "Bends the wrist and tips the hand toward the little finger.",
+    does: "A wrist flexor along the little-finger edge of the forearm, ending at the pisiform. It's the wrist flexor supplied by the ulnar nerve, and works in hammering and chopping.",
     tight: "Pain at the inner elbow and along the little-finger side of the forearm with gripping.",
     find: "Along the little-finger edge of the palm side of the forearm, ending at the pisiform, the small bump at the base of the palm.",
     course: [
@@ -628,7 +629,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "flexor-digitorum-superficialis": {
-    does: "Bends the middle joints of the four fingers, and helps bend the wrist, as in a grip.",
+    does: "A broad muscle in the middle of the palm side of the forearm, sending a tendon to each finger. It's what tires when you grip a steering wheel, a racquet or a bag handle for a long time.",
     tight: "A tired, aching forearm and stiff fingers after long gripping or typing.",
     find: "Deep to the wrist flexors in the middle of the palm side of the forearm. Have the client wiggle the fingers and feel it move.",
     course: [
@@ -636,7 +637,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   brachioradialis: {
-    does: "Bends the elbow, most strongly with the thumb pointing up, as when lifting a mug.",
+    does: "The fleshy bulge on the thumb side of the forearm just below the elbow. It is at its strongest with the thumb pointing up, as when lifting a mug or a hammer.",
     tight: "An ache on the thumb side of the forearm near the elbow.",
     find: "With the thumb up, have the client bend the elbow against resistance: it is the bulge on the thumb side of the forearm just below the elbow.",
     course: [
@@ -644,7 +645,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "extensor-carpi-radialis-longus": {
-    does: "Bends the wrist back and tips the hand toward the thumb; important in a strong grip.",
+    does: "A wrist extensor on the thumb side of the back of the forearm, just behind the brachioradialis. It holds the wrist back so the fingers can grip strongly.",
     tight: "Pain at the outer elbow with gripping and lifting, part of the tennis elbow picture.",
     find: "Just behind the brachioradialis on the thumb side of the forearm, near the elbow. Have the client make a fist and bend the wrist back.",
     course: [
@@ -652,7 +653,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "extensor-carpi-radialis-brevis": {
-    does: "Bends the wrist back and tips the hand toward the thumb; probably the key wrist extensor in a grip.",
+    does: "A wrist extensor beside the longus, arising from the lateral epicondyle. It holds the wrist steady in a grip, which is why its tendon is the one usually behind tennis elbow.",
     tight: "Its tendon is the one usually involved in tennis elbow: pain just below the outer elbow when gripping or lifting.",
     find: "From the lateral epicondyle, under and behind the longus. Press just below the lateral epicondyle while the client makes a fist.",
     course: [
@@ -660,7 +661,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "extensor-digitorum": {
-    does: "Straightens the four fingers at the knuckles and helps bend the wrist back.",
+    does: "The middle muscle of the back of the forearm, sending a tendon to each finger across the back of the hand. Used when you let go of something or type.",
     tight: "Aching on the back of the forearm and stiff fingers after typing or piano playing.",
     find: "The middle of the back of the forearm. Have the client lift the fingers and watch the tendons stand out on the back of the hand.",
     course: [
@@ -668,7 +669,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "extensor-carpi-ulnaris": {
-    does: "Bends the wrist back and tips the hand toward the little finger.",
+    does: "A wrist extensor along the back of the ulna, on the little-finger side of the forearm. It works with the flexor carpi ulnaris in hammering movements.",
     tight: "Pain on the little-finger side of the back of the wrist.",
     find: "Along the back of the ulna, the little-finger side of the forearm. Its tendon is felt just beside the head of the ulna at the wrist.",
     course: [
@@ -676,13 +677,13 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   iliacus: {
-    does: "With the psoas major, lifts the thigh forward and steadies the hip joint.",
+    does: "A fan-shaped muscle lining the inside of the bowl of the pelvis, joining the psoas major as the iliopsoas. Used whenever you climb stairs or swing your leg forward to walk.",
     tight: "Like the psoas: a swayed low back and a hip that won't straighten fully after long sitting.",
     find: "Inside the bowl of the pelvis, just inside the iliac crest near the ASIS. Sink in gently with the client's knees bent.",
     course: [],
   },
   "gluteus-maximus": {
-    does: "The buttock, the strongest muscle in the body: straightens the hip, as in standing up from a chair or climbing stairs, and helps turn the leg out.",
+    does: "The bulk of the buttock and, by the book, the strongest muscle in the body. It does its main work when you stand up from a chair, climb stairs or run uphill.",
     tight: "Weakness makes climbing and rising from a chair hard and puts more load on the low back.",
     find: "The bulk of the buttock, from the sacrum and back of the ilium down and out to the iliotibial tract. It firms when the client squeezes the buttocks.",
     course: [
@@ -690,7 +691,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "gluteus-medius": {
-    does: "Lifts the leg out to the side and, above all, keeps the pelvis level each time you stand on one leg.",
+    does: "The upper outer buttock, between the iliac crest and the greater trochanter, partly under the gluteus maximus. It works with every step you take, holding your hips level while you stand on one leg.",
     tight: "Weakness makes the pelvis drop to the other side with each step; tightness aches over the side of the hip and outer buttock.",
     find: "The upper outer buttock, just below the iliac crest and above the greater trochanter. Have the client lift the leg out to the side while lying on the other side.",
     course: [
@@ -699,7 +700,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "gluteus-minimus": {
-    does: "Works with the gluteus medius: lifts the leg out to the side, turns it in, and keeps the pelvis level when walking.",
+    does: "The smallest and deepest of the three gluteals, under the gluteus medius. It partners with the medius to steady the pelvis when walking.",
     tight: "Pain that can run down the outside of the thigh and lower leg, easily mistaken for sciatica.",
     find: "Under the gluteus medius, in front of it, just behind the tensor fasciae latae and above the greater trochanter.",
     course: [
@@ -707,7 +708,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   piriformis: {
-    does: "Turns the straightened leg out, helps lift the bent leg out to the side, and seats the head of the femur in its socket.",
+    does: "A pear-shaped muscle deep in the buttock that starts inside the pelvis on the sacrum and runs out to the top of the femur. The sciatic nerve passes right beside it.",
     tight: "Deep buttock pain; the sciatic nerve runs right beside it, so a tight piriformis may go with pain down the back of the leg.",
     find: "Deep under the gluteus maximus on a line from the side of the sacrum to the top of the greater trochanter. Find the midpoint and press in slowly.",
     course: [
@@ -716,7 +717,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "tensor-fasciae-latae": {
-    does: "Lifts the leg forward and out, turns it in, and through the iliotibial tract helps hold the knee straight.",
+    does: "A small muscle at the front of the hip, just below the ASIS, that pulls on the iliotibial tract down the outside of the thigh. It works in walking and running to keep the leg in line.",
     tight: "Tightness along the outside of the thigh and the iliotibial tract, sometimes with pain at the outer knee in runners.",
     find: "Just below and behind the ASIS on the front of the hip. Have the client turn the leg in and lift it slightly.",
     course: [
@@ -724,7 +725,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   semitendinosus: {
-    does: "An inner hamstring: swings the leg back, bends the knee, and turns the bent knee in.",
+    does: "An inner hamstring, named for its long cord-like tendon. With the other hamstrings it powers walking and running and lets you bend forward from the hips under control.",
     tight: "Tight hamstrings make it hard to touch the toes and pull on the low back; strains are common in sprinters.",
     find: "The back of the thigh toward the inside; its long, cord-like tendon stands out at the inner back of the knee when the client bends it.",
     course: [
@@ -732,7 +733,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   semimembranosus: {
-    does: "An inner hamstring, under the semitendinosus: swings the leg back, bends the knee, and turns the bent knee in.",
+    does: "The other inner hamstring, broad and flat, lying under the semitendinosus. With the other hamstrings it works when you walk, run and bend forward.",
     tight: "As for the other hamstrings: tight backs of the thighs, limited forward bending, and a pull on the low back.",
     find: "Either side of the semitendinosus tendon at the inner back of the knee, deeper and broader.",
     course: [
@@ -740,7 +741,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "biceps-femoris-long-head": {
-    does: "The outer hamstring: swings the leg back, bends the knee, and turns the bent knee out.",
+    does: "The outer hamstring's long head, from the sitting bone to the head of the fibula. It works hard at the start of each step and in sprinting.",
     tight: "The hamstring most often strained, with pain at the back of the thigh.",
     find: "The outer back of the thigh; its tendon stands out at the outer back of the knee on its way to the head of the fibula.",
     course: [
@@ -748,7 +749,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "biceps-femoris-short-head": {
-    does: "Bends the knee and turns it out. It doesn't cross the hip, so it isn't counted as a true hamstring.",
+    does: "The outer hamstring's short head, starting on the femur. Because it doesn't cross the hip, it isn't counted as a true hamstring.",
     tight: "Adds to tightness at the outer back of the knee.",
     find: "Under the long head in the lower outer back of the thigh, just above the knee.",
     course: [
@@ -756,7 +757,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   sartorius: {
-    does: "Lifts the thigh, turns it out and bends the knee, as in sitting cross-legged; it crosses both hip and knee.",
+    does: "The 'tailor's muscle', a long strap from the ASIS diagonally across the front of the thigh to the inside of the knee. It works when you sit cross-legged or put one foot up on the other knee.",
     tight: "Rarely a problem on its own; it can ache along the inside of the knee.",
     find: "From the ASIS diagonally across the front of the thigh to the inner knee. Have the client put the heel of one foot on the other shin and feel it run across.",
     course: [
@@ -764,7 +765,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "rectus-femoris": {
-    does: "The middle of the quadriceps and the only head that crosses the hip: straightens the knee and helps lift the thigh.",
+    does: "The middle head of the quadriceps, down the front of the thigh, and the only one that crosses the hip. It is the one that works in kicking a ball.",
     tight: "Tightness tips the pelvis forward and makes the low back sway; strains happen in kicking and sprinting.",
     find: "Down the middle of the front of the thigh from just below the ASIS to the kneecap. Have the client straighten the knee and lift the leg.",
     course: [
@@ -772,7 +773,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "vastus-lateralis": {
-    does: "The largest quadriceps head, on the outside of the thigh: straightens the knee.",
+    does: "The quadriceps head on the outside of the thigh, under the iliotibial tract. With the other heads it works in rising from a chair, climbing stairs and squatting.",
     tight: "Tightness on the outside of the thigh and pain at the outer knee; it can pull the kneecap out of line.",
     find: "The outer front of the thigh, under the iliotibial tract. Have the client tighten the thigh with the knee straight.",
     course: [
@@ -781,7 +782,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "vastus-medialis": {
-    does: "The inner quadriceps head, the teardrop bulge above the inner knee: straightens the knee and keeps the kneecap tracking straight.",
+    does: "The quadriceps head on the inside of the thigh, forming the teardrop bulge above the inner knee. It helps keep the kneecap running straight in its groove.",
     tight: "Weakness lets the kneecap drift out, giving pain at the front of the knee.",
     find: "The teardrop bulge just above and inside the kneecap when the client tightens the thigh.",
     course: [
@@ -789,7 +790,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "vastus-intermedius": {
-    does: "The deepest quadriceps head, under the rectus femoris: straightens the knee.",
+    does: "The deepest head of the quadriceps, lying directly on the front of the femur under the rectus femoris.",
     tight: "Adds to stiffness when bending the knee.",
     find: "It lies directly on the front of the femur under the rectus femoris and can't be felt on its own.",
     course: [
@@ -797,7 +798,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "adductor-longus": {
-    does: "Brings the leg in toward the other one and helps turn it in.",
+    does: "The most forward of the inner-thigh muscles, from the pubic bone to the middle of the femur. It works in squeezing the knees together, kicking across the body, and riding a horse.",
     tight: "The muscle most often hurt in a groin pull: pain high in the inner thigh near the pubic bone.",
     find: "With the client's knee bent and the leg turned out, the tight cord running from the pubic bone down the inner thigh is its tendon.",
     course: [
@@ -805,13 +806,13 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "adductor-brevis": {
-    does: "Brings the leg in and helps lift it forward.",
+    does: "A short adductor lying under the adductor longus, high in the inner thigh.",
     tight: "Adds to tightness in the inner thigh and the groin.",
     find: "Under the adductor longus, high in the inner thigh; it can't be felt on its own.",
     course: [],
   },
   "adductor-magnus": {
-    does: "The largest and strongest adductor: brings the leg in; its front part helps lift the thigh and its back part helps swing it back like a hamstring.",
+    does: "The largest and most powerful adductor, filling the back of the inner thigh. Its back part sits beside the hamstrings and works with them.",
     tight: "Tight inner thighs limit spreading the legs; it can also be strained in a groin pull.",
     find: "The bulk of the inner thigh behind the other adductors, down to the adductor tubercle just above the inner knee.",
     course: [
@@ -819,7 +820,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   gracilis: {
-    does: "A slender strap down the inner thigh that brings the leg in and helps bend the knee and turn it in.",
+    does: "A slender strap, the most superficial muscle of the inner thigh, from the pubic bone to the inside of the upper tibia. It crosses both the hip and the knee.",
     tight: "Adds to tight inner thighs and an ache at the inner knee.",
     find: "The most superficial muscle of the inner thigh, from the pubic bone to the inside of the upper tibia; its tendon is felt at the inner back of the bent knee.",
     course: [
@@ -827,7 +828,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "tibialis-anterior": {
-    does: "Pulls the foot up so the toes clear the ground when you walk, and turns the sole in.",
+    does: "The muscle right beside the shin bone on the outside. It lifts the toes clear of the ground with each step and lowers the foot gently after the heel strikes.",
     tight: "Overuse gives pain along the front of the shin (anterior shin splints); weakness makes the foot slap down when walking.",
     find: "Right beside the sharp front edge of the tibia, on the outside. Have the client pull the foot up and feel it bulge; its tendon stands out at the front of the ankle.",
     course: [
@@ -836,7 +837,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "fibularis-peroneus-longus": {
-    does: "Turns the sole of the foot out, helps point the foot, and steadies the ankle; its tendon crosses under the foot to the big toe side.",
+    does: "On the outside of the lower leg along the fibula. Its tendon passes behind the outer ankle bone and crosses under the foot, helping steady the ankle on uneven ground.",
     tight: "Weakness goes with repeated ankle sprains; tightness aches along the outside of the lower leg.",
     find: "On the outside of the lower leg, from just below the head of the fibula down. Have the client turn the sole out and feel it work; its tendon passes behind the lateral malleolus.",
     course: [
@@ -844,7 +845,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "fibularis-peroneus-brevis": {
-    does: "Turns the sole of the foot out and helps point the foot.",
+    does: "Under the longus in the lower outside of the leg. Its tendon ends at the bump on the outside of the foot, and it guards against rolling the ankle.",
     tight: "Can be injured with the ankle in a rolled-ankle sprain; pain on the outside of the foot.",
     find: "Under the longus in the lower outside of the leg; its tendon runs behind the lateral malleolus to the bump on the outside of the foot (base of the fifth metatarsal).",
     course: [
@@ -852,7 +853,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   gastrocnemius: {
-    does: "The calf: points the foot, lifts the heel as you walk and run, and helps bend the knee.",
+    does: "The two-headed calf muscle, from above the back of the knee to the Achilles tendon. It does the push-off in walking, running and jumping.",
     tight: "Calf cramps, especially at night, and a tight Achilles that limits pulling the foot up.",
     find: "The two bulges of the upper calf, inner and outer heads, from just above the back of the knee down to the Achilles tendon. Have the client rise onto the toes.",
     course: [
@@ -861,7 +862,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   soleus: {
-    does: "The flat calf muscle under the gastrocnemius: points the foot and holds the leg steady over the foot when standing.",
+    does: "The broad, flat calf muscle under the gastrocnemius, sharing the Achilles tendon. It works when you stand still, keeping you from swaying forward over your feet.",
     tight: "A tight, aching lower calf and Achilles; limits squatting with the heels down.",
     find: "Either side of the gastrocnemius in the lower half of the calf. With the knee bent, have the client press the ball of the foot down.",
     course: [
@@ -869,7 +870,7 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
   "tibialis-posterior": {
-    does: "The deepest calf muscle: points the foot, turns the sole in, and holds up the arch.",
+    does: "The deepest muscle of the calf, against the bones and the membrane between them. Its tendon passes behind the inner ankle bone into the sole and helps hold up the arch.",
     tight: "Repeated pulling of its tendon is the main cause of shin splints along the inner shin; weakness lets the arch fall.",
     find: "Deep in the calf; it can't be felt directly. Its tendon passes just behind the medial malleolus when the client turns the sole in.",
     course: [

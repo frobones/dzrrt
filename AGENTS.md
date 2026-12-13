@@ -379,7 +379,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
-| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles in teams, its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words function, tight-or-weak signs (general anatomy), how to find it, and course links |
+| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles in teams, its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs (general anatomy), how to find it, and course links |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
