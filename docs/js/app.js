@@ -55,17 +55,84 @@ window.Atlas = window.Atlas || {};
     });
   }
 
+  /* ---------- Navigation ---------- */
+  /*
+   * The five places in the header. Learn groups the study pages by the exam they serve, each
+   * with its handbook study guide; Explore holds the tools for browsing. Today's exam cards
+   * are built from the same list, so the two never disagree.
+   */
+  Atlas.NAV = [
+    { id: "today", n: "Today", view: "today" },
+    { id: "learn", n: "Learn", groups: [
+      { n: "Asian Medicine", ref: "Handbook 3.4-3.7", items: [["intro", "Intro video"], ["phases", "Five Phases"], ["clock", "Body Clock"], ["depth", "Depth & Pain"], ["lenses", "Two Lenses"]] },
+      { n: "Anatomy", ref: "Handbook 4.54", items: [["anatomy", "Muscles, regions and bones"], ["terms", "Body Terms"]] },
+      { n: "Kata and arts", ref: "Handbook 2.2", items: [["kata", "Kata"], ["arts", "Seifukujitsu"]] },
+      { n: "DZRSI exam", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
+    ] },
+    { id: "practice", n: "Practice", view: "study" },
+    { id: "explore", n: "Explore", groups: [
+      { items: [["atlas", "Atlas", "Points and channels on the body"], ["anatomy", "Anatomy", "Muscles and bones in 3D"], ["connections", "Connections", "How any two things are linked"]] },
+    ] },
+    { id: "videos", n: "Videos", view: "videos" },
+  ];
+  /* The header place a page belongs to: its first listing, so Anatomy lights Learn. */
+  const placeOf = (view) => Atlas.NAV.find((p) => p.view === view || (p.groups || []).some((g) => g.items.some(([v]) => v === view)));
+
+  function buildNav() {
+    const nav = $("#nav");
+    nav.innerHTML = Atlas.NAV.map((p) => {
+      if (p.view) return `<a class="nav-top" href="#${p.view}" data-place="${p.id}">${esc(p.n)}</a>`;
+      const groups = p.groups.map((g) => `<div class="nav-group">${g.n ? `<p class="eyebrow">${esc(g.n)}</p>` : ""}${g.items.map(([v, n, d]) =>
+        `<a href="#${v}">${esc(n)}${d ? `<span class="muted">${esc(d)}</span>` : ""}</a>`).join("")}</div>`).join("");
+      return `<div class="nav-place"><button class="nav-top" type="button" data-place="${p.id}" aria-expanded="false" aria-controls="menu-${p.id}">${esc(p.n)}<span class="caret" aria-hidden="true"></span></button>
+        <div class="nav-menu" id="menu-${p.id}" hidden>${groups}</div></div>`;
+    }).join("");
+    const close = (focus) => nav.querySelectorAll('button[aria-expanded="true"]').forEach((b) => {
+      b.setAttribute("aria-expanded", "false");
+      $("#" + b.getAttribute("aria-controls")).hidden = true;
+      if (focus) b.focus();
+    });
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("button[aria-controls]");
+      if (b) {
+        const open = b.getAttribute("aria-expanded") === "true";
+        close(false);
+        if (!open) { b.setAttribute("aria-expanded", "true"); $("#" + b.getAttribute("aria-controls")).hidden = false; }
+        return;
+      }
+      if (e.target.closest("a")) close(false);
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#nav")) close(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.querySelector('button[aria-expanded="true"]')) close(true); });
+  }
+
+  /* Where you have been, for Today: the places you opened (newest first) and the pages you visited. */
+  const RECENT_MAX = 6;
+  function remember(view, hash) {
+    const seen = store.get("seen", {});
+    if (!seen[view] || (hash !== view && !seen[hash])) {
+      seen[view] = true;
+      if (hash !== view) seen[hash] = true;
+      store.set("seen", seen);
+    }
+    if (hash === view || view === "today") return;
+    store.set("recent", [hash, ...store.get("recent", []).filter((h) => h !== hash)].slice(0, RECENT_MAX));
+  }
+  Atlas.seen = (key) => Boolean(store.get("seen", {})[key]);
+  Atlas.recent = () => store.get("recent", []);
+
   /* ---------- Routing ---------- */
-  const VIEWS = ["intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
+  const VIEWS = ["today", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
   const inited = {};
   function show(view, arg) {
-    if (!VIEWS.includes(view)) view = "atlas";
+    if (!VIEWS.includes(view)) view = "today";
     VIEWS.forEach((v) => { $("#view-" + v).classList.toggle("active", v === view); });
-    document.querySelectorAll("nav.tabs a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + view ? "page" : "false"));
-    /* On a phone the tabs are one sideways-scrolling row; bring the current one into view. */
-    const nav = $("nav.tabs"), cur = $('nav.tabs a[aria-current="page"]');
-    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+    const place = placeOf(view);
+    document.querySelectorAll("#nav .nav-top").forEach((t) => t.setAttribute("aria-current", place && t.dataset.place === place.id ? "page" : "false"));
+    document.querySelectorAll("#nav .nav-menu a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + view ? "page" : "false"));
+    remember(view, hashFor(view, arg));
     if (!inited[view]) { inited[view] = true; (view === "atlas" ? initAtlas : Atlas.views[view])(); }
+    if (view === "today") Atlas.todayRefresh();
     if (view === "atlas" && arg && arg.ch) showChannel(arg.ch);
     else if (view === "atlas" && arg && Atlas.POINTS[arg]) {
       /* A classical point only shows under Everything; a search or channel filter hiding it is cleared. */
@@ -122,10 +189,11 @@ window.Atlas = window.Atlas || {};
    */
   Atlas.setHash = function (hash, replace = false) {
     if (location.hash === "#" + hash) return;
-    const cur = location.hash.slice(1) || "atlas";
+    const cur = location.hash.slice(1) || "today";
     if (replace || (VIEWS.includes(cur) && viewOf(hash) === cur)) history.replaceState(null, "", "#" + hash);
     else history.pushState(null, "", "#" + hash);
     shownHash = location.hash;
+    remember(viewOf(hash), hash);
   };
   Atlas.go = function (view, arg) {
     Atlas.setHash(hashFor(view, arg));
@@ -151,7 +219,7 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("r-")) return show("anatomy", { region: h.slice(2) });
     if (h.startsWith("art-")) return show("arts", Number(h.slice(4)));
     if (h.startsWith("v-")) return show("videos", h.slice(2));
-    show(h || "atlas");
+    show(h || "today");
   }
 
   /* Any [data-pt] button anywhere opens that point in the Atlas; [data-kata], [data-art] and [data-view] open theirs. */
@@ -500,6 +568,7 @@ window.Atlas = window.Atlas || {};
   Atlas.views = Atlas.views || {};
   window.addEventListener("DOMContentLoaded", () => {
     initTheme();
+    buildNav();
     /* Sticky panels sit below the header via --below-header; the header grows as its tabs wrap. */
     const header = $("header.top");
     new ResizeObserver(() => {

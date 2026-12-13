@@ -368,7 +368,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 
 | Path | Contents |
 | --- | --- |
-| `docs/index.html` | Page shell, tab navigation, script order |
+| `docs/index.html` | Page shell, the empty navigation that `app.js` fills, script order |
 | `docs/css/style.css` | All styles. Colors are tokens on `:root`, with dark mode overrides |
 | `docs/js/data/channels.js` | Channels, their drawn paths, horary times, and point categories |
 | `docs/js/data/points-1.js`, `points-2.js` | The points. The field list is documented at the top of `points-1.js` |
@@ -383,7 +383,8 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
-| `docs/js/app.js` | Routing, the Atlas view, and the point detail panel |
+| `docs/js/app.js` | Routing, the header navigation (`Atlas.NAV`: Today, Learn, Practice, Explore, Videos), what you have opened (`Atlas.seen`, `Atlas.recent`), the Atlas view, and the point detail panel |
+| `docs/js/today.js` | The Today view, the front page: Start here, where you left off, and the study pages by exam |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the DZRSI exam questions |
 | `docs/js/dzrsi.js` | The DZRSI Exam view: Standards of Practice and History |
@@ -418,6 +419,9 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 
 Scripts are classic (not ES modules) and share one global, `window.Atlas`. Load order
 in `index.html` matters: data first, then `body.js`, then the views.
+
+A new page needs a `view-<name>` section in `index.html`, its name in `VIEWS` (`app.js`), and
+a place in `Atlas.NAV`, which builds both the header menus and Today's exam cards.
 
 The one exception is the 3D viewer, `viewer3d.js`, an ES module that `anatomy.js` loads
 with `import()` the first time the 3D view opens. The import map in `index.html` points

@@ -6,6 +6,18 @@ each one to the kata, the Five Phases, and the course's pain and emotion materia
 
 ## Views
 
+The header has five places:
+
+- **Today** is the front page. A first visit gets a short "Start here" path (the intro
+  video, the four Long Life points, a practice quiz). After that it shows where you left
+  off and the study pages grouped by exam, each with its handbook study guide. What you
+  have opened is remembered in this browser only.
+- **Learn** opens a menu of the study pages, grouped by exam: Asian Medicine, Anatomy,
+  Kata and arts, and the DZRSI exam.
+- **Practice** is the Study quizzes.
+- **Explore** opens the Atlas, Anatomy and Connections, the tools for browsing the body.
+- **Videos** is the narrated exam series.
+
 **Search** sits in the header on every page (press `/` to jump to it). It finds points,
 channels, kata steps, muscles, bones, landmarks and joints by name, code or pinyin,
 and by what they do or attach to, so "headache" finds points and "olecranon" finds
@@ -16,7 +28,8 @@ tab's 2D or 3D figure.
 The browser's **Back** and **Forward** buttons retrace what you picked: each point,
 muscle, bone, kata step, Connections walk and tab you opened is one step.
 
-**On a phone**, the tabs sit in one row you swipe sideways. One finger scrolls the page
+**On a phone**, the five places sit in a bar along the bottom, and Learn and Explore
+open upward from it. One finger scrolls the page
 and two fingers move, zoom and turn the figures; on the 3D body, double-tap a spot to
 center on it. A point's details slide up from the bottom of the screen.
 
