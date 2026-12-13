@@ -40,6 +40,26 @@ Atlas.views = Atlas.views || {};
       ref: "Handbook 3.50-3.56",
     },
     {
+      id: "eight-principles",
+      about: "The Eight Principles applied to pain, the six pain types with how each behaves through the day, and how each guides the bodywork.",
+      ref: "Handbook 3.48-3.49, 3.97; Types of Pain handout",
+    },
+    {
+      id: "assessment",
+      about: "The four ways to assess, the tongue and pulse maps, Bu and Xie, the three Jinshang injury stages, moxibustion and food.",
+      ref: "Handbook 3.59-3.61, 3.93, 3.99-3.100",
+    },
+    {
+      id: "bodywork",
+      about: "The Three Pillars, the topicals used with DZRRT, the Asian bodywork styles, Eastern and Western views of bodywork, Lomi Lomi, and the Long Life points.",
+      ref: "Handbook 3.8, 3.46-3.47, 3.57-3.58",
+    },
+    {
+      id: "body-terms",
+      about: "The anatomical position, the planes, the directional terms, and the movements at the joints.",
+      ref: "Handbook 4.5-4.7; Netter plates 1-1 to 1-3",
+    },
+    {
       id: "bones",
       about: "The skull, spine and limb bones, the palpable landmarks on the exam list, and the knee's ligaments and menisci.",
       ref: "Handbook 4.54, 4.64; Netter plates 2-2 to 2-18",

@@ -1,0 +1,38 @@
+{
+  "title": "Assessment and Treatment",
+  "theme": "../_shared/look.json",
+  "size": "16:9",
+  "voice": "af_heart",
+  "music": {
+    "volume": 0.35
+  },
+  "captions": "auto",
+  "defaults": "0.6",
+  "watermark": false,
+  "heard": {
+    "Qi": [
+      "chi",
+      "she",
+      "chief"
+    ],
+    "Yi": [
+      "e"
+    ],
+    "Shen": [
+      "Shan"
+    ],
+    "Yang": [
+      "young"
+    ],
+    "Yuan Qi": [
+      "Yuan"
+    ]
+  },
+  "fonts": [
+    {
+      "family": "Shippori Mincho",
+      "src": "assets/fonts/ShipporiMincho-600-latin.woff2",
+      "weight": 600
+    }
+  ]
+}
