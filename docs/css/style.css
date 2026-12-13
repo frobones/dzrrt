@@ -720,6 +720,8 @@ rect.d-mv { stroke: none; fill: var(--accent); opacity: 0.85; }
 @media (max-width: 1180px) {
   .atlas { grid-template-columns: 220px minmax(0, 1fr); }
   .atlas .detail { grid-column: 1 / -1; position: static; max-height: none; }
+  /* The card wraps below the figures here, so a sticky filter column would slide over it. */
+  .atlas .rail { position: static; max-height: none; }
   .kata { grid-template-columns: 260px minmax(0, 1fr); }
   .kata .kata-card { grid-column: 1 / -1; position: static; }
 }
@@ -841,3 +843,33 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
   .today-act { grid-column: 2; }
   .today-pts { justify-content: flex-start; }
 }
+
+/* ---------- Card essentials and folds ---------- */
+/* What a card's exam asks sits on top as labelled facts; everything else folds below. */
+.essentials { margin: 14px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.essentials dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
+.essentials dd { margin: 2px 0 0; }
+.essentials .course-note:first-child { margin-top: 0; }
+.context-line { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.folds { margin-top: 14px; border-top: 1px solid var(--line); }
+.fold { border-bottom: 1px solid var(--line); }
+.fold > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 11px 2px;
+  font-weight: 600; font-size: 14.5px; box-sizing: border-box;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-weight: 400; }
+.fold[open] > summary::after { content: "▴"; }
+.fold-sum { font-weight: 400; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.fold[open] .fold-sum { display: none; }
+.fold-body { padding: 0 2px 14px; }
+.fold-body > p:first-child { margin-top: 0; }
+.fold-more { margin-top: 8px; }
+.fold-more > summary { cursor: pointer; color: var(--accent); font-size: 13.5px; }
+.rail-more { padding: 0 16px; }
+.rail-more > summary { font-size: 14px; }
+.rail-more-body { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; }
+.rail-more-body > .panel { padding: 0; border: 0; background: none; }
+.filter-count { font-weight: 500; font-size: 12px; color: var(--accent); }
+.oia-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+.oia-grid .oia { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }

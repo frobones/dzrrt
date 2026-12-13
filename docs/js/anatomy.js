@@ -58,9 +58,9 @@ Atlas.views = Atlas.views || {};
     ...Object.fromEntries(["pronator-teres", "pronator-quadratus", "supinator", "biceps-brachii"].map((id) => [id, ["3-20"]])),
   };
   /** The book's summary of each plate, folded away, and its clinical notes. */
-  function fromPlates(ids) {
+  function fromPlates(ids, head = true) {
     const ps = [...new Set(ids)].map((id) => PLATE[id]).filter(Boolean);
-    return ps.length ? `<div class="d-section"><h4>From the book</h4>${ps.map((p) => `
+    return ps.length ? `<div class="d-section">${head ? "<h4>From the book</h4>" : ""}${ps.map((p) => `
       <details class="plate-more"><summary>Plate ${esc(p.id)}: ${esc(p.t)}</summary><p>${esc(p.d)}</p></details>
       ${(p.clin || []).map((c) => `<div class="note-box"><b>${esc(c.t)}.</b> ${esc(c.d)}</div>`).join("")}`).join("")}</div>` : "";
   }
@@ -158,6 +158,12 @@ Atlas.views = Atlas.views || {};
   }
   /* Muscles whose line of pull passes under a point; used by the Atlas detail panel. */
   Atlas.musclesUnder = (pid) => Atlas.MUSCLES.filter((m) => pointsOver(m).includes(pid));
+  /* The same muscles, closest line of pull first; the Atlas card names the nearest few. */
+  Atlas.musclesNear = (pid) => {
+    const p = Atlas.POINTS[pid];
+    const dist = (m) => Math.min(...Atlas.positions(p, m.v).flatMap((xy) => segments(m).map(([a, b]) => segDist(xy, a, b))));
+    return Atlas.musclesUnder(pid).map((m) => ({ m, d: dist(m) })).sort((a, b) => a.d - b.d).map((x) => x.m);
+  };
   const kataFor = (pts) => Atlas.KATA.filter((s, i) => s.pts.some((p) => pts.includes(p)) && Atlas.KATA.findIndex((x) => x.n === s.n) === i);
   const movesFor = (m) => { const seen = new Set(); return MOVES.filter(([re, id]) => re.test(m.a || "") && !seen.has(id) && seen.add(id)); };
 
@@ -438,26 +444,26 @@ Atlas.views = Atlas.views || {};
 
   /** A muscle's facts from the book, shared by the Anatomy card and the Connections card. */
   Atlas.muscleFacts = function (m) {
-    const row = (k, v) => v ? `<div class="oia"><span class="eyebrow">${k}</span><p>${esc(v)}</p></div>` : "";
+    const box = (k, v) => v ? `<div class="oia"><span class="eyebrow">${k}</span><p>${esc(v)}</p></div>` : "";
     const g = Atlas.MUSCLE_GUIDE[m.id], rs = regionsOf[m.id] || [];
+    const plates = fromPlates([m.plate, ...(RELATED_PLATES[m.id] || [])], false);
     return `<div class="card-top"><span class="eyebrow">${esc(m.group || m.region)}</span>${examTag(m)}</div>
       <h3 class="lens-muscle">${esc(m.n)}</h3>
       <div class="src">Netter plate ${esc(m.plate)}</div>
       ${g ? `<p class="guide-does">${esc(g.does)}</p>` : ""}
-      ${row("Origin", m.o)}${row("Insertion", m.i)}${row("Action", m.a)}${row("Nerve", m.nerve)}
+      ${m.o || m.i || m.a ? `<div class="oia-grid">${box("Origin", m.o)}${box("Insertion", m.i)}${box("Action", m.a)}</div>` : ""}
       ${!m.o && !m.i ? `<p class="muted" style="margin:0">The book names this muscle without giving its attachments.</p>` : ""}
       ${m.note ? `<div class="note-box">${esc(m.note)}</div>` : ""}
-      ${g ? guideFacts(g) : ""}
-      ${rs.length ? `<div class="d-section"><div class="chips">${rs.map((r) => `<button class="chip" data-region="${r.id}">See the whole ${esc(r.n.toLowerCase())} and its movements</button>`).join("")}</div></div>` : ""}
-      ${fromPlates([m.plate, ...(RELATED_PLATES[m.id] || [])])}`;
+      ${rs.length ? `<p class="context-line">Region tours: ${rs.map((r) => `<button class="chip" data-region="${r.id}">${esc(r.n)}</button>`).join(" ")}</p>` : ""}
+      <div class="folds">
+        ${g ? Atlas.fold("m-find", "How to find it", `<p>${esc(g.find)}</p>`) : ""}
+        ${g ? Atlas.fold("m-tight", `When it's tight or weak ${GEN_ANAT}`, `<p>${esc(g.tight)}</p>`) : ""}
+        ${g && g.course.length ? Atlas.fold("m-course", `In the course <span class="fold-sum">${g.course.length} note${g.course.length > 1 ? "s" : ""}</span>`,
+          `<ul class="guide-course">${g.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul>`) : ""}
+        ${m.nerve ? Atlas.fold("m-nerve", `Nerve <span class="fold-sum">${esc(m.nerve)}</span>`, `<p>${esc(m.nerve)}</p>`) : ""}
+        ${plates ? Atlas.fold("m-plates", "From the book", plates) : ""}
+      </div>`;
   };
-
-  /** What a muscle means in practice: when it is tight or weak, how to find it, and where the course works it. */
-  function guideFacts(g) {
-    return `<div class="d-section"><h4>When it's tight or weak ${GEN_ANAT}</h4><p>${esc(g.tight)}</p></div>
-      <div class="d-section"><h4>How to find it</h4><p>${esc(g.find)}</p></div>
-      ${g.course.length ? `<div class="d-section"><h4>In the course</h4><ul class="guide-course">${g.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul></div>` : ""}`;
-  }
 
   /** A region's card: what it is, its movements, its muscles in teams, and where the course works it. */
   function regionFacts(r, mv, mid) {
