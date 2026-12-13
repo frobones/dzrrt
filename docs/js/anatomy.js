@@ -745,7 +745,6 @@ Atlas.views = Atlas.views || {};
       draw();
       $("#bone-card").innerHTML = `<span class="eyebrow">Handbook 4.64</span><h3 class="lens-muscle">Palpable landmarks</h3>
         <p style="margin:0">The bony landmarks the handbook expects you to find by touch. Pick one to see what attaches to it.</p>
-        <p class="muted" style="margin:0">The handbook's list also names a calcaneal spur, which is an abnormal growth, and the maxillary sinus, an air space beside the nose; neither is marked here.</p>
         <div class="anat-list">${palpIds.map((k) => `<button data-lm="${k}">${esc(Atlas.LANDMARKS[k].n)}</button>`).join("")}</div>
         <div id="lm-out"></div>`;
     }
@@ -795,7 +794,8 @@ Atlas.views = Atlas.views || {};
     function selectLandmark(id) {
       $("#bone-card").querySelectorAll("[data-lm]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.lm === id)));
       const ms = Atlas.MUSCLES.filter((m) => m.v && [...m.ol, ...m.il].includes(id));
-      $("#lm-out").innerHTML = `<div class="d-section"><h4>Attaches here</h4>${ms.length ? `<div class="chips">${ms.map(muscleChip).join("")}</div>` : `<p class="muted" style="margin:0">No muscle in this atlas is placed on it.</p>`}</div>`;
+      const note = Atlas.LANDMARKS[id].note;
+      $("#lm-out").innerHTML = `${note ? `<div class="note-box">${esc(note)}</div>` : ""}<div class="d-section"><h4>Attaches here</h4>${ms.length ? `<div class="chips">${ms.map(muscleChip).join("")}</div>` : `<p class="muted" style="margin:0">No muscle in this atlas is placed on it.</p>`}</div>`;
       sel = { kind: "lm", id, side: sel.side };
       draw();
     }

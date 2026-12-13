@@ -180,8 +180,10 @@ and one choice applies across the site.
     the model to open it. A 2D toggle shows its line of pull on
     the flat figure instead
   - bones and joints on the 3D skeleton: pick a bone, or click one on the model, to
-    light it and mark its landmarks; the palpable landmarks from Handbook 4.64 are
-    marked too, and each joint can show its ligaments. A Landmarks switch hides the
+    light it and mark its landmarks; all 18 palpable landmarks from Handbook 4.64 are
+    marked too, including the calcaneal spur (an abnormality, marked where one forms)
+    and the maxillary sinus (marked on the bone over it), and each joint can show its
+    ligaments. A Landmarks switch hides the
     dots so you can find them yourself first. Each bone lists the muscles that
     attach to it. A 2D toggle marks the landmarks on the flat figure instead
   - the book's summary of each plate, and its clinical notes, on the muscle and bone

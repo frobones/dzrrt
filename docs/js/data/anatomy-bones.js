@@ -3,7 +3,8 @@
  * (plates 2-1 to 2-20) and chapter 3, summarized in our own words.
  *
  * LANDMARKS are placed on the 300 x 640 body figure as [dx from midline, y] and
- * are approximate; palp marks the palpable landmarks listed in Handbook 4.64.
+ * are approximate; palp marks the palpable landmarks listed in Handbook 4.64, and note
+ * says what to know about one that is not an ordinary bony prominence.
  * PLATES summarizes each chapter 2 and 3 plate, with its clinical notes (clin).
  */
 window.Atlas = window.Atlas || {};
@@ -14,6 +15,7 @@ Atlas.LANDMARKS = {
  "mastoid": {"n": "Mastoid process", "b": "Temporal", "at": [26, 84], "palp": true},
  "tempfossa": {"n": "Temporal fossa", "b": "Temporal", "at": [27, 44]},
  "zyg": {"n": "Zygomatic arch", "b": "Zygomatic", "at": [24, 66]},
+ "maxsinus": {"n": "Maxillary sinus", "b": "Maxilla", "at": [13, 72], "palp": true, "note": "An air space inside the maxilla, beside the nasal cavity (Handbook 4.64). You feel the bone over it, below the eye and beside the nose; the mark sits there."},
  "ramus": {"n": "Ramus and coronoid process of the mandible", "b": "Mandible", "at": [21, 86]},
  "mandible": {"n": "Body of the mandible", "b": "Mandible", "at": [10, 100]},
  "hyoid": {"n": "Hyoid bone", "at": [7, 110]},
@@ -80,6 +82,7 @@ Atlas.LANDMARKS = {
  "med_mall": {"n": "Medial malleolus", "b": "Tibia", "at": [12, 596], "palp": true},
  "lat_mall": {"n": "Lateral malleolus", "b": "Fibula", "at": [34, 598], "palp": true},
  "calcaneus": {"n": "Calcaneus", "b": "Calcaneus", "at": [24, 622]},
+ "spur": {"n": "Calcaneal spur", "b": "Calcaneus", "at": [22, 632], "palp": true, "note": "An abnormality, not part of a normal skeleton: a calcified bump on the underside of the heel (Handbook 4.64). The mark shows where one forms, on the inner process of the heel's tuberosity."},
  "navicular": {"n": "Navicular tuberosity", "b": "Navicular", "at": [12, 606]},
  "cuneiform1": {"n": "Medial cuneiform and base of the 1st metatarsal", "b": "Cuneiforms (medial, intermediate, lateral)", "at": [16, 612]},
  "mt5": {"n": "Base of the 5th metatarsal", "b": "Metatarsals (1–5)", "at": [40, 614]},
