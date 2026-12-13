@@ -170,8 +170,10 @@ The Intro and Videos tabs play narrated videos made with
 `video/`: `video/intro-asian-medicine/` for the intro and one folder per exam episode,
 such as `video/five-phases/`. In each, `script.md`
 holds the narration with a handbook reference for each scene, and `scenes.js` the
-drawings. Every video shares the ink-wash look (`video/_shared/look.json`) and drawing
-helpers (`video/_shared/ink.js`). The voice and the renderer run on your computer; nothing
+drawings. Every video shares the ink-wash look (`video/_shared/look.json`) and the drawing
+helpers in `video/_shared/`: `ink.js` for every video, `trace.js` for the channel figures,
+`signs.js` for the pathogen and pain signs, `pull.js` for the muscles' lines of pull, and
+`cards.js` for the Standards and History cards and timeline. The voice and the renderer run on your computer; nothing
 is uploaded.
 
 To change a video, edit its project, then render it and publish it to the site under the
@@ -196,7 +198,9 @@ node tools/video/publish_video.mjs video/five-phases out/final five-phases v2
 
 The first command runs once per computer. It downloads the voice runtime and models,
 about 815 MB, into `~/.cache/explainroo`, where every project can use them. The second
-copies the shared drawing helpers into the project's `lib/` folder, because explainroo
+copies the shared drawing helpers into the project's `lib/` folder, along with the site's
+channel and point data (`lib/channels.js`) and the exam muscles and landmarks
+(`lib/anatomy.js`), because explainroo
 only loads files from inside the project. The last one copies the captions and cover into
 `docs/media/five-phases/` as `five-phases-v2.*`, re-encodes the video there with ffmpeg
 (explainroo's render is about 100 MB, over GitHub's file limit), and regenerates the
