@@ -20,6 +20,7 @@ Atlas.ASIAN = {
     sections: [
       {
         id: "tao", t: "The Tao and Yi", ref: "3.9-3.11",
+        fig: "tao",
         lead: "Where everything comes from, and the intention that directs Qi.",
         groups: [
           { h: "The Tao", items: [
@@ -27,7 +28,7 @@ Atlas.ASIAN = {
             "It can't be defined, because anything defined would have a form.",
             "Everything comes from it and carries it. It brings order and is the point of stillness.",
           ] },
-          { h: "The order of creation", items: [
+          { fold: true, h: "The order of creation", items: [
             "The Tao, as it starts to show itself in the world, divides into Yin and Yang.",
             "Yin and Yang give rise to the Ten Thousand Things, everything that exists.",
           ] },
@@ -46,6 +47,7 @@ Atlas.ASIAN = {
       },
       {
         id: "yinyang", t: "Yin and Yang", ref: "3.10-3.11",
+        fig: "yinyang",
         lead: "Two interdependent opposites that divide time and space and strive for balance.",
         groups: [
           { h: "The five principles", items: [
@@ -55,15 +57,15 @@ Atlas.ASIAN = {
             "Yin and Yang control each other.",
             "Yin and Yang can turn into each other.",
           ] },
-          { h: "Sorting by properties", items: [
+          { fold: true, h: "Sorting by properties", items: [
             "Yin: shady side, rest, substance, darkness, interior, downward, inward, decrease, moist; female.",
             "Yang: sunny side, activity, energy, light, exterior, upward, outward, increase, dry; male.",
           ] },
-          { h: "In the body", items: [
+          { show: "tiles", wide: true, h: "In the body", items: [
             "Yin: the front, the body below the head, the organs, below the waist, the front-inner surface of the limbs, the Zang, organ structure, Blood and Body Fluids, Nutritive Qi.",
             "Yang: the back, the head, the skin and muscles, above the waist, the back-outer surface of the limbs, the Fu, organ function, Qi, Defensive Qi.",
           ] },
-          { h: "In disease", items: [
+          { show: "tiles", wide: true, h: "In disease", items: [
             "Yin signs: chronic, slow onset, lingering; cold, sleepy, wants covering and curls up; pale face; weak voice and shallow breath; no thirst; pale profuse urine; loose stools; pale tongue; empty pulse.",
             "Yang signs: acute, rapid onset, changing fast; hot, restless, throws off covers and stretches out; red face; loud voice and coarse breath; thirst; scanty dark urine; constipation; red tongue with yellow coat; full pulse.",
           ] },
@@ -79,20 +81,21 @@ Atlas.ASIAN = {
       },
       {
         id: "qi", t: "Qi", ref: "3.12-3.16",
+        fig: "qi", why: ["Read it left to right:", "what you inherit and what you take in become the Qi in your chest, then the Qi in your channels, guarding outside and nourishing inside."],
         lead: "The life force: energy about to become matter, and matter about to become energy.",
         groups: [
-          { h: "Where Qi comes from", items: [
+          { fold: true, h: "Where Qi comes from", items: [
             "Inherited: the Essence (Jing) of the Kidney, from the parents.",
             "Acquired: food and fluids refined by the Spleen and Stomach, and air taken in by the Lungs, then refined further by the organs.",
           ] },
-          { h: "The five functions", items: [
+          { show: "tiles", h: "The five functions", items: [
             "Transforms: turns food and air into Qi and Blood.",
             "Protects: defends the body from external pathogens.",
             "Raises and holds: keeps organs in place, Blood in the vessels, and governs the removal of fluids.",
             "Moves: drives all movement and growth, and carries nutrients and Blood.",
             "Warms: keeps the body warm and steady.",
           ] },
-          { h: "The kinds of Qi", items: [
+          { fold: true, show: "tiles", wide: true, h: "The kinds of Qi", items: [
             "Jing Qi (prenatal): from Essence, in the Kidney; limited to what you are born with.",
             "Yuan Qi (original): from Jing, in the Kidney; the motive force, the basis of Kidney Qi, creates the Ming Men and surfaces at the Source points.",
             "Gu Qi (food): from the Stomach and Spleen, closest to Blood.",
@@ -103,7 +106,7 @@ Atlas.ASIAN = {
             "Ying Qi (nutritive): Yin, in the main channels and vessels with Blood; nourishes the organs and body.",
             "Zang Fu Qi is the organs themselves; Jing Luo Qi is the channels, from Zhen Qi.",
           ] },
-          { h: "When Qi goes wrong", items: [
+          { show: "tiles", h: "When Qi goes wrong", items: [
             "Deficient: not enough Qi; fatigue.",
             "Collapsed: organs prolapse; a dropping feeling.",
             "Stagnant: dull, achy pain, worse with activity. Where there is pain there is no flow.",
@@ -124,18 +127,19 @@ Atlas.ASIAN = {
       },
       {
         id: "blood", t: "Blood", ref: "3.18-3.19",
+        fig: "blood",
         lead: "A dense, material form of Qi; a Yin substance that can't be separated from Qi.",
         groups: [
           { h: "Sources and functions", items: [
             "Made mainly from Food Qi by the Spleen and Stomach, so the quality of food shapes the Blood; also from marrow, via Kidney Essence.",
             "It nourishes and moistens the body, and is the foundation of the mind: at night it holds the mind and we sleep.",
           ] },
-          { h: "Blood and Qi", items: [
+          { fold: true, h: "Blood and Qi", items: [
             "Qi moves, holds and generates the Blood: Qi is the commander of Blood.",
             "Blood nourishes Qi: Blood is the mother of Qi.",
             "Blood and Essence affect each other; Blood and Body Fluids nourish each other.",
           ] },
-          { h: "Disharmonies", items: [
+          { show: "tiles", wide: true, h: "Disharmonies", items: [
             "Deficient: restlessness, insomnia, vague anxiety, irritability, an uneasy mind. Losing Blood leads to Qi deficiency, and losing Qi through heavy sweating leads to Blood deficiency.",
             "Stagnant or congealed: sharp, stabbing, fixed pain, worse with inactivity.",
             "Heat: fever, rash, bleeding.",
@@ -153,7 +157,7 @@ Atlas.ASIAN = {
         id: "fluids", t: "Body Fluids (Jin-Ye)", ref: "3.20",
         lead: "The body's fluids, from food and drink, with the Stomach as their origin.",
         groups: [
-          { h: "Two kinds", items: [
+          { show: "tiles", wide: true, h: "Two kinds", items: [
             "Jin: clear, light and watery, such as sweat, tears, saliva and mucus.",
             "Ye: turbid, heavy and dense; moistens the joints, brain, spine and marrow, such as synovial fluid.",
           ] },
@@ -172,9 +176,10 @@ Atlas.ASIAN = {
       },
       {
         id: "jing", t: "Jing (Essence) and Shen", ref: "3.21-3.22",
+        fig: "jing", why: ["Why it matters:", "you can't replace the Jing you were born with, only support it with food and air, so excess spends it for good."],
         lead: "Jing is the essence you inherit and build on; Shen is the vitality that shines from the eyes.",
         groups: [
-          { h: "Pre- and post-natal Jing", items: [
+          { fold: true, h: "Pre- and post-natal Jing", items: [
             "Pre-natal: from the parents, limited to what you have at birth, can't be replaced; stored in the Kidneys.",
             "Post-natal: acquired from food (Spleen) and air (Lungs).",
           ] },
@@ -199,14 +204,15 @@ Atlas.ASIAN = {
       },
       {
         id: "treasures", t: "The Three Treasures", ref: "3.23-3.25",
+        fig: "treasures", why: ["A way to remember it:", "Jing is the hand of cards you're dealt (fate); how you play them is destiny."],
         lead: "Jing, Qi and Shen: what we receive from the Tao, each a different density of Qi.",
         groups: [
-          { h: "The three", items: [
+          { fold: true, h: "The three", items: [
             "Jing (Essence): the Kidneys; Earth. Inherited constitution, fate: the cards you are dealt. You can't change fate, but how you play the cards is destiny.",
             "Qi: the Stomach and Spleen; the person. The state of the Qi you make day to day.",
             "Shen (Spirit): the Heart; Heaven. Your emotional and mental state, depending on pre- and post-natal Jing.",
           ] },
-          { h: "Also", items: [
+          { fold: true, h: "Also", items: [
             "Qi's sources include Tien Qi, heavenly Qi that is everywhere, and Yuan Qi, original Qi.",
             "The Dan Tien has three centers: upper, middle and lower.",
           ] },
@@ -220,6 +226,7 @@ Atlas.ASIAN = {
       },
       {
         id: "channels", t: "Channels and how disease moves", ref: "3.26",
+        fig: "channels",
         lead: "A network that carries Qi and Blood, links the organs and keeps disease out.",
         groups: [
           { h: "What the network does", items: [
@@ -233,7 +240,7 @@ Atlas.ASIAN = {
             "Treated early enough, it can be stopped in the channels and turned back before it reaches the organs.",
             "So practitioners can find disease by examining the channels.",
           ] },
-          { h: "The layers, surface to deep", items: [
+          { fold: true, h: "The layers, surface to deep", items: [
             "Wei layer: the myofascial (sinew) channels and the Luo channels.",
             "Ying layer: the primary channels.",
             "Wei and Yuan: the divergent channels.",
@@ -297,7 +304,7 @@ Atlas.ASIAN = {
             "Only Du and Ren have points of their own; the others share points on the primary channels.",
             "They link the Yin and Yang channels, control the orifices and life cycles, and are used for chronic disease.",
           ] },
-          { h: "The vessels", items: [
+          { show: "tiles", wide: true, h: "The vessels", items: [
             "Chong: gives birth to the body, Du and Ren; the sea of the twelve channels, the Zang Fu and Blood.",
             "Ren: the sea of Yin; linked with conception.",
             "Du: the sea of Yang.",
@@ -316,9 +323,10 @@ Atlas.ASIAN = {
       },
       {
         id: "zangfu", t: "Zang and Fu organs", ref: "3.41-3.45",
+        fig: "zangfu",
         lead: "Organs as functions: six Yin-Yang pairs, solid Zang and hollow Fu.",
         groups: [
-          { h: "Zang (Yin): solid, store and manage the Five Substances", items: [
+          { show: "tiles", wide: true, h: "Zang (Yin): solid, store and manage the Five Substances", items: [
             "Heart: governs Blood and the vessels, houses the Shen; shows in the complexion, opens into the tongue, controls sweat.",
             "Pericardium: protects the Heart and shares most of its functions.",
             "Spleen: transforms and transports, controls Blood, saliva, the muscles and four limbs and the raising of Qi; opens into the mouth, shows in the lips; houses Yi.",
@@ -326,7 +334,7 @@ Atlas.ASIAN = {
             "Kidney: foundation of Yin and Yang and the Ming Men; stores Jing; governs birth, growth, reproduction and water; receives Qi; makes marrow and controls the bones; opens into the ears, shows in the hair; houses the Zhi.",
             "Liver: stores Blood and regulates its volume, keeps Qi flowing smoothly, controls the sinews, regulates menstruation; shows in the nails, opens into the eyes; houses the Hun.",
           ] },
-          { h: "Fu (Yang): hollow, receive, move, transform and excrete", items: [
+          { show: "tiles", wide: true, h: "Fu (Yang): hollow, receive, move, transform and excrete", items: [
             "Small Intestine: receives and transforms, separating pure from turbid.",
             "Stomach: rots and ripens food, sends Qi down, is the origin of fluids.",
             "Large Intestine: separates pure from turbid, forms stool, reabsorbs fluid.",
@@ -353,7 +361,7 @@ Atlas.ASIAN = {
         id: "pillars", t: "The Three Pillars and other treatments", ref: "3.46-3.47",
         lead: "The basic modalities of Traditional Asian Medicine.",
         groups: [
-          { h: "The Three Pillars", items: [
+          { show: "tiles", h: "The Three Pillars", items: [
             "Bodywork.",
             "Acupuncture: needles or moxibustion act on the Qi and Blood in the channels.",
             "Herbology: herbs taken internally, and topicals (gaomo) used externally: compresses, salves and liniments.",
@@ -372,12 +380,12 @@ Atlas.ASIAN = {
         id: "styles", t: "Asian bodywork styles", ref: "3.47, 3.5",
         lead: "The bodywork forms the study guide names, and where each comes from.",
         groups: [
-          { h: "Chinese", items: [
+          { show: "tiles", h: "Chinese", items: [
             "Amma: generic bodywork.",
             "Tuina: medical bodywork.",
             "Do-In: self-treatment.",
           ] },
-          { h: "Japanese", items: [
+          { show: "tiles", h: "Japanese", items: [
             "Anma: generic bodywork.",
             "Shiatsu: medical bodywork, by thumbs, fingers and palms.",
             "Ampuku: abdominal bodywork.",
@@ -386,7 +394,7 @@ Atlas.ASIAN = {
             "Kappo: resuscitation techniques.",
             "Seigotsu: bone-setting techniques.",
           ] },
-          { h: "Also on the study guide", items: [
+          { show: "tiles", h: "Also on the study guide", items: [
             "Lomi Lomi: Hawaiian bodywork.",
           ] },
           { h: "Hara, Ashi and Tsubo", gen: true, items: [
@@ -407,16 +415,17 @@ Atlas.ASIAN = {
       },
       {
         id: "eight", t: "The Eight Principles", ref: "3.48-3.49",
+        fig: "eight",
         lead: "Four pairs that sort a condition's nature and let you read pain.",
         groups: [
-          { h: "The four pairs", items: ["Yin and Yang, interior and exterior, cold and hot, deficient and excess. Interior, cold and deficient are Yin; exterior, hot and excess are Yang."] },
-          { h: "Reading the signs", items: [
+          { fold: true, h: "The four pairs", items: ["Yin and Yang, interior and exterior, cold and hot, deficient and excess. Interior, cold and deficient are Yin; exterior, hot and excess are Yang."] },
+          { fold: true, h: "Reading the signs", items: [
             "Yin: worse at rest and at night, swollen, heavy. Yang: worse with activity and in the day.",
             "Interior: chronic, deep, on the torso. Exterior: acute, superficial, on the limbs.",
             "Cold: cold to touch, worse with cold, eased by heat. Hot: the reverse.",
             "Deficient: better with pressure. Excess: worse with pressure.",
           ] },
-          { h: "Reading pain", items: [
+          { show: "tiles", wide: true, h: "Reading pain", items: [
             "Eased after eating: deficient; worse after eating: excess.",
             "Worse in humid weather, or heavy: Yin dampness.",
             "Bloating or fullness: excess, stagnant Qi.",
@@ -442,7 +451,7 @@ Atlas.ASIAN = {
             "Three causes of disease: external, internal (the emotions) and miscellaneous.",
             "The pathogens follow the seasons, enter between skin and muscle or through the nose and mouth, alone or together, and only affect a body that is weakened.",
           ] },
-          { h: "The six", items: [
+          { show: "tiles", wide: true, h: "The six", items: [
             "Wind: the leading cause; moves, changes, comes on suddenly; often carries cold or heat. Cough, runny nose, headache, dizziness, sneezing.",
             "Cold: Yin; contracts, congeals and stagnates; injures Yang Qi. Aversion to cold, stabbing body pain, cramps, achy stiff joints, diarrhea.",
             "Heat or Fire: Yang; rises, uses up Qi and fluids, stirs the Blood, can make wind. Redness and intense heat.",
@@ -466,7 +475,7 @@ Atlas.ASIAN = {
         id: "emotions", t: "The seven emotions", ref: "3.55",
         lead: "The internal causes of disease; every emotion affects the Heart.",
         groups: [
-          { h: "Emotion, organ and effect on Qi", items: [
+          { show: "tiles", h: "Emotion, organ and effect on Qi", items: [
             "Anger: Liver; makes Qi rise.",
             "Joy: Heart; slows Qi.",
             "Pensiveness: Spleen; knots Qi.",
@@ -492,7 +501,7 @@ Atlas.ASIAN = {
         id: "misc", t: "Miscellaneous causes", ref: "3.6, 3.56",
         lead: "Causes that are neither climate nor emotion.",
         groups: [
-          { h: "The causes", items: [
+          { show: "tiles", wide: true, h: "The causes", items: [
             "Diet: too little, too much, poor quality, or foods energetically wrong (cold, sweet, hot and greasy).",
             "Overwork: long hours without rest over years, leading to Yin deficiency.",
             "Physical activity: too much depletes the Spleen and Liver and stagnates Qi; too little leads to deficient or stagnant Qi and dampness.",
@@ -548,7 +557,7 @@ Atlas.ASIAN = {
         id: "exams", t: "The Four Examinations", ref: "3.59-3.61",
         lead: "Inspect the outside to learn about the inside.",
         groups: [
-          { h: "The four", items: [
+          { show: "tiles", wide: true, h: "The four", items: [
             "Looking: face, eyes, tongue, ears, body, spirit and demeanor.",
             "Listening and smelling: voice, breath, cough, vomiting, hiccups, bowel sounds and odors.",
             "Asking: the ten questions, on chills and fever, sweating, head and body, chest and abdomen, diet and appetite, stools and urine, sleep, eyes and ears, thirst, pain, and medical history.",
@@ -577,7 +586,7 @@ Atlas.ASIAN = {
         lead: "Why \"phases\", and what each phase is like.",
         groups: [
           { h: "Why phases", items: ["Taught as the Five Elements in the 1990s; renamed Five Phases because \"elements\" suggests something static, and the system is about change."] },
-          { h: "Each phase's character", items: [
+          { show: "tiles", wide: true, h: "Each phase's character", items: [
             "Wood: growing, flexible and rooted. Spring, east, wind; sour; shout.",
             "Fire: dry, hot, rising, moving. Summer, south, heat; bitter; laugh.",
             "Earth: productive, fertile, with potential for growth. Late summer, center, damp; sweet; sing.",
@@ -597,7 +606,7 @@ Atlas.ASIAN = {
         id: "spirits", t: "The Five Spirits and the fluids", ref: "3.92-3.93",
         lead: "The spirit each Zang organ houses, and the fluid it makes.",
         groups: [
-          { h: "The Five Spirits", items: [
+          { show: "tiles", h: "The Five Spirits", items: [
             "Heart houses the Shen: spirit, personality.",
             "Lung houses the Po: the animal soul.",
             "Liver houses the Hun: the spiritual soul, the sense of right and wrong.",
@@ -619,15 +628,16 @@ Atlas.ASIAN = {
       },
       {
         id: "buxie", t: "Bu and Xie", ref: "3.93",
+        fig: "buxie",
         lead: "Treatment principles: fill what is deficient, empty what is in excess.",
         groups: [
-          { h: "Bu (\"boo\"): for deficiency", items: [
+          { fold: true, h: "Bu (\"boo\"): for deficiency", items: [
             "Summon Qi to the point and fill it up; bring Yang to Yin.",
             "Increase functional activity.",
             "Draw surface (Wei) Qi inward with mild stimulation.",
             "A point that feels hollow under pressure calls for Bu.",
           ] },
-          { h: "Xie (\"shay\"): for excess", items: [
+          { fold: true, h: "Xie (\"shay\"): for excess", items: [
             "Sedate the Qi in the point and empty it out; bring Yin to Yang.",
             "Decrease functional activity.",
             "Draw interior Qi to the surface with strong stimulation.",
@@ -647,7 +657,7 @@ Atlas.ASIAN = {
         id: "personality", t: "Personality and the phases", ref: "3.94-3.95",
         lead: "The five personality types, with each one's strengths and shadow.",
         groups: [
-          { h: "The types", items: [
+          { show: "tiles", wide: true, h: "The types", items: [
             "Wood (Liver): bold, decisive, critical thinkers who do well under pressure; can turn aggressive or tyrannical. Short, stocky.",
             "Fire (Heart): warm, generous, intuitive, emotionally wild; can be excitable with unrealistic hopes. Angular but robust, red.",
             "Earth (Spleen): the reliable mother or best friend, social and serving; can be overbearing and obsessed with detail. Heavy, large.",
@@ -695,7 +705,7 @@ Atlas.ASIAN = {
         id: "pain", t: "The six pain types", ref: "3.97",
         lead: "How each kind of pain feels.",
         groups: [
-          { h: "The types", items: [
+          { show: "tiles", wide: true, h: "The types", items: [
             "Qi: achy and delayed; fine on waking, worse as the day goes on.",
             "Blood: sharp and fixed, stiff, with less range of motion; worse in the morning or after rest, better with activity.",
             "Wind: comes and goes, and wanders.",
@@ -715,9 +725,10 @@ Atlas.ASIAN = {
       },
       {
         id: "tienqi", t: "Tien Qi, Yuan Qi and Jing", ref: "3.98",
+        fig: "tienqi",
         lead: "How the course traces Qi from heaven into the body.",
         groups: [
-          { h: "The chain", items: [
+          { fold: true, h: "The chain", items: [
             "Tien Qi, heavenly Qi: the most basic form, everywhere, light and potential.",
             "Housed in the Kidney it becomes Jing, unique to you. Jing can be repaired, but it is limited.",
             "Yuan Qi is the push behind Jing, the power for anything the body does. It is not nourishment, acts only on Jing, and can't be repaired.",
@@ -737,17 +748,18 @@ Atlas.ASIAN = {
       },
       {
         id: "jinshang", t: "Jinshang: three stages of injury", ref: "3.99",
+        fig: "jinshang",
         lead: "Ligament, tendon and muscle injuries, and what each stage calls for.",
         groups: [
-          { h: "First stage", items: [
+          { fold: true, h: "First stage", items: [
             "Swelling, pain and redness dominate; usually 4 to 7 days (2 to 3 in light cases).",
             "Aim: move Blood, clear heat, reduce swelling, ease pain. Only cooling liniments and topicals.",
           ] },
-          { h: "Second stage", items: [
+          { fold: true, h: "Second stage", items: [
             "Swelling and pain remain but milder; up to about 3 weeks.",
             "Qi and Blood are stuck and need dispersing: massage, steam, soaks and compresses.",
           ] },
-          { h: "Third stage", items: [
+          { fold: true, h: "Third stage", items: [
             "From about a month after the injury, once swelling and redness have gone; aching and stiffness remain, and the joint is aggravated by cold.",
             "Aim: move Qi, open the connecting vessels, disperse cold and damp, soothe the sinews. Hard plasters, moxibustion, massage, steam and soaks.",
           ] },
@@ -766,7 +778,7 @@ Atlas.ASIAN = {
         lead: "The study guide asks you to know the basics of the topicals often used in DZRRT.",
         groups: [
           { h: "Kinds", items: ["Compresses, salves and liniments: external herbology (gaomo)."] },
-          { h: "The handbook's topicals", items: [
+          { show: "tiles", wide: true, h: "The handbook's topicals", items: [
             "Dit Da Jiao: clears stagnant Qi and Blood, and clears heat.",
             "Zheng Gu Shui: clears stagnant Qi and Blood, soothes pain, and helps bones, ligaments and tendons heal in an acute condition.",
             "Po Sum On: for Blood pain.",
@@ -802,7 +814,7 @@ Atlas.ASIAN = {
         lead: "Foods have natures, tastes and directions: if it is cold, heat it; if it is hot, cool it.",
         groups: [
           { h: "Natures", items: ["Hot, warm, cool and cold, plus neutral. They affect metabolism and basic physiology."] },
-          { h: "Tastes", items: [
+          { show: "tiles", h: "Tastes", items: [
             "Salty: softens and descends; Kidney.",
             "Sour: astringent and absorbent, for loose conditions; Liver.",
             "Bitter: drying and purging; Heart.",

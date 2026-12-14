@@ -20,7 +20,9 @@ The header has five places:
   topicals. Anatomy has **Organs and systems** (the systems, the kinds of muscle, the
   skeleton and its joints, and the organs the worksheets ask for), and Kata and arts has
   **The kata in theory** (the kata in channel terms, pregnancy and the questions before
-  each session). Each section summarizes
+  each session). On these pages and the DZRSI exam page, content with a shape (where Qi
+  comes from, the heart's two circuits, the three back lines, the history timeline) opens
+  with a labeled diagram, and lists of named things show as tiles. Each section summarizes
   its sources in our own words, links its video chapter, and ends with a link to the
   study guide topics where you test yourself on it. Each body region tour links its
   questions there too.

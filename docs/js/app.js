@@ -56,6 +56,32 @@ window.Atlas = window.Atlas || {};
     const shown = rows.filter(([, html]) => html);
     return shown.length ? `<dl class="link-rows">${shown.map(([k, html]) => `<div><dt>${k}</dt><dd>${html}</dd></div>`).join("")}</dl>` : "";
   };
+  /** One figure from Atlas.FIGURES (figures.js), framed. */
+  Atlas.figure = (id) => `<figure class="am-fig">${Atlas.FIGURES[id]()}</figure>`;
+  /** One list item as a tile: the words before its first colon are the heading, the rest the note. */
+  function itemTile(item) {
+    const k = item.indexOf(": ");
+    if (k < 1 || k >= 48) return `<div class="tile"><span class="am-tile-p">${esc(item)}</span></div>`;
+    return `<div class="tile"><span class="tile-v">${esc(item.slice(0, k))}</span><span class="tile-n">${esc(item.slice(k + 2))}</span></div>`;
+  }
+  /** A group's items as tiles (show: "tiles") or as a list. */
+  const groupBody = (g) => (g.show === "tiles"
+    ? `<div class="tiles am-tiles${g.wide ? " am-wide" : ""}">${g.items.map(itemTile).join("")}</div>`
+    : `<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`);
+  /**
+   * Content groups ({h, items, show, fold, fig, gen}) in order. A group with a figure shows the
+   * figure and folds its words away; fold: true groups gather in folds at the end. key prefixes
+   * each fold's remembered state; gen is the badge for groups marked as general knowledge.
+   */
+  Atlas.groupsHtml = (groups, key, gen = "") => {
+    const title = (g) => `${esc(g.h || "In words")}${g.gen ? " " + gen : ""}`;
+    const fold = (g, t = title(g)) => Atlas.fold(`${key}-${groups.indexOf(g)}`, t, groupBody(g));
+    const shown = groups.filter((g) => !g.fold).map((g) => g.fig
+      ? `${g.h ? `<h4 class="card-h">${title(g)}</h4>` : ""}${Atlas.figure(g.fig)}<div class="folds">${fold(g, "In words")}</div>`
+      : `${g.h ? `<h4 class="card-h">${title(g)}</h4>` : g.gen ? gen : ""}${groupBody(g)}`).join("");
+    const folded = groups.filter((g) => g.fold);
+    return shown + (folded.length ? `<div class="folds">${folded.map((g) => fold(g)).join("")}</div>` : "");
+  };
   Atlas.footnotes = () => {
     const refs = [];
     return {

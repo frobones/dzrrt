@@ -16,7 +16,7 @@ Atlas.ORGANS = {
       id: "systems", t: "The 12 systems of the body", ref: "4.9, 4.63",
       lead: "The handbook names twelve systems and what each contains.",
       groups: [
-        { items: [
+        { show: "tiles", wide: true, items: [
           "Skeletal: the bones, with the periosteum that covers them and the ligaments that join them.",
           "Muscular: skeletal, cardiac and smooth muscle.",
           "Cardiovascular (circulatory): the heart, arteries, capillaries and veins.",
@@ -45,7 +45,7 @@ Atlas.ORGANS = {
       id: "muscletissue", t: "The three kinds of muscle", ref: "4.9; 4.4",
       lead: "The muscular system holds three kinds of muscle tissue.",
       groups: [
-        { items: [
+        { show: "tiles", items: [
           "Skeletal muscle: the muscles that move the bones, under voluntary control. It is the striated (striped) kind.",
           "Cardiac muscle: the wall of the heart.",
           "Smooth muscle: in the walls of the hollow organs (the viscera) and of the blood vessels.",
@@ -63,12 +63,12 @@ Atlas.ORGANS = {
       id: "regions", t: "Regions and the reproductive organs", ref: "4.63",
       lead: "The worksheet asks where three regions are and where four reproductive organs sit.",
       groups: [
-        { h: "Regions", gen: true, items: [
+        { show: "tiles", wide: true, h: "Regions", gen: true, items: [
           "Axillary: the armpit, under the shoulder joint between the arm and the chest wall.",
           "Popliteal: the hollow at the back of the knee.",
           "Inguinal: the groin, the crease where the front of the thigh meets the abdomen, along the inguinal ligament.",
         ] },
-        { h: "Reproductive organs", gen: true, items: [
+        { show: "tiles", wide: true, h: "Reproductive organs", gen: true, items: [
           "Prostate: in the male pelvis, just below the urinary bladder, around the start of the urethra.",
           "Testes: in the scrotum, outside the body cavity.",
           "Uterus: in the female pelvis, between the bladder in front and the rectum behind.",
@@ -84,9 +84,10 @@ Atlas.ORGANS = {
     },
     {
       id: "bone", t: "How a long bone is built", ref: "4.62-4.63; Netter plate 2-1",
+      fig: "longbone",
       lead: "Bone is living tissue with a set structure.",
       groups: [
-        { items: [
+        { fold: true, items: [
           "Bone is a specialized, mineralized connective tissue.",
           "Epiphysis: each end of a long bone, covered with articular cartilage where it forms a joint.",
           "Diaphysis: the shaft between the ends, around the marrow cavity.",
@@ -113,16 +114,16 @@ Atlas.ORGANS = {
       id: "skeleton", t: "The skeleton and its joints", ref: "4.54; Netter plates 1-7, 1-8, 1-9",
       lead: "The exam focuses on bones, muscles, joints and organs. Netter divides the skeleton in two and sorts joints by what holds the bones together.",
       groups: [
-        { h: "Two parts of the skeleton", items: [
+        { show: "tiles", wide: true, h: "Two parts of the skeleton", items: [
           "Axial: the skull, the vertebral column, the ribs and the sternum, the body's central axis (80 bones).",
           "Appendicular: the limbs with the shoulder (pectoral) and pelvic girdles that attach them to the axial skeleton (134 bones).",
         ] },
-        { h: "Three kinds of joint", items: [
+        { show: "tiles", wide: true, h: "Three kinds of joint", items: [
           "Fibrous: bones held by fibrous tissue, with little or no movement, such as the skull sutures and the interosseous membrane of the forearm.",
           "Cartilaginous: bones held by cartilage, such as the growth plates and the intervertebral discs.",
           "Synovial: the commonest kind; a capsule around a cavity of synovial fluid, with articular cartilage on the bone ends. Most movement, and most easily injured.",
         ] },
-        { h: "Six kinds of synovial joint", items: [
+        { show: "tiles", wide: true, h: "Six kinds of synovial joint", items: [
           "Hinge: flexion and extension in one plane, like the elbow.",
           "Pivot: rotation, like the atlas turning on the axis to shake the head no.",
           "Saddle: two planes plus circumduction, like the base of the thumb.",
@@ -146,9 +147,10 @@ Atlas.ORGANS = {
     },
     {
       id: "heart", t: "The heart", ref: "4.69; Netter plates 5-2, 5-4",
+      fig: "heart",
       lead: "A four-chambered pump in the chest, between the lungs, driving two loops.",
       groups: [
-        { h: "Two circuits", items: [
+        { fold: true, h: "Two circuits", items: [
           "Pulmonary circuit: from the right side of the heart to the lungs, where the blood picks up oxygen, and back to the left side.",
           "Systemic circuit: from the left side of the heart out to all the body's tissues, and back to the right side.",
           "Arteries carry blood away from the heart; veins bring it back. The heart pumps oxygenated blood into the aorta and receives blood from the venae cavae and the pulmonary veins.",
@@ -172,24 +174,25 @@ Atlas.ORGANS = {
     },
     {
       id: "vessels", t: "Vessels and pulse points", ref: "4.69; Netter plates 5-7, 5-12, 5-13, 5-21",
+      fig: "bloodflow",
       lead: "Arteries branch to capillaries, which drain to veins.",
       groups: [
         { h: "Capillaries", items: [
           "Networks of extremely thin vessels, only a lining layer thick, where gases and nutrients pass between blood and tissue.",
           "They receive oxygenated blood from small arterioles and drain into small venules.",
         ] },
-        { h: "Pulse points of the head and neck", gen: true, items: [
+        { show: "tiles", wide: true, h: "Pulse points of the head and neck", gen: true, items: [
           "Carotid: in the neck, beside the windpipe in front of the sternocleidomastoid. Press lightly and on one side only.",
           "Superficial temporal: just in front of the ear.",
           "Facial: where the artery crosses the lower edge of the jaw, in front of the masseter.",
         ] },
-        { h: "Pulse points of the upper limb", items: [
+        { show: "tiles", wide: true, h: "Pulse points of the upper limb", items: [
           "Brachial: inside the upper arm, pressing the artery against the humerus.",
           "Cubital: in the front of the elbow, inside the biceps tendon.",
           "Radial: at the wrist on the thumb side, the usual place to take a pulse.",
           "Ulnar: at the wrist on the little-finger side.",
         ] },
-        { h: "Pulse points of the lower limb", items: [
+        { show: "tiles", wide: true, h: "Pulse points of the lower limb", items: [
           "Femoral: in the groin just below the inguinal ligament.",
           "Popliteal: behind the knee.",
           "Posterior tibial: just above and behind the inner ankle (medial malleolus).",
@@ -214,9 +217,10 @@ Atlas.ORGANS = {
     },
     {
       id: "breathing", t: "The respiratory tract", ref: "4.9, 4.66; Netter plates 3-14, 7-1",
+      fig: "airway",
       lead: "Air from the nose to the air sacs.",
       groups: [
-        { items: [
+        { fold: true, items: [
           "Air passes the nose and sinuses, pharynx, larynx and trachea, then the bronchi branch down to the alveoli, tiny air sacs in the lungs.",
           "The system filters, warms and moistens the air, swaps oxygen and carbon dioxide with the blood, and helps with the voice and smell.",
         ] },
@@ -237,14 +241,15 @@ Atlas.ORGANS = {
     },
     {
       id: "digestion", t: "The digestive tract", ref: "4.71; Netter plate 8-1",
+      fig: "gut",
       lead: "A tube about 25 feet long, from the mouth to the anal canal.",
       groups: [
-        { h: "In order", items: [
+        { fold: true, h: "In order", items: [
           "Mouth (oral cavity), pharynx, esophagus, stomach, small intestine, large intestine.",
           "The small intestine has three parts: duodenum, jejunum and ileum.",
           "The large intestine: cecum, ascending, transverse, descending and sigmoid colon, rectum and anal canal.",
         ] },
-        { h: "The glands that join it", items: ["The salivary glands, the liver, the gallbladder and the pancreas."] },
+        { fold: true, h: "The glands that join it", items: ["The salivary glands, the liver, the gallbladder and the pancreas."] },
       ],
       cards: [
         { id: "digestion-order", q: "List the main parts of the digestive tract in the order food passes.", a: "Mouth, pharynx, esophagus, stomach, small intestine, large intestine." },
@@ -257,7 +262,7 @@ Atlas.ORGANS = {
       id: "glands", t: "Liver, gallbladder, pancreas and spleen", ref: "4.71; Netter plates 6-5, 8-9, 8-10",
       lead: "The large organs of the upper abdomen.",
       groups: [
-        { items: [
+        { show: "tiles", wide: true, items: [
           "Liver: high on the right under the ribs; the largest solid organ (and largest gland) in the body. It stores, processes, detoxifies or discards what the blood brings from the gut.",
           "Gallbladder: under the liver; stores and concentrates bile, which helps digest fat.",
           "Pancreas: behind the stomach. It is both exocrine (digestive enzymes for proteins, starches and fats) and endocrine (hormones), so it belongs to two systems.",
@@ -275,9 +280,10 @@ Atlas.ORGANS = {
     },
     {
       id: "urinary", t: "The urinary tract", ref: "4.71; Netter plates 9-1, 9-2",
+      fig: "urinary",
       lead: "Kidneys, ureters, bladder, urethra.",
       groups: [
-        { items: [
+        { fold: true, items: [
           "Kidneys (a pair): high on the back wall of the abdomen, in front of the deep back muscles. They filter the blood and make urine.",
           "Ureters (a pair): carry urine down to the bladder.",
           "Urinary bladder: in the front of the pelvis; stores urine and releases it.",
