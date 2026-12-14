@@ -9,56 +9,87 @@ Atlas.views = Atlas.views || {};
 
 (function () {
   const esc = (s) => Atlas.esc(s);
-  /* The written exams and the deck exams each one draws on (1.11: the DZRSI exam includes DZRRT Applications). */
+  /* The written exams and the deck exams each one draws on (1.11: the DZRSI written exam includes DZRRT Applications). */
   Atlas.WRITTEN_EXAMS = [
-    { id: "dzrsi", n: "DZRSI Written Exam", what: "Standards of Practice, AJJF and DZRSI History, and DZRRT Applications", decks: ["DZRSI exam", "Kata and arts"] },
+    { id: "dzrsi", n: "DZRSI Written Exam", what: "Standards of Practice, AJJF and DZRSI History, and DZRRT Applications", decks: ["Standards and History", "Kata and arts"] },
     { id: "asian", n: "Asian Medicine and DZRRT", what: "TCM theory, the Chuden Ichi additions, points, channels and treatments", decks: ["Asian Medicine"] },
     { id: "anatomy", n: "Anatomy and Physiology", what: "Bones, muscles, joints, organs and body terms", decks: ["Anatomy"] },
   ];
   const PASS_EACH = 70, PASS_AVERAGE = 75, LENGTHS = [10, 25, 50], LONGEST = 200;
 
-  /* An answer too long to read as an option, or one shared by too few cards to make wrong options from, is skipped. */
+  /* An answer too long to read as an option is skipped. */
   const usable = (v) => v && v.length <= LONGEST;
   const shuffle = (a, rand) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  /* An answer that repeats a word of the card's name, when no wrong option does, gives itself away. */
-  const words = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]{4,}/g) || [];
-  const givesAway = (c, right, wrong) => {
-    const named = new Set([...words(c.title), ...words(c.sub)]);
-    const names = (v) => words(v).some((w) => named.has(w));
-    return names(right) && !wrong.some(names);
+  /*
+   * A wrong option has to look like the right one, or its shape gives the answer away: as many
+   * parts split at semicolons (one per blank in "Bu uses ___; Xie uses ___"), and the nearest in
+   * length. A question whose right answer is still far longer or shorter than every wrong
+   * option is not asked (tools/site/check.mjs holds written wrong answers to the same rule).
+   */
+  const STANDS_OUT = 1.6, SHORT = 24, NEAREST = 6;
+  const parts = (v) => v.split(/;\s*/).length;
+  const standsOut = (right, wrong) => {
+    const lens = wrong.map((w) => w.length), most = Math.max(...lens), least = Math.min(...lens);
+    return (right.length > SHORT && right.length > STANDS_OUT * most) || (least > SHORT && right.length * STANDS_OUT < least);
   };
+  const lengthGap = (v, right) => Math.abs(Math.log(v.length / right.length));
+  /*
+   * Topic words: a word of four letters or more, cut to its first five letters so "digestion"
+   * and "digestive" match; one that begins another matches it too ("ulna" and "ulnar"). A right answer that repeats a word of its own card's name, when no
+   * wrong option does, gives itself away; a wrong option that names its own card's topic
+   * ("tight muscles in the neck" for a low back question) is plainly wrong, so it isn't borrowed.
+   */
+  const words = (s) => (s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]{4,}/g) || []).map((w) => w.slice(0, 5));
+  const same = (a, b) => a.startsWith(b) || b.startsWith(a);
+  const shares = (list, v) => words(v).some((w) => list.some((t) => same(w, t)));
+  const named = (c) => [...words(c.title), ...words(c.sub)];
+  const givesAway = (c, right, wrong) => shares(named(c), right) && !wrong.some((w) => shares(named(c), w));
+  const namesItsTopic = (o, v, c) => shares(words(o.title).filter((w) => !named(c).some((t) => same(w, t))), v);
 
   /**
    * Multiple-choice questions for one written exam. Each takes one fact of a deck card as the
-   * right answer and three of the same fact from other cards of the same kind as wrong ones,
-   * preferring cards from the same section. A card whose facts each name a term (the body
-   * terms) is asked the other way: its definition, with the section's other terms as wrong
-   * options. An answer that gives itself away is not asked. Returns as many as the deck allows, up to n, each with its question (`ask`), the
-   * line under it (`note`) and how the results list names it (`asked`).
+   * right answer. Its wrong options are the card's own written ones (`wrong`, by fact label)
+   * when it has them; otherwise the same fact from other cards of the same kind, first from its
+   * neighbourhood (`near`, else the same `sub`), leaving out any that name their own card's
+   * topic, and picked among those nearest the right answer's shape. A card whose facts each
+   * name a term (the body terms) is asked the other way: its definition, with the section's
+   * other terms as wrong options. A fact the title gives away (`notAsked`), or an answer that
+   * gives itself away, is not asked. Returns as many as the deck allows, up to n, each with its
+   * question (`ask`), the line under it (`note`) and how the results list names it (`asked`).
    */
   Atlas.examQuestions = function (examId, n, rand = Math.random) {
     const exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === examId);
     const cards = Atlas.deck().filter((c) => exam.decks.includes(c.exam));
-    const pool = (c, label, near) => [...new Set(cards.filter((o) => o !== c && o.kind === c.kind && (!near || o.sub === c.sub))
-      .flatMap((o) => o.facts.filter(([k, v]) => k === label && usable(v)).map(([, v]) => v)))];
-    const terms = (c) => [...new Set(cards.filter((o) => o.kind === c.kind && o.sub === c.sub).flatMap((o) => o.facts.map(([k]) => k)))];
+    const hood = (c) => c.near || c.sub;
+    const pool = (c, label, right, close) => [...new Set(cards.filter((o) => o !== c && o.kind === c.kind && (!close || hood(o) === hood(c)))
+      .flatMap((o) => o.facts.filter(([k, v]) => k === label && usable(v) && v !== right && parts(v) === parts(right) && !namesItsTopic(o, v, c))
+        .map(([, v]) => v)))];
+    const pick = (list, right) => shuffle(list.sort((a, b) => lengthGap(a, right) - lengthGap(b, right)).slice(0, NEAREST), rand).slice(0, 3);
+    /* The section's terms: labels that only one card uses ("Who does it" and "Meaning" are not terms). */
+    const terms = (c) => {
+      const labels = cards.filter((o) => o.kind === c.kind && o.sub === c.sub).flatMap((o) => o.facts.map(([k]) => k));
+      return labels.filter((k) => labels.indexOf(k) === labels.lastIndexOf(k));
+    };
     const out = [];
     for (const c of shuffle([...cards], rand)) {
       if (out.length >= n) break;
-      const choices = shuffle(c.facts.filter(([, v]) => usable(v)), rand);
+      const choices = shuffle(c.facts.filter(([label, v]) => usable(v) && !(c.notAsked || []).includes(label)), rand);
       const q = choices.reduce((found, [label, right]) => {
         if (found) return found;
-        let wrong = pool(c, label, true).filter((v) => v !== right);
-        if (wrong.length < 3) wrong = pool(c, label, false).filter((v) => v !== right);
+        const ask = label === "Answer" ? c.title : `${c.title}: ${label}?`, asked = label === "Answer" ? c.title : `${c.title}: ${label}`;
+        const note = label === "Answer" ? "" : c.sub;
+        const own = c.wrong && c.wrong[label];
+        if (own) return { label, right, wrong: shuffle([...own], rand).slice(0, 3), ask, note, asked };
+        let wrong = pool(c, label, right, true);
+        if (wrong.length < 3) wrong = pool(c, label, right, false);
         if (wrong.length < 3) return null;
-        wrong = shuffle(wrong, rand).slice(0, 3);
-        if (label !== "Answer" && givesAway(c, right, wrong)) return null;
-        const named = label === "Answer" ? c.title : `${c.title}: ${label}`;
-        return { label, right, wrong, ask: label === "Answer" ? c.title : `${named}?`, note: label === "Answer" ? "" : c.sub, asked: named };
+        wrong = pick(wrong, right);
+        if (standsOut(right, wrong) || givesAway(c, right, wrong)) return null;
+        return { label, right, wrong, ask, note, asked };
       }, null) || choices.reduce((found, [label, def]) => {
-        if (found || c.kind !== "Body term" || def.toLowerCase().includes(label.toLowerCase())) return found;
-        const wrong = shuffle(terms(c).filter((t) => t !== label), rand).slice(0, 3);
-        if (wrong.length < 3) return null;
+        if (found || c.kind !== "Body term" || def.toLowerCase().includes(label.toLowerCase()) || !terms(c).includes(label)) return found;
+        const wrong = pick(terms(c).filter((t) => t !== label), label);
+        if (wrong.length < 3 || standsOut(label, wrong)) return null;
         return { label, right: label, wrong, ask: `Which term means this? ${def}`, note: c.sub, asked: def };
       }, null);
       if (q) out.push({ card: c, ...q, opts: shuffle([q.right, ...q.wrong], rand) });

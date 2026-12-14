@@ -14,13 +14,13 @@ The header has five places:
   handbook study guide and how much of it you know. What you have opened and reviewed is
   remembered in this browser only.
 - **Learn** opens a menu of the study pages, grouped by exam: Asian Medicine, Anatomy,
-  Kata and arts, and the DZRSI exam. Asian Medicine starts with two reading pages:
+  Kata and arts, and Standards and History. Asian Medicine starts with two reading pages:
   **Foundations**, the theory the study guide (Handbook 3.4-3.7) asks for in its order, and
   **Chuden Ichi additions**, the Chuden section's own material (3.89-3.101) with the
   topicals. Anatomy has **Organs and systems** (the systems, the kinds of muscle, the
   skeleton and its joints, and the organs the worksheets ask for), and Kata and arts has
   **The kata in theory** (the kata in channel terms, pregnancy and the questions before
-  each session). On these pages and the DZRSI exam page, content with a shape (where Qi
+  each session). On these pages and the Standards and History page, content with a shape (where Qi
   comes from, the heart's two circuits, the three back lines, the history timeline) opens
   with a labeled diagram, and lists of named things show as tiles. Each section summarizes
   its sources in our own words, links its video chapter, and ends with a link to the
@@ -30,7 +30,7 @@ The header has five places:
   cards each day, mixed across the four exams. Each card asks only what its exam asks: a
   point's location, channel, course notes and caution; a muscle's origin, insertion and
   action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; the points a kata step
-  presses; an art's condition and where the work goes; the DZRSI exam's questions; the
+  presses; an art's condition and where the work goes; the Standards and History questions; the
   questions from the reading pages; each channel's course and partner; how to treat each
   emotion, pain type and external pathogen (from the class handouts and handbook); and
   for anatomy, the bones by region, the knee and the other major joints, the main movers
@@ -47,7 +47,10 @@ The header has five places:
   a copy of your progress as a file, open one on another device, or reset it.
 
   **Practice exams** mock each of the three written exams (DZRSI, Asian Medicine,
-  Anatomy) with 10, 25 or 50 multiple-choice questions drawn from the review cards. You
+  Anatomy) with 10, 25 or 50 multiple-choice questions drawn from the review cards.
+  Wrong options are written for the question, or borrowed from neighbouring cards
+  (the same body region or channel) and shaped like the right answer, so an
+  option's topic, form or length doesn't give it away. You
   see your score only at the end, against the handbook's pass marks: each exam at least
   70% and the three averaging 75%. Then you see what you missed, and can send those cards
   to the Daily review.
@@ -74,8 +77,9 @@ general TCM or anatomy and approximations.
 **Search** sits in the header on every page (press `/` to jump to it). It finds points,
 channels, kata steps, muscles, bones, landmarks and joints by name, code or pinyin,
 and by what they do or attach to, so "headache" finds points and "olecranon" finds
-the triceps. It also finds the site's pages, the reading page and DZRSI exam sections,
-the Five Phases, body terms, video chapters, study guides, complaints and client cases, so
+the triceps. It also finds the site's pages, the reading page and Standards and
+History sections, the Five Phases, body terms, video chapters, study guides,
+complaints and client cases, so
 "confidentiality" opens the legal guidelines and "sagittal" its body term. Close spellings count too, so "gastrocnemus" still finds the muscle.
 Picking a result opens it in its own tab, selected, zoomed and highlighted, in that
 tab's 2D or 3D figure.
@@ -134,10 +138,12 @@ and one choice applies across the site.
   the class handout's DZRRT treatment ideas, and the full correspondence table.
 - **Depth & Pain.** The "ocean" depth model of a channel, the layers of the channel
   system, the six pain types, and the Eight Principles.
-- **DZRSI Exam.** The DZRSI written exam's two subjects, summarized from the handbook
-  sections its study guides name (Handbook 5.4, 6.3). Each section has a **Check
-  yourself** fold with its quiz questions, answers hidden; your ratings join the Daily
-  review:
+- **Standards and History.** The DZRSI written exam's two subjects, summarized
+  from the handbook sections its study guides name (Handbook 5.4, 6.3). Sections
+  are listed beside the open one, which shows everything, laid out by the shape of
+  its content: rules as callouts, procedures as numbered steps, comparisons and
+  people as tables, dates as timelines. A link at its foot tests you on it in the
+  study guide:
   - Standards of Practice: the Esoteric Principles, the Code of Ethics, legal
     guidelines and scope, bodyworker and hygiene standards, housekeeping, boundaries
     and informed consent, personal safety and client records
@@ -151,7 +157,7 @@ and one choice applies across the site.
   - Treatment: match conditions to treatments: which Seifukujitsu art addresses a
     condition and which areas it works, the handout's zone, points and approach for
     each emotion, and how to recognize and approach each of the six pain types.
-  - DZRSI exam: 87 questions on Standards of Practice and History.
+  - Standards & History: 90 questions on Standards of Practice and History.
 
   Questions are random by default. Turn on **Every question once** to go through the
   whole pool in shuffled order, then see your score and practice the ones you

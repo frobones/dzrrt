@@ -1,7 +1,7 @@
 /*
  * Site search: the header box finds the site's pages, points, channels, kata steps,
  * Seifukujitsu arts, muscle groups, muscles, bones, landmarks, joints, the reading page
- * sections, the DZRSI exam sections, the Five Phases, body terms, video chapters, study
+ * sections, the Standards and History sections, the Five Phases, body terms, video chapters, study
  * guides, the Two Lenses complaints and client cases, and opens the one picked in its own tab, selected, zoomed and
  * highlighted, in that tab's 2D or 3D figure.
  *
@@ -18,7 +18,7 @@ window.Atlas = window.Atlas || {};
   const esc = (s) => Atlas.esc(s);
   const FUSE_URL = new URL("../vendor/fuse-7.5.0/fuse.basic.min.mjs", document.currentScript.src).href;
   /* Result groups show in this order, after any group with a closer match: pages, reading, then anatomy (muscle groups before single muscles), then points, then the rest. */
-  const KINDS = { page: "Pages", reading: "Reading pages", dzrsi: "DZRSI exam", phase: "Five Phases", term: "Body terms", region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts",
+  const KINDS = { page: "Pages", reading: "Reading pages", dzrsi: "Standards and History", phase: "Five Phases", term: "Body terms", region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts",
     complaint: "Complaints", video: "Video chapters", guide: "Study guides", case: "Client cases" };
   const PER_KIND = 6;
   /* Lower case, accents dropped ("Hégǔ" -> "hegu"), so typing needs no special characters. */

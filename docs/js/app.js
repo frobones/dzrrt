@@ -64,21 +64,52 @@ window.Atlas = window.Atlas || {};
     if (k < 1 || k >= 48) return `<div class="tile"><span class="am-tile-p">${esc(item)}</span></div>`;
     return `<div class="tile"><span class="tile-v">${esc(item.slice(0, k))}</span><span class="tile-n">${esc(item.slice(k + 2))}</span></div>`;
   }
-  /** A group's items as tiles (show: "tiles") or as a list. */
+  /** One list item as a dated row: an item that starts "<year>: " shows the year beside the rest. */
+  function itemDated(item) {
+    const m = /^(\d{3,4}): (.*)$/.exec(item);
+    return `<li><span class="tl-y">${m ? esc(m[1]) : ""}</span><span class="tl-dot"></span><span>${esc(m ? m[2] : item)}</span></li>`;
+  }
+  /** One item whose words before its first colon are a lead-in, shown bold. */
+  function itemLead(item) {
+    const k = item.indexOf(": ");
+    return k > 0 && k < 48 ? `<b>${esc(item.slice(0, k))}.</b> ${esc(item.slice(k + 2))}` : esc(item);
+  }
+  /*
+   * A group's items as tiles (show: "tiles"), dated rows ("timeline"), numbered steps ("steps"),
+   * a highlighted rule ("rule"), a referral or caution ("refer"), table rows of cells under
+   * g.cols ("table"; all-empty cols leave out the header row), or a list.
+   */
   const groupBody = (g) => (g.show === "tiles"
     ? `<div class="tiles am-tiles${g.wide ? " am-wide" : ""}">${g.items.map(itemTile).join("")}</div>`
+    : g.show === "timeline" ? `<ol class="timeline">${g.items.map(itemDated).join("")}</ol>`
+    : g.show === "steps" ? `<ol class="steps">${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>`
+    : g.show === "rule" || g.show === "refer" ? `<div class="callout callout-${g.show}">${g.items.map((i) => `<p>${itemLead(i)}</p>`).join("")}</div>`
+    : g.show === "table" ? `<div class="g-table-wrap"><table class="g-table">${g.cols.some(Boolean) ? `<thead><tr>${g.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>` : ""}
+        <tbody>${g.items.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody></table></div>`
     : `<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`);
   /**
-   * Content groups ({h, items, show, fold, fig, gen}) in order. A group with a figure shows the
-   * figure and folds its words away; fold: true groups gather in folds at the end. key prefixes
-   * each fold's remembered state; gen is the badge for groups marked as general knowledge.
+   * Content groups ({h, items, show, fold, fig, half, gen}) in order. A group with a figure shows
+   * the figure and folds its words away, unless figWords shows them beside it (with no words, the
+   * figure alone); fold: true groups
+   * gather in folds at the end; neighbouring half: true groups share a row. key prefixes each
+   * fold's remembered state; gen is the badge for groups marked as general knowledge.
    */
   Atlas.groupsHtml = (groups, key, gen = "") => {
     const title = (g) => `${esc(g.h || "In words")}${g.gen ? " " + gen : ""}`;
     const fold = (g, t = title(g)) => Atlas.fold(`${key}-${groups.indexOf(g)}`, t, groupBody(g));
-    const shown = groups.filter((g) => !g.fold).map((g) => g.fig
-      ? `${g.h ? `<h4 class="card-h">${title(g)}</h4>` : ""}${Atlas.figure(g.fig)}<div class="folds">${fold(g, "In words")}</div>`
-      : `${g.h ? `<h4 class="card-h">${title(g)}</h4>` : g.gen ? gen : ""}${groupBody(g)}`).join("");
+    const head = (g) => (g.h ? `<h4 class="card-h">${title(g)}</h4>` : g.gen ? gen : "");
+    const one = (g) => (!g.fig ? head(g) + groupBody(g)
+      : !g.items.length ? head(g) + Atlas.figure(g.fig)
+      : g.figWords ? `${head(g)}<div class="fig-beside">${Atlas.figure(g.fig)}<div>${groupBody(g)}</div></div>`
+      : `${head(g)}${Atlas.figure(g.fig)}<div class="folds">${fold(g, "In words")}</div>`);
+    const open = groups.filter((g) => !g.fold);
+    const shown = open.map((g, i) => {
+      if (!g.half) return one(g);
+      if (open[i - 1] && open[i - 1].half) return "";
+      const run = [];
+      for (let j = i; open[j] && open[j].half; j++) run.push(`<div>${one(open[j])}</div>`);
+      return `<div class="g-half">${run.join("")}</div>`;
+    }).join("");
     const folded = groups.filter((g) => g.fold);
     return shown + (folded.length ? `<div class="folds">${folded.map((g) => fold(g)).join("")}</div>` : "");
   };
@@ -144,7 +175,7 @@ window.Atlas = window.Atlas || {};
       { n: "Asian Medicine", ref: "Handbook 3.4-3.7", items: [["foundations", "Foundations"], ["chuden", "Chuden Ichi additions"], ["intro", "Intro video"], ["phases", "Five Phases"], ["clock", "Body Clock"], ["depth", "Depth & Pain"], ["lenses", "Two Lenses"]] },
       { n: "Anatomy", ref: "Handbook 4.54", items: [["anatomy", "Muscles, regions and bones"], ["organs", "Organs and systems"], ["terms", "Body Terms"]] },
       { n: "Kata and arts", ref: "Handbook 2.2", items: [["kata", "Kata"], ["katatheory", "The kata in theory"], ["arts", "Seifukujitsu"]] },
-      { n: "DZRSI exam", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
+      { n: "Standards and History", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
     { id: "practice", n: "Practice", groups: [
       { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics with their cards to learn and test"],
@@ -278,7 +309,7 @@ window.Atlas = window.Atlas || {};
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
   const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body", videos: "#view-videos .videos-main",
     foundations: "#view-foundations .am-card", chuden: "#view-chuden .am-card",
-    organs: "#view-organs .am-card", katatheory: "#view-katatheory .am-card" };
+    organs: "#view-organs .am-card", katatheory: "#view-katatheory .am-card", dzrsi: "#view-dzrsi .dz-card" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
   const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["intro~", "intro"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
   const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];

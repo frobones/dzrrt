@@ -13,7 +13,9 @@
  * - Every review card counts towards at least one study guide checklist item.
  * - Every link in the guides and reading pages, and every review card's own link, opens something that exists.
  * - Every point a point, kata step or emotion names exists.
- * - Each written exam can make a full 50-question practice exam.
+ * - Each written exam can make a full 50-question practice exam, and can ask every one of its cards.
+ * - Every question card has three different wrong answers, and its right answer isn't far longer
+ *   or shorter than all of them.
  * - No fixed element id is written in two files: every view stays in the page once opened, and
  *   a lookup by id finds the first one, so a second view with the same id writes into the first.
  */
@@ -165,6 +167,40 @@ for (const e of Atlas.WRITTEN_EXAMS) {
   for (const q of qs) {
     if (new Set(q.opts).size !== 4 || !q.opts.includes(q.right)) fail(`A ${e.n} question from ${q.card.key} lacks four different choices.`, "Check the card's facts in its data file.");
   }
+}
+
+/* Every exam card can be asked: ten seeded runs (the same every time) must reach each one. */
+for (const e of Atlas.WRITTEN_EXAMS) {
+  let seed = 1;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647, reached = new Set();
+  for (let run = 0; run < 10; run++) Atlas.examQuestions(e.id, Infinity, rand).forEach((q) => reached.add(q.card.key));
+  for (const c of deck.filter((d) => e.decks.includes(d.exam) && !reached.has(d.key))) {
+    fail(`The ${e.n} practice exam never asks ${c.key}.`, "Its facts give themselves away or have too few look-alike options: write wrong answers for one in data/exam-wrong.js.");
+  }
+}
+
+/*
+ * Question cards bring their own three wrong answers (x in their data file), shaped like the
+ * right answer: a right answer far longer or shorter than every wrong one gives itself away.
+ */
+const SHAPE_RATIO = 1.6, SHORT = 24;
+const written = (c) => Object.entries(c.wrong || {});
+for (const k of Object.keys(Atlas.EXAM_WRONG)) {
+  if (!keys.includes(k)) fail(`data/exam-wrong.js has wrong answers for ${k}, which is no review card.`, "Use the card's key as review.js builds it, or remove the entry.");
+}
+for (const c of deck.filter((d) => d.facts.length === 1 && d.facts[0][0] === "Answer" && !(d.wrong && d.wrong.Answer))) {
+  fail(`The question card ${c.key} needs three different wrong answers.`, "Give it x: [three wrong answers] in its data file, each clearly wrong by the course.");
+}
+for (const c of deck) for (const [label, list] of written(c)) {
+  const right = (c.facts.find(([k]) => k === label) || [])[1], wrong = list || [];
+  if (!right) { fail(`${c.key} has wrong answers for "${label}", a fact it doesn't have.`, "Match the label to one of the card's facts in review.js."); continue; }
+  if (wrong.length !== 3 || new Set([right, ...wrong]).size !== 4) {
+    fail(`${c.key} needs three different wrong answers for "${label}".`, "Write three wrong answers for it in its data file, each clearly wrong by the course.");
+    continue;
+  }
+  const lens = wrong.map((w) => w.length), most = Math.max(...lens), least = Math.min(...lens);
+  const stands = (right.length > SHORT && right.length > SHAPE_RATIO * most) || (least > SHORT && right.length * SHAPE_RATIO < least);
+  if (stands) fail(`The right answer of ${c.key} ("${label}") is far ${right.length > most ? "longer" : "shorter"} than all its wrong answers.`, "Rewrite the wrong answers to about the right answer's length and detail, so length doesn't give it away.");
 }
 
 /* Element ids */

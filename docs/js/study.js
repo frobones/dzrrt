@@ -78,11 +78,11 @@ Atlas.views = Atlas.views || {};
       prompt: `How does the handout approach <b>${esc(t.k.toLowerCase())}</b> pain?`,
       opts: choose(t, others(PAIN, t, (y) => y.tx), (y) => y.tx), more: painMore(t) }) })),
   ];
-  /* DZRSI exam questions are written out in data/dzrsi.js; each answer shows where it comes from. */
+  /* Standards and History questions are written out in data/dzrsi.js; each answer shows where it comes from. */
   const DZRSI = Atlas.DZRSI.questions.map((d) => ({ id: d.id, miss: d.q, make: () => ({
     prompt: esc(d.q), opts: choose(d.a, shuffle(d.x.slice()), (x) => x),
     more: `<div class="course-note">${esc(d.a)}<div class="src">${d.part === "history" ? "History" : "Standards of Practice"} · Handbook ${esc(d.ref)}</div></div>
-      <div><button class="pt" data-view="dzrsi">Open the DZRSI exam page</button></div>` }) }));
+      <div><button class="pt" data-view="dzrsi">Open the Standards and History page</button></div>` }) }));
   /* Modes that ask written questions instead of pointing at the body. */
   const DECKS = { treatment: TREATMENTS, dzrsi: DZRSI };
   const deckById = Object.fromEntries(Object.entries(DECKS).map(([m, items]) => [m, Object.fromEntries(items.map((t) => [t.id, t]))]));
@@ -107,14 +107,14 @@ Atlas.views = Atlas.views || {};
       deckMode: Atlas.store.get("deck", false), deck: [], deckSize: 0, round: { right: 0, missed: [] }, done: false,
     };
     root.innerHTML = `
-      <p class="view-intro">Practice until the points feel obvious. Locate builds the map in your hands, Name and Channel build recall, and Function connects each point to what it does. Treatment asks which Seifukujitsu art, handout zone or approach goes with a condition, and DZRSI exam covers Standards of Practice and History. Turn on <b>Every question once</b> to work through the whole pool without repeats. Your best streak is saved in this browser.</p>
+      <p class="view-intro">Practice until the points feel obvious. Locate builds the map in your hands, Name and Channel build recall, and Function connects each point to what it does. Treatment asks which Seifukujitsu art, handout zone or approach goes with a condition, and Standards &amp; History asks about Standards of Practice and the AJJF and DZRSI history. Turn on <b>Every question once</b> to work through the whole pool without repeats. Your best streak is saved in this browser.</p>
       <div class="study">
         <div class="stage">
           <div class="stage-bar">
             <div class="seg" id="mode">
               <button data-m="locate" aria-pressed="true">Locate</button><button data-m="name" aria-pressed="false">Name</button>
               <button data-m="function" aria-pressed="false">Function</button><button data-m="channel" aria-pressed="false">Channel</button>
-              <button data-m="treatment" aria-pressed="false">Treatment</button><button data-m="dzrsi" aria-pressed="false">DZRSI exam</button>
+              <button data-m="treatment" aria-pressed="false">Treatment</button><button data-m="dzrsi" aria-pressed="false">Standards &amp; History</button>
             </div>
             <div class="chips" style="align-items:center;gap:14px">
               ${Atlas.scopeSwitch("Exam: quiz on the points the course names. Everything adds the classical points.")}
