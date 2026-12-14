@@ -145,7 +145,7 @@ Atlas.views = Atlas.views || {};
     }));
     Atlas.readingSections().forEach(({ s, R: page }) => s.cards.forEach((c) => deck.push({
       key: `${page.pre}:${c.id}`, exam: page.exam, kind: page.kind, title: c.q, sub: s.t,
-      facts: [["Answer", c.a]], ref: Atlas.readingRef(s.ref), open: `#${page.pre}-${s.id}`,
+      facts: [["Answer", c.a]], ref: Atlas.readingRef(s.ref), open: `#${page.pre}-${s.id}`, gen: c.gen && (page.general || "General anatomy"),
     })));
     Object.entries(Atlas.CHANNELS).forEach(([code, ch]) => deck.push({
       key: "ch:" + code, exam: "Asian Medicine", kind: "Channel", title: `${ch.name} channel (${Atlas.code(code)})`,
@@ -196,6 +196,18 @@ Atlas.views = Atlas.views || {};
       ["injury", "The knee: common injuries", [["The ACL", "Weaker than the PCL; tears in hyperextension or twisting on a planted foot; tested by the anterior drawer sign"],
         ["The unhappy triad", "ACL, tibial collateral ligament and medial meniscus torn together"]]],
     ].forEach(([id, t, f]) => deck.push({ key: "kn:" + id, exam: "Anatomy", kind: "Knee", title: t, sub: "Handbook 4.54 asks for the knee", facts: f, ref: "Netter plate 2-18", open: kneeOpen }));
+    /* The other major limb joints Netter's assigned plates cover; the knee has its own cards above. */
+    [["shoulder", "Glenohumeral (shoulder) joint"], ["elbow", "Humero-ulnar joint (elbow)"], ["forearm", "Proximal radio-ulnar joint"],
+      ["wrist", "Radiocarpal (wrist) joint"], ["hip", "Hip joint"], ["ankle", "Talocrural (ankle) joint"]].forEach(([id, n]) => {
+      const j = Atlas.JOINTS.find((x) => x.name === n);
+      /* The 2-11 and 2-16 tables leave out rotation, which plate 1-9 gives every ball-and-socket joint. */
+      const moves = /ball-and-socket/.test(j.type) ? [...j.movements, "medial and lateral rotation"] : j.movements;
+      deck.push({
+        key: "jt:" + id, exam: "Anatomy", kind: "Joint", title: j.name, sub: "What kind of joint, and how it moves",
+        facts: [["Kind", j.type], ["Movements", moves.join(", ")]], context: j.notes.split(". ")[0] + ".",
+        ref: "Netter plates " + j.plate + ", 1-9", open: "#joint-" + encodeURIComponent(j.name),
+      });
+    });
     Atlas.MUSCLE_REGIONS.forEach((r) => (Atlas.REGION_CHECKS[r.id] || []).forEach((q) => deck.push({
       key: `rq:${r.id}-${q.id}`, exam: "Anatomy", kind: "Region question", title: q.q, sub: r.n,
       facts: [["Answer", q.a]], ref: Atlas.regionCheckRef(q), open: "#r-" + r.id,
@@ -215,7 +227,7 @@ Atlas.views = Atlas.views || {};
     const T = Atlas.TERMS, listed = "Handbook 4.5-4.7 lists the term; the definition is general anatomy";
     T.directions.forEach((d) => deck.push({
       key: "tm:dir-" + d.id, exam: "Anatomy", kind: "Body term", title: `${d.a} and ${d.b}`, sub: "Directions",
-      facts: [[d.a, d.da], [d.b, d.db]], context: d.ex, ref: listed, open: "#terms",
+      facts: [[d.a, d.da + (d.aAlt ? ` Also called ${d.aAlt}.` : "")], [d.b, d.db + (d.bAlt ? ` Also called ${d.bAlt}.` : "")]], context: d.ex, ref: listed, open: "#terms",
     }));
     T.planes.forEach((p) => deck.push({
       key: "tm:plane-" + p.id, exam: "Anatomy", kind: "Body term", title: p.t, sub: "Planes",
@@ -254,7 +266,7 @@ Atlas.views = Atlas.views || {};
     const band = (c) => {
       if (["Foundations", "Five Phases", "Body term", "Landmark", "Bones", "Kata in theory"].includes(c.kind)) return 1;
       if (c.kind === "Point") return Atlas.POINTS[c.key.slice(2)].cats.includes("longlife") ? 0 : 2;
-      if (["Chuden Ichi", "Organs and systems", "Muscle", "Channel", "Knee"].includes(c.kind)) return 2;
+      if (["Chuden Ichi", "Organs and systems", "Muscle", "Channel", "Knee", "Joint"].includes(c.kind)) return 2;
       if (["Movement", "Region question", "Treatment", "Complaint"].includes(c.kind)) return 3;
       return 0;
     };
@@ -383,7 +395,7 @@ Atlas.views = Atlas.views || {};
 
   function cardHtml(c) {
     return `<div class="rv-card panel">
-      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${c.gen ? Atlas.badge("general", "General anatomy", "Not defined in the course material") : ""}${Atlas.progress.get(c.key) ? "" : '<span class="chip static">New</span>'}</div>
+      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${c.gen ? Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : ""}${Atlas.progress.get(c.key) ? "" : '<span class="chip static">New</span>'}</div>
       <h2 class="rv-title">${esc(c.title)}</h2>${c.sub ? `<p class="muted rv-sub">${esc(c.sub)}</p>` : ""}
       <dl class="rv-facts">${c.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${R.shown ? esc(v) : '<span class="rv-blank" aria-label="Hidden until you show the answer"></span>'}</dd></div>`).join("")}</dl>
       ${R.shown && (c.context || c.ref) ? `<p class="context-line">${esc(c.context || "")} ${c.ref ? `<span class="src">${esc(c.ref)}</span>` : ""} <a href="${c.open}">Open its page</a></p>` : ""}

@@ -60,7 +60,7 @@ Atlas.GUIDES = [
   {
     id: "anatomy", exam: "Anatomy", n: "Anatomy", ref: "Handbook 4.54",
     items: [
-      { id: "bones", t: "The skull, the spine and the limbs (not the single bones of the hands and feet)", ref: "4.54", go: [["anatomy", "Anatomy: Bones and joints"], ["v-bones~1", "Video: The skull, The spine, The limbs"], ["or-bone", "Read: How a long bone is built"]], cards: ["bn:", "or:bone-"] },
+      { id: "bones", t: "The skull, the spine and the limbs (not the single bones of the hands and feet)", ref: "4.54", go: [["anatomy", "Anatomy: Bones and joints"], ["v-bones~1", "Video: The skull, The spine, The limbs"], ["or-bone", "Read: How a long bone is built"], ["or-skeleton", "Read: The skeleton and its joints"]], cards: ["bn:", "or:bone-", "or:skeleton-", "jt:"] },
       { id: "landmarks", t: "The bony landmarks you feel during bodywork", ref: "4.54, 4.64", go: [["anatomy", "Anatomy: Bones and joints"], ["v-bones~4", "Video: Palpable landmarks"]], cards: ["lm:"] },
       { id: "knee", t: "The knee: its cartilage, ligaments, tendons and bones", ref: "4.54", go: [["joint-" + encodeURIComponent("Knee (tibiofemoral) joint"), "The knee joint"], ["v-bones~5", "Video: The knee"]], cards: ["kn:"] },
       { id: "terms", t: "Terms for the anatomical planes, position and direction", ref: "4.54, 4.5-4.7", go: [["terms", "Body Terms"], ["v-body-terms", "Video: Body terms"]], cards: ["tm:"] },

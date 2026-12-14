@@ -17,9 +17,10 @@ The header has five places:
   Kata and arts, and the DZRSI exam. Asian Medicine starts with two reading pages:
   **Foundations**, the theory the study guide (Handbook 3.4-3.7) asks for in its order, and
   **Chuden Ichi additions**, the Chuden section's own material (3.89-3.101) with the
-  topicals. Anatomy has **Organs and systems** (the systems, the kinds of muscle and the
-  organs the worksheets ask for), and Kata and arts has **The kata in theory** (the kata in
-  channel terms, pregnancy and the questions before each session). Each section summarizes
+  topicals. Anatomy has **Organs and systems** (the systems, the kinds of muscle, the
+  skeleton and its joints, and the organs the worksheets ask for), and Kata and arts has
+  **The kata in theory** (the kata in channel terms, pregnancy and the questions before
+  each session). Each section summarizes
   its sources in our own words, links its video chapter, and ends with Check yourself
   questions that join the Daily review. Each body region tour ends with Check yourself
   questions too.
@@ -30,8 +31,8 @@ The header has five places:
   presses; an art's condition and where the work goes; the DZRSI exam's questions; the
   questions from the reading pages; each channel's course and partner; how to treat each
   emotion, pain type and external pathogen (from the class handouts and handbook); and
-  for anatomy, the bones by region,
-  the knee, the main movers of each movement and the region tour questions, the body terms
+  for anatomy, the bones by region, the knee and the other major joints, the main movers
+  of each movement and the region tour questions, the body terms
   (directions, planes, movements and soft tissue, with the movements the handbook doesn't
   define labelled general anatomy), the palpable landmarks and the common complaints.
   Say the answer, show it, and mark whether you got it. A card you get comes back after

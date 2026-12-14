@@ -388,7 +388,9 @@ Atlas.ASIAN = {
           ] },
           { h: "Also on the study guide", items: [
             "Lomi Lomi: Hawaiian bodywork.",
-            "Hara, Ashi and Tsubo are listed with no description in the handbook.",
+          ] },
+          { h: "Hara, Ashi and Tsubo", gen: true, items: [
+            "The handbook lists these with no description. Hara is the belly, the body's center (kata step 37 works the hara points). Ashi is the foot or leg; Ah Shi points are tender spots pressed where they hurt. Tsubo is a pressure point.",
           ] },
         ],
         cards: [
@@ -396,6 +398,10 @@ Atlas.ASIAN = {
           { id: "styles-ampuku", q: "What are Ampuku, Kappo and Seigotsu?", a: "Ampuku: Japanese abdominal bodywork. Kappo: resuscitation techniques. Seigotsu: bone-setting techniques." },
           { id: "styles-doin", q: "What is Do-In?", a: "Chinese self-treatment bodywork." },
           { id: "styles-seifuku", q: "What is Seifukujitsu?", a: "Japanese restorative bodywork." },
+          { id: "styles-generic", q: "What are Amma and Anma, and how do they differ?", a: "Both are generic bodywork: Amma is the Chinese, Anma the Japanese." },
+          { id: "styles-jinshin", q: "What is Jin Shin Jitsu?", a: "Japanese energy-balancing bodywork." },
+          { id: "styles-lomi", q: "Where does Lomi Lomi come from?", a: "Hawaii: it is Hawaiian bodywork." },
+          { id: "styles-terms", gen: true, q: "What do Hara, Ashi and Tsubo mean?", a: "Hara: the belly, the body's center. Ashi: the foot or leg; Ah Shi points are tender spots pressed where they hurt. Tsubo: a pressure point." },
         ],
         watch: ["v-bodywork~3", "Bodywork: Asian bodywork styles"],
       },
@@ -483,7 +489,7 @@ Atlas.ASIAN = {
         note: "The study guide (3.6) lists \"Heart\" among the emotions; the chart at 3.55 shows that should be Shock.",
       },
       {
-        id: "misc", t: "Miscellaneous causes", ref: "3.56",
+        id: "misc", t: "Miscellaneous causes", ref: "3.6, 3.56",
         lead: "Causes that are neither climate nor emotion.",
         groups: [
           { h: "The causes", items: [
@@ -497,6 +503,8 @@ Atlas.ASIAN = {
         ],
         cards: [
           { id: "misc-list", q: "Name the miscellaneous causes of disease.", a: "Diet, overwork, physical activity (too much or too little), rest and sleep, trauma (with bites and burns), and pestilence." },
+          { id: "misc-exercise", q: "What does too little exercise lead to?", a: "Deficient Qi, stagnant Qi and Dampness." },
+          { id: "misc-guide", q: "The study guide lists five miscellaneous causes. What are they?", a: "Diet, exercise, breath, sleep and trauma." },
           { id: "misc-trauma", q: "What does light trauma cause, and what does severe trauma cause?", a: "Light trauma: Qi stagnation. Severe trauma: Blood stasis." },
           { id: "misc-overwork", q: "Years of overwork lead to what?", a: "Yin deficiency." },
         ],
@@ -771,6 +779,7 @@ Atlas.ASIAN = {
           { id: "topicals-zgs", q: "What is Zheng Gu Shui for?", a: "Clearing stagnant Qi and Blood, soothing pain, and helping bones, ligaments and tendons heal in an acute condition." },
           { id: "topicals-tiger", q: "Which Tiger Balm is for warm conditions and which for cold?", a: "White for warm conditions; red for cold conditions." },
           { id: "topicals-psm", q: "What is Po Sum On for?", a: "Blood pain." },
+          { id: "topicals-list", q: "Name the five topicals the handbook lists.", a: "Dit Da Jiao, Zheng Gu Shui, Po Sum On, Tiger Balm (white and red) and Okazaki Massage Oil." },
           { id: "topicals-kinds", q: "Name the three kinds of topical.", a: "Compresses, salves and liniments." },
         ],
         watch: ["v-bodywork~1", "Bodywork: topicals"],
