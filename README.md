@@ -160,9 +160,8 @@ and one choice applies across the site.
 - **Two Lenses.** A bridge for people trained in Western medicine:
   - ground rules on what the system does and doesn't claim
   - the habits of thought that shift between the two systems
-  - an interactive "translate a complaint" exercise that asks the questions an Eastern
-    practitioner asks
-  - muscles mapped to the channels that run over them
+  - five common complaints as each lens describes them, each linked to the
+    client case that works out a session for it
   - familiar words that mean something different in TCM
 - **Body Terms.** The anatomical vocabulary from the handbook's worksheets
   (Handbook 4.5-4.7):

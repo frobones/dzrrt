@@ -509,48 +509,42 @@ a.pt, button.pt {
 .rule { border-top: 3px solid var(--ink); padding-top: 10px; display: grid; gap: 6px; align-content: start; }
 .rule h3 { font-size: 17px; }
 .rule p { margin: 0; }
-.shift-list { display: grid; gap: 12px; }
-.shift { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 10px; }
+.shift-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; align-items: start; }
+.shift { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px 0; display: grid; gap: 6px; }
 .shift h3 { font-size: 19px; }
-.shift-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr); gap: 14px; align-items: start; }
+.shift .folds { margin-top: 4px; }
+.shift .fold { border-bottom: 0; }
+.shift-cols { display: grid; gap: 12px; }
 .shift-cols p { margin: 4px 0 0; }
 .lens-w p { color: var(--muted); }
-.lens-arrow { font-family: var(--f-display); font-size: 22px; color: var(--muted); padding-top: 14px; }
 .lens-e { border-left: 3px solid var(--accent); padding-left: 12px; }
-.shift-why { margin: 0; font-weight: 600; }
-.translate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: start; margin-top: 4px; }
-.lens-views { display: grid; gap: 14px; }
-.lens-views p { margin: 4px 0 0; }
-.lens-qs { display: grid; gap: 12px; align-content: start; }
-.lens-qs fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
-.lens-qs legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
-.lens-qs .chip { white-space: normal; text-align: left; }
-.lens-result { display: grid; gap: 12px; }
-.lens-result .figure svg { max-height: 360px; }
-.pattern { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.shift-short { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; margin: 0; }
+.shift-short dt { font-size: 12.5px; font-weight: 500; color: var(--muted); padding-top: 2px; }
+.shift-short dt:nth-of-type(2) { color: var(--accent); }
+.shift-short dd { margin: 0; }
+.shift-why { margin: 2px 0 0; font-weight: 600; }
+.translate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px 18px; align-items: start; margin-top: 4px; }
+.translate p { margin: 4px 0 0; }
+.translate-case { grid-column: 1 / -1; font-weight: 600; }
 .caution ul { margin: 4px 0 0; padding-left: 18px; }
-.muscle-map { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.muscle-list { display: grid; gap: 2px; }
-.muscle-list button { text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; }
-.muscle-list button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-#mus-fig svg { max-height: 460px; }
-#mus-card, #lens-mus-card { display: grid; gap: 10px; align-content: start; }
+#mus-card { display: grid; gap: 10px; align-content: start; }
 .lens-muscle { font-size: 24px; }
-.term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.term { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
-.term h3 { font-size: 20px; }
-.term p { margin: 2px 0 0; }
+.term-group { font-size: 19px; margin-top: 6px; }
+.term-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.term { --edge: var(--line); background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--edge); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.term-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.term h4 { font-family: var(--f-display); font-size: 20px; margin: 0; line-height: 1.2; }
+.term-phase { font-size: 12px; font-weight: 600; color: var(--edge); }
+.term-w { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.term-e { margin: 0; padding-left: 16px; font-size: 14.5px; line-height: 1.45; }
+.term-e li { margin-bottom: 3px; }
+.term-e li::marker { color: var(--skin-line); }
+.term .src { margin-top: auto; }
 @media (max-width: 1100px) {
-  .translate { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .translate .lens-result { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
-  .muscle-map { grid-template-columns: 200px minmax(0, 1fr); }
-  #mus-card, #lens-mus-card { grid-column: 1 / -1; }
+  #mus-card { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
-  .shift-cols { grid-template-columns: minmax(0, 1fr); }
-  .lens-arrow { display: none; }
-  .translate, .translate .lens-result, .muscle-map { grid-template-columns: minmax(0, 1fr); }
-  .muscle-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .translate { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- Body Terms ---------- */
@@ -764,7 +758,6 @@ rect.d-mv { stroke: none; fill: var(--accent); opacity: 0.85; }
   .ch-btn:hover { background: var(--surface-2); }
   .kata-list button:not([aria-pressed="true"]):not([aria-current="true"]):not([aria-current="page"]):hover { background: var(--surface-2); }
   .options button:hover:not(:disabled) { border-color: var(--ink); }
-  .muscle-list button:not([aria-pressed="true"]):not([aria-current="true"]):not([aria-current="page"]):hover { background: var(--surface-2); }
   .anat-list button:not([aria-pressed="true"]):not([aria-current="true"]):not([aria-current="page"]):hover { background: var(--surface-2); }
   .peel-step:hover:not(:disabled) { background: var(--surface-2); }
   .sr-item:hover { background: var(--surface-2); }
@@ -1119,7 +1112,7 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 .pic-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .glance .guide-does { margin: 0; }
 /* Comparison labels read as quiet captions, not shouted headings. */
-.lens-w .eyebrow, .lens-e .eyebrow, .lens-views .eyebrow, .term .eyebrow { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; }
+.lens-w .eyebrow, .lens-e .eyebrow { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; }
 .joint .glance { margin-top: 6px; }
 /* Labeled link rows: label column on the left, its chips wrapping beside it. */
 .link-rows { display: grid; gap: 8px; margin: 10px 0 0; }

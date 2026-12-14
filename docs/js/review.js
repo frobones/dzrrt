@@ -217,8 +217,8 @@ Atlas.views = Atlas.views || {};
     })));
     Atlas.LENSES.complaints.forEach((x) => deck.push({
       key: "cx:" + x.id, exam: "Anatomy", kind: "Complaint", title: x.name, sub: "A common complaint, through both lenses",
-      facts: [["The muscles involved", x.west], ["The Chinese medicine view", x.east], ["When to refer", x.refer[0]]],
-      context: `Kata steps ${x.kata.join(", ")}; points ${ptList(x.pts)}.`, ref: `${x.westRef}; ${x.eastRef}`, open: "#cx-" + x.id,
+      facts: [["The Western view", x.west], ["The Chinese medicine view", x.east]],
+      context: `Worked out as a client case: ${Atlas.CASES.find((k) => k.id === x.case).n}.`, ref: `${x.westRef}; ${x.eastRef}`, open: "#cx-" + x.id,
     }));
     const mName = (id) => Atlas.MUSCLES.find((m) => m.id === id).n;
     Atlas.MUSCLE_REGIONS.forEach((r) => r.moves.forEach((mv) => deck.push({
