@@ -78,6 +78,7 @@ Atlas.ORGANS = {
       cards: [
         { id: "regions-three", q: "Where are the axillary, popliteal and inguinal regions?", a: "Axillary: the armpit. Popliteal: the back of the knee. Inguinal: the groin." },
         { id: "regions-prostate", q: "Where does the prostate sit?", a: "In the male pelvis, just below the urinary bladder, around the start of the urethra." },
+        { id: "regions-testes", q: "Where are the testes?", a: "In the scrotum, outside the body cavity." },
         { id: "regions-uterus", q: "Where are the uterus and the ovaries?", a: "The uterus is in the pelvis between the bladder and the rectum; an ovary lies on each side of it." },
       ],
     },
@@ -107,6 +108,41 @@ Atlas.ORGANS = {
       watch: ["v-bones~0", "Video: What the exam asks"],
       see: [["anatomy", "Anatomy: bones and joints"]],
       note: "The fibrocartilage examples are general anatomy; the worksheet (4.62) asks for them and the lecture covers them.",
+    },
+    {
+      id: "skeleton", t: "The skeleton and its joints", ref: "4.54; Netter plates 1-7, 1-8, 1-9",
+      lead: "The exam focuses on bones, muscles, joints and organs. Netter divides the skeleton in two and sorts joints by what holds the bones together.",
+      groups: [
+        { h: "Two parts of the skeleton", items: [
+          "Axial: the skull, the vertebral column, the ribs and the sternum, the body's central axis (80 bones).",
+          "Appendicular: the limbs with the shoulder (pectoral) and pelvic girdles that attach them to the axial skeleton (134 bones).",
+        ] },
+        { h: "Three kinds of joint", items: [
+          "Fibrous: bones held by fibrous tissue, with little or no movement, such as the skull sutures and the interosseous membrane of the forearm.",
+          "Cartilaginous: bones held by cartilage, such as the growth plates and the intervertebral discs.",
+          "Synovial: the commonest kind; a capsule around a cavity of synovial fluid, with articular cartilage on the bone ends. Most movement, and most easily injured.",
+        ] },
+        { h: "Six kinds of synovial joint", items: [
+          "Hinge: flexion and extension in one plane, like the elbow.",
+          "Pivot: rotation, like the atlas turning on the axis to shake the head no.",
+          "Saddle: two planes plus circumduction, like the base of the thumb.",
+          "Condyloid (ellipsoid): two planes plus circumduction, like the knuckles.",
+          "Plane (gliding): sliding, like the acromioclavicular joint.",
+          "Ball-and-socket: every direction, rotation included, like the hip and shoulder.",
+        ] },
+        { h: "Bursae", items: [
+          "A bursa is a small sac of synovial fluid that cushions a tendon where it slides over bone. Bursitis is its inflammation.",
+        ] },
+      ],
+      cards: [
+        { id: "skeleton-two", q: "What are the axial and appendicular skeletons?", a: "Axial: the skull, vertebral column, ribs and sternum. Appendicular: the limbs with the shoulder and pelvic girdles." },
+        { id: "skeleton-joints", q: "Name the three kinds of joint, with an example of each.", a: "Fibrous (skull sutures), cartilaginous (intervertebral discs) and synovial (the elbow, hip and most limb joints)." },
+        { id: "skeleton-synovial", q: "What makes a joint synovial?", a: "A capsule around a cavity of synovial fluid, with articular cartilage covering the bone ends." },
+        { id: "skeleton-types", q: "Name the six kinds of synovial joint.", a: "Hinge, pivot, saddle, condyloid (ellipsoid), plane (gliding) and ball-and-socket." },
+        { id: "skeleton-examples", q: "Give a joint that is a hinge, a pivot, a saddle and a ball-and-socket.", a: "Hinge: the elbow. Pivot: atlas on axis. Saddle: base of the thumb. Ball-and-socket: the hip or shoulder." },
+        { id: "skeleton-bursa", q: "What is a bursa?", a: "A small sac of synovial fluid that cushions a tendon where it slides over bone." },
+      ],
+      see: [["anatomy", "Anatomy: bones and joints"]],
     },
     {
       id: "heart", t: "The heart", ref: "4.69; Netter plates 5-2, 5-4",
@@ -142,6 +178,11 @@ Atlas.ORGANS = {
           "Networks of extremely thin vessels, only a lining layer thick, where gases and nutrients pass between blood and tissue.",
           "They receive oxygenated blood from small arterioles and drain into small venules.",
         ] },
+        { h: "Pulse points of the head and neck", gen: true, items: [
+          "Carotid: in the neck, beside the windpipe in front of the sternocleidomastoid. Press lightly and on one side only.",
+          "Superficial temporal: just in front of the ear.",
+          "Facial: where the artery crosses the lower edge of the jaw, in front of the masseter.",
+        ] },
         { h: "Pulse points of the upper limb", items: [
           "Brachial: inside the upper arm, pressing the artery against the humerus.",
           "Cubital: in the front of the elbow, inside the biceps tendon.",
@@ -161,6 +202,7 @@ Atlas.ORGANS = {
       ],
       cards: [
         { id: "vessels-cap", q: "What do capillaries do, and what feeds and drains them?", a: "They let gases and nutrients pass between blood and tissue. Arterioles feed them; venules drain them." },
+        { id: "vessels-head", gen: true, q: "Name the pulse points of the head and neck.", a: "Carotid (side of the neck), superficial temporal (in front of the ear) and facial (lower edge of the jaw)." },
         { id: "vessels-upper", q: "Name the pulse points of the upper limb.", a: "Brachial, cubital (at the elbow), radial and ulnar." },
         { id: "vessels-lower", q: "Name the pulse points of the lower limb.", a: "Femoral, popliteal, posterior tibial and dorsalis pedis." },
         { id: "vessels-distal", q: "Which pulse is the farthest from the heart?", a: "The dorsalis pedis, on top of the foot." },
@@ -168,19 +210,27 @@ Atlas.ORGANS = {
         { id: "vessels-valves", q: "What helps blood in the leg veins flow back to the heart?", a: "Valves in the veins, and the squeeze of the leg muscles." },
       ],
       watch: ["v-organs~3", "Video: Heart and vessels"],
-      note: "The worksheet (4.69) heads one pulse question \"Arteries of Head & Neck\"; in the 3rd edition, plate 5-12 is the arteries of the upper limb, so its pulse points are the arm's.",
+      note: "The worksheet (4.69) heads one pulse question \"Arteries of Head & Neck\"; in the 3rd edition, plate 5-12 is the arteries of the upper limb, so the site answers with the arm's pulse points, and adds the head and neck pulses from general anatomy.",
     },
     {
-      id: "breathing", t: "The respiratory tract", ref: "4.9; Netter plate 7-1",
+      id: "breathing", t: "The respiratory tract", ref: "4.9, 4.66; Netter plates 3-14, 7-1",
       lead: "Air from the nose to the air sacs.",
       groups: [
         { items: [
           "Air passes the nose and sinuses, pharynx, larynx and trachea, then the bronchi branch down to the alveoli, tiny air sacs in the lungs.",
           "The system filters, warms and moistens the air, swaps oxygen and carbon dioxide with the blood, and helps with the voice and smell.",
         ] },
+        { h: "The diaphragm", items: [
+          "The main muscle of breathing in. It domes up almost to the level of the 8th thoracic vertebra, and contracting pulls its central tendon down, which enlarges the chest.",
+        ] },
+        { h: "Openings in the diaphragm", gen: true, items: [
+          "Three large structures pass through it: the inferior vena cava (about T8), the esophagus (about T10) and the aorta (about T12).",
+        ] },
       ],
       cards: [
         { id: "breathing-path", q: "Trace the air from the nose to the lungs.", a: "Nose and sinuses, pharynx, larynx, trachea, bronchi, then the alveoli in the lungs." },
+        { id: "breathing-diaphragm", q: "How high does the diaphragm rise?", a: "Almost to the level of the 8th thoracic vertebral body." },
+        { id: "breathing-openings", gen: true, q: "Which three structures pass through openings in the diaphragm?", a: "The inferior vena cava, the esophagus and the aorta." },
         { id: "breathing-alveoli", q: "What are the alveoli?", a: "Tiny air sacs in the lungs, where oxygen and carbon dioxide pass to and from the blood." },
       ],
       watch: ["v-organs~4", "Video: Respiratory"],

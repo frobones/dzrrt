@@ -207,6 +207,9 @@ answers.
   contagious.
 
 ### Section 3 (Asian Medicine)
+- **The 3.6 study guide's miscellaneous causes don't match 3.56.** The guide lists diet,
+  exercise, breath, sleep and trauma. The page lists diet, overwork, physical activity,
+  rest and sleep, trauma, and pestilence; breath appears on neither.
 - **Study guide 3.6 lists "Heart" among the emotions.** The chart at 3.55 shows this
   should be **Shock**.
 - **Mislabeled figure.** 3.36 "Figure 12: Luo Channel Chart" is actually the
@@ -452,7 +455,7 @@ review card wraps its tested facts in `Atlas.testCard(key, html)` and each fact 
 `m:<muscle>`, `ph:wood`, `k:<step>`, `art:<n>`, `dz:<question>`, `am:<question>`,
 `or:<question>`, `kt:<question>`, `mv:<region>:<movement>`, `rq:<region>-<question>`,
 `tm:<term>`, `lm:<landmark>`). Some deck cards have no page card of their own: `ch:<channel>`,
-`tx:emo-<phase>`, `tx:pain-<type>` and `tx:path-<pathogen>` (treatments), `bn:<bone group>`, `kn:<topic>` (the knee)
+`tx:emo-<phase>`, `tx:pain-<type>` and `tx:path-<pathogen>` (treatments), `bn:<bone group>`, `kn:<topic>` (the knee), `jt:<joint>` (the other major limb joints)
 and `cx:<complaint>`. A new kind of card
 needs a deck entry in `review.js` too. Progress is read and written only through
 `Atlas.progress`, so a later account backend replaces that one object.

@@ -30,7 +30,7 @@ Atlas.TERMS = {
   /* Paired terms of relationship (Handbook 4.7). `draw` picks the overlay in the view. */
   directions: [
     {
-      id: "si", a: "Superior", aAlt: "cranial", b: "Inferior", bAlt: "caudal", draw: "si", plain: "above · below",
+      id: "si", a: "Superior", aAlt: "cranial or cephalad", b: "Inferior", bAlt: "caudal", draw: "si", plain: "above · below",
       da: "Toward the head, or higher up.", db: "Toward the feet, or lower down.",
       ex: "SP10 sits above the kneecap and ST36 below it: SP10 is superior to ST36.",
       re: /\b(above|below|superior|inferior|upper|lower)\b/i, ref: "Handbook 4.7",

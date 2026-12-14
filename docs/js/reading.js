@@ -14,8 +14,8 @@ Atlas.views = Atlas.views || {};
    * (am:<card>), and the exam its cards count towards.
    */
   Atlas.READING = {
-    foundations: { data: Atlas.ASIAN.foundations, pre: "am", exam: "Asian Medicine", kind: "Foundations" },
-    chuden: { data: Atlas.ASIAN.chuden, pre: "am", exam: "Asian Medicine", kind: "Chuden Ichi" },
+    foundations: { data: Atlas.ASIAN.foundations, pre: "am", exam: "Asian Medicine", kind: "Foundations", general: "General TCM" },
+    chuden: { data: Atlas.ASIAN.chuden, pre: "am", exam: "Asian Medicine", kind: "Chuden Ichi", general: "General TCM" },
     organs: { data: Atlas.ORGANS, pre: "or", exam: "Anatomy", kind: "Organs and systems" },
     katatheory: { data: Atlas.KATA_THEORY, pre: "kt", exam: "Kata and arts", kind: "Kata in theory" },
   };
@@ -32,16 +32,22 @@ Atlas.views = Atlas.views || {};
   /** The deep link prefixes the reading pages use, for the router. */
   Atlas.readingPrefixes = [...new Set(PAGES.map((p) => Atlas.READING[p].pre + "-"))];
 
+  function genBadge(R) {
+    const label = R.general || "General anatomy";
+    return Atlas.badge("general", label, label + " knowledge, not from the course material");
+  }
+
   function check(R, s) {
+    const gen = genBadge(R);
     return Atlas.fold(R.pre + "-check", `Check yourself <span class="fold-sum">${s.cards.length} question${s.cards.length > 1 ? "s" : ""}</span>`,
       `<p class="muted">Say each answer, then tap its bar. Your rating joins the Daily review.</p>
       <div class="dz-check">${s.cards.map((c) => Atlas.testCard(R.pre + ":" + c.id,
-        `<p class="dz-q"><b>${esc(c.q)}</b></p>${Atlas.ans(esc(c.a), "Answer")}`, true)).join("")}</div>`);
+        `<p class="dz-q"><b>${esc(c.q)}</b>${c.gen ? " " + gen : ""}</p>${Atlas.ans(esc(c.a), "Answer")}`, true)).join("")}</div>`);
   }
 
   function section(R, s) {
     const links = [...(s.watch ? [s.watch] : []), ...(s.see || [])];
-    const gen = Atlas.badge("general", "General anatomy", "General anatomy knowledge, not from the course material");
+    const gen = genBadge(R);
     return `<article class="panel am-card" aria-labelledby="am-h-${R.pre}">
       <span class="eyebrow">${esc(Atlas.readingRef(s.ref))}</span>
       <h2 id="am-h-${R.pre}">${esc(s.t)}</h2>
