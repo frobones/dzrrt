@@ -29,7 +29,8 @@ The header has five places:
   action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; the points a kata step
   presses; an art's condition and where the work goes; the DZRSI exam's questions; the
   questions from the reading pages; each channel's course and partner; how to treat each
-  emotion and pain type (from the class handouts); and for anatomy, the bones by region,
+  emotion, pain type and external pathogen (from the class handouts and handbook); and
+  for anatomy, the bones by region,
   the knee, the main movers of each movement and the region tour questions, the body terms
   (directions, planes, movements and soft tissue, with the movements the handbook doesn't
   define labelled general anatomy), the palpable landmarks and the common complaints.

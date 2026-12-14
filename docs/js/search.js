@@ -74,7 +74,7 @@ window.Atlas = window.Atlas || {};
       add("landmark", l.n, `Landmark on the ${l.b}`, [l.n], l.b, Atlas.boneOnExam(l.b), () => Atlas.go("anatomy", { lm: id }));
     }
     for (const j of Atlas.JOINTS) {
-      add("joint", j.name, j.type || "Joint", [j.name], [...(j.ligaments || []), ...(j.movements || []), ...(j.bones || [])].join(" "), true,
+      add("joint", j.name, j.type || "Joint", [j.name], [...(j.ligaments || []), ...(j.movements || []), ...(j.bones || []), j.notes].join(" "), true,
         () => Atlas.go("anatomy", { joint: j.name }));
     }
     for (const { page, s, R } of Atlas.readingSections()) {

@@ -170,6 +170,12 @@ Atlas.views = Atlas.views || {};
       facts: facts([["How it feels", t.feel], ["Worse with", t.worse], ["Approach", t.tx]]),
       context: t.better ? `Better with ${t.better.toLowerCase()}.` : "", ref: "Types of Pain handout; Handbook 3.97", open: "#depth",
     }));
+    Atlas.PATHOGENS.forEach((p) => deck.push({
+      key: "tx:path-" + p.k, exam: "Asian Medicine", kind: "Treatment", title: `How would you treat ${p.n} with DZRRT?`,
+      sub: "One of the six external pathogens",
+      facts: [["Signs", p.signs], [p.gen ? "Approach (general TCM)" : "Approach", p.tx], ["Tools and points", p.extra]],
+      ref: p.ref, open: "#am-external",
+    }));
     /* The 4.54 study guide asks for the skull, spine and limbs, not the single bones of the hands and feet. */
     const BONE_GROUPS = [["head", "The skull"], ["spine", "The spine"], ["thorax", "The thorax"], ["shoulder", "The shoulder girdle"],
       ["arm", "The arm and forearm", ["arm", "forearm"]], ["pelvis", "The pelvis"], ["thigh", "The thigh and leg", ["thigh", "leg"]]];
