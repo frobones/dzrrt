@@ -48,9 +48,9 @@ Atlas.views = Atlas.views || {};
   function section(R, s) {
     const links = [...(s.watch ? [s.watch] : []), ...(s.see || [])];
     const gen = genBadge(R);
-    return `<article class="panel am-card" aria-labelledby="am-h-${R.pre}">
+    return `<article class="panel am-card" aria-labelledby="am-h-${R.pre}-${s.id}">
       <span class="eyebrow">${esc(Atlas.readingRef(s.ref))}</span>
-      <h2 id="am-h-${R.pre}">${esc(s.t)}</h2>
+      <h2 id="am-h-${R.pre}-${s.id}">${esc(s.t)}</h2>
       <p class="am-lead">${esc(s.lead)}</p>
       ${s.groups.map((g) => `${g.h ? `<h4>${esc(g.h)}${g.gen ? " " + gen : ""}</h4>` : g.gen ? gen : ""}<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
       ${s.note ? `<div class="note-box">${Atlas.badge("course", "Source note")} ${esc(s.note)}</div>` : ""}

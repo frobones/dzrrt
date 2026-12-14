@@ -397,6 +397,7 @@ It loads the site's scripts in Node and fails, saying what to fix, when:
 - a point, kata step or emotion names a point that doesn't exist
 - a written exam can't make a 50-question practice exam
 - two cards share a key, or a card has an empty answer
+- a fixed element id is written in two files (every view stays in the page once opened)
 
 When a card covers a term in other words, fix the term's pattern rather than removing it.
 

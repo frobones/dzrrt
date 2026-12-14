@@ -506,7 +506,7 @@ a.pt, button.pt {
 .muscle-list button { text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; }
 .muscle-list button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 #mus-fig svg { max-height: 460px; }
-#mus-card { display: grid; gap: 10px; align-content: start; }
+#mus-card, #lens-mus-card { display: grid; gap: 10px; align-content: start; }
 .lens-muscle { font-size: 24px; }
 .term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .term { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
@@ -516,7 +516,7 @@ a.pt, button.pt {
   .translate { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .translate .lens-result { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
   .muscle-map { grid-template-columns: 200px minmax(0, 1fr); }
-  #mus-card { grid-column: 1 / -1; }
+  #mus-card, #lens-mus-card { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
   .shift-cols { grid-template-columns: minmax(0, 1fr); }
