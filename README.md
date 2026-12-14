@@ -17,21 +17,29 @@ The header has five places:
   Kata and arts, and the DZRSI exam. Asian Medicine starts with two reading pages:
   **Foundations**, the theory the study guide (Handbook 3.4-3.7) asks for in its order, and
   **Chuden Ichi additions**, the Chuden section's own material (3.89-3.101) with the
-  topicals. Each section summarizes its handbook pages in our own words, links its video
-  chapter, and ends with Check yourself questions that join the Daily review.
+  topicals. Anatomy has **Organs and systems** (the systems, the kinds of muscle and the
+  organs the worksheets ask for), and Kata and arts has **The kata in theory** (the kata in
+  channel terms, pregnancy and the questions before each session). Each section summarizes
+  its sources in our own words, links its video chapter, and ends with Check yourself
+  questions that join the Daily review. Each body region tour ends with Check yourself
+  questions too.
 - **Practice** holds the **Daily review** and the Study quizzes. The review shows a few
   cards each day, mixed across the four exams. Each card asks only what its exam asks: a
   point's location, channel, course notes and caution; a muscle's origin, insertion and
   action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; the points a kata step
   presses; an art's condition and where the work goes; the DZRSI exam's questions; the
-  Asian Medicine questions from Foundations and Chuden Ichi additions; and for anatomy,
-  the main movers of each movement in the region tours, the body terms (directions,
-  planes, movements and soft tissue) and the palpable landmarks.
+  questions from the reading pages; each channel's course and partner; how to treat each
+  emotion and pain type (from the class handouts); and for anatomy, the bones by region,
+  the knee, the main movers of each movement and the region tour questions, the body terms
+  (directions, planes, movements and soft tissue, with the movements the handbook doesn't
+  define labelled general anatomy), the palpable landmarks and the common complaints.
   Say the answer, show it, and mark whether you got it. A card you get comes back after
   1, 3, 7, 16, then 35 days; one you miss comes back tomorrow. Up to 15 new cards join
   each day, most examined first: the Long Life points, then the Five Phases and the study
-  guide topics, then the points the kata names; for anatomy the body terms and landmarks,
-  then the muscles in the order of the handbook's exam chart, then the movements. Under **Your progress** you can save
+  guide topics, then the points the kata names and the channels; for anatomy the body
+  terms, landmarks and bones, then the organs, the muscles in the order of the handbook's
+  exam chart and the knee, then the movements, region questions and complaints. Every item
+  on the study guide checklists has cards that count towards it. Under **Your progress** you can save
   a copy of your progress as a file, open one on another device, or reset it.
 
   Practice also has the **Study guide checklists**: each exam's handbook study guide as

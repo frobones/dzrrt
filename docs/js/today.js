@@ -22,7 +22,9 @@ Atlas.views = Atlas.views || {};
     const P = Atlas.POINTS[id], ch = Atlas.CHANNELS[id], step = Atlas.KATA.find((k) => String(k.n) === id);
     const art = Atlas.ARTS.find((a) => String(a.n) === id), m = byId(Atlas.MUSCLES, id);
     const g = byId(Atlas.MUSCLE_GROUPS, id), r = byId(Atlas.MUSCLE_REGIONS, id), v = Atlas.VIDEOS[id];
+    const rp = Atlas.readingPageOf(hash), rd = rp && Atlas.READING[rp];
     const names = {
+      ...(rd ? { [pre]: { kind: rd.kind, n: rd.data.sections.find((x) => x.id === id).t } } : {}),
       p: P && { kind: "Point", n: `${Atlas.code(id)} · ${P.en}` },
       ch: ch && { kind: "Channel", n: ch.name },
       kata: step && { kind: "Kata", n: `Step ${step.n} · ${step.t}` },
@@ -36,7 +38,6 @@ Atlas.views = Atlas.views || {};
       lm: { kind: "Landmark", n: id },
       c: { kind: "Connections", n: id },
       case: { kind: "Client case", n: (Atlas.CASES.find((x) => x.id === id) || {}).n },
-      am: { kind: "Asian Medicine", n: (Atlas.ASIAN.foundations.sections.concat(Atlas.ASIAN.chuden.sections).find((x) => x.id === id) || {}).t },
       sg: { kind: "Study guide", n: ((Atlas.GUIDES.find((x) => x.id === id) || {}).n || id) + " checklist" },
     };
     return names[pre] || null;
