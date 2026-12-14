@@ -119,12 +119,24 @@ Atlas.views = Atlas.views || {};
         <p class="muted" style="font-size:12.5px;margin:0">This pattern guides how you shape a session. A DZRRT bodyworker does not diagnose disease (Handbook 5.8).</p>`;
     }
 
+    const pick = (i) => {
+      ci = i; answers = {};
+      $("#cmp-pick").querySelectorAll("[data-c]").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.c) === i)));
+      render();
+    };
     $("#cmp-pick").addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"); if (!b) return;
-      ci = Number(b.dataset.c); answers = {};
-      $("#cmp-pick").querySelectorAll("[data-c]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-      render();
+      pick(Number(b.dataset.c));
+      Atlas.setHash("cx-" + L.complaints[ci].id);
     });
+    /** Open one complaint by id (a review card's link or search) and scroll to it. */
+    Atlas.lensesGo = (id) => {
+      const i = L.complaints.findIndex((c) => c.id === id);
+      if (i < 0) return;
+      pick(i);
+      /* After the tab switch's own scroll to the top. */
+      requestAnimationFrame(() => $("#cmp-pick").closest(".lens-section").scrollIntoView({ block: "start" }));
+    };
     $("#cmp").addEventListener("click", (e) => {
       if (e.target.closest("#cmp-clear")) { answers = {}; render(); return; }
       const b = e.target.closest("[data-q]"); if (!b) return;

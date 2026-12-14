@@ -20,28 +20,48 @@ Atlas.views = Atlas.views || {};
   /* An answer too long to read as an option, or one shared by too few cards to make wrong options from, is skipped. */
   const usable = (v) => v && v.length <= LONGEST;
   const shuffle = (a, rand) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /* An answer that repeats a word of the card's name, when no wrong option does, gives itself away. */
+  const words = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]{4,}/g) || [];
+  const givesAway = (c, right, wrong) => {
+    const named = new Set([...words(c.title), ...words(c.sub)]);
+    const names = (v) => words(v).some((w) => named.has(w));
+    return names(right) && !wrong.some(names);
+  };
 
   /**
    * Multiple-choice questions for one written exam. Each takes one fact of a deck card as the
    * right answer and three of the same fact from other cards of the same kind as wrong ones,
-   * preferring cards from the same section. Returns as many as the deck allows, up to n.
+   * preferring cards from the same section. A card whose facts each name a term (the body
+   * terms) is asked the other way: its definition, with the section's other terms as wrong
+   * options. An answer that gives itself away is not asked. Returns as many as the deck allows, up to n, each with its question (`ask`), the
+   * line under it (`note`) and how the results list names it (`asked`).
    */
   Atlas.examQuestions = function (examId, n, rand = Math.random) {
     const exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === examId);
     const cards = Atlas.deck().filter((c) => exam.decks.includes(c.exam));
     const pool = (c, label, near) => [...new Set(cards.filter((o) => o !== c && o.kind === c.kind && (!near || o.sub === c.sub))
       .flatMap((o) => o.facts.filter(([k, v]) => k === label && usable(v)).map(([, v]) => v)))];
+    const terms = (c) => [...new Set(cards.filter((o) => o.kind === c.kind && o.sub === c.sub).flatMap((o) => o.facts.map(([k]) => k)))];
     const out = [];
     for (const c of shuffle([...cards], rand)) {
       if (out.length >= n) break;
       const choices = shuffle(c.facts.filter(([, v]) => usable(v)), rand);
-      for (const [label, right] of choices) {
+      const q = choices.reduce((found, [label, right]) => {
+        if (found) return found;
         let wrong = pool(c, label, true).filter((v) => v !== right);
         if (wrong.length < 3) wrong = pool(c, label, false).filter((v) => v !== right);
-        if (wrong.length < 3) continue;
-        out.push({ card: c, label, right, opts: shuffle([right, ...shuffle(wrong, rand).slice(0, 3)], rand) });
-        break;
-      }
+        if (wrong.length < 3) return null;
+        wrong = shuffle(wrong, rand).slice(0, 3);
+        if (label !== "Answer" && givesAway(c, right, wrong)) return null;
+        const named = label === "Answer" ? c.title : `${c.title}: ${label}`;
+        return { label, right, wrong, ask: label === "Answer" ? c.title : `${named}?`, note: label === "Answer" ? "" : c.sub, asked: named };
+      }, null) || choices.reduce((found, [label, def]) => {
+        if (found || c.kind !== "Body term" || def.toLowerCase().includes(label.toLowerCase())) return found;
+        const wrong = shuffle(terms(c).filter((t) => t !== label), rand).slice(0, 3);
+        if (wrong.length < 3) return null;
+        return { label, right: label, wrong, ask: `Which term means this? ${def}`, note: c.sub, asked: def };
+      }, null);
+      if (q) out.push({ card: c, ...q, opts: shuffle([q.right, ...q.wrong], rand) });
     }
     return out;
   };
@@ -86,10 +106,9 @@ Atlas.views = Atlas.views || {};
 
   function questionScreen() {
     const q = S.qs[S.i], exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === S.exam), left = S.picks.filter((p) => p === undefined).length;
-    const prompt = q.label === "Answer" ? q.card.title : `${q.card.title}: ${q.label}?`;
     return `<div class="ex-wrap"><div class="panel quiz-card ex-q">
       <p class="eyebrow">${esc(exam.n)} · question ${S.i + 1} of ${S.qs.length}</p>
-      <div class="quiz-q">${esc(prompt)}</div>${q.label !== "Answer" && q.card.sub ? `<p class="muted">${esc(q.card.sub)}</p>` : ""}
+      <div class="quiz-q">${esc(q.ask)}</div>${q.note ? `<p class="muted">${esc(q.note)}</p>` : ""}
       <div class="options" role="group" aria-label="Choices">${q.opts.map((o, i) =>
         `<button type="button" data-ex-pick="${i}" aria-pressed="${S.picks[S.i] === i}" class="${S.picks[S.i] === i ? "picked" : ""}">${esc(o)}</button>`).join("")}</div>
       <div class="rv-actions">
@@ -114,7 +133,7 @@ Atlas.views = Atlas.views || {};
         <p class="rv-io-msg" id="ex-msg" role="status"></p>
       </div>
       ${missed.length ? `<div class="panel ex-missed"><h3>What you missed</h3><ol>${missed.map(({ q, pick }) => `<li>
-        <p><b>${esc(q.label === "Answer" ? q.card.title : `${q.card.title}: ${q.label}`)}</b></p>
+        <p><b>${esc(q.asked)}</b></p>
         <p>Right answer: ${esc(q.right)}</p>
         <p class="muted">${pick === undefined ? "Not answered" : `Your answer: ${esc(pick)}`}</p>
         <p class="context-line">${q.card.ref ? `<span class="src">${esc(q.card.ref)}</span> ` : ""}<a href="${q.card.open}">Open its page</a></p></li>`).join("")}</ol></div>` : ""}

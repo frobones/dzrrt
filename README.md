@@ -70,7 +70,9 @@ general TCM or anatomy and approximations.
 **Search** sits in the header on every page (press `/` to jump to it). It finds points,
 channels, kata steps, muscles, bones, landmarks and joints by name, code or pinyin,
 and by what they do or attach to, so "headache" finds points and "olecranon" finds
-the triceps. Close spellings count too, so "gastrocnemus" still finds the muscle.
+the triceps. It also finds the site's pages, the reading page and DZRSI exam sections,
+the Five Phases, body terms, video chapters, study guides, complaints and client cases, so
+"confidentiality" opens the legal guidelines and "sagittal" its body term. Close spellings count too, so "gastrocnemus" still finds the muscle.
 Picking a result opens it in its own tab, selected, zoomed and highlighted, in that
 tab's 2D or 3D figure.
 

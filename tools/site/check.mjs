@@ -10,7 +10,8 @@
  * - The review deck has no duplicate keys or empty answers.
  * - Every study guide term in exam-terms.mjs has a review card.
  * - Every study guide checklist item has cards, and each of its card prefixes matches one.
- * - Every link in the guides and reading pages opens something that exists.
+ * - Every review card counts towards at least one study guide checklist item.
+ * - Every link in the guides and reading pages, and every review card's own link, opens something that exists.
  * - Every point a point, kata step or emotion names exists.
  * - Each written exam can make a full 50-question practice exam.
  */
@@ -90,7 +91,13 @@ const RESOLVERS = [
   [/^ch-(.+)$/, (m) => Boolean(Atlas.CHANNELS[m[1]])],
   [/^m-(.+)$/, (m) => Atlas.MUSCLES.some((x) => x.id === m[1])],
   [/^g-(.+)$/, (m) => Atlas.MUSCLE_GROUPS.some((x) => x.id === m[1])],
-  [/^r-(.+)$/, (m) => Atlas.MUSCLE_REGIONS.some((x) => x.id === m[1])],
+  [/^r-([^~]+)(?:~(.+))?$/, (m) => Atlas.MUSCLE_REGIONS.some((x) => x.id === m[1] && (!m[2] || x.moves.some((mv) => mv.id === m[2])))],
+  [/^cx-(.+)$/, (m) => Atlas.LENSES.complaints.some((x) => x.id === m[1])],
+  [/^ph-(.+)$/, (m) => Atlas.PHASES.order.includes(m[1])],
+  [/^dz-(.+)$/, (m) => [...Atlas.DZRSI.standards, ...Atlas.DZRSI.history].some((s) => s.id === m[1])],
+  [/^tm-(dir|plane)-(.+)$/, (m) => Atlas.TERMS[m[1] === "dir" ? "directions" : "planes"].some((x) => x.id === m[2])],
+  [/^tm-move-(.+)$/, (m) => Atlas.TERMS.moves.some((x) => x.id === m[1])],
+  [/^tm-g-(.+)$/, (m) => Atlas.TERMS.glossary.some((x) => x.t.toLowerCase() === decodeURIComponent(m[1]))],
   [/^bone-(.+)$/, (m) => Atlas.BONES.some((x) => x.name === decodeURIComponent(m[1]))],
   [/^joint-(.+)$/, (m) => Atlas.JOINTS.some((x) => x.name === decodeURIComponent(m[1]))],
   [/^lm-(.+)$/, (m) => Boolean(Atlas.LANDMARKS[m[1]])],
@@ -117,6 +124,7 @@ for (const { R, s } of sections) {
   if (s.watch) links.push([s.watch[0], `reading section ${R.pre}-${s.id}`]);
   for (const l of s.see || []) links.push([l[0], `reading section ${R.pre}-${s.id}`]);
 }
+for (const c of deck) links.push([c.open.replace(/^#/, ""), `the review card ${c.key}`]);
 for (const [hash, where] of links) {
   if (!opens(hash)) fail(`The link #${hash} in ${where} opens nothing.`, "Point it at a page, section, video chapter or item that exists.");
 }
@@ -129,6 +137,10 @@ for (const { id, items } of Atlas.GUIDES) {
       if (!keys.some((k) => k.startsWith(p))) fail(`Study guide ${id} item ${item.id} counts cards starting "${p}", but there are none.`, "Fix the prefix in data/guides.js, or add the cards.");
     }
   }
+}
+const counted = Atlas.GUIDES.flatMap((g) => g.items.flatMap((item) => item.cards || []));
+for (const k of keys) {
+  if (!counted.some((p) => k.startsWith(p))) fail(`The review card ${k} counts towards no study guide item, so Today's progress leaves it out.`, "Add its key, or a prefix that matches it, to the cards field of the item it belongs to (data/guides.js).");
 }
 
 /* Point references */

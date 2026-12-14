@@ -1,7 +1,9 @@
 /*
- * Site search: the header box finds points, channels, kata steps, Seifukujitsu arts, muscle
- * groups, muscles, bones, landmarks, joints and the reading page sections, and opens the
- * one picked in its own tab, selected, zoomed and highlighted, in that tab's 2D or 3D figure.
+ * Site search: the header box finds the site's pages, points, channels, kata steps,
+ * Seifukujitsu arts, muscle groups, muscles, bones, landmarks, joints, the reading page
+ * sections, the DZRSI exam sections, the Five Phases, body terms, video chapters, study
+ * guides, the Two Lenses complaints and client cases, and opens the one picked in its own tab, selected, zoomed and
+ * highlighted, in that tab's 2D or 3D figure.
  *
  * Matching runs in two passes. Every word typed must appear in an entry's names or its
  * details (actions, attachments, location...); those exact hits rank first. Then Fuse.js
@@ -15,11 +17,14 @@ window.Atlas = window.Atlas || {};
   const $ = (s) => document.querySelector(s);
   const esc = (s) => Atlas.esc(s);
   const FUSE_URL = new URL("../vendor/fuse-7.5.0/fuse.basic.min.mjs", document.currentScript.src).href;
-  /* Result groups show in this order: anatomy first (muscle groups before single muscles), then points, then the rest. */
-  const KINDS = { reading: "Reading pages", region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts" };
+  /* Result groups show in this order, after any group with a closer match: pages, reading, then anatomy (muscle groups before single muscles), then points, then the rest. */
+  const KINDS = { page: "Pages", reading: "Reading pages", dzrsi: "DZRSI exam", phase: "Five Phases", term: "Body terms", region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts",
+    complaint: "Complaints", video: "Video chapters", guide: "Study guides", case: "Client cases" };
   const PER_KIND = 6;
   /* Lower case, accents dropped ("Hégǔ" -> "hegu"), so typing needs no special characters. */
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  /* Every string inside a data entry, for the details an entry matches on. */
+  const strings = (o) => (typeof o === "string" ? [o] : Array.isArray(o) ? o.flatMap(strings) : o && typeof o === "object" ? Object.values(o).flatMap(strings) : []);
   /* Codes also match without spaces or dashes: "LI 4" and "li-4" find LI4. */
   const squash = (s) => norm(s).replace(/[\s\-]+/g, "");
 
@@ -77,6 +82,41 @@ window.Atlas = window.Atlas || {};
       add("joint", j.name, j.type || "Joint", [j.name], [...(j.ligaments || []), ...(j.movements || []), ...(j.bones || []), j.notes].join(" "), true,
         () => Atlas.go("anatomy", { joint: j.name }));
     }
+    for (const place of Atlas.NAV) {
+      for (const g of place.groups || []) for (const [view, n, d] of g.items) {
+        add("page", n, [place.n, g.n].filter(Boolean).join(" · "), [n], [d, g.n, g.ref].join(" "), true, () => Atlas.go(view));
+      }
+    }
+    for (const [part, label] of [["standards", "Standards of Practice"], ["history", "History"]]) {
+      for (const sec of Atlas.DZRSI[part]) {
+        const qs = Atlas.DZRSI.questions.filter((q) => q.sec === sec.id);
+        add("dzrsi", sec.t, `${label} · Handbook ${sec.ref}`, [sec.t], [sec.lead, ...strings(sec.groups), sec.note, ...qs.flatMap((q) => [q.q, q.a])].join(" "), true,
+          () => Atlas.go("dzrsi", sec.id));
+      }
+    }
+    const P = Atlas.PHASES;
+    P.order.forEach((k, i) => {
+      const e = Atlas.ELEMENTS[k], o = P.organs[k];
+      add("phase", e.name, `One of the Five Phases · ${P.emotions[k].e}`, [e.name, `${e.name} phase`],
+        [P.emotions[k].e, ...[o.yin, o.yang, o.yin2, o.yang2].filter(Boolean).map((c) => Atlas.CHANNELS[c].name), ...P.rows.map((r) => r[i + 1]), P.types[k], "sheng ko five phases elements"].join(" "), true,
+        () => Atlas.go("phases", k));
+    });
+    const T = Atlas.TERMS;
+    for (const d of T.directions) add("term", `${d.a} and ${d.b}`, "Directions", [d.a, d.b, d.aAlt, d.bAlt], [d.da, d.db, d.plain].join(" "), true, () => Atlas.go("terms", "dir-" + d.id));
+    for (const p of T.planes) add("term", p.t, "Planes", [p.t], p.d, true, () => Atlas.go("terms", "plane-" + p.id));
+    for (const m of T.moves) add("term", m.n || [m.a.t, m.b && m.b.t].filter(Boolean).join(" and "), "Movements", [m.n, m.a.t, m.b && m.b.t], [m.a.d, m.b && m.b.d, m.mus].join(" "), true, () => Atlas.go("terms", "move-" + m.id));
+    for (const g of T.glossary) add("term", g.t, T.cats[g.cat], [g.t, g.alt], g.d, true, () => Atlas.go("terms", "g-" + g.t.toLowerCase()));
+    for (const [id, v] of Object.entries(Atlas.VIDEOS)) {
+      v.chapters.forEach((c, i) => add("video", c.title, `Video: ${v.title}`, [c.title], v.title, true,
+        () => (id === "intro" ? Atlas.go("intro", i) : Atlas.go("videos", `${id}~${i}`))));
+    }
+    for (const g of Atlas.GUIDES) {
+      add("guide", `${g.n} checklist`, `Study guide · ${g.ref}`, [g.n, `${g.n} study guide`], g.items.map((x) => x.t).join(" "), true, () => Atlas.go("guides", g.id));
+    }
+    for (const x of Atlas.LENSES.complaints) {
+      add("complaint", x.name, "A common complaint, through both lenses", [x.name], [x.west, x.east].join(" "), true, () => Atlas.go("lenses", x.id));
+    }
+    for (const c of Atlas.CASES) add("case", c.n, `Client case · ${c.exam}`, [c.n], strings(c).join(" "), true, () => Atlas.go("cases", c.id));
     for (const { page, s, R } of Atlas.readingSections()) {
       add("reading", s.t, `${R.data.t} · ${Atlas.readingRef(s.ref)}`, [s.t],
         [s.lead, ...s.groups.flatMap((g) => [g.h, ...g.items])].join(" "), true, () => Atlas.go(page, s.id));
@@ -114,11 +154,11 @@ window.Atlas = window.Atlas || {};
       scored.push({ e, rank: code ? 0 : starts && inNames ? 1 : inNames ? 2 : 3 });
     }
     scored.sort((a, b) => a.rank - b.rank || a.e.label.length - b.e.label.length);
-    const hits = scored.map((s) => ({ e: s.e, close: false }));
+    const hits = scored.map((s) => ({ e: s.e, close: false, rank: s.rank }));
     /* Under four letters, nearly every name is "close"; short codes like "li4" match exactly instead. */
     if (fuse && whole.length >= 4) {
       const seen = new Set(hits.map((h) => h.e));
-      for (const r of fuse.search(norm(q), { limit: 40 })) if (!seen.has(r.item)) hits.push({ e: r.item, close: true });
+      for (const r of fuse.search(norm(q), { limit: 40 })) if (!seen.has(r.item)) hits.push({ e: r.item, close: true, rank: 4 });
     }
     return hits;
   }
@@ -131,7 +171,9 @@ window.Atlas = window.Atlas || {};
     for (const h of hits) (groups[h.e.kind] ??= []).push(h);
     shown = [];
     const exam = Atlas.examOnly();
-    const html = Object.keys(KINDS).filter((k) => groups[k]).map((k) => {
+    /* A group with a better match (an exact or leading name) comes first; otherwise KINDS order. */
+    const best = (k) => Math.min(...groups[k].map((h) => h.rank));
+    const html = Object.keys(KINDS).filter((k) => groups[k]).sort((a, b) => best(a) - best(b)).map((k) => {
       const list = groups[k], more = list.length - PER_KIND;
       return `<div class="sr-group" role="group" aria-label="${KINDS[k]}"><h4>${KINDS[k]}</h4>${list.slice(0, PER_KIND).map((h) => {
         const i = shown.push(h) - 1;

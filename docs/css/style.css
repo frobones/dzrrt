@@ -404,6 +404,8 @@ a.pt, button.pt {
   .videos-rail { position: static; max-height: none; overflow: visible; order: 2; }
 }
 .dz-card { display: grid; gap: 8px; scroll-margin-top: var(--below-header, 150px); }
+/* Targets a review card's link scrolls to, below the sticky header. */
+#dir-card, .move, #gloss, .lens-section { scroll-margin-top: var(--below-header, 150px); }
 .dz-card h3 { margin: 0; }
 .dz-card h4 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .dz-card ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
