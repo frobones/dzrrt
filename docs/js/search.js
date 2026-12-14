@@ -111,7 +111,7 @@ window.Atlas = window.Atlas || {};
         () => (id === "intro" ? Atlas.go("intro", i) : Atlas.go("videos", `${id}~${i}`))));
     }
     for (const g of Atlas.GUIDES) {
-      add("guide", `${g.n} checklist`, `Study guide · ${g.ref}`, [g.n, `${g.n} study guide`], g.items.map((x) => x.t).join(" "), true, () => Atlas.go("guides", g.id));
+      add("guide", `${g.n} study guide`, `Study guide · ${g.ref}`, [g.n, `${g.n} study guide`], g.items.map((x) => x.t).join(" "), true, () => Atlas.go("guides", g.id));
     }
     for (const x of Atlas.LENSES.complaints) {
       add("complaint", x.name, "A common complaint, through both lenses", [x.name], [x.west, x.east].join(" "), true, () => Atlas.go("lenses", x.id));

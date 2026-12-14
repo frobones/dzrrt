@@ -97,6 +97,16 @@ window.Atlas = window.Atlas || {};
   }
   Atlas.positions = positions;
 
+  /** A small window on the body outline around a point, for the point card. */
+  const PIC = 260;
+  Atlas.pointPic = (p) => {
+    const [x, y] = positions(p, p.v)[0];
+    const x0 = Math.min(Math.max(x - PIC / 2, -10), W + 10 - PIC), y0 = Math.min(Math.max(y - PIC / 2, -10), H + 10 - PIC);
+    return `<figure class="point-pic"><svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${PIC} ${PIC}" role="img" aria-label="${p.code || p.id} on the ${p.v} of the body">
+      <path d="${silhouette()}" class="pp-body"/><circle cx="${x}" cy="${y}" r="9" class="pp-ring" style="stroke:${Atlas.pointColor(p)}"/><circle cx="${x}" cy="${y}" r="4" style="fill:${Atlas.pointColor(p)}"/></svg>
+      <figcaption>${p.v === "back" ? "Back" : "Front"} of the body</figcaption></figure>`;
+  };
+
   /* Touch screens: one finger scrolls the page, two fingers move the figures (body.js, viewer3d.js). */
   Atlas.coarse = window.matchMedia("(pointer: coarse)").matches;
   /**

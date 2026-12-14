@@ -10,7 +10,7 @@ window.Atlas = window.Atlas || {};
 Atlas.ORGANS = {
   t: "Organs and systems",
   ref: "Handbook 4.9, 4.54, 4.62-4.71",
-  lead: "For the organs, the exam asks each one's name, where it sits and which system it belongs to. The Chuden worksheets add the body's systems, three regions, how a long bone is built, and the heart, vessels, gut and urinary tract. Read a section, then check yourself.",
+  lead: "For the organs, the exam asks each one's name, where it sits and which system it belongs to. The Chuden worksheets add the body's systems, three regions, how a long bone is built, and the heart, vessels, gut and urinary tract. Test yourself on it in the study guide.",
   sections: [
     {
       id: "systems", t: "The 12 systems of the body", ref: "4.9, 4.63",

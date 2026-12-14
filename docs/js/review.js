@@ -37,6 +37,7 @@ Atlas.views = Atlas.views || {};
   }
 
   const KEY = "progress";
+  /* checks: study guide ticks from before topics were measured by their cards; kept so older saved copies still open. */
   const EMPTY = () => ({ v: 1, cards: {}, days: {}, checks: {}, exams: {} });
   const load = () => ({ checks: {}, exams: {}, ...Atlas.store.get(KEY, EMPTY()) });
   const save = (p) => { Atlas.store.set(KEY, p); document.dispatchEvent(new CustomEvent("progresschange")); };
@@ -60,13 +61,6 @@ Atlas.views = Atlas.views || {};
     reviewedOn: (day) => (load().days[day] || {}).reviewed || 0,
     addedOn: (day) => (load().days[day] || {}).added || 0,
     known: (key) => ((load().cards[key] || {}).box || 0) >= KNOWN_BOX,
-    /** Study guide items you have ticked as known (guides.js), by key such as "sg:asian:tao". */
-    checked: (key) => Boolean(load().checks[key]),
-    check(key, on) {
-      const p = load();
-      if (on) p.checks[key] = today(); else delete p.checks[key];
-      save(p);
-    },
     /** The latest practice exam result for a written exam (exam.js): { pct, day }, or undefined. */
     exam: (id) => load().exams[id],
     recordExam(id, pct) {
@@ -288,7 +282,7 @@ Atlas.views = Atlas.views || {};
   /** A deck card's facts as a Test me card, for a page that shows the card the way the review does. */
   Atlas.deckTestCard = (key) => {
     const c = Atlas.deck().find((x) => x.key === key);
-    return Atlas.testCard(key, `<dl class="essentials">${c.facts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${Atlas.ans(esc(v), l)}</dd></div>`).join("")}</dl>`);
+    return Atlas.testCard(key, Atlas.glance(c.facts.map(([l, v]) => [l, esc(v), "", v.length > 40])));
   };
 
   /** Cards to review today: every due card, then new ones up to the day's allowance, mixed across exams. */
@@ -485,7 +479,7 @@ Atlas.views = Atlas.views || {};
       document.querySelector("#rv-io-msg").textContent = "Saved a copy to your downloads.";
       return;
     }
-    if (e.target.closest("#rv-reset") && window.confirm("Forget all your review progress and study guide ticks on this device? This can't be undone unless you saved a copy.")) {
+    if (e.target.closest("#rv-reset") && window.confirm("Forget all your review progress on this device? This can't be undone unless you saved a copy.")) {
       Atlas.progress.reset();
       startSession();
       render();

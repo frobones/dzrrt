@@ -14,16 +14,6 @@ Atlas.views = Atlas.views || {};
   };
   let part = "standards";
 
-  /* Each section's quiz questions, to check yourself before moving on; ratings feed the review. */
-  function check(s) {
-    const qs = Atlas.DZRSI.questions.filter((q) => q.sec === s.id);
-    if (!qs.length) return "";
-    return Atlas.fold("dz-check", `Check yourself <span class="fold-sum">${qs.length} question${qs.length > 1 ? "s" : ""}</span>`,
-      `<p class="muted">Say each answer, then tap its bar. Your rating joins the Daily review.</p>
-      <div class="dz-check">${qs.map((q) => Atlas.testCard("dz:" + q.id,
-        `<p class="dz-q"><b>${esc(q.q)}</b></p>${Atlas.ans(esc(q.a), "Answer")}<div class="src">Handbook ${esc(q.ref)}</div>`, true)).join("")}</div>`);
-  }
-
   function card(s) {
     return `<section class="panel dz-card" id="dz-${s.id}">
       <h3 class="lens-muscle">${esc(s.t)}</h3>
@@ -31,7 +21,7 @@ Atlas.views = Atlas.views || {};
       ${s.lead ? `<p style="margin:0">${esc(s.lead)}</p>` : ""}
       ${s.groups.map((g) => `${g.h ? `<h4>${esc(g.h)}</h4>` : ""}<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
       ${s.note ? `<div class="note-box">${esc(s.note)}</div>` : ""}
-      ${((c) => (c ? `<div class="folds">${c}</div>` : ""))(check(s))}
+      ${Atlas.studyLink(Atlas.DZRSI.questions.filter((q) => q.sec === s.id).map((q) => "dz:" + q.id))}
     </section>`;
   }
 
@@ -59,14 +49,13 @@ Atlas.views = Atlas.views || {};
     });
     render();
   };
-  /** Open the part that holds a section, with its Check yourself fold open, and scroll to it. */
+  /** Open the part that holds a section, and scroll to it. */
   Atlas.dzrsiGo = (sec) => {
     const found = Object.keys(PARTS).find((k) => PARTS[k].sections.some((s) => s.id === sec));
     if (!found) return;
     part = found;
     render();
-    const el = document.getElementById("dz-" + sec), fold = el.querySelector("details.fold");
-    if (fold) fold.open = true;
+    const el = document.getElementById("dz-" + sec);
     /* After the tab switch's own scroll to the top. */
     requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
   };

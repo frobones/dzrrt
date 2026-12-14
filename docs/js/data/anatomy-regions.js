@@ -881,7 +881,7 @@ Atlas.MUSCLE_GUIDE = {
 };
 
 /*
- * Check yourself questions for each region tour, in the style of the muscle worksheets
+ * Review questions for each region tour (tested in the study guide), in the style of the muscle worksheets
  * (Handbook 4.6-4.46). Answers follow each muscle's action in Netter; `mus` names the muscles a
  * question is about, and its plates are the question's reference unless it gives its own `ref`.
  * Review card keys are rq:<region>-<id>.

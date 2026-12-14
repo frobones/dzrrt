@@ -75,7 +75,7 @@ for (const { guide, term, pattern } of EXAM_TERMS) {
   const hit = pattern.startsWith("key:")
     ? keys.some((k) => k.startsWith(pattern.slice(4)))
     : deck.some((c) => new RegExp(pattern, "i").test(textOf(c)));
-  if (!hit) fail(`Study guide ${guide} asks for "${term}", but no review card covers it.`, "Add a Check yourself question or a card for it, or fix its pattern in tools/site/exam-terms.mjs if a card covers it in other words.");
+  if (!hit) fail(`Study guide ${guide} asks for "${term}", but no review card covers it.`, "Add a review question or a card for it, or fix its pattern in tools/site/exam-terms.mjs if a card covers it in other words.");
 }
 
 /* Links: what a hash opens */
@@ -103,7 +103,7 @@ const RESOLVERS = [
   [/^bone-(.+)$/, (m) => Atlas.BONES.some((x) => x.name === decodeURIComponent(m[1]))],
   [/^joint-(.+)$/, (m) => Atlas.JOINTS.some((x) => x.name === decodeURIComponent(m[1]))],
   [/^lm-(.+)$/, (m) => Boolean(Atlas.LANDMARKS[m[1]])],
-  [/^sg-(.+)$/, (m) => Atlas.GUIDES.some((g) => g.id === m[1])],
+  [/^sg-([^~]+)(?:~(.+))?$/, (m) => Atlas.GUIDES.some((g) => g.id === m[1] && (!m[2] || g.items.some((it) => it.id === m[2])))],
   [/^case-(.+)$/, (m) => Atlas.CASES.some((x) => x.id === m[1])],
 ];
 function opens(hash) {
