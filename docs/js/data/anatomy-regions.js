@@ -1,14 +1,15 @@
 /*
  * Body regions for the Anatomy muscle explorer: a guided tour of one area's muscles, head to
- * foot. A region lists its muscles in working teams, the movements they make, and where the
- * course works the area. Main movers for the limbs follow the book's summaries of upper and
+ * foot. A region lists its muscles by where your hands find them, the movements they make, and
+ * where the course works the area. Main movers for the limbs follow the book's summaries of upper and
  * lower limb muscles (Netter plates 3-24 and 3-32); for the neck and trunk, which have no
  * summary plate, they follow each muscle's action in its plate. Helpers come from each
  * muscle's own action. Muscles off the exam list may appear where the book names them as main
  * movers; the card marks them "(Everything)".
  *
  * Region fields: id, n (name), aka (other names to search by), plates, parts [{id, n}] (the
- * movement rows), intro (paragraphs in our own words), teams [{n, d, members}],
+ * movement rows), intro (paragraphs in our own words), areas [{n, d, top, under, deep}] (each
+ * area's muscles by layer, surface first; general anatomy, as each muscle's find text places it),
  * moves [{id, n, term, of (a part id), prime, help}], course [{t, ref}], cautions [{t, ref}].
  *
  * Atlas.MUSCLE_GUIDE adds to an exam muscle's card, keyed by muscle id:
@@ -21,6 +22,9 @@
  */
 window.Atlas = window.Atlas || {};
 
+/** An area's muscles, surface first. */
+Atlas.areaMuscles = (a) => [...a.top, ...a.under, ...a.deep];
+
 Atlas.MUSCLE_REGIONS = [
   {
     id: "neck", n: "Neck", aka: ["neck muscles", "cervical", "head and neck", "stiff neck"],
@@ -30,11 +34,11 @@ Atlas.MUSCLE_REGIONS = [
       "The neck carries the head on seven small cervical vertebrae and lets it nod, tip and turn. The front and sides hold the sternocleidomastoid and the scalenes; the back holds layers of muscle from the trapezius on top to the splenius and semispinalis underneath.",
       "Neck muscles do double duty. The scalenes also lift the first two ribs when you breathe hard, and the trapezius and levator scapulae also move the shoulder blade, so a tense shoulder and a stiff neck usually go together.",
     ],
-    teams: [
-      { n: "Front and sides", d: "Bend and turn the head and neck, and lift the upper ribs in hard breathing.",
-        members: ["sternocleidomastoid", "anterior-scalene", "middle-scalene", "posterior-scalene", "platysma"] },
-      { n: "Back of the neck", d: "Hold the head up and tip it back, layer under layer from the trapezius down.",
-        members: ["splenius-capitis", "splenius-cervicis", "semispinalis", "trapezius", "levator-scapulae"] },
+    areas: [
+      { n: "Front and side of the neck", d: "From behind the ear down to the collarbone, beside the windpipe: client face up.",
+        top: ["platysma", "sternocleidomastoid"], under: ["anterior-scalene", "middle-scalene", "posterior-scalene"], deep: [] },
+      { n: "Back of the neck", d: "From the base of the skull down to the top of the shoulders: client face down.",
+        top: ["trapezius"], under: ["levator-scapulae", "splenius-capitis", "splenius-cervicis"], deep: ["semispinalis"] },
     ],
     moves: [
       { id: "flex", n: "Nod the head forward", term: "Flexion", of: "head", prime: ["sternocleidomastoid"], help: [] },
@@ -63,15 +67,17 @@ Atlas.MUSCLE_REGIONS = [
       "The shoulder is two working parts. The shoulder girdle, the clavicle and the scapula, glides over the back of the rib cage and is tied to the trunk only by the clavicle. The glenohumeral joint, a shallow ball and socket, hangs from it.",
       "A shallow socket and a loose capsule make it the body's most mobile joint and one of the most often dislocated. Four rotator cuff tendons hold the head of the humerus in the socket. Past about 20 degrees of lifting the arm out to the side, the scapula starts to turn so the socket faces up, so arm and shoulder blade always work together.",
     ],
-    teams: [
-      { n: "Shoulder-blade movers", d: "Anchor the scapula to the spine and ribs and steer it: up, down, together, apart, and turning the socket up or down.",
-        members: ["trapezius", "levator-scapulae", "rhomboid-minor", "rhomboid-major", "serratus-anterior", "pectoralis-minor"] },
-      { n: "Rotator cuff", d: "Four small muscles from the scapula to the top of the humerus that keep the ball centered in its socket while the big muscles move the arm.",
-        members: ["supraspinatus", "infraspinatus", "teres-minor", "subscapularis"] },
-      { n: "Big movers of the arm", d: "Large muscles from the trunk and scapula to the humerus that lift, lower and turn the arm.",
-        members: ["deltoid", "pectoralis-major", "latissimus-dorsi", "teres-major", "coracobrachialis"] },
-      { n: "From the arm", d: "Two arm muscles whose long heads cross the shoulder and help it.",
-        members: ["biceps-brachii", "triceps-brachii"] },
+    areas: [
+      { n: "Back of the shoulder", d: "Over and around the shoulder blade: client face down.",
+        top: ["trapezius", "latissimus-dorsi"], under: ["rhomboid-major", "rhomboid-minor", "levator-scapulae", "supraspinatus", "infraspinatus", "teres-minor", "teres-major"], deep: [] },
+      { n: "Cap of the shoulder", d: "The rounded point over the joint, wrapping the front, side and back.",
+        top: ["deltoid"], under: [], deep: [] },
+      { n: "Front and chest", d: "Below the collarbone and down the front of the arm: client face up.",
+        top: ["pectoralis-major", "biceps-brachii"], under: ["pectoralis-minor", "coracobrachialis"], deep: [] },
+      { n: "Side of the chest and armpit", d: "Along the ribs below the arm, and into the back of the armpit.",
+        top: ["serratus-anterior"], under: [], deep: ["subscapularis"] },
+      { n: "Back of the arm", d: "From the shoulder blade down to the point of the elbow.",
+        top: ["triceps-brachii"], under: [], deep: [] },
     ],
     moves: [
       { id: "flex", n: "Raise the arm forward", term: "Flexion", of: "arm", prime: ["pectoralis-major", "coracobrachialis"], help: ["deltoid", "biceps-brachii"] },
@@ -108,17 +114,13 @@ Atlas.MUSCLE_REGIONS = [
       "The back is built in layers. On top, the trapezius, latissimus dorsi and rhomboids move the shoulder blades and arms. Under them, two thin serratus posterior muscles help with breathing. Deepest are the true back muscles: the erector spinae, three long columns from the sacrum to the skull, and the short transversospinalis muscles that link one vertebra to the next.",
       "The erector spinae hold you upright and arch the spine; the small deep muscles steady each segment and twist it. In the low back the quadratus lumborum joins in, bending the trunk to the side and holding the twelfth rib.",
     ],
-    teams: [
-      { n: "Erector spinae", d: "Three long columns either side of the spine that straighten it and bend it to the side.",
-        members: ["iliocostalis", "longissimus", "spinalis"] },
-      { n: "Deep spinal muscles", d: "Short muscles from vertebra to vertebra that steady and twist the spine.",
-        members: ["semispinalis", "multifidi", "rotatores"] },
-      { n: "Low back", d: "Bends the trunk to the side and anchors the last rib.",
-        members: ["quadratus-lumborum"] },
-      { n: "Breathing helpers", d: "Thin muscles over the ribs that help lift or lower them.",
-        members: ["serratus-posterior-superior", "serratus-posterior-inferior"] },
-      { n: "On top", d: "Shoulder and arm movers that cover the back (see the shoulder).",
-        members: ["trapezius", "latissimus-dorsi", "rhomboid-major", "rhomboid-minor"] },
+    areas: [
+      { n: "Across the back", d: "The broad sheets you meet first: client face down.",
+        top: ["trapezius", "latissimus-dorsi"], under: ["rhomboid-major", "rhomboid-minor", "serratus-posterior-superior", "serratus-posterior-inferior"], deep: [] },
+      { n: "Along the spine", d: "The ropes either side of the spine, under the broad sheets, then the small muscles between the vertebrae.",
+        top: [], under: ["iliocostalis", "longissimus", "spinalis"], deep: ["semispinalis", "multifidi", "rotatores"] },
+      { n: "Low back, out to the side", d: "Between the last rib and the hip bone, outside the erector spinae: client side-lying.",
+        top: [], under: [], deep: ["quadratus-lumborum"] },
     ],
     moves: [
       { id: "extend", n: "Arch the back", term: "Extension", of: "spine", prime: ["iliocostalis", "longissimus", "spinalis"], help: ["semispinalis", "quadratus-lumborum", "rotatores"] },
@@ -148,13 +150,15 @@ Atlas.MUSCLE_REGIONS = [
       "The abdomen has no bones in front, so four layered muscles make its wall: the rectus abdominis down the middle, and the external oblique, internal oblique and transversus abdominis wrapping the sides with their fibers crossing like plywood. Together they bend and twist the trunk and squeeze the belly.",
       "Behind, the psoas major and quadratus lumborum form the back wall. Above, the dome of the diaphragm does most of quiet breathing: it pulls down to draw air in and relaxes to let it out.",
     ],
-    teams: [
-      { n: "Abdominal wall", d: "Bend and twist the trunk, and squeeze the belly to support the organs.",
-        members: ["rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique", "transversus-abdominis"] },
-      { n: "Back wall", d: "Deep muscles behind the organs that bend the trunk and link it to the hip.",
-        members: ["quadratus-lumborum", "psoas-major"] },
-      { n: "Breathing", d: "The diaphragm and the muscles between the ribs.",
-        members: ["diaphragm", "external-intercostals", "internal-intercostals"] },
+    areas: [
+      { n: "Front of the belly", d: "From the ribs down to the pubic bone and round the sides: client face up.",
+        top: ["rectus-abdominis", "external-abdominal-oblique"], under: ["internal-abdominal-oblique"], deep: ["transversus-abdominis"] },
+      { n: "Between the ribs", d: "In the spaces between the ribs, under the chest and back muscles.",
+        top: [], under: ["external-intercostals"], deep: ["internal-intercostals"] },
+      { n: "Inside the trunk", d: "Behind the belly and under the ribs. They can't be felt directly; only gentle work at their edges.",
+        top: [], under: [], deep: ["diaphragm", "psoas-major"] },
+      { n: "Low back, out to the side", d: "Between the last rib and the hip bone, outside the erector spinae: client side-lying.",
+        top: [], under: [], deep: ["quadratus-lumborum"] },
     ],
     moves: [
       { id: "flex", n: "Curl the trunk forward", term: "Flexion", of: "trunk", prime: ["rectus-abdominis"], help: ["external-abdominal-oblique", "internal-abdominal-oblique", "psoas-major"] },
@@ -183,17 +187,17 @@ Atlas.MUSCLE_REGIONS = [
       "The elbow is a hinge: muscles in front of the arm bend it and the triceps behind straightens it. Below the elbow the radius rolls around the ulna, turning the palm down and up.",
       "Most forearm muscles start near the elbow and send long tendons to the wrist and fingers. As a rule, the front (palm side) group, from the medial epicondyle, bends the wrist and fingers, and the back group, from the lateral epicondyle, straightens them. That is why tennis elbow, an overuse of the wrist extensors, hurts at the elbow.",
     ],
-    teams: [
-      { n: "Elbow benders", d: "Muscles in front of the elbow that bend it.",
-        members: ["biceps-brachii", "brachialis", "brachioradialis"] },
-      { n: "Elbow straighteners", d: "Muscles behind the elbow that straighten it.",
-        members: ["triceps-brachii", "anconeus"] },
-      { n: "Forearm turners", d: "Roll the radius to turn the palm down or up.",
-        members: ["pronator-teres", "pronator-quadratus", "supinator"] },
-      { n: "Wrist and finger flexors", d: "The palm side of the forearm, from the medial epicondyle: bend the wrist and fingers.",
-        members: ["flexor-carpi-radialis", "palmaris-longus", "flexor-carpi-ulnaris", "flexor-digitorum-superficialis", "flexor-digitorum-profundus"] },
-      { n: "Wrist and finger extensors", d: "The back of the forearm, from the lateral epicondyle: straighten the wrist and fingers.",
-        members: ["extensor-carpi-radialis-longus", "extensor-carpi-radialis-brevis", "extensor-digitorum", "extensor-carpi-ulnaris"] },
+    areas: [
+      { n: "Front of the upper arm", d: "From the shoulder down to the crease of the elbow.",
+        top: ["biceps-brachii"], under: ["brachialis"], deep: [] },
+      { n: "Back of the upper arm", d: "Down to the point of the elbow.",
+        top: ["triceps-brachii", "anconeus"], under: [], deep: [] },
+      { n: "Thumb side of the forearm", d: "The bulge below the elbow when the thumb points up.",
+        top: ["brachioradialis", "extensor-carpi-radialis-longus", "extensor-carpi-radialis-brevis"], under: [], deep: [] },
+      { n: "Palm side of the forearm", d: "From the inner elbow down to the wrist.",
+        top: ["pronator-teres", "flexor-carpi-radialis", "palmaris-longus", "flexor-carpi-ulnaris"], under: ["flexor-digitorum-superficialis"], deep: ["flexor-digitorum-profundus", "pronator-quadratus"] },
+      { n: "Back of the forearm", d: "From the outer elbow down to the back of the wrist.",
+        top: ["extensor-digitorum", "extensor-carpi-ulnaris"], under: ["supinator"], deep: [] },
     ],
     moves: [
       { id: "e-flex", n: "Bend the elbow", term: "Elbow flexion", of: "elbow", prime: ["brachialis", "biceps-brachii"], help: ["brachioradialis", "pronator-teres"] },
@@ -225,21 +229,19 @@ Atlas.MUSCLE_REGIONS = [
       "The hip is a deep ball and socket, far more stable than the shoulder, and the muscles around it are the body's largest. Each side of the thigh has its own job: the front (quadriceps) straightens the knee, the back (hamstrings) swings the leg back and bends the knee, and the inside (adductors) brings the legs together.",
       "The buttock muscles extend the hip and, just as important, the gluteus medius and minimus keep the pelvis level every time you stand on one leg. Several thigh muscles cross both hip and knee, so tightness in one joint often shows up in the other.",
     ],
-    teams: [
-      { n: "Front of the hip", d: "Lift the thigh forward.",
-        members: ["psoas-major", "iliacus", "tensor-fasciae-latae"] },
-      { n: "Buttock", d: "Swing the leg back and out, and keep the pelvis level when you stand on one leg.",
-        members: ["gluteus-maximus", "gluteus-medius", "gluteus-minimus"] },
-      { n: "Deep hip rotators", d: "Small muscles under the gluteus maximus that turn the leg out and seat the ball in its socket.",
-        members: ["piriformis", "obturator-internus", "gemellus-superior", "gemellus-inferior"] },
-      { n: "Quadriceps", d: "The front of the thigh: four heads that straighten the knee.",
-        members: ["rectus-femoris", "vastus-lateralis", "vastus-medialis", "vastus-intermedius"] },
-      { n: "Hamstrings", d: "The back of the thigh: swing the leg back and bend the knee.",
-        members: ["semitendinosus", "semimembranosus", "biceps-femoris-long-head", "biceps-femoris-short-head"] },
-      { n: "Inner thigh", d: "Bring the legs together.",
-        members: ["adductor-longus", "adductor-brevis", "adductor-magnus", "gracilis"] },
-      { n: "Across the thigh", d: "A long strap from the front of the hip across the thigh to the inside of the knee.",
-        members: ["sartorius"] },
+    areas: [
+      { n: "Buttock", d: "From the sacrum and the back of the hip bone to the top of the thigh: client face down.",
+        top: ["gluteus-maximus"], under: ["gluteus-medius"], deep: ["gluteus-minimus", "piriformis", "obturator-internus", "gemellus-superior", "gemellus-inferior"] },
+      { n: "Side of the hip", d: "Just below the front of the iliac crest, at the top of the iliotibial band.",
+        top: ["tensor-fasciae-latae"], under: [], deep: [] },
+      { n: "Front of the hip", d: "In the crease of the hip and inside the bowl of the pelvis. Only gentle work here.",
+        top: [], under: [], deep: ["psoas-major", "iliacus"] },
+      { n: "Front of the thigh", d: "From the hip down to the kneecap: client face up.",
+        top: ["sartorius", "rectus-femoris", "vastus-lateralis", "vastus-medialis"], under: ["vastus-intermedius"], deep: [] },
+      { n: "Inner thigh", d: "From the pubic bone down the inside of the thigh.",
+        top: ["gracilis", "adductor-longus"], under: ["adductor-brevis"], deep: ["adductor-magnus"] },
+      { n: "Back of the thigh", d: "From the sitting bone down to behind the knee: client face down.",
+        top: ["semitendinosus", "biceps-femoris-long-head"], under: ["semimembranosus", "biceps-femoris-short-head"], deep: [] },
     ],
     moves: [
       { id: "h-flex", n: "Lift the knee", term: "Hip flexion", of: "hip", prime: ["psoas-major", "iliacus", "rectus-femoris", "sartorius"], help: ["tensor-fasciae-latae", "adductor-brevis"] },
@@ -274,15 +276,15 @@ Atlas.MUSCLE_REGIONS = [
       "The lower leg has three muscle compartments. The front, along the shin, pulls the foot and toes up. The outside, over the fibula, turns the sole outward. The back, the calf, points the foot and curls the toes, and lifts the whole body onto the toes with every step.",
       "The two big calf muscles, gastrocnemius and soleus, share the Achilles tendon, the strongest tendon in the body. Deeper calf tendons run behind the inner ankle bone into the sole and help hold up the arch.",
     ],
-    teams: [
-      { n: "Front of the shin", d: "Pull the foot and toes up, so they clear the ground as you walk.",
-        members: ["tibialis-anterior", "extensor-digitorum-longus", "extensor-hallucis-longus"] },
-      { n: "Outside of the leg", d: "Turn the sole outward and steady the ankle.",
-        members: ["fibularis-peroneus-longus", "fibularis-peroneus-brevis"] },
-      { n: "Calf", d: "Point the foot and lift the heel; the gastrocnemius also bends the knee.",
-        members: ["gastrocnemius", "soleus", "plantaris"] },
-      { n: "Deep calf", d: "Point the foot, turn the sole in, curl the toes and support the arch.",
-        members: ["tibialis-posterior", "flexor-digitorum-longus", "flexor-hallucis-longus", "popliteus"] },
+    areas: [
+      { n: "Front of the shin", d: "Just outside the shin bone, from the knee to the ankle.",
+        top: ["tibialis-anterior", "extensor-digitorum-longus"], under: ["extensor-hallucis-longus"], deep: [] },
+      { n: "Outside of the leg", d: "Down the outer side, behind the fibula, to the outer ankle.",
+        top: ["fibularis-peroneus-longus"], under: ["fibularis-peroneus-brevis"], deep: [] },
+      { n: "Calf", d: "The back of the leg from the knee to the heel: client face down.",
+        top: ["gastrocnemius"], under: ["soleus", "plantaris"], deep: ["flexor-digitorum-longus", "flexor-hallucis-longus", "tibialis-posterior"] },
+      { n: "Back of the knee", d: "Deep in the hollow behind the knee.",
+        top: [], under: [], deep: ["popliteus"] },
     ],
     moves: [
       { id: "plantar", n: "Point the foot", term: "Plantarflexion", of: "ankle", prime: ["gastrocnemius", "soleus", "tibialis-posterior", "flexor-digitorum-longus", "flexor-hallucis-longus"], help: ["fibularis-peroneus-longus", "fibularis-peroneus-brevis", "plantaris"] },

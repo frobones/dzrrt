@@ -38,7 +38,7 @@ Atlas.views = Atlas.views || {};
   /* The group a muscle belongs to, for labeling it in the list. */
   const groupOf = Object.fromEntries(Atlas.MUSCLE_GROUPS.flatMap((g) => g.members.map((id) => [id, g])));
   const regionById = Object.fromEntries(Atlas.MUSCLE_REGIONS.map((r) => [r.id, r]));
-  const regionMembers = (r) => r.teams.flatMap((t) => t.members);
+  const regionMembers = (r) => r.areas.flatMap(Atlas.areaMuscles);
   /* The region tours a muscle belongs to, for the way back from its card. */
   const regionsOf = {};
   for (const r of Atlas.MUSCLE_REGIONS) for (const id of regionMembers(r)) (regionsOf[id] ??= []).push(r);
@@ -66,7 +66,7 @@ Atlas.views = Atlas.views || {};
   }
   const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, tstep: 0, dim: Atlas.dim("anatomy") };
   /* A region tour runs as steps; "See it all" shows every step on one card, and is remembered. */
-  const TOUR = ["The region", "Movements", "Its muscles", "Course and cautions"];
+  const TOUR = ["The region", "Movements", "Layers by area", "Course and cautions"];
   const tourAll = () => Atlas.store.get("tourAll", false);
   let viewer = null, viewerRequest = 0;
   /* The panel re-renders on a deep link or a scope change; only the newest request may keep its viewer. */
@@ -202,8 +202,8 @@ Atlas.views = Atlas.views || {};
       S.region = arg.region;
       S.group = null;
       S.move = arg.move || null;
-      S.rmus = null;
-      S.tstep = arg.move ? 1 : 0;
+      S.rmus = arg.muscle || null;
+      S.tstep = tourStep(regionById[arg.region], S.move, S.rmus);
       if (S.panel === "muscles" && S.reselect && S.reselect(arg)) return;
       panel("muscles");
       return;
@@ -384,12 +384,12 @@ Atlas.views = Atlas.views || {};
     const userPick = (id) => { pick(id); Atlas.setHash("m-" + id); };
     /* A region opens on all its muscles; a movement button in its card lights the muscles that make it. */
     /* A movement (the tour's second step) can come with it, from a review card's link. */
-    const pickRegion = (id, move = null) => {
+    const pickRegion = (id, move = null, muscle = null) => {
       S.region = id;
       S.group = null;
       S.move = move;
-      S.rmus = null;
-      S.tstep = move ? 1 : 0;
+      S.rmus = muscle;
+      S.tstep = tourStep(regionById[id], move, muscle);
       press();
       showRegion(regionById[id], figs);
     };
@@ -408,13 +408,14 @@ Atlas.views = Atlas.views || {};
       const m = e.target.closest("[data-rmus]");
       if (m) {
         S.rmus = m.dataset.rmus === S.rmus ? null : m.dataset.rmus || null;
+        Atlas.setHash(Atlas.hashFor("anatomy", { region: S.region, move: S.move, muscle: S.rmus }));
         showRegion(regionById[S.region], figs);
         return;
       }
       const b = e.target.closest("[data-rmove]");
       if (!b) return;
       S.move = b.dataset.rmove === S.move ? null : b.dataset.rmove || null;
-      Atlas.setHash("r-" + S.region + (S.move ? "~" + S.move : ""));
+      Atlas.setHash(Atlas.hashFor("anatomy", { region: S.region, move: S.move }));
       S.rmus = null;
       showRegion(regionById[S.region], figs);
       /* On a narrow screen the card sits under the body: bring the lit muscles back into view. */
@@ -422,7 +423,7 @@ Atlas.views = Atlas.views || {};
       if (fig.getBoundingClientRect().bottom < 120) fig.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     S.reselect = (arg) => {
-      if (arg.region) { pickRegion(arg.region, arg.move || null); return true; }
+      if (arg.region) { pickRegion(arg.region, arg.move || null, arg.muscle || null); return true; }
       if (arg.group) { pickGroup(arg.group); return true; }
       return list.some((m) => m.id === arg) && (pick(arg), true);
     };
@@ -436,7 +437,7 @@ Atlas.views = Atlas.views || {};
       const b = e.target.closest("[data-mid]");
       if (b) userPick(b.dataset.mid);
     });
-    if (S.region) pickRegion(S.region, S.move); else if (S.group) pickGroup(S.group); else pick(S.muscle);
+    if (S.region) pickRegion(S.region, S.move, S.rmus); else if (S.group) pickGroup(S.group); else pick(S.muscle);
   }
 
   /*
@@ -487,11 +488,20 @@ Atlas.views = Atlas.views || {};
       </div>`;
   };
 
+  /** An area's layer rows, surface first. */
+  const LAYERS = [["top", "On top"], ["under", "Under it"], ["deep", "Deepest"]];
+  /** The tour step that shows a region's pick: a muscle in the movement's box (2), any other muscle in its team (3), or the movement (2). */
+  const tourStep = (r, move, muscle) => {
+    const mv = move && r.moves.find((x) => x.id === move);
+    if (muscle) return mv && [...mv.prime, ...mv.help].includes(muscle) ? 1 : 2;
+    return mv ? 1 : 0;
+  };
+
   /** A region's card: what it is, its movements, its muscles in teams, and where the course works it. */
   function regionFacts(r, mv, mid) {
     const chip = (id) => `<button class="chip" data-rmus="${id}" aria-pressed="${id === mid}">${esc(byId[id].n)}${inPool(byId[id]) ? "" : ' <span class="muted">(Everything)</span>'}</button>`;
     const inMove = Boolean(mid && mv && [...mv.prime, ...mv.help].includes(mid));
-    const home = mid && !inMove ? r.teams.find((t) => t.members.includes(mid)) : null;
+    const home = mid && !inMove ? r.areas.find((a) => Atlas.areaMuscles(a).includes(mid)) : null;
     const moveRow = (of, label) => `<div class="move-row"><span class="eyebrow">${label}</span><div class="chips">${r.moves.filter((x) => x.of === of).map((x) =>
       `<button class="chip" data-rmove="${x.id}" aria-pressed="${Boolean(mv && mv.id === x.id)}" title="${esc(x.term)}">${esc(x.n)}</button>`).join("")}</div></div>`;
     const d3 = S.dim === "3d", fn = Atlas.footnotes();
@@ -508,7 +518,10 @@ Atlas.views = Atlas.views || {};
       ${r.intro.length > 1 ? `<h4 class="card-h">How it works together</h4><div class="card-prose">${r.intro.slice(1).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}`,
       `<div class="d-section"><h4 class="card-h">Movements</h4><p class="muted" style="margin:0 0 6px">Pick one to see which muscles make it.</p>
         ${r.parts.map((pt) => moveRow(pt.id, pt.n)).join("")}${box}</div>`,
-      `<div class="d-section"><h4 class="card-h">Its muscles</h4>${r.teams.map((t) => `<div class="team"><b>${esc(t.n)}</b><p class="muted">${esc(t.d)}</p><div class="chips">${t.members.map(chip).join("")}</div>${t === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>`,
+      `<div class="d-section"><h4 class="card-h">Layers by area</h4><p class="muted" style="margin:0 0 6px">Each area lists the muscles you feel first, then what lies under them. ${GEN_ANAT}</p>
+        ${r.areas.map((a) => `<div class="team"><b>${esc(a.n)}</b><p class="muted">${esc(a.d)}</p>
+          ${LAYERS.filter(([k]) => a[k].length).map(([k, label]) => `<div class="layer-row"><span class="layer-${k}">${label}</span><div class="chips">${a[k].map(chip).join("")}</div></div>`).join("")}
+          ${a === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>`,
       `${r.cautions.length ? `<div class="caution"><b>Cautions</b><ul class="card-list">${r.cautions.map((c) => `<li>${esc(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul></div>` : ""}
       <h4 class="card-h">In the course</h4><ul class="card-list">${r.course.map((c) => `<li>${esc(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul>
       ${fromPlates(r.plates)}

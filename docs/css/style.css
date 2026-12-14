@@ -855,6 +855,12 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
 .swatch.help { background: #f2c39b; }
 .team { margin: 8px 0 12px; }
 .team p { margin: 2px 0 6px; }
+.layer-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; align-items: start; margin-top: 6px; }
+.layer-row > span { font-size: 12px; font-weight: 600; padding: 4px 0 0 8px; border-left: solid var(--accent); }
+/* Depth reads as one accent bar growing thicker and stronger, not as phase, right or wrong colors. */
+.layer-top { color: var(--muted); border-left-width: 2px; border-left-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.layer-under { color: var(--ink); border-left-width: 4px; border-left-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+.layer-deep { color: var(--accent); border-left-width: 7px; }
 .rmus-box { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid #ff8a3d; border-radius: 10px; background: var(--surface-2); }
 .rmus-box p { margin: 4px 0; }
 .rmus-box .oia { margin: 6px 0; }

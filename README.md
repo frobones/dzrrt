@@ -188,8 +188,9 @@ and one choice applies across the site.
     name, or a worksheet's wording such as "wrist and finger extensors", finds it
   - body region tours, head to foot: **Neck**, **Shoulder**, **Back**, **Abdomen and
     breathing**, **Elbow, forearm and hand**, **Hip and thigh**, and **Lower leg and
-    foot**. Each lights its muscles together on the 3D body and lists them in working
-    teams. Movement buttons such as "Lift the arm out to the side" or "Point the foot"
+    foot**. Each lights its muscles together on the 3D body and lists them by area of
+    the body, surface layer first (general anatomy). Movement buttons such as "Lift
+    the arm out to the side" or "Point the foot"
     light the main movers in bright orange and the helpers pale; for the limbs the main
     movers follow the book's summaries of upper and lower limb muscles (plates 3-24 and
     3-32). Clicking a muscle in a tour shows it alone with a short summary, without

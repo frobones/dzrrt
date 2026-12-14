@@ -245,9 +245,9 @@ window.Atlas = window.Atlas || {};
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
    * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video> (or #v-<video>~<chapter>, and #intro~<chapter>), #sg-<study guide>,
-   * #case-<client case>, #ph-<phase>, #dz-<DZRSI section>, #tm-<body term card id>, #cx-<complaint>, #r-<region>~<movement>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
+   * #case-<client case>, #ph-<phase>, #dz-<DZRSI section>, #tm-<body term card id>, #cx-<complaint>, #r-<region>~<movement>~<muscle picked in its tour>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
  * #kt-<kata theory section>. The Atlas takes a point id or {ch}; Anatomy a muscle
-   * id, {group}, {region} (with an optional move), {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
+   * id, {group}, {region} (with an optional move and muscle), {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
     if (arg === undefined || arg === null || arg === "") return view;
@@ -269,11 +269,12 @@ window.Atlas = window.Atlas || {};
       if (arg.lm) return "lm-" + arg.lm;
       if (arg.joint) return "joint-" + encodeURIComponent(arg.joint);
       if (arg.group) return "g-" + arg.group;
-      if (arg.region) return "r-" + arg.region + (arg.move ? "~" + arg.move : "");
+      if (arg.region) return "r-" + arg.region + (arg.move || arg.muscle ? "~" + (arg.move || "") : "") + (arg.muscle ? "~" + arg.muscle : "");
       return "m-" + arg;
     }
     return view;
   }
+  Atlas.hashFor = hashFor;
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
   const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body", videos: "#view-videos .videos-main",
     foundations: "#view-foundations .am-card", chuden: "#view-chuden .am-card",
@@ -293,7 +294,10 @@ window.Atlas = window.Atlas || {};
     if (location.hash === "#" + hash) return;
     const cur = location.hash.slice(1) || "today";
     if (replace || (VIEWS.includes(cur) && viewOf(hash) === cur)) history.replaceState(null, "", "#" + hash);
-    else history.pushState(null, "", "#" + hash);
+    else {
+      history.replaceState({ y: window.scrollY }, "");
+      history.pushState(null, "", "#" + hash);
+    }
     shownHash = location.hash;
     remember(viewOf(hash), hash);
   };
@@ -318,7 +322,7 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("joint-")) return show("anatomy", { joint: decodeURIComponent(h.slice(6)) });
     if (h.startsWith("c-")) return show("connections", decodeURIComponent(h.slice(2)));
     if (h.startsWith("g-")) return show("anatomy", { group: h.slice(2) });
-    if (h.startsWith("r-")) { const [region, move] = h.slice(2).split("~"); return show("anatomy", { region, move }); }
+    if (h.startsWith("r-")) { const [region, move, muscle] = h.slice(2).split("~"); return show("anatomy", { region, move, muscle }); }
     if (h.startsWith("ph-")) return show("phases", h.slice(3));
     if (h.startsWith("dz-")) return show("dzrsi", h.slice(3));
     if (h.startsWith("tm-")) return show("terms", decodeURIComponent(h.slice(3)));
@@ -730,7 +734,14 @@ window.Atlas = window.Atlas || {};
       document.documentElement.style.setProperty("--below-header", `${covered + 12}px`);
     }).observe(header);
     /* Back and Forward fire popstate, and a tab link also fires hashchange; handle each move once. */
-    const onNav = () => { if (location.hash !== shownHash) fromHash(); };
+    /* The page restores Back's scroll itself, after the view has rebuilt what was on screen. */
+    history.scrollRestoration = "manual";
+    const onNav = () => {
+      if (location.hash === shownHash) return;
+      fromHash();
+      const y = history.state && history.state.y;
+      if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+    };
     window.addEventListener("popstate", onNav);
     window.addEventListener("hashchange", onNav);
     fromHash();
