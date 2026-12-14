@@ -14,6 +14,8 @@
  * - Every link in the guides and reading pages, and every review card's own link, opens something that exists.
  * - Every point a point, kata step or emotion names exists.
  * - Each written exam can make a full 50-question practice exam.
+ * - No fixed element id is written in two files: every view stays in the page once opened, and
+ *   a lookup by id finds the first one, so a second view with the same id writes into the first.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -161,6 +163,15 @@ for (const e of Atlas.WRITTEN_EXAMS) {
   for (const q of qs) {
     if (new Set(q.opts).size !== 4 || !q.opts.includes(q.right)) fail(`A ${e.n} question from ${q.card.key} lacks four different choices.`, "Check the card's facts in its data file.");
   }
+}
+
+/* Element ids */
+const idFiles = {};
+for (const f of ["index.html", ...fs.readdirSync(path.join(root, "js")).filter((f) => f.endsWith(".js")).map((f) => "js/" + f)]) {
+  for (const [, id] of fs.readFileSync(path.join(root, f), "utf8").matchAll(/\bid="([a-z][a-z0-9-]*)"/g)) (idFiles[id] ??= new Set()).add(f);
+}
+for (const [id, files] of Object.entries(idFiles)) {
+  if (files.size > 1) fail(`The element id "${id}" is written in ${[...files].join(" and ")}.`, "Rename one of them: an id must be unique on the page, and every view stays in the page once opened.");
 }
 
 if (problems.length) {

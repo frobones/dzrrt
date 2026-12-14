@@ -51,7 +51,7 @@ Atlas.views = Atlas.views || {};
         <div class="muscle-map">
           <div class="muscle-list" id="mus-list">${L.muscles.map((m, i) => `<button data-m="${i}" aria-pressed="${i === 0}">${esc(m.m)}</button>`).join("")}</div>
           <div id="mus-fig"></div>
-          <div class="panel" id="mus-card"></div>
+          <div class="panel" id="lens-mus-card"></div>
         </div>
       </section>
 
@@ -164,7 +164,7 @@ Atlas.views = Atlas.views || {};
       fig.highlight(m.ch, m.pts);
       fig.setLabels(true);
       fig.zoomTo(m.r);
-      $("#mus-card").innerHTML = `
+      $("#lens-mus-card").innerHTML = `
         <span class="eyebrow">Western structure</span>
         <h3 class="lens-muscle">${esc(m.m)}</h3>
         <p style="margin:0">${esc(m.d)}</p>
