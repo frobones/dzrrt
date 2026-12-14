@@ -180,13 +180,17 @@ window.Atlas = window.Atlas || {};
     if (view === "connections" && arg) Atlas.connectionsGo(arg);
     if (view === "arts" && arg) Atlas.artsGo(arg);
     if (view === "videos" && arg) Atlas.videosGo(arg);
+    if (view === "phases" && arg) Atlas.phasesGo(arg);
+    if (view === "dzrsi" && arg) Atlas.dzrsiGo(arg);
+    if (view === "terms" && arg) Atlas.termsGo(arg);
+    if (view === "lenses" && arg) Atlas.lensesGo(arg);
   }
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
    * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video> (or #v-<video>~<chapter>, and #intro~<chapter>), #sg-<study guide>,
-   * #case-<client case>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
+   * #case-<client case>, #ph-<phase>, #dz-<DZRSI section>, #tm-<body term card id>, #cx-<complaint>, #r-<region>~<movement>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
  * #kt-<kata theory section>. The Atlas takes a point id or {ch}; Anatomy a muscle
-   * id, {group}, {region}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
+   * id, {group}, {region} (with an optional move), {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
     if (arg === undefined || arg === null || arg === "") return view;
@@ -196,6 +200,10 @@ window.Atlas = window.Atlas || {};
     if (view === "videos") return "v-" + arg;
     if (view === "guides") return "sg-" + arg;
     if (view === "cases") return "case-" + arg;
+    if (view === "phases") return "ph-" + arg;
+    if (view === "dzrsi") return "dz-" + arg;
+    if (view === "terms") return "tm-" + encodeURIComponent(arg);
+    if (view === "lenses") return "cx-" + arg;
     if (Atlas.READING[view]) return Atlas.READING[view].pre + "-" + arg;
     if (view === "intro") return "intro~" + arg;
     if (view === "connections") return "c-" + encodeURIComponent(arg);
@@ -204,7 +212,7 @@ window.Atlas = window.Atlas || {};
       if (arg.lm) return "lm-" + arg.lm;
       if (arg.joint) return "joint-" + encodeURIComponent(arg.joint);
       if (arg.group) return "g-" + arg.group;
-      if (arg.region) return "r-" + arg.region;
+      if (arg.region) return "r-" + arg.region + (arg.move ? "~" + arg.move : "");
       return "m-" + arg;
     }
     return view;
@@ -214,7 +222,7 @@ window.Atlas = window.Atlas || {};
     foundations: "#view-foundations .am-card", chuden: "#view-chuden .am-card",
     organs: "#view-organs .am-card", katatheory: "#view-katatheory .am-card" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["intro~", "intro"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["intro~", "intro"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
   const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
 
@@ -253,7 +261,11 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("joint-")) return show("anatomy", { joint: decodeURIComponent(h.slice(6)) });
     if (h.startsWith("c-")) return show("connections", decodeURIComponent(h.slice(2)));
     if (h.startsWith("g-")) return show("anatomy", { group: h.slice(2) });
-    if (h.startsWith("r-")) return show("anatomy", { region: h.slice(2) });
+    if (h.startsWith("r-")) { const [region, move] = h.slice(2).split("~"); return show("anatomy", { region, move }); }
+    if (h.startsWith("ph-")) return show("phases", h.slice(3));
+    if (h.startsWith("dz-")) return show("dzrsi", h.slice(3));
+    if (h.startsWith("tm-")) return show("terms", decodeURIComponent(h.slice(3)));
+    if (h.startsWith("cx-")) return show("lenses", h.slice(3));
     if (h.startsWith("art-")) return show("arts", Number(h.slice(4)));
     if (h.startsWith("v-")) return show("videos", h.slice(2));
     if (h.startsWith("sg-")) return show("guides", h.slice(3));

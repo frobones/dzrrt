@@ -130,7 +130,7 @@ Atlas.views = Atlas.views || {};
         facts: [["Zang and Fu", `${ch(o.yin)} and ${ch(o.yang)}${o.yin2 ? `, with ${ch(o.yin2)} and ${ch(o.yang2)}` : ""}`],
           ["Emotion", `${P.emotions[k].e}. ${P.emotions[k].effect}`],
           ["Gives birth to (Sheng)", name(P.order[(i + 1) % 5])], ["Controls (Ko)", name(P.order[(i + 2) % 5])]],
-        ref: P.ref, open: "#phases",
+        ref: P.ref, open: "#ph-" + k,
       });
     });
     Atlas.KATA.filter((s) => typeof s.n === "number" && s.pts.some((id) => Atlas.POINTS[id] && Atlas.isCourse(Atlas.POINTS[id]))).forEach((s) => {
@@ -150,7 +150,7 @@ Atlas.views = Atlas.views || {};
     }));
     Atlas.DZRSI.questions.forEach((q) => deck.push({
       key: "dz:" + q.id, exam: "DZRSI exam", kind: q.part === "history" ? "History" : "Standards of Practice", title: q.q, sub: "",
-      facts: [["Answer", q.a]], ref: "Handbook " + q.ref, open: "#dzrsi",
+      facts: [["Answer", q.a]], ref: "Handbook " + q.ref, open: "#dz-" + q.sec,
     }));
     Atlas.readingSections().forEach(({ s, R: page }) => s.cards.forEach((c) => deck.push({
       key: `${page.pre}:${c.id}`, exam: page.exam, kind: page.kind, title: c.q, sub: s.t,
@@ -171,7 +171,7 @@ Atlas.views = Atlas.views || {};
       deck.push({
         key: "tx:emo-" + k, exam: "Asian Medicine", kind: "Treatment", title: `How would you treat ${e.e.toLowerCase()} with DZRRT?`,
         sub: `${name(k)} · an internal cause`, facts: [["Approach", e.tx], ["Zone to work", e.zone], ["Points", ptList(e.pts)]],
-        context: e.effect, ref: "Pathogens and Emotions handout; Handbook 3.55", open: "#phases",
+        context: e.effect, ref: "Pathogens and Emotions handout; Handbook 3.55", open: "#ph-" + k,
       });
     });
     Atlas.PAIN.forEach((t) => deck.push({
@@ -224,37 +224,37 @@ Atlas.views = Atlas.views || {};
     Atlas.LENSES.complaints.forEach((x) => deck.push({
       key: "cx:" + x.id, exam: "Anatomy", kind: "Complaint", title: x.name, sub: "A common complaint, through both lenses",
       facts: [["The muscles involved", x.west], ["The Chinese medicine view", x.east], ["When to refer", x.refer[0]]],
-      context: `Kata steps ${x.kata.join(", ")}; points ${ptList(x.pts)}.`, ref: `${x.westRef}; ${x.eastRef}`, open: "#lenses",
+      context: `Kata steps ${x.kata.join(", ")}; points ${ptList(x.pts)}.`, ref: `${x.westRef}; ${x.eastRef}`, open: "#cx-" + x.id,
     }));
     const mName = (id) => Atlas.MUSCLES.find((m) => m.id === id).n;
     Atlas.MUSCLE_REGIONS.forEach((r) => r.moves.forEach((mv) => deck.push({
       key: `mv:${r.id}:${mv.id}`, exam: "Anatomy", kind: "Movement", title: mv.n, sub: `${mv.term.split(":")[0]} · ${r.n}`,
       facts: facts([["Main movers", mv.prime.map(mName).join(", ")]]),
       context: mv.help.length ? `Helped by ${mv.help.map(mName).join(", ")}.` : "",
-      ref: `Netter plates ${r.plates.join(", ")}`, open: "#r-" + r.id,
+      ref: `Netter plates ${r.plates.join(", ")}`, open: `#r-${r.id}~${mv.id}`,
     })));
     const T = Atlas.TERMS, listed = "Handbook 4.5-4.7 lists the term; the definition is general anatomy";
     T.directions.forEach((d) => deck.push({
       key: "tm:dir-" + d.id, exam: "Anatomy", kind: "Body term", title: `${d.a} and ${d.b}`, sub: "Directions",
-      facts: [[d.a, d.da + (d.aAlt ? ` Also called ${d.aAlt}.` : "")], [d.b, d.db + (d.bAlt ? ` Also called ${d.bAlt}.` : "")]], context: d.ex, ref: listed, open: "#terms",
+      facts: [[d.a, d.da + (d.aAlt ? ` Also called ${d.aAlt}.` : "")], [d.b, d.db + (d.bAlt ? ` Also called ${d.bAlt}.` : "")]], context: d.ex, ref: listed, open: "#tm-dir-" + d.id,
     }));
     T.planes.forEach((p) => deck.push({
       key: "tm:plane-" + p.id, exam: "Anatomy", kind: "Body term", title: p.t, sub: "Planes",
-      facts: [["How it divides the body", p.d]], context: p.ex, ref: listed, open: "#terms",
+      facts: [["How it divides the body", p.d]], context: p.ex, ref: listed, open: "#tm-plane-" + p.id,
     }));
     T.moves.filter((m) => m.b && m.ref.startsWith("Handbook")).forEach((m) => deck.push({
       key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: `${m.a.t} and ${m.b.t}`, sub: "Movements",
-      facts: [[m.a.t, m.a.d], [m.b.t, m.b.d]], ref: m.ref, open: "#terms",
+      facts: [[m.a.t, m.a.d], [m.b.t, m.b.d]], ref: m.ref, open: "#tm-move-" + m.id,
     }));
     /* Movement pairs the handbook doesn't define; each names a chart muscle that makes it. */
     T.moves.filter((m) => !m.ref.startsWith("Handbook")).forEach((m) => deck.push({
       key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: m.n || (m.b ? `${m.a.t} and ${m.b.t}` : m.a.t), sub: "Movements",
       facts: facts([[m.a.t, m.a.d], m.b ? [m.b.t, m.b.d] : ["", ""], ["Who does it", m.mus]]), gen: true,
-      ref: "General anatomy; the muscles are from the Chuden muscle chart, Handbook 4.55-4.61", open: "#terms",
+      ref: "General anatomy; the muscles are from the Chuden muscle chart, Handbook 4.55-4.61", open: "#tm-move-" + m.id,
     }));
     T.glossary.filter((g) => g.cat === "soft").forEach((g) => deck.push({
       key: "tm:g-" + g.t.toLowerCase(), exam: "Anatomy", kind: "Body term", title: g.t, sub: "Soft tissue",
-      facts: [["Meaning", g.d]], ref: g.src, open: "#terms",
+      facts: [["Meaning", g.d]], ref: g.src, open: "#tm-g-" + encodeURIComponent(g.t.toLowerCase()),
     }));
     /* The glossary describes some landmarks in pairs (ASIS, the epicondyles); a landmark of its own carries a note instead. */
     const PAIR = { asis: "ASIS", psis: "PSIS", med_epi: "Medial and lateral epicondyles", lat_epi: "Medial and lateral epicondyles",
@@ -285,6 +285,11 @@ Atlas.views = Atlas.views || {};
   Atlas.deck = () => deckCache || (deckCache = buildDeck());
   /** Whether a card key is a review card, so a page can offer Test me on it. */
   Atlas.inDeck = (key) => Atlas.deck().some((c) => c.key === key);
+  /** A deck card's facts as a Test me card, for a page that shows the card the way the review does. */
+  Atlas.deckTestCard = (key) => {
+    const c = Atlas.deck().find((x) => x.key === key);
+    return Atlas.testCard(key, `<dl class="essentials">${c.facts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${Atlas.ans(esc(v), l)}</dd></div>`).join("")}</dl>`);
+  };
 
   /** Cards to review today: every due card, then new ones up to the day's allowance, mixed across exams. */
   Atlas.dueToday = function () {

@@ -277,8 +277,10 @@ Atlas.views = Atlas.views || {};
       <tr><th>Yin organ</th>${P.order.map((k, i) => `<td data-i="${i}">${[P.organs[k].yin, P.organs[k].yin2].filter(Boolean).map((c) => Atlas.CHANNELS[c].name).join(", ")}</td>`).join("")}</tr>
       <tr><th>Yang organ</th>${P.order.map((k, i) => `<td data-i="${i}">${[P.organs[k].yang, P.organs[k].yang2].filter(Boolean).map((c) => Atlas.CHANNELS[c].name).join(", ")}</td>`).join("")}</tr></tbody>`;
     $("#phase-table").innerHTML = tbl;
-    $("#phase-svg").addEventListener("click", (e) => { const g = e.target.closest(".phase-node"); if (g) pick(g.dataset.el); });
-    $("#phase-svg").addEventListener("keydown", (e) => { const g = e.target.closest(".phase-node"); if (g && e.key === "Enter") pick(g.dataset.el); });
+    const userPick = (k) => { pick(k); Atlas.setHash("ph-" + k); };
+    $("#phase-svg").addEventListener("click", (e) => { const g = e.target.closest(".phase-node"); if (g) userPick(g.dataset.el); });
+    $("#phase-svg").addEventListener("keydown", (e) => { const g = e.target.closest(".phase-node"); if (g && e.key === "Enter") userPick(g.dataset.el); });
+    Atlas.phasesGo = (k) => { if (P.order.includes(k)) pick(k); };
     setCycle("both");
     pick("wood");
   };

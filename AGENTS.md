@@ -392,7 +392,8 @@ It loads the site's scripts in Node and fails, saying what to fix, when:
 
 - a study guide term in `tools/site/exam-terms.mjs` has no review card
 - a study guide item has no cards, or a card prefix that matches none
-- a guide or reading page link opens nothing
+- a review card counts towards no study guide item
+- a guide or reading page link, or a review card's own link, opens nothing
 - a point, kata step or emotion names a point that doesn't exist
 - a written exam can't make a 50-question practice exam
 - two cards share a key, or a card has an empty answer
@@ -457,7 +458,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/data/anatomy-3d.js` | Generated: where each Anatomy landmark sits on the 3D bones, and which model pieces make up each bone and joint |
 | `docs/js/data/anatomy-layers.js` | Hand-written: each muscle's layer (0 surface to 3 deepest) for the Peel slider; the book's order where its groups name layers, general anatomy elsewhere |
 | `docs/vendor/three-0.186.1/` | three.js 0.186.1 (MIT) with its glTF and Draco loaders, orbit controls, and the Draco decoder (Apache-2.0) |
-| `docs/js/search.js` | The header search: builds an index of points, channels, kata steps, muscle groups, muscles, bones, landmarks, joints and the reading page sections, and opens a result through `Atlas.go` |
+| `docs/js/search.js` | The header search: builds an index of the pages, points, channels, kata steps, arts, body regions, muscle groups, muscles, bones, landmarks, joints, the reading page and DZRSI sections, the Five Phases, body terms, video chapters, study guides, the Two Lenses complaints and client cases, and opens a result through `Atlas.go` |
 | `docs/vendor/fuse-7.5.0/` | Fuse.js 7.5.0 (Apache-2.0), the basic build, for typo-tolerant name matching in search |
 | `docs/js/terms.js` | The Body Terms view and its movement diagrams |
 | `docs/js/graph.js` | The connection graph built from the data files: node and link kinds, shortest routes |
@@ -505,8 +506,12 @@ thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
 `#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`,
-`#joint-<name>`, `#r-<body region>`, `#v-<video>` (`#v-<video>~<chapter>` cues a
-chapter, and `#intro~<chapter>` the intro's), `#sg-<study guide>`, `#case-<client case>`,
+`#joint-<name>`, `#r-<body region>` (`#r-<body region>~<movement>` opens a movement),
+`#ph-<phase>`, `#dz-<DZRSI section>` (its part, with Check yourself open),
+`#tm-<body term card>` (`dir-<id>`, `plane-<id>`, `move-<id>` or `g-<glossary term>`),
+`#cx-<Two Lenses complaint>`,
+`#v-<video>` (`#v-<video>~<chapter>` cues a chapter, and `#intro~<chapter>` the intro's),
+`#sg-<study guide>`, `#case-<client case>`,
 a reading page section (`#am-<section>` on Foundations or Chuden Ichi additions, whichever
 holds it, `#or-<section>` and `#kt-<section>`) and `#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a

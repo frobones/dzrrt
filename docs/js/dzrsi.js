@@ -59,4 +59,15 @@ Atlas.views = Atlas.views || {};
     });
     render();
   };
+  /** Open the part that holds a section, with its Check yourself fold open, and scroll to it. */
+  Atlas.dzrsiGo = (sec) => {
+    const found = Object.keys(PARTS).find((k) => PARTS[k].sections.some((s) => s.id === sec));
+    if (!found) return;
+    part = found;
+    render();
+    const el = document.getElementById("dz-" + sec), fold = el.querySelector("details.fold");
+    if (fold) fold.open = true;
+    /* After the tab switch's own scroll to the top. */
+    requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+  };
 })();
