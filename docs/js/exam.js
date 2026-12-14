@@ -93,7 +93,7 @@ Atlas.views = Atlas.views || {};
 
   function startScreen() {
     return `<div class="ex-wrap">
-      <p class="view-intro">A practice run of each written exam. Questions come from the review cards, in a random mix. You won't see whether you're right until you finish; then you get your score and the ones you missed.</p>
+      <p class="view-intro">A practice run of each written exam. Questions come from the review cards, in a random mix. You won't see whether you're right until you finish; then you get your score and the ones you missed. Handbook 1.10 speaks of five final written exams, but 1.11 lists only these three.</p>
       <div class="chips ex-len" role="group" aria-label="Number of questions"><span class="muted">Questions:</span>${LENGTHS.map((n) =>
         `<button class="chip" type="button" data-ex-len="${n}" aria-pressed="${n === S.len}">${n}</button>`).join("")}</div>
       <div class="ex-start">${Atlas.WRITTEN_EXAMS.map((e) => `<div class="panel ex-pick">
@@ -108,7 +108,7 @@ Atlas.views = Atlas.views || {};
     const q = S.qs[S.i], exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === S.exam), left = S.picks.filter((p) => p === undefined).length;
     return `<div class="ex-wrap"><div class="panel quiz-card ex-q">
       <p class="eyebrow">${esc(exam.n)} · question ${S.i + 1} of ${S.qs.length}</p>
-      <div class="quiz-q">${esc(q.ask)}</div>${q.note ? `<p class="muted">${esc(q.note)}</p>` : ""}
+      <div class="quiz-q" tabindex="-1">${esc(q.ask)}</div>${q.note ? `<p class="muted">${esc(q.note)}</p>` : ""}
       <div class="options" role="group" aria-label="Choices">${q.opts.map((o, i) =>
         `<button type="button" data-ex-pick="${i}" aria-pressed="${S.picks[S.i] === i}" class="${S.picks[S.i] === i ? "picked" : ""}">${esc(o)}</button>`).join("")}</div>
       <div class="rv-actions">
@@ -126,7 +126,7 @@ Atlas.views = Atlas.views || {};
     const exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === S.exam);
     return `<div class="ex-wrap">
       <div class="panel ex-result"><p class="eyebrow">${esc(exam.n)}</p>
-        <div class="score"><div><b>${pct}%</b>score</div><div><b>${right}/${S.qs.length}</b>right</div></div>
+        <div class="score" tabindex="-1"><div><b>${pct}%</b>score</div><div><b>${right}/${S.qs.length}</b>right</div></div>
         <p>${pct >= PASS_EACH ? `${Atlas.badge("course", "Pass")} At least 70%, the minimum for each written exam.` : `<span class="ex-fail">Below 70%</span>, the minimum for each written exam.`}</p>
         <div class="chips"><button class="btn" type="button" data-ex-again>Another practice exam</button>
           ${missed.length ? `<button class="btn ghost" type="button" data-ex-review>Add the ${missed.length} you missed to your review</button>` : ""}</div>
@@ -168,6 +168,11 @@ Atlas.views = Atlas.views || {};
     } else return;
     render();
     if (d.exStart || d.exNav || "exFinish" in d) root().scrollIntoView({ block: "start" });
+    /* The screen is rebuilt, so put focus back where a keyboard or screen reader user expects it. */
+    const next = d.exPick ? `[data-ex-pick="${d.exPick}"]` : d.exLen ? `[data-ex-len="${d.exLen}"]`
+      : d.exStart || d.exNav ? ".quiz-q" : "exFinish" in d ? ".ex-result .score" : "[data-ex-start]";
+    const el = root().querySelector(next);
+    if (el) el.focus({ preventScroll: true });
   }
 
   Atlas.views.exam = function () { root().addEventListener("click", onClick); };
