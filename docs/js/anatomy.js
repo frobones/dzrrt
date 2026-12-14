@@ -504,7 +504,8 @@ Atlas.views = Atlas.views || {};
       `<div class="d-section"><h4>Its muscles</h4>${r.teams.map((t) => `<div class="team"><b>${esc(t.n)}</b><p class="muted">${esc(t.d)}</p><div class="chips">${t.members.map(chip).join("")}</div>${t === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>`,
       `<div class="d-section"><h4>In the course</h4><ul class="guide-course">${r.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul></div>
       ${r.cautions.map((c) => `<div class="note-box"><b>Caution.</b> ${esc(c.t)} <span class="src">${esc(c.ref)}</span></div>`).join("")}
-      ${fromPlates(r.plates)}`,
+      ${fromPlates(r.plates)}
+      ${regionCheck(r)}`,
     ];
     const all = tourAll(), i = Math.min(S.tstep, steps.length - 1);
     return `<div class="card-top"><span class="eyebrow">Body region</span>
@@ -520,6 +521,20 @@ Atlas.views = Atlas.views || {};
         <button class="btn" type="button" data-tstep="${i + 1}"${i === TOUR.length - 1 ? " disabled" : ""}>${i < TOUR.length - 1 ? TOUR[i + 1] : "Next"} →</button>
       </div>`}`;
   }
+  /** A region tour's worksheet-style questions; each is a review card (rq:<region>-<id>). */
+  function regionCheck(r) {
+    const qs = Atlas.REGION_CHECKS[r.id] || [];
+    if (!qs.length) return "";
+    return `<div class="folds">${Atlas.fold("rq-check", `Check yourself <span class="fold-sum">${qs.length} questions</span>`,
+      `<p class="muted">Say each answer, then tap its bar. Your rating joins the Daily review.</p>
+      <div class="dz-check">${qs.map((q) => Atlas.testCard(`rq:${r.id}-${q.id}`,
+        `<p class="dz-q"><b>${esc(q.q)}</b></p>${Atlas.ans(esc(q.a), "Answer")} <span class="src">${esc(Atlas.regionCheckRef(q))}</span>`, true)).join("")}</div>`)}</div>`;
+  }
+  /** Where a region question's answer comes from: its own ref, or the plates of the muscles it asks about. */
+  Atlas.regionCheckRef = (q) => q.ref || (() => {
+    const plates = [...new Set(q.mus.map((id) => byId[id].plate))];
+    return `Netter plate${plates.length > 1 ? "s" : ""} ${plates.join(", ")}`;
+  })();
   /** One muscle, summed up inside the region card, with the way to its full card and back to the region. */
   function regionMuscle(r, id) {
     const m = byId[id], g = Atlas.MUSCLE_GUIDE[id];

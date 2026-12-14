@@ -1,7 +1,7 @@
 /*
  * Site search: the header box finds points, channels, kata steps, Seifukujitsu arts, muscle
- * groups, muscles, bones, landmarks and joints, and opens the one picked in its own tab, selected, zoomed and
- * highlighted, in that tab's 2D or 3D figure.
+ * groups, muscles, bones, landmarks, joints and the reading page sections, and opens the
+ * one picked in its own tab, selected, zoomed and highlighted, in that tab's 2D or 3D figure.
  *
  * Matching runs in two passes. Every word typed must appear in an entry's names or its
  * details (actions, attachments, location...); those exact hits rank first. Then Fuse.js
@@ -16,7 +16,7 @@ window.Atlas = window.Atlas || {};
   const esc = (s) => Atlas.esc(s);
   const FUSE_URL = new URL("../vendor/fuse-7.5.0/fuse.basic.min.mjs", document.currentScript.src).href;
   /* Result groups show in this order: anatomy first (muscle groups before single muscles), then points, then the rest. */
-  const KINDS = { region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts" };
+  const KINDS = { reading: "Reading pages", region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts" };
   const PER_KIND = 6;
   /* Lower case, accents dropped ("Hégǔ" -> "hegu"), so typing needs no special characters. */
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -76,6 +76,10 @@ window.Atlas = window.Atlas || {};
     for (const j of Atlas.JOINTS) {
       add("joint", j.name, j.type || "Joint", [j.name], [...(j.ligaments || []), ...(j.movements || []), ...(j.bones || [])].join(" "), true,
         () => Atlas.go("anatomy", { joint: j.name }));
+    }
+    for (const { page, s, R } of Atlas.readingSections()) {
+      add("reading", s.t, `${R.data.t} · ${Atlas.readingRef(s.ref)}`, [s.t],
+        [s.lead, ...s.groups.flatMap((g) => [g.h, ...g.items])].join(" "), true, () => Atlas.go(page, s.id));
     }
     return out;
   }

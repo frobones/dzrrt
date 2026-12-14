@@ -143,7 +143,116 @@ Atlas.views = Atlas.views || {};
       key: "dz:" + q.id, exam: "DZRSI exam", kind: q.part === "history" ? "History" : "Standards of Practice", title: q.q, sub: "",
       facts: [["Answer", q.a]], ref: "Handbook " + q.ref, open: "#dzrsi",
     }));
-    return deck;
+    Atlas.readingSections().forEach(({ s, R: page }) => s.cards.forEach((c) => deck.push({
+      key: `${page.pre}:${c.id}`, exam: page.exam, kind: page.kind, title: c.q, sub: s.t,
+      facts: [["Answer", c.a]], ref: Atlas.readingRef(s.ref), open: `#${page.pre}-${s.id}`,
+    })));
+    Object.entries(Atlas.CHANNELS).forEach(([code, ch]) => deck.push({
+      key: "ch:" + code, exam: "Asian Medicine", kind: "Channel", title: `${ch.name} channel (${Atlas.code(code)})`,
+      sub: [ch.yy && name(ch.yy), ch.limb, ch.div].filter(Boolean).join(" · "),
+      facts: facts([["Where it runs", ch.surface],
+        ["Its sinew channel", ch.sinewStart ? `From the ${ch.sinewStart.toLowerCase()} to the ${ch.sinewEnd.toLowerCase()}` : ""],
+        ["Phase and partner", ch.el ? `${name(ch.el)}, paired with ${Atlas.CHANNELS[ch.pair].name}` : ""]]),
+      context: [ch.organ, ch.time ? `Peak hours ${ch.time[0]}-${ch.time[1]}.` : ""].filter(Boolean).join(" "),
+      ref: ch.ref, open: "#ch-" + code,
+    }));
+    const ptList = (ids) => ids.map((id) => (Atlas.POINTS[id] ? `${Atlas.code(id)} ${Atlas.POINTS[id].en}` : id)).join(", ");
+    P.order.forEach((k) => {
+      const e = P.emotions[k];
+      deck.push({
+        key: "tx:emo-" + k, exam: "Asian Medicine", kind: "Treatment", title: `How would you treat ${e.e.toLowerCase()} with DZRRT?`,
+        sub: `${name(k)} · an internal cause`, facts: [["Approach", e.tx], ["Zone to work", e.zone], ["Points", ptList(e.pts)]],
+        context: e.effect, ref: "Pathogens and Emotions handout; Handbook 3.55", open: "#phases",
+      });
+    });
+    Atlas.PAIN.forEach((t) => deck.push({
+      key: "tx:pain-" + t.k.toLowerCase(), exam: "Asian Medicine", kind: "Treatment", title: `${t.k} pain`, sub: "One of the six pain types",
+      facts: facts([["How it feels", t.feel], ["Worse with", t.worse], ["Approach", t.tx]]),
+      context: t.better ? `Better with ${t.better.toLowerCase()}.` : "", ref: "Types of Pain handout; Handbook 3.97", open: "#depth",
+    }));
+    /* The 4.54 study guide asks for the skull, spine and limbs, not the single bones of the hands and feet. */
+    const BONE_GROUPS = [["head", "The skull"], ["spine", "The spine"], ["thorax", "The thorax"], ["shoulder", "The shoulder girdle"],
+      ["arm", "The arm and forearm", ["arm", "forearm"]], ["pelvis", "The pelvis"], ["thigh", "The thigh and leg", ["thigh", "leg"]]];
+    BONE_GROUPS.forEach(([id, t, regions = [id]]) => {
+      const bones = Atlas.BONES.filter((b) => regions.includes(b.region));
+      deck.push({
+        key: "bn:" + id, exam: "Anatomy", kind: "Bones", title: t, sub: "Name the bones",
+        facts: [["Bones", bones.map((b) => b.name).join(", ")]],
+        ref: `Netter plates ${[...new Set(bones.map((b) => b.plate))].join(", ")}`, open: "#bone-" + encodeURIComponent(bones[0].name),
+      });
+    });
+    const knee = Atlas.JOINTS.find((j) => j.name === "Knee (tibiofemoral) joint"), kneeOpen = "#joint-" + encodeURIComponent(knee.name);
+    const kneeLig = (pick) => knee.ligaments.filter(pick).join(", ");
+    [["bones", "The knee: bones and joint type", [["Bones", knee.bones.join(" and ") + ", with the patella in front"], ["Joint type", knee.type]]],
+      ["cartilage", "The knee: cartilage", [["Menisci", kneeLig((l) => /meniscus/.test(l))], ["Which tears more often", "The medial meniscus, which is C-shaped and attached to the tibial collateral ligament"]]],
+      ["ligaments", "The knee: ligaments and tendons", [["Collateral ligaments", kneeLig((l) => /collateral/.test(l))], ["Cruciate ligaments", kneeLig((l) => /cruciate/.test(l))],
+        ["In front", "The quadriceps tendon to the patella, then the patellar ligament to the tibia"]]],
+      ["injury", "The knee: common injuries", [["The ACL", "Weaker than the PCL; tears in hyperextension or twisting on a planted foot; tested by the anterior drawer sign"],
+        ["The unhappy triad", "ACL, tibial collateral ligament and medial meniscus torn together"]]],
+    ].forEach(([id, t, f]) => deck.push({ key: "kn:" + id, exam: "Anatomy", kind: "Knee", title: t, sub: "Handbook 4.54 asks for the knee", facts: f, ref: "Netter plate 2-18", open: kneeOpen }));
+    Atlas.MUSCLE_REGIONS.forEach((r) => (Atlas.REGION_CHECKS[r.id] || []).forEach((q) => deck.push({
+      key: `rq:${r.id}-${q.id}`, exam: "Anatomy", kind: "Region question", title: q.q, sub: r.n,
+      facts: [["Answer", q.a]], ref: Atlas.regionCheckRef(q), open: "#r-" + r.id,
+    })));
+    Atlas.LENSES.complaints.forEach((x) => deck.push({
+      key: "cx:" + x.id, exam: "Anatomy", kind: "Complaint", title: x.name, sub: "A common complaint, through both lenses",
+      facts: [["The muscles involved", x.west], ["The Chinese medicine view", x.east], ["When to refer", x.refer[0]]],
+      context: `Kata steps ${x.kata.join(", ")}; points ${ptList(x.pts)}.`, ref: `${x.westRef}; ${x.eastRef}`, open: "#lenses",
+    }));
+    const mName = (id) => Atlas.MUSCLES.find((m) => m.id === id).n;
+    Atlas.MUSCLE_REGIONS.forEach((r) => r.moves.forEach((mv) => deck.push({
+      key: `mv:${r.id}:${mv.id}`, exam: "Anatomy", kind: "Movement", title: mv.n, sub: `${mv.term.split(":")[0]} · ${r.n}`,
+      facts: facts([["Main movers", mv.prime.map(mName).join(", ")]]),
+      context: mv.help.length ? `Helped by ${mv.help.map(mName).join(", ")}.` : "",
+      ref: `Netter plates ${r.plates.join(", ")}`, open: "#r-" + r.id,
+    })));
+    const T = Atlas.TERMS, listed = "Handbook 4.5-4.7 lists the term; the definition is general anatomy";
+    T.directions.forEach((d) => deck.push({
+      key: "tm:dir-" + d.id, exam: "Anatomy", kind: "Body term", title: `${d.a} and ${d.b}`, sub: "Directions",
+      facts: [[d.a, d.da], [d.b, d.db]], context: d.ex, ref: listed, open: "#terms",
+    }));
+    T.planes.forEach((p) => deck.push({
+      key: "tm:plane-" + p.id, exam: "Anatomy", kind: "Body term", title: p.t, sub: "Planes",
+      facts: [["How it divides the body", p.d]], context: p.ex, ref: listed, open: "#terms",
+    }));
+    T.moves.filter((m) => m.b && m.ref.startsWith("Handbook")).forEach((m) => deck.push({
+      key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: `${m.a.t} and ${m.b.t}`, sub: "Movements",
+      facts: [[m.a.t, m.a.d], [m.b.t, m.b.d]], ref: m.ref, open: "#terms",
+    }));
+    /* Movement pairs the handbook doesn't define; each names a chart muscle that makes it. */
+    T.moves.filter((m) => !m.ref.startsWith("Handbook")).forEach((m) => deck.push({
+      key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: m.n || (m.b ? `${m.a.t} and ${m.b.t}` : m.a.t), sub: "Movements",
+      facts: facts([[m.a.t, m.a.d], m.b ? [m.b.t, m.b.d] : ["", ""], ["Who does it", m.mus]]), gen: true,
+      ref: "General anatomy; the muscles are from the Chuden muscle chart, Handbook 4.55-4.61", open: "#terms",
+    }));
+    T.glossary.filter((g) => g.cat === "soft").forEach((g) => deck.push({
+      key: "tm:g-" + g.t.toLowerCase(), exam: "Anatomy", kind: "Body term", title: g.t, sub: "Soft tissue",
+      facts: [["Meaning", g.d]], ref: g.src, open: "#terms",
+    }));
+    /* The glossary describes some landmarks in pairs (ASIS, the epicondyles); a landmark of its own carries a note instead. */
+    const PAIR = { asis: "ASIS", psis: "PSIS", med_epi: "Medial and lateral epicondyles", lat_epi: "Medial and lateral epicondyles",
+      med_mall: "Medial and lateral malleoli", lat_mall: "Medial and lateral malleoli" };
+    Object.entries(Atlas.LANDMARKS).filter(([, l]) => l.palp).forEach(([id, l]) => {
+      const g = T.glossary.find((x) => x.t === (PAIR[id] || l.n));
+      deck.push({
+        key: "lm:" + id, exam: "Anatomy", kind: "Landmark", title: l.n, sub: "A landmark you palpate",
+        facts: [["Bone", l.b], ["Where you feel it", l.note || (g && g.d)]], ref: "Handbook 4.64", open: "#lm-" + id,
+      });
+    });
+    /*
+     * New cards join each exam in this order (the sort is stable): first the Long Life points; then
+     * the reading pages, the Five Phases, body terms, landmarks and bones; then the other points,
+     * the Chuden Ichi additions, organs, channels, muscles and the knee; last the movements, treatments and complaints, which build on
+     * the rest.
+     */
+    const band = (c) => {
+      if (["Foundations", "Five Phases", "Body term", "Landmark", "Bones", "Kata in theory"].includes(c.kind)) return 1;
+      if (c.kind === "Point") return Atlas.POINTS[c.key.slice(2)].cats.includes("longlife") ? 0 : 2;
+      if (["Chuden Ichi", "Organs and systems", "Muscle", "Channel", "Knee"].includes(c.kind)) return 2;
+      if (["Movement", "Region question", "Treatment", "Complaint"].includes(c.kind)) return 3;
+      return 0;
+    };
+    return deck.sort((a, b) => band(a) - band(b));
   }
   let deckCache = null;
   Atlas.deck = () => deckCache || (deckCache = buildDeck());
@@ -268,7 +377,7 @@ Atlas.views = Atlas.views || {};
 
   function cardHtml(c) {
     return `<div class="rv-card panel">
-      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${Atlas.progress.get(c.key) ? "" : '<span class="chip static">New</span>'}</div>
+      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${c.gen ? Atlas.badge("general", "General anatomy", "Not defined in the course material") : ""}${Atlas.progress.get(c.key) ? "" : '<span class="chip static">New</span>'}</div>
       <h2 class="rv-title">${esc(c.title)}</h2>${c.sub ? `<p class="muted rv-sub">${esc(c.sub)}</p>` : ""}
       <dl class="rv-facts">${c.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${R.shown ? esc(v) : '<span class="rv-blank" aria-label="Hidden until you show the answer"></span>'}</dd></div>`).join("")}</dl>
       ${R.shown && (c.context || c.ref) ? `<p class="context-line">${esc(c.context || "")} ${c.ref ? `<span class="src">${esc(c.ref)}</span>` : ""} <a href="${c.open}">Open its page</a></p>` : ""}

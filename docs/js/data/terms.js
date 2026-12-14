@@ -149,7 +149,7 @@ Atlas.TERMS = {
       musGen: true, kata: [], ref: "General knowledge",
     },
     {
-      id: "lat", demo: "trunk", view: "Front view",
+      id: "lat", n: "Lateral flexion", demo: "trunk", view: "Front view",
       a: { t: "Lateral flexion to the right", st: "a", d: "Bending the trunk or neck sideways, here toward the client's right." },
       b: { t: "Lateral flexion to the left", st: "b", d: "The same movement toward the client's left." },
       mus: "Quadratus lumborum and the obliques bend the trunk to their own side.",

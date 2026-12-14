@@ -1,0 +1,274 @@
+/*
+ * The Organs and systems reading page: the Anatomy exam's organs line (Handbook 4.54), the
+ * systems list (4.9) and the Chuden worksheets that ask about systems, regions, bone structure
+ * and the organs (4.63, 4.69, 4.71), answered from the Netter plates they name. Summarized in
+ * our own words. Same fields as data/asian.js; review cards are keyed "or:" + id, and a
+ * group or card marked gen is general anatomy, not from the course.
+ */
+window.Atlas = window.Atlas || {};
+
+Atlas.ORGANS = {
+  t: "Organs and systems",
+  ref: "Handbook 4.9, 4.54, 4.62-4.71",
+  lead: "For the organs, the exam asks each one's name, where it sits and which system it belongs to. The Chuden worksheets add the body's systems, three regions, how a long bone is built, and the heart, vessels, gut and urinary tract. Read a section, then check yourself.",
+  sections: [
+    {
+      id: "systems", t: "The 12 systems of the body", ref: "4.9, 4.63",
+      lead: "The handbook names twelve systems and what each contains.",
+      groups: [
+        { items: [
+          "Skeletal: the bones, with the periosteum that covers them and the ligaments that join them.",
+          "Muscular: skeletal, cardiac and smooth muscle.",
+          "Cardiovascular (circulatory): the heart, arteries, capillaries and veins.",
+          "Lymphatic: vessels that help the veins bring tissue fluid back.",
+          "Nervous: the central nervous system (brain and spinal cord) and the peripheral nerves.",
+          "Endocrine: glands that release hormones into the tissue fluid and blood.",
+          "Integument: the skin and its glands, with sensory receptors, vessels and immune cells.",
+          "Respiratory: the upper tract runs from the nose to the larynx; the lower from the trachea to the lungs.",
+          "Digestive: breaking down, digesting and absorbing food, and getting rid of what is left.",
+          "Urinary: two kidneys, two ureters, the urinary bladder and the urethra.",
+          "Immune (lymphoid): the organs of defense, the thymus, bone marrow, spleen, lymph nodes and tonsils; it also clears damaged or abnormal cells.",
+          "Reproductive: not taught in this course, but know where the prostate, testes, uterus and ovaries are.",
+        ] },
+      ],
+      cards: [
+        { id: "systems-twelve", q: "Name the 12 systems of the body.", a: "Skeletal, muscular, cardiovascular, lymphatic, nervous, endocrine, integument, respiratory, digestive, urinary, immune (lymphoid) and reproductive." },
+        { id: "systems-urinary", q: "What are the main structures of the urinary system?", a: "Two kidneys, two ureters, the urinary bladder and the urethra." },
+        { id: "systems-immune", q: "Which organs make up the immune (lymphoid) system?", a: "The thymus, bone marrow, spleen, lymph nodes and tonsils." },
+        { id: "systems-resp", q: "Where does the upper respiratory tract end and the lower begin?", a: "The upper runs from the nose to the larynx; the lower from the trachea to the lungs." },
+        { id: "systems-skeletal", q: "Besides the bones, what two structures belong to the skeletal system?", a: "The periosteum, which covers the bones, and the ligaments, which join them." },
+        { id: "systems-cardio", q: "What makes up the cardiovascular system?", a: "The heart, arteries, capillaries and veins." },
+      ],
+      watch: ["v-organs~1", "Video: The body's systems"],
+    },
+    {
+      id: "muscletissue", t: "The three kinds of muscle", ref: "4.9; 4.4",
+      lead: "The muscular system holds three kinds of muscle tissue.",
+      groups: [
+        { items: [
+          "Skeletal muscle: the muscles that move the bones, under voluntary control. It is the striated (striped) kind.",
+          "Cardiac muscle: the wall of the heart.",
+          "Smooth muscle: in the walls of the hollow organs (the viscera) and of the blood vessels.",
+        ] },
+        { h: "Voluntary or not", gen: true, items: ["Skeletal muscle moves when you choose; cardiac and smooth muscle work on their own. Cardiac muscle is striated too."] },
+      ],
+      cards: [
+        { id: "muscletissue-three", q: "Name the three kinds of muscle tissue.", a: "Skeletal, cardiac and smooth." },
+        { id: "muscletissue-smooth", q: "Where is smooth muscle found?", a: "In the walls of the hollow organs (the viscera) and of the blood vessels." },
+        { id: "muscletissue-striated", q: "Which kind of muscle is \"striated\" muscle?", a: "Skeletal muscle (cardiac muscle is striated too)." },
+      ],
+      note: "The Shoden study guide (4.4) lists the three types as skeletal, striated and cardiac. Striated is another name for skeletal muscle and smooth muscle is missing; the systems list at 4.9 gives the right three.",
+    },
+    {
+      id: "regions", t: "Regions and the reproductive organs", ref: "4.63",
+      lead: "The worksheet asks where three regions are and where four reproductive organs sit.",
+      groups: [
+        { h: "Regions", gen: true, items: [
+          "Axillary: the armpit, under the shoulder joint between the arm and the chest wall.",
+          "Popliteal: the hollow at the back of the knee.",
+          "Inguinal: the groin, the crease where the front of the thigh meets the abdomen, along the inguinal ligament.",
+        ] },
+        { h: "Reproductive organs", gen: true, items: [
+          "Prostate: in the male pelvis, just below the urinary bladder, around the start of the urethra.",
+          "Testes: in the scrotum, outside the body cavity.",
+          "Uterus: in the female pelvis, between the bladder in front and the rectum behind.",
+          "Ovaries: one on each side of the uterus, against the side wall of the pelvis.",
+        ] },
+      ],
+      cards: [
+        { id: "regions-three", q: "Where are the axillary, popliteal and inguinal regions?", a: "Axillary: the armpit. Popliteal: the back of the knee. Inguinal: the groin." },
+        { id: "regions-prostate", q: "Where does the prostate sit?", a: "In the male pelvis, just below the urinary bladder, around the start of the urethra." },
+        { id: "regions-uterus", q: "Where are the uterus and the ovaries?", a: "The uterus is in the pelvis between the bladder and the rectum; an ovary lies on each side of it." },
+      ],
+    },
+    {
+      id: "bone", t: "How a long bone is built", ref: "4.62-4.63; Netter plate 2-1",
+      lead: "Bone is living tissue with a set structure.",
+      groups: [
+        { items: [
+          "Bone is a specialized, mineralized connective tissue.",
+          "Epiphysis: each end of a long bone, covered with articular cartilage where it forms a joint.",
+          "Diaphysis: the shaft between the ends, around the marrow cavity.",
+          "Periosteum: a tough fibrous sheath around the shaft. It does not cover the articular surfaces.",
+          "Compact bone forms the dense outer wall; spongy (trabecular) bone fills the ends.",
+        ] },
+        { h: "Where the connective tissues are", items: [
+          "Ligaments join bone to bone, across joints. Tendons join muscle to bone.",
+          "Fibrocartilage is tough, fibrous cartilage that cushions and steadies joints: the intervertebral discs, the menisci of the knee and the pubic symphysis.",
+        ] },
+      ],
+      cards: [
+        { id: "bone-tissue", q: "Bone is a specialized form of what tissue?", a: "Connective tissue (mineralized)." },
+        { id: "bone-epiphysis", q: "Where is the epiphysis, and what covers it?", a: "At each end of a long bone; articular cartilage covers it where it forms a joint." },
+        { id: "bone-diaphysis", q: "What is the diaphysis?", a: "The shaft of a long bone." },
+        { id: "bone-periosteum", q: "What is the periosteum, and where is it not found?", a: "A tough fibrous sheath around the shaft of a bone. It isn't found on the articular (joint) surfaces." },
+        { id: "bone-fibro", q: "Where is fibrocartilage found?", a: "In the intervertebral discs, the menisci of the knee and the pubic symphysis." },
+      ],
+      watch: ["v-bones~0", "Video: What the exam asks"],
+      see: [["anatomy", "Anatomy: bones and joints"]],
+      note: "The fibrocartilage examples are general anatomy; the worksheet (4.62) asks for them and the lecture covers them.",
+    },
+    {
+      id: "heart", t: "The heart", ref: "4.69; Netter plates 5-2, 5-4",
+      lead: "A four-chambered pump in the chest, between the lungs, driving two loops.",
+      groups: [
+        { h: "Two circuits", items: [
+          "Pulmonary circuit: from the right side of the heart to the lungs, where the blood picks up oxygen, and back to the left side.",
+          "Systemic circuit: from the left side of the heart out to all the body's tissues, and back to the right side.",
+          "Arteries carry blood away from the heart; veins bring it back. The heart pumps oxygenated blood into the aorta and receives blood from the venae cavae and the pulmonary veins.",
+        ] },
+        { h: "Chambers and valves", items: [
+          "Two atria receive blood; two ventricles pump it out.",
+          "Between each atrium and its ventricle: the tricuspid valve on the right, the mitral valve on the left.",
+          "Where blood leaves the ventricles: the pulmonary valve (right ventricle to pulmonary trunk) and the aortic valve (left ventricle to aorta). These are the semilunar valves.",
+        ] },
+      ],
+      cards: [
+        { id: "heart-pulm", q: "What does the pulmonary circuit do?", a: "Carries deoxygenated blood from the right side of the heart to the lungs, and freshly oxygenated blood back to the left side." },
+        { id: "heart-sys", q: "What does the systemic circuit do?", a: "Carries oxygenated blood from the left side of the heart to the body's tissues and returns deoxygenated blood to the right side." },
+        { id: "heart-mitral", q: "Which valve lies between the left atrium and the left ventricle?", a: "The mitral valve." },
+        { id: "heart-tricuspid", q: "Which valve lies between the right atrium and the right ventricle?", a: "The tricuspid valve." },
+        { id: "heart-aortic", q: "Which valve lets blood out into the aorta?", a: "The aortic (semilunar) valve, between the left ventricle and the aorta." },
+        { id: "heart-arteries", q: "Arteries carry blood ___ the heart; veins carry it ___.", a: "Away from; back to." },
+      ],
+      watch: ["v-organs~3", "Video: Heart and vessels"],
+      note: "The worksheet (4.69) asks for the valve \"between the left atrium and the aorta\". The aorta leaves the left ventricle, so the answer is the aortic valve, between the left ventricle and the aorta.",
+    },
+    {
+      id: "vessels", t: "Vessels and pulse points", ref: "4.69; Netter plates 5-7, 5-12, 5-13, 5-21",
+      lead: "Arteries branch to capillaries, which drain to veins.",
+      groups: [
+        { h: "Capillaries", items: [
+          "Networks of extremely thin vessels, only a lining layer thick, where gases and nutrients pass between blood and tissue.",
+          "They receive oxygenated blood from small arterioles and drain into small venules.",
+        ] },
+        { h: "Pulse points of the upper limb", items: [
+          "Brachial: inside the upper arm, pressing the artery against the humerus.",
+          "Cubital: in the front of the elbow, inside the biceps tendon.",
+          "Radial: at the wrist on the thumb side, the usual place to take a pulse.",
+          "Ulnar: at the wrist on the little-finger side.",
+        ] },
+        { h: "Pulse points of the lower limb", items: [
+          "Femoral: in the groin just below the inguinal ligament.",
+          "Popliteal: behind the knee.",
+          "Posterior tibial: just above and behind the inner ankle (medial malleolus).",
+          "Dorsalis pedis: on top of the foot, the pulse farthest from the heart.",
+        ] },
+        { h: "Veins of the legs", items: [
+          "Limb veins have valves that stop blood flowing back; leg muscles squeeze the blood upward. Weakened valves let veins swell into varicose veins.",
+          "A blood clot in a deep leg vein (deep vein thrombosis) brings swelling, warmth and redness. The handbook says to send a pregnant client with these signs straight to their medical provider (2.33), and not to rub a limb with phlebitis (2.17).",
+        ] },
+      ],
+      cards: [
+        { id: "vessels-cap", q: "What do capillaries do, and what feeds and drains them?", a: "They let gases and nutrients pass between blood and tissue. Arterioles feed them; venules drain them." },
+        { id: "vessels-upper", q: "Name the pulse points of the upper limb.", a: "Brachial, cubital (at the elbow), radial and ulnar." },
+        { id: "vessels-lower", q: "Name the pulse points of the lower limb.", a: "Femoral, popliteal, posterior tibial and dorsalis pedis." },
+        { id: "vessels-distal", q: "Which pulse is the farthest from the heart?", a: "The dorsalis pedis, on top of the foot." },
+        { id: "vessels-dvt", q: "What are the signs of a clot in a deep leg vein, and what do you do?", a: "Swelling, warmth and redness, often with pain. Don't work the limb; refer the client to their medical provider." },
+        { id: "vessels-valves", q: "What helps blood in the leg veins flow back to the heart?", a: "Valves in the veins, and the squeeze of the leg muscles." },
+      ],
+      watch: ["v-organs~3", "Video: Heart and vessels"],
+      note: "The worksheet (4.69) heads one pulse question \"Arteries of Head & Neck\"; in the 3rd edition, plate 5-12 is the arteries of the upper limb, so its pulse points are the arm's.",
+    },
+    {
+      id: "breathing", t: "The respiratory tract", ref: "4.9; Netter plate 7-1",
+      lead: "Air from the nose to the air sacs.",
+      groups: [
+        { items: [
+          "Air passes the nose and sinuses, pharynx, larynx and trachea, then the bronchi branch down to the alveoli, tiny air sacs in the lungs.",
+          "The system filters, warms and moistens the air, swaps oxygen and carbon dioxide with the blood, and helps with the voice and smell.",
+        ] },
+      ],
+      cards: [
+        { id: "breathing-path", q: "Trace the air from the nose to the lungs.", a: "Nose and sinuses, pharynx, larynx, trachea, bronchi, then the alveoli in the lungs." },
+        { id: "breathing-alveoli", q: "What are the alveoli?", a: "Tiny air sacs in the lungs, where oxygen and carbon dioxide pass to and from the blood." },
+      ],
+      watch: ["v-organs~4", "Video: Respiratory"],
+    },
+    {
+      id: "digestion", t: "The digestive tract", ref: "4.71; Netter plate 8-1",
+      lead: "A tube about 25 feet long, from the mouth to the anal canal.",
+      groups: [
+        { h: "In order", items: [
+          "Mouth (oral cavity), pharynx, esophagus, stomach, small intestine, large intestine.",
+          "The small intestine has three parts: duodenum, jejunum and ileum.",
+          "The large intestine: cecum, ascending, transverse, descending and sigmoid colon, rectum and anal canal.",
+        ] },
+        { h: "The glands that join it", items: ["The salivary glands, the liver, the gallbladder and the pancreas."] },
+      ],
+      cards: [
+        { id: "digestion-order", q: "List the main parts of the digestive tract in the order food passes.", a: "Mouth, pharynx, esophagus, stomach, small intestine, large intestine." },
+        { id: "digestion-small", q: "Name the three parts of the small intestine.", a: "Duodenum, jejunum and ileum." },
+        { id: "digestion-large", q: "Name the parts of the large intestine in order.", a: "Cecum, ascending colon, transverse colon, descending colon, sigmoid colon, rectum and anal canal." },
+      ],
+      watch: ["v-organs~5", "Video: Digestive"],
+    },
+    {
+      id: "glands", t: "Liver, gallbladder, pancreas and spleen", ref: "4.71; Netter plates 6-5, 8-9, 8-10",
+      lead: "The large organs of the upper abdomen.",
+      groups: [
+        { items: [
+          "Liver: high on the right under the ribs; the largest solid organ (and largest gland) in the body. It stores, processes, detoxifies or discards what the blood brings from the gut.",
+          "Gallbladder: under the liver; stores and concentrates bile, which helps digest fat.",
+          "Pancreas: behind the stomach. It is both exocrine (digestive enzymes for proteins, starches and fats) and endocrine (hormones), so it belongs to two systems.",
+          "Spleen: on the left behind the stomach, under the lower ribs; part of the lymphatic and immune systems.",
+        ] },
+      ],
+      cards: [
+        { id: "glands-liver", q: "What is the largest solid organ in the body, and where is it?", a: "The liver, high on the right side of the abdomen, under the ribs." },
+        { id: "glands-pancreas", q: "The pancreas is both an ___ and an ___ organ. What does it lie behind?", a: "Exocrine and endocrine. It lies behind (posterior to) the stomach." },
+        { id: "glands-enzymes", q: "What does the pancreas secrete for digestion?", a: "Enzymes that digest proteins, starches and fats." },
+        { id: "glands-gall", q: "What does the gallbladder do?", a: "Stores and concentrates bile, which helps digest fat." },
+        { id: "glands-spleen", q: "Where is the spleen, and which system is it part of?", a: "On the left, behind the stomach under the lower ribs. It is part of the lymphatic and immune systems." },
+      ],
+      watch: ["v-organs~5", "Video: Digestive"],
+    },
+    {
+      id: "urinary", t: "The urinary tract", ref: "4.71; Netter plates 9-1, 9-2",
+      lead: "Kidneys, ureters, bladder, urethra.",
+      groups: [
+        { items: [
+          "Kidneys (a pair): high on the back wall of the abdomen, in front of the deep back muscles. They filter the blood and make urine.",
+          "Ureters (a pair): carry urine down to the bladder.",
+          "Urinary bladder: in the front of the pelvis; stores urine and releases it.",
+          "Urethra: carries urine out of the body.",
+        ] },
+      ],
+      cards: [
+        { id: "urinary-four", q: "List the major structures of the urinary tract.", a: "Kidneys (pair), ureters (pair), urinary bladder and urethra." },
+        { id: "urinary-bladder", q: "What is the function of the urinary bladder?", a: "To store urine and release it through the urethra." },
+        { id: "urinary-kidneys", q: "Where do the kidneys sit?", a: "High on the back wall of the abdomen, in front of the deep back muscles." },
+      ],
+      watch: ["v-organs~6", "Video: Urinary"],
+    },
+    {
+      id: "endocrine", t: "Endocrine glands", ref: "4.9; Netter plate 11-1",
+      lead: "Glands that send hormones through the blood.",
+      groups: [
+        { items: [
+          "Hypothalamus and pituitary in the head; thyroid and parathyroids in the neck; thymus in the chest; adrenal glands on top of the kidneys; the pancreas; the ovaries or testes.",
+        ] },
+      ],
+      cards: [
+        { id: "endocrine-what", q: "How do endocrine glands reach their targets?", a: "They release hormones into the tissue fluid and blood." },
+        { id: "endocrine-where", q: "Where are the thyroid and the adrenal glands?", a: "The thyroid is in the neck; the adrenal glands sit on top of the kidneys." },
+      ],
+      watch: ["v-organs~7", "Video: Endocrine"],
+    },
+    {
+      id: "skin", t: "Skin and nerves", ref: "4.9; Netter plates 1-11, 1-12",
+      lead: "The body's largest organ, and the two parts of the nervous system.",
+      groups: [
+        { items: [
+          "The skin is the largest organ: an outer epidermis, a thicker dermis, and a fatty layer beneath. It protects, controls temperature through sweat and blood flow, and senses touch, pain and temperature.",
+          "The central nervous system is the brain and spinal cord; the peripheral nerves branch out from it.",
+        ] },
+      ],
+      cards: [
+        { id: "skin-layers", q: "Name the layers of the skin.", a: "The epidermis (outer), the dermis, and a fatty layer beneath." },
+        { id: "skin-cns", q: "What makes up the central nervous system?", a: "The brain and spinal cord." },
+      ],
+      watch: ["v-organs~2", "Video: Skin and nerves"],
+    },
+  ],
+};

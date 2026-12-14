@@ -879,3 +879,52 @@ Atlas.MUSCLE_GUIDE = {
     ],
   },
 };
+
+/*
+ * Check yourself questions for each region tour, in the style of the muscle worksheets
+ * (Handbook 4.6-4.46). Answers follow each muscle's action in Netter; `mus` names the muscles a
+ * question is about, and its plates are the question's reference unless it gives its own `ref`.
+ * Review card keys are rq:<region>-<id>.
+ */
+Atlas.REGION_CHECKS = {
+  neck: [
+    { id: "scm", q: "What does the sternocleidomastoid do working on one side, and on both sides together?", a: "One side bends the head toward its own shoulder and turns the face up to the other side. Both together flex the neck.", mus: ["sternocleidomastoid"] },
+    { id: "splenius", q: "Which way does the splenius capitis turn the face, and what do both sides do together?", a: "Toward its own side. Both together extend the head.", mus: ["splenius-capitis"] },
+    { id: "subocc", q: "Which small muscles under the back of the skull extend the head and turn it?", a: "The suboccipitals, such as rectus capitis posterior major, which extends the head and turns it to its own side, and obliquus capitis inferior, which turns the atlas.", mus: ["rectus-capitis-posterior-major", "obliquus-capitis-inferior"] },
+  ],
+  shoulder: [
+    { id: "cuff", q: "Name the four rotator cuff muscles. What do they do together?", a: "Supraspinatus, infraspinatus, teres minor and subscapularis. Together they hold the head of the humerus in the glenoid.", mus: ["supraspinatus", "infraspinatus", "teres-minor", "subscapularis"] },
+    { id: "cuff-rot", q: "Which cuff muscles turn the arm out, and which one turns it in?", a: "Infraspinatus and teres minor turn it out (lateral rotation). Subscapularis turns it in (medial rotation).", mus: ["infraspinatus", "teres-minor", "subscapularis"] },
+    { id: "abduct", q: "Which muscle starts lifting the arm out to the side, and which carries it on?", a: "Supraspinatus starts abduction; the deltoid carries it on.", mus: ["supraspinatus", "deltoid"] },
+    { id: "blade", q: "Which muscles move the shoulder blade?", a: "Trapezius, levator scapulae, rhomboid major and minor, serratus anterior and pectoralis minor.", mus: ["trapezius", "levator-scapulae", "rhomboid-major", "rhomboid-minor", "serratus-anterior", "pectoralis-minor"], ref: "Netter plates 3-9, 3-18, 3-24" },
+  ],
+  back: [
+    { id: "erector", q: "Which muscle group is the main extensor of the back, and how do its fibers run?", a: "The erector spinae: iliocostalis, longissimus and spinalis. Its fibers run up and down beside the spine.", mus: ["iliocostalis", "longissimus", "spinalis"] },
+    { id: "erector-one", q: "What do the erector spinae do when only one side works?", a: "Bend the spine and head toward that side.", mus: ["iliocostalis", "longissimus", "spinalis"] },
+    { id: "ql", q: "What does quadratus lumborum do, and what does it steady when you breathe in?", a: "It extends the spine and bends it to its own side, and it anchors rib 12 during inspiration.", mus: ["quadratus-lumborum"] },
+  ],
+  core: [
+    { id: "wall", q: "Name the four muscles of the front abdominal wall.", a: "Rectus abdominis, external oblique, internal oblique and transversus abdominis.", mus: ["rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique", "transversus-abdominis"] },
+    { id: "rectus", q: "What does rectus abdominis do?", a: "Flexes the trunk and compresses the abdomen.", mus: ["rectus-abdominis"] },
+    { id: "diaphragm", q: "What does the diaphragm do when you breathe in?", a: "It contracts and pulls its central tendon down and forward, making the chest larger.", mus: ["diaphragm"] },
+    { id: "psoas", q: "What do psoas major and iliacus do together?", a: "Flex the hip, working as the iliopsoas. Psoas major also bends the lumbar spine sideways and helps flex the trunk.", mus: ["psoas-major", "iliacus"] },
+  ],
+  forearm: [
+    { id: "elbow-flex", q: "Which three muscles flex the elbow?", a: "Biceps brachii, brachialis and brachioradialis.", mus: ["biceps-brachii", "brachialis", "brachioradialis"] },
+    { id: "biceps", q: "Besides flexing the elbow, what does biceps brachii do?", a: "It supinates the flexed forearm, and weakly flexes the shoulder.", mus: ["biceps-brachii"] },
+    { id: "triceps", q: "Which muscle is the main extensor of the elbow?", a: "Triceps brachii.", mus: ["triceps-brachii"] },
+  ],
+  hip: [
+    { id: "hams", q: "Name the hamstrings, and the two joints they move.", a: "Biceps femoris, semitendinosus and semimembranosus. They extend the hip and flex the knee.", mus: ["biceps-femoris-long-head", "semitendinosus", "semimembranosus"] },
+    { id: "quad", q: "How does the quadriceps reach the tibia?", a: "Its tendon attaches to the patella, and the patellar ligament carries on to the tibial tuberosity.", mus: ["rectus-femoris", "vastus-lateralis"] },
+    { id: "two-joint", q: "Which two muscles on the front of the thigh cross both the hip and the knee?", a: "Rectus femoris, which extends the knee and helps flex the hip, and sartorius, which flexes both.", mus: ["rectus-femoris", "sartorius"] },
+    { id: "gracilis", q: "Which adductor also crosses the knee?", a: "Gracilis. It adducts the hip and flexes the knee.", mus: ["gracilis"] },
+    { id: "glut-med", q: "What does gluteus medius do when you stand on one leg?", a: "It keeps the pelvis level. It also abducts and medially rotates the hip.", mus: ["gluteus-medius"] },
+    { id: "piriformis", q: "What does piriformis do?", a: "Laterally rotates the extended hip, abducts the flexed hip, and steadies the head of the femur in its socket.", mus: ["piriformis"] },
+  ],
+  leg: [
+    { id: "calf", q: "Which muscles reach the heel through the calcaneal (Achilles) tendon, and what do they do?", a: "Gastrocnemius and soleus, with the small plantaris. They plantarflex the ankle.", mus: ["gastrocnemius", "soleus", "plantaris"] },
+    { id: "gastroc", q: "Which calf muscle also crosses the knee, and what does it do there?", a: "Gastrocnemius. It flexes the knee.", mus: ["gastrocnemius"] },
+    { id: "tib-ant", q: "What does tibialis anterior do?", a: "Dorsiflexes and inverts the foot.", mus: ["tibialis-anterior"] },
+  ],
+};

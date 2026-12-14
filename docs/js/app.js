@@ -84,9 +84,9 @@ window.Atlas = window.Atlas || {};
   Atlas.NAV = [
     { id: "today", n: "Today", view: "today" },
     { id: "learn", n: "Learn", groups: [
-      { n: "Asian Medicine", ref: "Handbook 3.4-3.7", items: [["intro", "Intro video"], ["phases", "Five Phases"], ["clock", "Body Clock"], ["depth", "Depth & Pain"], ["lenses", "Two Lenses"]] },
-      { n: "Anatomy", ref: "Handbook 4.54", items: [["anatomy", "Muscles, regions and bones"], ["terms", "Body Terms"]] },
-      { n: "Kata and arts", ref: "Handbook 2.2", items: [["kata", "Kata"], ["arts", "Seifukujitsu"]] },
+      { n: "Asian Medicine", ref: "Handbook 3.4-3.7", items: [["foundations", "Foundations"], ["chuden", "Chuden Ichi additions"], ["intro", "Intro video"], ["phases", "Five Phases"], ["clock", "Body Clock"], ["depth", "Depth & Pain"], ["lenses", "Two Lenses"]] },
+      { n: "Anatomy", ref: "Handbook 4.54", items: [["anatomy", "Muscles, regions and bones"], ["organs", "Organs and systems"], ["terms", "Body Terms"]] },
+      { n: "Kata and arts", ref: "Handbook 2.2", items: [["kata", "Kata"], ["katatheory", "The kata in theory"], ["arts", "Seifukujitsu"]] },
       { n: "DZRSI exam", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
     { id: "practice", n: "Practice", groups: [
@@ -145,7 +145,7 @@ window.Atlas = window.Atlas || {};
   Atlas.recent = () => store.get("recent", []);
 
   /* ---------- Routing ---------- */
-  const VIEWS = ["today", "review", "guides", "cases", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
+  const VIEWS = ["today", "review", "guides", "cases", "foundations", "chuden", "organs", "katatheory", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
   const inited = {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "today";
@@ -159,6 +159,7 @@ window.Atlas = window.Atlas || {};
     if (view === "review") Atlas.reviewRefresh();
     if (view === "guides") Atlas.guidesGo(arg);
     if (view === "cases") Atlas.casesGo(arg);
+    if (Atlas.READING[view]) Atlas.readingGo(view, arg);
     if (view === "intro" && arg !== undefined && arg !== null) Atlas.introGo(arg);
     if (view === "atlas" && arg && arg.ch) showChannel(arg.ch);
     else if (view === "atlas" && arg && Atlas.POINTS[arg]) {
@@ -182,7 +183,8 @@ window.Atlas = window.Atlas || {};
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
    * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video> (or #v-<video>~<chapter>, and #intro~<chapter>), #sg-<study guide>,
-   * #case-<client case>. The Atlas takes a point id or {ch}; Anatomy a muscle
+   * #case-<client case>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
+ * #kt-<kata theory section>. The Atlas takes a point id or {ch}; Anatomy a muscle
    * id, {group}, {region}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
@@ -193,6 +195,7 @@ window.Atlas = window.Atlas || {};
     if (view === "videos") return "v-" + arg;
     if (view === "guides") return "sg-" + arg;
     if (view === "cases") return "case-" + arg;
+    if (Atlas.READING[view]) return Atlas.READING[view].pre + "-" + arg;
     if (view === "intro") return "intro~" + arg;
     if (view === "connections") return "c-" + encodeURIComponent(arg);
     if (view === "anatomy") {
@@ -206,10 +209,12 @@ window.Atlas = window.Atlas || {};
     return view;
   }
   /* On a phone the header and controls fill the first screen, so opening one thing scrolls to its figure. */
-  const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body", videos: "#view-videos .videos-main" };
+  const FIGURE_OF = { atlas: "#view-atlas .stage", kata: "#view-kata .kata-figure", anatomy: "#anat-body .anat-figcol", connections: "#cx-body", videos: "#view-videos .videos-main",
+    foundations: "#view-foundations .am-card", chuden: "#view-chuden .am-card",
+    organs: "#view-organs .am-card", katatheory: "#view-katatheory .am-card" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
   const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["intro~", "intro"]];
-  const viewOf = (h) => (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
+  const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
 
   /**
@@ -252,6 +257,8 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("v-")) return show("videos", h.slice(2));
     if (h.startsWith("sg-")) return show("guides", h.slice(3));
     if (h.startsWith("case-")) return show("cases", h.slice(5));
+    const reading = Atlas.readingPageOf(h);
+    if (reading) return show(reading, h.slice(Atlas.READING[reading].pre.length + 1));
     if (h.startsWith("intro~")) return show("intro", Atlas.videoArg(h).ch);
     show(h || "today");
   }

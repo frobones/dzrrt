@@ -391,7 +391,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
-| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles in teams, its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs (general anatomy), how to find it, and course links |
+| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles in teams, its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs (general anatomy), how to find it, and course links; and `Atlas.REGION_CHECKS`, each region tour's worksheet-style Check yourself questions |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
@@ -401,6 +401,10 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/guides.js` | The Study guide checklists view; ticks are saved through `Atlas.progress` |
 | `docs/js/data/cases.js` | Client cases: a made-up client, the steps of working out the session (each with its source), and the referral notes |
 | `docs/js/cases.js` | The Client cases view: worked, partly blank and blank |
+| `docs/js/data/asian.js` | The Asian Medicine reading pages: Foundations (the 3.4-3.7 study guide topics over 3.9-3.61) and Chuden Ichi additions (3.89-3.101, with the 3.46 topicals). Each section has our-own-words summaries, its handbook label, its video chapter and its Check yourself questions (review cards `am:<id>`, prefixed by the section id) |
+| `docs/js/data/organs.js` | The Organs and systems reading page (Anatomy): the body systems, the three kinds of muscle, regions, long bones, and the organs the 4.62-4.71 worksheets ask for, in the same shape as `asian.js` (review cards `or:<id>`) |
+| `docs/js/data/kata-theory.js` | The kata in theory reading page (Kata and arts): what the kata works in channel terms, the three back lines, the channels under the kata, pregnancy and the pre-session questions (review cards `kt:<id>`) |
+| `docs/js/reading.js` | The four reading page views (`Atlas.READING`: Foundations, Chuden Ichi additions, Organs and systems, The kata in theory), with `Atlas.readingGo`, `Atlas.readingPageOf` and `Atlas.readingSections`. A new reading page needs a data file, an entry in `Atlas.READING`, a view section and a place in `Atlas.NAV` |
 | `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the DZRSI exam questions |
@@ -427,7 +431,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/anatomy-3d.js` | Generated: where each Anatomy landmark sits on the 3D bones, and which model pieces make up each bone and joint |
 | `docs/js/data/anatomy-layers.js` | Hand-written: each muscle's layer (0 surface to 3 deepest) for the Peel slider; the book's order where its groups name layers, general anatomy elsewhere |
 | `docs/vendor/three-0.186.1/` | three.js 0.186.1 (MIT) with its glTF and Draco loaders, orbit controls, and the Draco decoder (Apache-2.0) |
-| `docs/js/search.js` | The header search: builds an index of points, channels, kata steps, muscle groups, muscles, bones, landmarks and joints, and opens a result through `Atlas.go` |
+| `docs/js/search.js` | The header search: builds an index of points, channels, kata steps, muscle groups, muscles, bones, landmarks, joints and the reading page sections, and opens a result through `Atlas.go` |
 | `docs/vendor/fuse-7.5.0/` | Fuse.js 7.5.0 (Apache-2.0), the basic build, for typo-tolerant name matching in search |
 | `docs/js/terms.js` | The Body Terms view and its movement diagrams |
 | `docs/js/graph.js` | The connection graph built from the data files: node and link kinds, shortest routes |
@@ -445,7 +449,11 @@ Cards show their exam essentials first and fold the rest with `Atlas.fold(key, t
 body)` (`app.js`), which remembers each fold's open state by key. A card that is a
 review card wraps its tested facts in `Atlas.testCard(key, html)` and each fact in
 `Atlas.ans(html)`, using the same key as its entry in the review deck (`p:LI4`,
-`m:<muscle>`, `ph:wood`, `k:<step>`, `art:<n>`, `dz:<question>`); a new kind of card
+`m:<muscle>`, `ph:wood`, `k:<step>`, `art:<n>`, `dz:<question>`, `am:<question>`,
+`or:<question>`, `kt:<question>`, `mv:<region>:<movement>`, `rq:<region>-<question>`,
+`tm:<term>`, `lm:<landmark>`). Some deck cards have no page card of their own: `ch:<channel>`,
+`tx:emo-<phase>` and `tx:pain-<type>` (treatments), `bn:<bone group>`, `kn:<topic>` (the knee)
+and `cx:<complaint>`. A new kind of card
 needs a deck entry in `review.js` too. Progress is read and written only through
 `Atlas.progress`, so a later account backend replaces that one object.
 
@@ -472,8 +480,9 @@ thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
 `#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`,
 `#joint-<name>`, `#r-<body region>`, `#v-<video>` (`#v-<video>~<chapter>` cues a
-chapter, and `#intro~<chapter>` the intro's), `#sg-<study guide>`, `#case-<client case>`
-and `#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
+chapter, and `#intro~<chapter>` the intro's), `#sg-<study guide>`, `#case-<client case>`,
+a reading page section (`#am-<section>` on Foundations or Chuden Ichi additions, whichever
+holds it, `#or-<section>` and `#kt-<section>`) and `#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a
 step for the browser's Back button: record it with `Atlas.setHash(hash)`, which adds a
 history entry, and pass `replace` for automatic moves such as kata Play. Never call
