@@ -69,7 +69,7 @@ Atlas.views = Atlas.views || {};
     const known = Atlas.progress.known(c.key);
     return `<li class="sg-card">
       <span class="sg-mark${known ? " on" : ""}" role="img" aria-label="${known ? "Known" : "Not known yet"}">${known ? "✓" : "·"}</span>
-      <div class="sg-q">${esc(c.title)}${c.sub ? ` <span class="muted">${esc(c.sub)}</span>` : ""}${genBadge(c)}${c.ref ? ` <span class="src">${esc(c.ref)}</span>` : ""}</div>
+      <div class="sg-q"><b>${esc(c.title)}</b>${c.sub || c.ref || c.gen ? `<span class="sg-meta">${c.sub ? esc(c.sub) : ""}${genBadge(c)}${c.ref ? ` <span class="src">${esc(c.ref)}</span>` : ""}</span>` : ""}</div>
       <div class="sg-a">${answer(c)}</div>
       <a class="sg-open" href="${esc(c.open)}">Its page</a></li>`;
   }

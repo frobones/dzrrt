@@ -1011,10 +1011,18 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 .sg-group-h { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 2px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sg-group-h a { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .sg-group ul { list-style: none; margin: 0; padding: 0; }
-.sg-card { display: grid; grid-template-columns: 18px minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+/* Question and its link on one line, the answer full width beneath: the panel is too narrow for columns. */
+.sg-card { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-areas: "mark q open" ". a a"; gap: 6px 10px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sg-card > .sg-mark { grid-area: mark; }
+.sg-card > .sg-q { grid-area: q; display: flex; flex-direction: column; gap: 2px; }
+.sg-card > .sg-a { grid-area: a; }
+.sg-card > .sg-open { grid-area: open; }
+.sg-q b { font-weight: 600; }
+.tm-testing .sg-a { background: none; padding: 0; }
+.sg-meta { font-size: 12.5px; color: var(--muted); }
 .sg-mark { color: var(--muted); font-weight: 600; }
 .sg-mark.on { color: var(--good); }
-.sg-a { display: flex; flex-direction: column; gap: 2px; }
+.sg-a { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); line-height: 1.5; }
 .sg-fact b { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
 .sg-open { font-size: 13px; white-space: nowrap; }
 .sg-run-head { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
@@ -1023,8 +1031,6 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 @media (max-width: 800px) {
   .sg-layout { grid-template-columns: minmax(0, 1fr); }
   .sg-topics { position: static; }
-  .sg-card { grid-template-columns: 18px minmax(0, 1fr) auto; }
-  .sg-a, .sg-open { grid-column: 2 / 4; }
 }
 .today-guides { font-size: 13px; margin: 8px 0 0; }
 
@@ -1095,3 +1101,42 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 .link-rows dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .link-rows dd .chip { white-space: normal; max-width: 100%; text-align: left; }
 @media (max-width: 360px) { .link-rows > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+/* Reading page figures (figures.js): labeled diagrams in Five Phase colors. */
+.am-fig { margin: 4px 0; }
+.rf { width: 100%; max-width: 560px; height: auto; display: block; }
+.rf text { fill: var(--ink); font-size: 13px; font-family: inherit; }
+.rf .rf-t { font-weight: 600; }
+.rf .rf-big { font-size: 17px; }
+.rf .rf-s { fill: var(--muted); font-size: 11px; font-weight: 400; }
+.rf .rf-m { font-size: 12px; }
+.rf .rf-box { fill-opacity: 0.14; stroke-opacity: 0.7; }
+.rf .rf-ar { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.rf .rf-ar.dash { stroke-dasharray: 4 4; }
+.rf .rf-head { fill: var(--muted); }
+.rf .rf-rule { stroke: var(--line); }
+.rf .rf-eye { fill: none; stroke: var(--fire); stroke-width: 1.5; }
+.rf .rf-pupil { fill: var(--fire); fill-opacity: 0.7; }
+.rf .rf-pt { fill: var(--surface-2); stroke: var(--muted); }
+.am-why { margin: 0; font-size: 14px; color: var(--muted); }
+.am-why b { color: var(--ink); font-weight: 600; }
+.am-tiles .tile-v { font-size: 15px; }
+.am-tiles.am-wide { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.am-card .folds { margin-top: 4px; }
+/* On a phone a figure keeps readable labels and scrolls sideways inside its own frame. */
+@media (max-width: 600px) {
+  .am-fig { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; }
+  .am-fig .rf { min-width: 470px; }
+}
+.rf .rf-bone { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.5; }
+.rf .rf-marrow { fill: color-mix(in srgb, var(--earth) 22%, transparent); stroke: var(--earth); stroke-opacity: 0.6; }
+.rf .rf-cart { fill: none; stroke: var(--water); stroke-width: 5; stroke-linecap: round; stroke-opacity: 0.6; }
+.rf .rf-peri { fill: none; stroke: var(--fire); stroke-width: 2; stroke-dasharray: 6 4; }
+.rf .rf-spine { stroke: var(--line); stroke-width: 6; stroke-linecap: round; }
+.rf .rf-vert { fill: var(--surface-2); stroke: var(--muted); }
+.rf .rf-blade { fill: var(--surface-2); stroke: var(--muted); stroke-opacity: 0.6; }
+.rf .rf-line { stroke-width: 2.5; stroke-linecap: round; }
+.rf .rf-line.l1 { stroke: var(--extra); }
+.rf .rf-line.l2 { stroke: var(--water); }
+.rf .rf-line.l3 { stroke: var(--wood); }
+.am-tile-p { font-size: 14px; }
+.dz-wide { margin-bottom: 16px; }

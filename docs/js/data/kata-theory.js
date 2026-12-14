@@ -33,6 +33,7 @@ Atlas.KATA_THEORY = {
     },
     {
       id: "lines", t: "The three back lines", ref: "2.35; Meridian Theory pt 2 slides 2-3",
+      fig: "backlines",
       lead: "Step 1 traces three lines down the back, each over a different pathway.",
       groups: [
         { items: [
@@ -53,7 +54,7 @@ Atlas.KATA_THEORY = {
       id: "map", t: "Channels under the kata", ref: "Meridian Theory pt 2 slides 2-6; Meridian Theory pt 1",
       lead: "Which channel lies under each part of the kata.",
       groups: [
-        { items: [
+        { show: "tiles", wide: true, items: [
           "Hamstrings and calf (gastrocnemius): the Urinary Bladder channel.",
           "Lateral hip and thigh, over the iliotibial band and tensor fasciae latae (steps 16-19): the Gall Bladder channel.",
           "Medial lower leg, supine (step 41): the Liver and Spleen channels.",
@@ -85,7 +86,7 @@ Atlas.KATA_THEORY = {
           "High blood pressure, or abnormal swelling, until their provider has checked it.",
           "Anything that would rule out bodywork for a client who isn't pregnant.",
         ] },
-        { h: "Positions", items: [
+        { show: "tiles", wide: true, h: "Positions", items: [
           "Instead of prone: right or left lateral oblique with pillows, to reach the back, gluteals and leg.",
           "Instead of supine: left recumbent oblique (semi-supine, pillows under the right back) for the front of the arms and legs.",
           "Never the right recumbent oblique: it presses on the inferior vena cava.",
@@ -105,7 +106,7 @@ Atlas.KATA_THEORY = {
       id: "interview", t: "Before every session", ref: "2.7, 2.9",
       lead: "The pre-session questions, and what each answer changes.",
       groups: [
-        { items: [
+        { show: "tiles", wide: true, items: [
           "Ill or feverish (\"I don't feel good\"): no bodywork today.",
           "Communicable disease: ask anyway, though Universal Precautions treat everyone as contagious; gloves and masks when needed.",
           "Skin condition: ask whether it is contagious.",

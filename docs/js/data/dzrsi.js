@@ -64,7 +64,7 @@ Atlas.DZRSI = {
           "Know and follow the bodywork regulations where you work; they differ from place to place (5.8).",
           "A DZRRT graduate may work on family and friends unless the state forbids it (1.6-1.7). DZRRT training is not a license.",
         ] },
-        { h: "Never", items: ["Diagnose disease.", "Prescribe medication.", "Share a client's confidential information.", "Work beyond your training (Code of Ethics)."] },
+        { show: "tiles", h: "Never", items: ["Diagnose disease.", "Prescribe medication.", "Share a client's confidential information.", "Work beyond your training (Code of Ethics)."] },
         { h: "Confidentiality", items: [
           "Keep what clients tell you private, even when they are family, friends or acquaintances.",
           "Exception: a client who discloses abuse (financial or physical abuse, neglect, abandonment or deprivation) may need to be reported to the right government agency.",
@@ -106,7 +106,7 @@ Atlas.DZRSI = {
           "Olive, safflower and sunflower oils are the least irritating; almond and grapeseed are hard to wash out, so dilute them.",
         ] },
         { h: "Facilities", items: ["Keep the treatment room and restroom clean, with a sink and running water nearby, pump soap, and clean towels."] },
-        { h: "Blood clean-up", items: [
+        { fig: "bleach", h: "Blood clean-up", items: [
           "Follow it for every blood exposure, whether or not illness is suspected.",
           "Mix 1 part liquid chlorine bleach to 10 parts water, fresh each time; it breaks down if mixed ahead.",
           "Gloved, dab the solution on the stain, wait about a minute, then rinse thoroughly with cold water.",
@@ -125,7 +125,7 @@ Atlas.DZRSI = {
       ] }] },
     { id: "different", t: "Clients who need different handling", ref: "5.9-5.14",
       lead: "The study guide asks which client conditions change how you work, and how. From the hygiene and relationship pages:",
-      groups: [{ items: [
+      groups: [{ show: "tiles", wide: true, items: [
         "Broken skin: don't touch it (5.9).",
         "A contagious skin condition: don't touch the exposed areas, and handle the linens with care (5.13).",
         "Bleeding: follow the blood clean-up procedure (5.12).",
@@ -152,7 +152,7 @@ Atlas.DZRSI = {
           "Stay within your scope and training, and refer when that serves the client.",
           "Ask informed consent before working sensitive areas: high on the thigh, the chest next to breast tissue, the buttocks, the front of the hip and the abdomen.",
         ] },
-        { h: "Informed consent has four parts (5.16)", items: [
+        { fig: "consent", h: "Informed consent has four parts (5.16)", items: [
           "Tell the client what you propose to do.", "Explain why.", "Agree together on what you're aiming for.", "The client can freely accept or refuse at any time.",
         ] },
         { h: "If arousal happens (5.17)", items: [
@@ -235,19 +235,20 @@ Atlas.DZRSI = {
         "Shang Han Lun (Discussion of Cold-Induced Diseases), by Zhang Zhong Jing in the Han dynasty: the theory of the Six Stages, the first systematic study of diseases from external pathogens.",
       ] }] },
     { id: "japan", t: "Japan: the medical arts", ref: "6.9-6.10",
+      fig: "japan",
       groups: [
-        { h: "Early periods", items: [
+        { fold: true, h: "Early periods", items: [
           "Monks studying in China brought Asian medicine back to Japan with Buddhism (538-1192); around 701, a law made bodywork a required course for medical students.",
         ] },
-        { h: "New arts of the Kamakura period (1192-1333)", items: [
+        { fold: true, h: "New arts of the Kamakura period (1192-1333)", items: [
           "Seifukujitsu: the restorative arts.", "Kappo and Katsu: the resuscitation and revival arts.", "Seigotsu: the bone-setting arts.",
         ] },
-        { h: "Edo period (1603-1867)", items: [
+        { fold: true, h: "Edo period (1603-1867)", items: [
           "First records of Anma (also spelled Amma): massage. Doctors were required to study it.",
           "Do-In: self-healing bodywork. Ampuku: abdominal Anma, first illustrated in this period.",
           "During Japan's isolation (Sakoku), acupuncture and Anma were encouraged as a profession for the blind; scholars refined the Chinese texts into a Japanese system, the hara (abdomen) became a symbol of vitality, and Anma used tsubo and the meridians.",
         ] },
-        { h: "Taisho period", items: [
+        { fold: true, h: "Taisho period", items: [
           "In 1915, licensing rules for Anma led many therapists to rename their work Shiatsu, \"finger pressure\": thumbs, fingers and palms, no instruments.",
           "Tsubo are points that can be healthy, Kyo (empty, treated by tonifying) or Jitsu (full, treated by sedating); Shiatsu balances them and adds stretching.",
           "Kiai-jutsu: healing with the shout, as by the master Nobuyuki Kunishige, who used kiai and Katsu.",

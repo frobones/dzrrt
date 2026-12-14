@@ -10,7 +10,7 @@ Atlas.views = Atlas.views || {};
   const esc = (s) => Atlas.esc(s);
   const PARTS = {
     standards: { label: "Standards of Practice", guide: "5.4", sections: Atlas.DZRSI.standards },
-    history: { label: "AJJF and DZRSI History", guide: "6.3", sections: Atlas.DZRSI.history },
+    history: { label: "AJJF and DZRSI History", guide: "6.3", sections: Atlas.DZRSI.history, fig: "timeline" },
   };
   let part = "standards";
 
@@ -19,7 +19,8 @@ Atlas.views = Atlas.views || {};
       <h3 class="lens-muscle">${esc(s.t)}</h3>
       <div class="src">Handbook ${esc(s.ref)}</div>
       ${s.lead ? `<p style="margin:0">${esc(s.lead)}</p>` : ""}
-      ${s.groups.map((g) => `${g.h ? `<h4>${esc(g.h)}</h4>` : ""}<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+      ${s.fig ? Atlas.figure(s.fig) : ""}
+      ${Atlas.groupsHtml(s.groups, "dz-" + s.id)}
       ${s.note ? `<div class="note-box">${esc(s.note)}</div>` : ""}
       ${Atlas.studyLink(Atlas.DZRSI.questions.filter((q) => q.sec === s.id).map((q) => "dz:" + q.id))}
     </section>`;
@@ -31,6 +32,7 @@ Atlas.views = Atlas.views || {};
     $("#dz-body").innerHTML = `
       <p class="muted" style="margin:0 0 10px">The study guide for this part is Handbook ${p.guide}. Jump to:</p>
       <div class="chips dz-jump">${p.sections.map((s) => `<a class="chip" href="#" data-jump="${s.id}">${esc(s.t)}</a>`).join("")}</div>
+      ${p.fig ? `<section class="panel dz-card dz-wide"><h3 class="lens-muscle">At a glance</h3>${Atlas.figure(p.fig)}</section>` : ""}
       <div class="dz-grid">${p.sections.map(card).join("")}</div>`;
   }
 

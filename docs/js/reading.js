@@ -44,7 +44,9 @@ Atlas.views = Atlas.views || {};
       <span class="eyebrow">${esc(Atlas.readingRef(s.ref))}</span>
       <h2 id="am-h-${R.pre}-${s.id}">${esc(s.t)}</h2>
       <p class="am-lead">${esc(s.lead)}</p>
-      ${s.groups.map((g) => `${g.h ? `<h4>${esc(g.h)}${g.gen ? " " + gen : ""}</h4>` : g.gen ? gen : ""}<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+      ${s.fig ? Atlas.figure(s.fig) : ""}
+      ${s.why ? `<p class="am-why"><b>${esc(s.why[0])}</b> ${esc(s.why[1])}</p>` : ""}
+      ${Atlas.groupsHtml(s.groups, `${R.pre}-${s.id}`, gen)}
       ${s.note ? `<div class="note-box">${Atlas.badge("course", "Source note")} ${esc(s.note)}</div>` : ""}
       ${links.length ? `<div class="chips">${links.map(([h, l], i) => `<a class="chip" href="#${esc(h)}">${i === 0 && s.watch ? "▶ " : ""}${esc(l)}</a>`).join("")}</div>` : ""}
       ${Atlas.studyLink(s.cards.map((c) => R.pre + ":" + c.id))}
