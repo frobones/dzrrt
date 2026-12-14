@@ -360,7 +360,8 @@ risk for these videos.
 
 `docs/` is the Chuden Point Atlas: plain HTML, CSS and JavaScript with no build step and
 no dependencies. `.github/workflows/pages.yml` publishes it to GitHub Pages on every push
-to `main`, after `tools/site/fingerprint.mjs` adds a content version (`?v=<hash>`) to each
+to `main`. First `tools/site/check.mjs` checks the site and stops the deploy on any problem
+(see [Checking the site](#checking-the-site)); then `tools/site/fingerprint.mjs` adds a content version (`?v=<hash>`) to each
 local script and stylesheet link in `index.html` and to the viewer import in `figure3d.js`.
 Keep those links in their plain form (`<script src="js/...">`, `new URL("viewer3d.js"`):
 the script stops the deploy if it can't find them. A new script loaded with `import()`
@@ -378,6 +379,25 @@ python3 -m http.server 8765 --directory docs
 
 Then open `http://localhost:8765`. `.claude/launch.json` defines the same server as
 `atlas` for the desktop app's preview pane.
+
+### Checking the site
+
+Run the same check the deploy runs before committing a content change:
+
+```bash
+node tools/site/check.mjs docs
+```
+
+It loads the site's scripts in Node and fails, saying what to fix, when:
+
+- a study guide term in `tools/site/exam-terms.mjs` has no review card
+- a study guide item has no cards, or a card prefix that matches none
+- a guide or reading page link opens nothing
+- a point, kata step or emotion names a point that doesn't exist
+- a written exam can't make a 50-question practice exam
+- two cards share a key, or a card has an empty answer
+
+When a card covers a term in other words, fix the term's pattern rather than removing it.
 
 ### Layout
 
@@ -408,6 +428,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/organs.js` | The Organs and systems reading page (Anatomy): the body systems, the three kinds of muscle, regions, long bones, and the organs the 4.62-4.71 worksheets ask for, in the same shape as `asian.js` (review cards `or:<id>`) |
 | `docs/js/data/kata-theory.js` | The kata in theory reading page (Kata and arts): what the kata works in channel terms, the three back lines, the channels under the kata, pregnancy and the pre-session questions (review cards `kt:<id>`) |
 | `docs/js/reading.js` | The four reading page views (`Atlas.READING`: Foundations, Chuden Ichi additions, Organs and systems, The kata in theory), with `Atlas.readingGo`, `Atlas.readingPageOf` and `Atlas.readingSections`. A new reading page needs a data file, an entry in `Atlas.READING`, a view section and a place in `Atlas.NAV` |
+| `docs/js/exam.js` | The Practice exams view: `Atlas.WRITTEN_EXAMS` (the three written exams of Handbook 1.11 and the deck exams each draws on), `Atlas.examQuestions` (multiple-choice questions from the deck's facts), and scoring against the pass marks; results are saved through `Atlas.progress` |
 | `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the DZRSI exam questions |
@@ -427,6 +448,8 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, bones and joints, and muscle quiz |
 | `docs/models/` | 3D bones, muscles, joints and attachment surfaces (CC BY-SA 4.0, see its README) and the muscle-to-model map |
 | `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
+| `tools/site/check.mjs` | The site check the Pages workflow runs before publishing (see [Checking the site](#checking-the-site)) |
+| `tools/site/exam-terms.mjs` | Every study guide term and worksheet answer, each with the pattern a review card must match |
 | `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js` |
 | `docs/js/viewer3d.js` | The 3D viewer (an ES module, loaded on demand): muscles, bones, joints, attachments, points and channels |
 | `docs/js/figure3d.js` | Loads the viewer, wraps it in the 2D figure's methods (`Atlas.Figure3D`), and holds the shared 2D/3D choice |
@@ -580,6 +603,7 @@ The site will be public, so these rules apply to everything added to it:
   the browser.
 - **Channel paths.** Path vertices run in the direction of primary Qi flow. Set
   `sinewReverse` when the sinew flow runs the other way.
-- **Validate references.** After a data change, check that every `rel`, `combos.w`,
-  kata `pts` entry, and emotion point names an existing point.
+- **Validate references.** After a data change, run `node tools/site/check.mjs docs`. It
+  checks that every `rel`, `combos.w`, kata `pts` entry and emotion point names an
+  existing point, along with the study guide coverage and links.
 - **No source files on the site.** Keep `source/` out of the published site.
