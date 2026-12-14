@@ -411,7 +411,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/data/points-1.js`, `points-2.js` | The points. The field list is documented at the top of `points-1.js` |
 | `docs/js/data/kata.js` | The 60 kata steps, the zoom regions, and the three kata back lines |
 | `docs/js/data/theory.js` | Five Phases, emotions, pain types, the six external pathogens and how to treat each, channel layers, depth zones |
-| `docs/js/data/lenses.js` | Two Lenses content: ground rules, frame shifts, complaints, muscle map, terms |
+| `docs/js/data/lenses.js` | Two Lenses content: ground rules, frame shifts, complaints (the Western and Eastern view of each, and the client case that works it out), terms |
 | `docs/js/data/arts.js` | The Chuden Ichi Seifukujitsu arts (#1-22, #50): condition, areas, technique in our own words, the handbook's referral advice, and heritage notes |
 | `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label. Sections and groups take the reading pages' `fig`, `show` and `fold` fields |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
@@ -542,7 +542,7 @@ Atlas point panel and the Connections card do.
 
 The Atlas, Kata and Anatomy views offer a 3D/2D toggle, and each tab remembers its own
 choice (`Atlas.dim(tab)`). Atlas and Kata start in 2D, Anatomy in 3D. Other figures
-(Body Clock, Five Phases, Study, Two Lenses, Body Terms) stay 2D.
+(Body Clock, Five Phases, Study, Body Terms) stay 2D.
 
 **When point, channel or kata line positions change in 2D, regenerate the 3D positions:**
 

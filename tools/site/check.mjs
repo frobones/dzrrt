@@ -122,6 +122,8 @@ const walk = (x, where) => {
   } else if (x && typeof x === "object") Object.entries(x).forEach(([k, v]) => (k === "go" || k === "watch" || k === "see" || Array.isArray(v) || typeof v === "object") && walk(v, where));
 };
 for (const g of Atlas.GUIDES) for (const item of g.items) walk(item.go || [], `study guide ${g.id}, item ${item.id}`);
+for (const c of Atlas.CASES) c.steps.forEach((st, i) => walk(st.go || [], `client case ${c.id}, step ${i + 1}`));
+for (const x of Atlas.LENSES.complaints) links.push(["case-" + x.case, `the Two Lenses complaint ${x.id}`]);
 for (const { R, s } of sections) {
   if (s.watch) links.push([s.watch[0], `reading section ${R.pre}-${s.id}`]);
   for (const l of s.see || []) links.push([l[0], `reading section ${R.pre}-${s.id}`]);
