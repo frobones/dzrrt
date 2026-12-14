@@ -509,6 +509,7 @@ Atlas.ASIAN = {
           { id: "misc-overwork", q: "Years of overwork lead to what?", a: "Yin deficiency." },
         ],
         watch: ["v-causes~9", "Causes: miscellaneous causes"],
+        note: "The study guide (3.6) and the handbook page on them (3.56) list different causes. The guide has diet, exercise, breath, sleep and trauma; the page has diet, overwork, physical activity, rest and sleep, trauma and pestilence. Breath is only on the guide's list.",
       },
       {
         id: "effects", t: "Effects of bodywork", ref: "3.57-3.58",
