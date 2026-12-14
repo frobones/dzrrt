@@ -65,13 +65,13 @@ Atlas.views = Atlas.views || {};
   const genBadge = (c) => (c.gen ? " " + Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : "");
   const answer = (c) => c.facts.map(([l, v]) => `<span class="sg-fact">${l === "Answer" ? "" : `<b>${esc(l)}</b> `}${Atlas.ans(esc(v), l)}</span>`).join("");
 
-  function cardRow(c) {
-    const known = Atlas.progress.known(c.key);
+  /** One card: its question, a source line (left out where it repeats the topic's own), and its answer. */
+  function cardRow(c, topicRef) {
+    const known = Atlas.progress.known(c.key), own = c.ref && c.ref.replace(/^Handbook /, "") !== topicRef;
     return `<li class="sg-card">
       <span class="sg-mark${known ? " on" : ""}" role="img" aria-label="${known ? "Known" : "Not known yet"}">${known ? "✓" : "·"}</span>
-      <div class="sg-q"><b>${esc(c.title)}</b>${c.sub || c.ref || c.gen ? `<span class="sg-meta">${c.sub ? esc(c.sub) : ""}${genBadge(c)}${c.ref ? ` <span class="src">${esc(c.ref)}</span>` : ""}</span>` : ""}</div>
-      <div class="sg-a">${answer(c)}</div>
-      <a class="sg-open" href="${esc(c.open)}">Its page</a></li>`;
+      <div class="sg-q"><b>${esc(c.title)}</b><span class="sg-meta">${own && c.sub ? esc(c.sub) : ""}${genBadge(c)}${own ? ` <span class="src">${esc(c.ref)}</span>` : ""}<a class="sg-open" href="${esc(c.open)}">Its page</a></span></div>
+      <div class="sg-a">${answer(c)}</div></li>`;
   }
 
   function practiceHtml(it) {
@@ -104,7 +104,7 @@ Atlas.views = Atlas.views || {};
       ${testing ? '<p class="muted sg-hint">Say each answer, then tap its bar to check.</p>' : ""}
       <div class="sg-cardlist${testing ? " tm-testing" : ""}">${gs.map((x) => `<section class="sg-group">
         ${gs.length > 1 ? `<h4 class="sg-group-h"><span>${esc(x.h)}</span>${x.go ? `<a href="${esc(x.go)}">Read this section</a>` : ""}</h4>` : ""}
-        <ul>${x.cards.map(cardRow).join("")}</ul></section>`).join("")}</div>`;
+        <ul>${x.cards.map((c) => cardRow(c, it.ref)).join("")}</ul></section>`).join("")}</div>`;
     return `<section class="panel sg-topic" id="sg-topic" aria-labelledby="sg-topic-h">
       <h3 id="sg-topic-h" tabindex="-1">${esc(it.t)}</h3>
       <div class="sg-meta"><span class="src">Handbook ${esc(it.ref)}</span>${it.go.map(([h, l]) => `<a href="#${esc(h)}">${esc(l)}</a>`).join("")}</div>

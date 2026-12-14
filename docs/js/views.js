@@ -339,8 +339,9 @@ Atlas.views = Atlas.views || {};
         <div class="panel">
           <label class="eyebrow" for="depth-ch">Channel</label>
           <select id="depth-ch" class="search" style="margin:4px 0 10px">${chOpts}</select>
-          <svg id="depth-svg" viewBox="0 0 600 300" role="img" aria-label="Depth profile of the selected channel"></svg>
-          <p class="muted" style="font-size:12.5px;margin:6px 0 0">Points are placed by where they sit on the limb or trunk. Click one to open it in the Atlas.</p>
+          <p class="depth-how"><b>How to read it:</b> follow the channel left to right, the way its Qi flows. Lower means deeper: shallow at the fingers or toes, deepest near the trunk, rising again where it ends. Each point sits at the depth of its part of the limb. ${Atlas.badge("general", "Shape only", "The slides give the shallow, deep, shallow pattern, not measured depths. The heights here are an illustration.")}</p>
+          <svg id="depth-svg" viewBox="0 0 600 316" role="img" aria-label="Depth profile of the selected channel"></svg>
+          <p class="muted" style="font-size:12.5px;margin:6px 0 0">Click a point to open it in the Atlas. A numbered circle is a run of points close together; it opens the channel.</p>
         </div>
         <div class="panel"><h3 style="font-size:20px;margin-bottom:10px">Layers of the channel system</h3><div class="layer-list" id="layers"></div>
           <div class="src" style="margin-top:8px">Handbook 3.26-3.36; Meridian Theory part 1</div></div>
@@ -348,54 +349,97 @@ Atlas.views = Atlas.views || {};
       <div class="panel" style="margin-top:16px">
         <h3 style="font-size:20px">Where there is flow, there is no pain</h3>
         <p class="muted" style="margin:4px 0 12px">Pain means Qi and Blood are not flowing, from excess (more common) or deficiency (Huang Di Nei Jing, Handbook 3.16; Types of Pain handout). Six kinds of pain, and how DZRRT approaches each:</p>
-        <div class="pain-grid" id="pain"></div>
-        <div class="two-col" style="margin-top:14px">
-          <div class="pain-card"><h4>Deficient</h4><p style="margin:0">${esc(Atlas.PRESSURE.def)}</p></div>
-          <div class="pain-card"><h4>Excess</h4><p style="margin:0">${esc(Atlas.PRESSURE.exc)}</p></div>
+        <div class="pain-rows" id="pain"></div>
+        <h4 class="card-h">Press on it: deficient or excess?</h4>
+        <div class="two-col pain-press">
+          <div class="pain-card"><h4>Deficient</h4><p>${esc(Atlas.PRESSURE.def)}</p></div>
+          <div class="pain-card"><h4>Excess</h4><p>${esc(Atlas.PRESSURE.exc)}</p></div>
         </div>
-        <div class="table-wrap" style="margin-top:14px"><table class="phase-table"><thead><tr><th>Yin</th><th>Yang</th><th>Yin signs</th><th>Yang signs</th></tr></thead>
-          <tbody>${Atlas.EIGHT.map((r) => `<tr>${r.map((c, i) => `<td${i < 2 ? ' style="font-weight:600"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+        <h4 class="card-h">The Eight Principles applied to pain</h4>
+        <div class="ep-pain" role="table" aria-label="The Eight Principles applied to pain">
+          <div class="ep-row ep-head" role="row"><span role="columnheader">Yin</span><span role="columnheader">Yang</span></div>
+          ${Atlas.EIGHT.map(([yin, yang, ys, gs]) => `<div class="ep-row" role="row"><div class="ep-side ep-yin" role="cell"><b>${esc(yin)}</b><span>${esc(ys)}</span></div><div class="ep-side ep-yang" role="cell"><b>${esc(yang)}</b><span>${esc(gs)}</span></div></div>`).join("")}
+        </div>
         <div class="src" style="margin-top:6px">Handbook 3.48-3.49, 3.97; Types of Pain handout</div>
       </div>`;
     const colors = ["var(--metal)", "var(--wood)", "var(--earth)", "var(--water)", "var(--fire)", "var(--extra)"];
     $("#layers").innerHTML = Atlas.LAYERS.map((l, i) => `<div class="layer-item"><i style="background:${colors[i]};opacity:${1 - i * 0.1}"></i><div><b>${esc(l.k)}</b> <span class="muted">· ${esc(l.lvl)} level · ${esc(l.ref)}</span><br>${esc(l.note)}</div></div>`).join("");
-    $("#pain").innerHTML = Atlas.PAIN.map((p) => `<div class="pain-card"><h4>${esc(p.k)} pain <span class="chip">${p.col === "yin" ? "Yin column" : "Yang column"}</span></h4>
-      <div><span class="k">Feels</span> ${esc(p.feel)}</div><div><span class="k">Worse</span> ${esc(p.worse)}${p.better ? ` · <span class="k">Better</span> ${esc(p.better)}` : ""}</div><div>${esc(p.tx)}</div></div>`).join("");
+    const painCard = (p) => `<div class="pain-card"><h4>${esc(p.k)} pain</h4>
+      <dl class="pain-signs"><dt>Feels</dt><dd>${esc(p.feel)}</dd><dt>Worse</dt><dd>${esc(p.worse)}</dd>${p.better ? `<dt>Better</dt><dd>${esc(p.better)}</dd>` : ""}</dl>
+      <p class="pain-tx"><span class="k">Approach</span>${esc(p.tx)}</p></div>`;
+    $("#pain").innerHTML = ["yang", "yin"].map((col) => `<div class="pain-row pain-${col}"><div class="pain-side"><b>${col === "yang" ? "Yang" : "Yin"}</b><span>pains</span></div>
+      ${Atlas.PAIN.filter((p) => p.col === col).map(painCard).join("")}</div>`).join("");
+
+    const ZONE_LABEL = {
+      Arm: { d: "Hand", l: "Forearm", j: "Elbow", p: "Upper arm", t: "Chest", n: "Neck", h: "Face" },
+      Leg: { d: "Foot", l: "Lower leg", j: "Knee", p: "Thigh", t: "Trunk", n: "Neck", h: "Head and face" },
+    };
+    const TOP = 40, DEEP = 250;
+    /** The y of the drawn curve at x, found on the rendered path. */
+    function curveY(path, x) {
+      let lo = 0, hi = path.getTotalLength();
+      for (let k = 0; k < 30; k++) {
+        const mid = (lo + hi) / 2;
+        if (path.getPointAtLength(mid).x < x) lo = mid; else hi = mid;
+      }
+      return path.getPointAtLength(lo).y;
+    }
 
     function draw(c) {
       const ch = Atlas.CHANNELS[c];
       const stops = ch.limb === "Arm"
         ? (ch.yy === "yin" ? ["d", "l", "j", "p", "t"] : ["d", "l", "j", "p", "n", "h"])
         : (ch.yy === "yang" ? ["d", "l", "j", "p", "t", "n", "h"] : ["d", "l", "j", "p", "t"]);
-      const X = (i) => 40 + (i / (stops.length - 1)) * 520;
-      const Y = (z) => 40 + (Atlas.ZONES[z].depth / 5) * 210;
-      const pts = stops.map((z, i) => [X(i), Y(z)]);
-      const curve = Atlas.catmull(pts, false);
-      let h = `<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)" stop-opacity=".15"/><stop offset="1" stop-color="var(--water)" stop-opacity=".55"/></linearGradient></defs>
-        <line x1="20" y1="40" x2="580" y2="40" stroke="var(--line)"/><text x="22" y="32" style="font-size:11px;fill:var(--muted)">Surface</text>
-        <path d="${curve} L${X(stops.length - 1)},40 L${X(0)},40Z" fill="url(#sea)"/>
-        <path d="${curve}" fill="none" stroke="${Atlas.elColor(c)}" stroke-width="2.5"/>`;
-      stops.forEach((z, i) => { h += `<text x="${X(i)}" y="290" text-anchor="middle" style="font-size:10.5px;fill:var(--muted)">${esc(Atlas.ZONES[z].name.replace(" and ", " / "))}</text>`; });
-      const list = Object.values(Atlas.POINTS).filter((p) => p.ch === c);
+      const X = (i) => 60 + (i / (stops.length - 1)) * 480;
+      const Y = (z) => TOP + (Atlas.ZONES[z].depth / 5) * (DEEP - TOP);
+      const curve = Atlas.catmull(stops.map((z, i) => [X(i), Y(z)]), false);
+      const names = ZONE_LABEL[ch.limb];
+      const color = Atlas.elColor(c);
+      $("#depth-svg").innerHTML = `<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)" stop-opacity=".15"/><stop offset="1" stop-color="var(--water)" stop-opacity=".55"/></linearGradient>
+          <marker id="depth-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--muted)"/></marker></defs>
+        <line x1="44" y1="${TOP}" x2="580" y2="${TOP}" stroke="var(--line)"/>
+        <text x="40" y="${TOP + 4}" text-anchor="end" style="font-size:11px;fill:var(--muted)">Surface</text>
+        <text x="40" y="${DEEP}" text-anchor="end" style="font-size:11px;fill:var(--muted)">Deep</text>
+        <line x1="34" y1="${TOP + 14}" x2="34" y2="${DEEP - 14}" stroke="var(--muted)" marker-end="url(#depth-ah)"/>
+        <path d="${curve} L${X(stops.length - 1)},${TOP} L${X(0)},${TOP}Z" fill="url(#sea)"/>
+        <path id="depth-curve" d="${curve}" fill="none" stroke="${color}" stroke-width="2.5"/>
+        ${stops.map((z, i) => `<text x="${X(i)}" y="276" text-anchor="middle" style="font-size:11px;fill:var(--muted)">${esc(names[z])}</text>`).join("")}
+        <line x1="${X(0)}" y1="296" x2="${X(stops.length - 1)}" y2="296" stroke="var(--muted)" marker-end="url(#depth-ah)"/>
+        <text x="300" y="312" text-anchor="middle" style="font-size:11px;fill:var(--muted)">Qi flows this way</text>`;
+      const path = $("#depth-curve");
+      const step = 480 / (stops.length - 1);
       const byZone = {};
-      list.forEach((p) => { (byZone[p.z] = byZone[p.z] || []).push(p); });
+      Object.values(Atlas.POINTS).filter((p) => p.ch === c).forEach((p) => { (byZone[p.z] = byZone[p.z] || []).push(p); });
+      let h = "";
       for (const z in byZone) {
         const si = stops.indexOf(z);
         if (si < 0) continue;
-        const half = ((byZone[z].length - 1) / 2) * 34;
-        const base = Math.min(Math.max(X(si), 24 + half), 576 - half);
+        if (byZone[z].length > 4) {
+          const x = X(si), y = curveY(path, x), ids = byZone[z].map((p) => Atlas.code(p.id)).sort((a, b) => parseInt(a.replace(/^\D+/, ""), 10) - parseInt(b.replace(/^\D+/, ""), 10));
+          h += `<g data-dch="${c}" style="cursor:pointer;color:${color}"><title>${esc(ids.join(", "))}</title>
+            <circle cx="${x}" cy="${y}" r="9" fill="var(--surface)" stroke="currentColor" stroke-width="2"/>
+            <text x="${x}" y="${y + 4}" text-anchor="middle" style="font:600 10px var(--f-mono);fill:var(--ink)">${ids.length}</text>
+            <text x="${x}" y="${y - 14}" text-anchor="middle" style="font:600 11px var(--f-mono);fill:var(--ink)">${esc(ids[0])}-${esc(ids[ids.length - 1].replace(/^\D+\s?/, ""))}</text></g>`;
+          continue;
+        }
+        const gap = Math.min(34, (step * 0.8) / byZone[z].length);
+        const half = ((byZone[z].length - 1) / 2) * gap;
+        const base = Math.min(Math.max(X(si), X(0) + half), X(stops.length - 1) - half);
         byZone[z].forEach((p, k) => {
-          const x = base + k * 34 - half, y = Y(z);
-          h += `<g data-dpt="${p.id}" style="cursor:pointer;color:${Atlas.pointColor(p)}"><line x1="${x}" y1="40" x2="${x}" y2="${y}" stroke="currentColor" stroke-dasharray="2 3" opacity=".5"/>
+          const x = base + k * gap - half, y = curveY(path, x);
+          h += `<g data-dpt="${p.id}" style="cursor:pointer;color:${Atlas.pointColor(p)}"><line x1="${x}" y1="${TOP}" x2="${x}" y2="${y}" stroke="currentColor" stroke-dasharray="2 3" opacity=".5"/>
             <circle cx="${x}" cy="${y}" r="6" fill="${Atlas.isCourse(p) ? "currentColor" : "var(--surface)"}" stroke="currentColor" stroke-width="1.5"/>
             <text x="${x}" y="${y - 10}" text-anchor="middle" style="font:600 11px var(--f-mono);fill:var(--ink)">${esc(Atlas.code(p.id))}</text></g>`;
         });
       }
-      h += `<text x="580" y="270" text-anchor="end" style="font-size:11px;fill:var(--muted)">Deep (organs)</text>`;
-      $("#depth-svg").innerHTML = h;
+      path.insertAdjacentHTML("afterend", h);
     }
     $("#depth-ch").addEventListener("change", (e) => draw(e.target.value));
-    $("#depth-svg").addEventListener("click", (e) => { const g = e.target.closest("[data-dpt]"); if (g) Atlas.go("atlas", g.dataset.dpt); });
+    $("#depth-svg").addEventListener("click", (e) => {
+      const g = e.target.closest("[data-dpt]"), grp = e.target.closest("[data-dch]");
+      if (g) Atlas.go("atlas", g.dataset.dpt);
+      else if (grp) Atlas.go("atlas", { ch: grp.dataset.dch });
+    });
     $("#depth-ch").value = "LI";
     draw("LI");
   };
