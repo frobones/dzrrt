@@ -38,7 +38,7 @@ Atlas.views = Atlas.views || {};
       lm: { kind: "Landmark", n: id },
       c: { kind: "Connections", n: id },
       case: { kind: "Client case", n: (Atlas.CASES.find((x) => x.id === id) || {}).n },
-      sg: { kind: "Study guide", n: ((Atlas.GUIDES.find((x) => x.id === id) || {}).n || id) + " checklist" },
+      sg: { kind: "Study guide", n: ((Atlas.GUIDES.find((x) => x.id === id) || {}).n || id) + " study guide" },
     };
     return names[pre] || null;
   }
@@ -102,7 +102,7 @@ Atlas.views = Atlas.views || {};
       <div class="today-exams">${learn.groups.map((g) => `<div class="panel">
         <b>${esc(g.n)}</b><p class="src">Study guide: ${esc(g.ref)}</p>${meter(known[g.n])}
         <p class="today-guides">${Atlas.GUIDES.filter((x) => x.exam === g.n).map((x) => { const p = Atlas.guideProgress(x);
-          return `<a href="#sg-${x.id}">${esc(x.n === g.n ? "Study guide" : x.n)} checklist</a> <span class="muted">${p.done} of ${p.total}</span>`; }).join("<br>")}</p>
+          return `<a href="#sg-${x.id}">${esc(x.n === g.n ? "Study guide" : x.n)} topics</a> <span class="muted">${p.done} of ${p.total} known</span>`; }).join("<br>")}</p>
         <ul class="today-list">${g.items.map(([v, n]) => `<li><a href="#${v}">${esc(n)}</a></li>`).join("")}</ul></div>`).join("")}</div>
     </section>`;
   }

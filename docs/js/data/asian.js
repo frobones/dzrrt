@@ -16,7 +16,7 @@ Atlas.ASIAN = {
   foundations: {
     t: "Asian Medicine foundations",
     ref: "Handbook 3.4-3.7, 3.9-3.61",
-    lead: "The theory the Asian Medicine study guide asks for, in its order. Read a section, then check yourself; the questions join your Daily review.",
+    lead: "The theory the Asian Medicine study guide asks for, in its order. Each section links to the study guide topics where you test yourself on it.",
     sections: [
       {
         id: "tao", t: "The Tao and Yi", ref: "3.9-3.11",

@@ -40,15 +40,15 @@ Atlas.PHASES = {
   },
   /* Emotions and the handout's DZRRT treatment ideas. */
   emotions: {
-    wood: { e: "Anger", effect: "Makes Qi rise (3.55). Liver Qi stagnates easily, causing stagnation pain and Heat; stress acts the same way.",
+    wood: { e: "Anger", effect: "Makes Qi rise. Liver Qi stagnates easily, causing stagnation pain and Heat; stress acts the same way.",
       tx: "Encourage Liver Qi to move outward, the way the kata moves out toward the limbs.", zone: "Top of the shoulders", pts: ["LV3", "GB21"] },
-    fire: { e: "Joy", effect: "Slows the Qi (3.55). Over-excited joy, manic laughter, or chasing joy unsettles the Heart.",
+    fire: { e: "Joy", effect: "Slows the Qi. Over-excited joy, manic laughter, or chasing joy unsettles the Heart.",
       tx: "Settle the Shen: move the body from agitation to a more Yin, relaxed state, so the mind relaxes too.", zone: "The ears", pts: ["YINTANG", "KD1", "HT7"] },
-    earth: { e: "Pensiveness", effect: "Knots the Qi (3.55). The constant grinding of thoughts.",
+    earth: { e: "Pensiveness", effect: "Knots the Qi. The constant grinding of thoughts.",
       tx: "Bring the focus inward into the abdomen and hara, with deep breathing during the kata.", zone: "The abdomen", pts: ["CV6", "CV12", "ST25"] },
-    metal: { e: "Grief", effect: "Sadness dissolves the Qi (3.55). Grief lodges in the chest.",
+    metal: { e: "Grief", effect: "Sadness dissolves the Qi. Grief lodges in the chest.",
       tx: "Start calm and Yin, then slowly increase stimulation so the client leaves invigorated.", zone: "Pectorals and scalp", pts: ["LU1", "CV17", "GV20"] },
-    water: { e: "Fear", effect: "Makes Qi descend (3.55). The Kidney sinew channel runs up the spine, so fear shows in posture: shrinking, hunching.",
+    water: { e: "Fear", effect: "Makes Qi descend. The Kidney sinew channel runs up the spine, so fear shows in posture: shrinking, hunching.",
       tx: "Strengthen the spine.", zone: "Line 1 of the back (Hua Tuo Jia Ji)", pts: ["HTJJ", "KD1"] },
   },
   extraEmotions: [

@@ -14,16 +14,19 @@ Atlas.views = Atlas.views || {};
 
   /** An art's name, condition, areas, technique and the handbook's referral and heritage notes. */
   Atlas.artFacts = function (a) {
+    const fn = Atlas.footnotes();
     return `<span class="eyebrow">Seifukujitsu #${a.n}</span>
       <h3 class="lens-muscle">${esc(a.jp)}</h3>
-      ${a.words ? `<p class="muted" style="margin:0">${esc(a.words)}</p>` : ""}
-      ${Atlas.testCard("art:" + a.n, `<dl class="essentials">
-        <div><dt>Condition</dt><dd>${Atlas.ans(`<span style="font-size:17px">${esc(a.en)}</span>`, "Condition")}</dd></div>
-        <div><dt>Where the work goes</dt><dd>${Atlas.ans(`<ul>${a.areas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, "Where the work goes")}</dd></div></dl>`)}
-      ${a.refer ? `<div class="caution"><b>Refer.</b> ${esc(Atlas.ARTS_REFER[a.refer])}</div>` : ""}
-      <div class="d-section"><h4>Technique</h4><p style="margin:0">${esc(a.tech)}</p></div>
-      ${a.heritage ? `<div class="note-box"><b>Heritage note.</b> ${esc(a.heritage)}</div>` : ""}
-      <div class="src">Handbook ${esc(a.ref)}</div>`;
+      ${a.words ? `<p class="card-sub">${esc(a.words)}</p>` : ""}
+      ${Atlas.testCard("art:" + a.n, Atlas.glance([
+        ["Condition", esc(a.en)],
+        ["Where the work goes", `<ul class="card-list">${a.areas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, "", true],
+      ]))}
+      ${a.refer ? `<div class="caution" style="margin-top:12px"><b>Refer.</b> ${esc(Atlas.ARTS_REFER[a.refer])}</div>` : ""}
+      <h4 class="card-h">How it's done</h4>
+      <div class="card-prose"><p>${esc(a.tech)}${fn.cite("Handbook " + a.ref)}</p></div>
+      ${a.heritage ? `<div class="folds">${Atlas.fold("art-heritage", "Heritage note", `<p>${esc(a.heritage)}</p>`)}</div>` : ""}
+      ${fn.list()}`;
   };
 
   Atlas.views.arts = function () {

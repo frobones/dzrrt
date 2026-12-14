@@ -36,6 +36,37 @@ window.Atlas = window.Atlas || {};
     if (d instanceof HTMLDetailsElement && d.dataset.fold) store.set("fold:" + d.dataset.fold, d.open);
   }, true);
 
+  /* ---------- At a glance ---------- */
+  /*
+   * A card opens with its exam facts as tiles beside one picture of its subject, so they can be
+   * taken in at a glance. tiles: [label, value html, note html?, wide?]; the value is what Test me
+   * hides. A wide tile takes the whole row, for a sentence rather than a name.
+   */
+  Atlas.glance = (tiles, pic = "") => `<div class="glance"><div class="glance-in${pic ? "" : " no-pic"}"><div class="tiles">${tiles.map(([label, value, note, wide]) =>
+    `<div class="tile${wide ? " wide" : ""}"><span class="tile-k">${esc(label)}</span><span class="tile-v">${Atlas.ans(value, label)}</span>${note ? `<span class="tile-n">${note}</span>` : ""}</div>`).join("")}</div>${pic ? `<div class="glance-pic">${pic}</div>` : ""}</div></div>`;
+  /**
+   * Sources as numbered notes: cite(ref) gives the mark to put after a sentence, list() the
+   * notes for the foot of the card. A ref cited twice keeps its first number.
+   */
+  /**
+   * Labeled rows of links: each [label, chipsHtml] gets its own line, the label in a fixed
+   * column so a label never ends one line with its chips on the next. Empty rows are left out.
+   */
+  Atlas.linkRows = (rows) => {
+    const shown = rows.filter(([, html]) => html);
+    return shown.length ? `<dl class="link-rows">${shown.map(([k, html]) => `<div><dt>${k}</dt><dd>${html}</dd></div>`).join("")}</dl>` : "";
+  };
+  Atlas.footnotes = () => {
+    const refs = [];
+    return {
+      cite(ref) {
+        if (!refs.includes(ref)) refs.push(ref);
+        return `<sup class="fn" title="${esc(ref)}">${refs.indexOf(ref) + 1}</sup>`;
+      },
+      list: () => (refs.length ? `<p class="fn-list">${refs.map((r, i) => `<span>${i + 1} ${esc(r)}</span>`).join("")}</p>` : ""),
+    };
+  };
+
   /* ---------- Exam scope ---------- */
   /*
    * One site-wide choice: Exam narrows each page to what the written exams cover, Everything
@@ -90,7 +121,7 @@ window.Atlas = window.Atlas || {};
       { n: "DZRSI exam", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
     { id: "practice", n: "Practice", groups: [
-      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guide checklists", "Tick off each exam's topics as you learn them"],
+      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics with their cards to learn and test"],
         ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
@@ -497,8 +528,6 @@ window.Atlas = window.Atlas || {};
 
   /* ---------- Detail panel ---------- */
   /* Course points are review cards: Test me hides their tested facts (review.js). */
-  const testable = (p, html) => (Atlas.isCourse(p) ? Atlas.testCard("p:" + p.id, html) : html);
-  const tested = (html, label) => Atlas.ans(html, label);
   /* Muscles near a point named on its card before the rest fold under "more". */
   const NEAR_SHOWN = 4;
   function kataSteps(id) { return Atlas.KATA.filter((s) => s.pts.includes(id)); }
@@ -531,30 +560,29 @@ window.Atlas = window.Atlas || {};
         <div class="legend web-phases"><span>Dot color = Five Phase:</span>${Object.values(Atlas.ELEMENTS).map((e) => `<span><b class="web-dot" style="color:var(${e.color})"></b>${e.name}</span>`).join("")}<span><b class="web-dot" style="color:var(--extra)"></b>Du / Ren</span><span><b class="web-dot hollow"></b>No phase (kata step)</span></div>
         ${Atlas.shapeKey(["point", "channel", "phase", "emotion", "kata"])}
         <button class="chip" id="cx-open" style="margin-top:8px">Explore its connections →</button>`;
+    const fn = Atlas.footnotes();
     box.innerHTML = `
       ${Atlas.sheetBar("Close the point details")}
       ${part.head}
-      ${testable(p, `<dl class="essentials">
-        <div><dt>Where</dt><dd>${tested(esc(p.loc), "Where")}</dd></div>
-        <div><dt>Channel</dt><dd>${tested(ch ? `<button class="chip" id="solo" style="color:${Atlas.elColor(p.ch)}" title="Show only this channel"><span class="dot"></span>${esc(ch.name)} ${esc(ch.hz)}</button>
-          <span class="muted"> ${Atlas.channelMeta(p.ch)}</span>` : `<span class="muted">Extra point, not on one of the 14 channels.</span>`, "Channel")}</dd></div>
-        ${p.course && p.course.length ? `<div><dt>In the course</dt><dd>${tested(part.notes, "In the course")}</dd></div>` : ""}
-        ${p.caut ? `<div><dt>Never</dt><dd>${tested(part.caution, "Caution")}</dd></div>` : ""}
-      </dl>`)}
-      ${steps.length ? `<p class="context-line">In the kata: ${steps.map((s) => `<button class="chip" data-kata="${Atlas.KATA.indexOf(s)}">Step ${esc(s.n)} · ${esc(s.t)}</button>`).join(" ")}</p>` : ""}
+      ${Atlas.pointGlance(p, fn, { pic: false })}
+      <div class="linked" style="margin-top:12px">
+        ${ch ? `<button class="chip" id="solo" style="color:${Atlas.elColor(p.ch)}" title="Show only this channel on the body"><span class="dot"></span>Show only ${esc(p.ch)}</button>` : ""}
+        ${steps.map((st) => `<button class="chip" data-kata="${Atlas.KATA.indexOf(st)}">Kata step ${esc(st.n)} · ${esc(st.t)}</button>`).join("")}
+      </div>
       <div class="folds">
         ${Atlas.fold("pt-find", "Finding it by touch", `<p>${esc(p.find)}</p>`)}
+        ${Atlas.fold("pt-fx", `Traditional actions <span class="tag-outside">general TCM</span>`, part.fx)}
         ${Atlas.fold("pt-depth", "Depth on the channel", `<div class="depth-meter" title="Shallow at the hands and feet, deep at the trunk">${[1, 2, 3, 4, 5].map((i) => `<span class="${depth >= i - 0.3 ? "on" : ""}"></span>`).join("")}</div>
           <p class="muted">${esc(Atlas.ZONES[p.z].name)}: ${depth < 2 ? "in the shallows, where a ripple travels easily along the channel" : depth < 3.5 ? "where the channel starts to dive" : "in the depths, where it reaches toward the organs"} (Meridian Theory part 1).</p>`)}
         ${near.length ? Atlas.fold("pt-muscles", `Muscles near it <span class="fold-sum">${esc(shown.map((m) => m.n).join(", "))}${more.length ? ` +${more.length}` : ""}</span>`,
           `<p class="muted">Closest first, from the muscles' drawn lines of pull, so treat it as approximate.</p><div class="chips">${muscleChips(shown)}</div>
           ${more.length ? `<details class="fold-more"><summary>${more.length} more nearby</summary><div class="chips">${muscleChips(more)}</div></details>` : ""}`) : ""}
-        ${Atlas.fold("pt-fx", `Traditional actions <span class="tag-outside">general TCM</span>`, part.fx)}
         ${p.combos && p.combos.length ? Atlas.fold("pt-combos", `Works with <span class="fold-sum">${esc(p.combos.map((c) => code(c.w)).join(", "))}</span>`,
           p.combos.map((c) => `<div class="combo"><div>${ptLink(c.w)} <b>${esc(c.n)}</b></div><div class="muted" style="font-size:13.5px">${esc(c.t)}</div></div>`).join("")) : ""}
         ${Atlas.fold("pt-web", "Connection web", web)}
         ${ch ? Atlas.fold("pt-channel", `${esc(ch.name)} channel`, Atlas.channelFacts(p.ch)) : ""}
-      </div>`;
+      </div>
+      ${fn.list()}`;
     const solo = $("#solo", box);
     if (solo) solo.addEventListener("click", () => { A.chans = new Set([p.ch]); refresh(); });
     $("#cx-open", box).addEventListener("click", () => Atlas.go("connections", "p:" + p.id));
@@ -570,22 +598,35 @@ window.Atlas = window.Atlas || {};
 
   /** A point's facts in pieces, shared by the Atlas panel and the Connections card. */
   Atlas.pointParts = function (p) {
-    const notes = (p.course || []).map((c) => `<div class="course-note">${esc(c.t)}<div class="src">${esc(c.ref)}</div></div>`).join("");
-    const fx = `<ul>${p.fx.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`;
-    const caution = p.caut ? `<div class="caution"><b>Caution.</b> ${esc(p.caut)}</div>` : "";
-    const cats = p.cats.map((c) => Atlas.badge(Atlas.CATEGORIES[c].course ? "course" : "general", Atlas.CATEGORIES[c].label, Atlas.CATEGORIES[c].tip)).join("");
+    /* The head names what the course calls the point; the general TCM categories sit with its traditional actions. */
+    const badges = (course) => p.cats.filter((c) => Boolean(Atlas.CATEGORIES[c].course) === course)
+      .map((c) => Atlas.badge(course ? "course" : "general", Atlas.CATEGORIES[c].label, Atlas.CATEGORIES[c].tip)).join("");
+    const general = badges(false);
     return {
       head: `<div class="d-head">
         <div class="d-hz" style="color:${Atlas.pointColor(p)}">${esc(p.hz)}</div>
         <div class="d-code">${esc(code(p.id))}</div>
         <div class="d-names"><b>${esc(p.py)}</b> · ${esc(p.en)}${p.alt ? ` <span class="muted">(${esc(p.alt)})</span>` : ""}</div>
       </div>
-      <div class="chips">${cats}</div>`,
-      location: `<div class="d-section"><h4>Location</h4><p style="margin:0">${esc(p.loc)}</p><p class="muted" style="margin:0"><b>Finding it:</b> ${esc(p.find)}</p></div>`,
-      course: p.course && p.course.length ? `<div class="d-section"><h4>In the course</h4>${notes}</div>` : "",
-      actions: `<div class="d-section"><h4>Traditional actions <span class="tag-outside">general TCM</span></h4>${fx}</div>${caution}`,
-      notes, fx, caution,
+      <div class="chips">${badges(true)}</div>`,
+      fx: `${general ? `<div class="chips" style="margin-bottom:8px">${general}</div>` : ""}<ul>${p.fx.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`,
     };
+  };
+  /**
+   * A point's tested facts at a glance: caution, where, channel and what the course says, as a
+   * Test me card for course points. fn collects the sources. pic adds the window on the body,
+   * for a card that sits away from the body figures.
+   */
+  Atlas.pointGlance = function (p, fn, { pic = true } = {}) {
+    const ch = p.ch ? Atlas.CHANNELS[p.ch] : null;
+    const html = `${p.caut ? `<div class="caution">${Atlas.ans(`<b>Caution.</b> ${esc(p.caut)}`, "Caution")}</div>` : ""}
+      ${Atlas.glance([
+        ["Where", esc(p.loc), "", true],
+        ["Channel", ch ? esc(ch.name) : "Extra point", ch ? Atlas.channelMeta(p.ch) : "Not on one of the 14 channels"],
+      ], pic ? Atlas.pointPic(p) : "")}
+      ${p.course && p.course.length ? `<h4 class="card-h">In the course</h4>
+        <ul class="card-list">${p.course.map((c) => `<li>${Atlas.ans(esc(c.t), "In the course")}${fn.cite(c.ref)}</li>`).join("")}</ul>` : ""}`;
+    return Atlas.isCourse(p) ? Atlas.testCard("p:" + p.id, html) : html;
   };
   /** A channel's limb, Yin/Yang division, phase and horary time on one line. */
   Atlas.channelMeta = function (c) {
@@ -594,8 +635,13 @@ window.Atlas = window.Atlas || {};
   };
   /** A channel's organ, surface path and sinew channel, with its reference. */
   Atlas.channelFacts = function (c) {
-    const ch = Atlas.CHANNELS[c];
-    return `<p style="margin:0">${esc(ch.organ)}</p><p class="muted" style="margin:0">${esc(ch.surface)}.${ch.sinewStart ? ` Sinew channel: ${esc(ch.sinewStart)} to ${esc(ch.sinewEnd)}.` : ""}</p><div class="src">${esc(ch.ref)}</div>`;
+    const ch = Atlas.CHANNELS[c], fn = Atlas.footnotes();
+    return `${Atlas.glance([
+        ["On the surface", esc(ch.surface), "", true],
+        ...(ch.sinewStart ? [["Sinew channel", `${esc(ch.sinewStart)} to ${esc(ch.sinewEnd)}`]] : []),
+        ...(ch.time ? [["Its two hours", fmtTime(ch.time)]] : []),
+      ])}
+      <div class="card-prose" style="margin-top:12px"><p>${esc(ch.organ)}${fn.cite(ch.ref)}</p></div>${fn.list()}`;
   };
 
   function fmtTime([a, b]) {

@@ -2,7 +2,7 @@
  * The reading pages: Asian Medicine foundations and Chuden Ichi additions (data/asian.js),
  * Organs and systems (data/organs.js) and The kata in theory (data/kata-theory.js). Each page
  * lists its sections beside the open one; a section shows what to know, its video chapter and
- * related pages, and a Check yourself fold whose questions are review cards.
+ * related pages, and a link to the study guide topics its review cards count towards.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -37,14 +37,6 @@ Atlas.views = Atlas.views || {};
     return Atlas.badge("general", label, label + " knowledge, not from the course material");
   }
 
-  function check(R, s) {
-    const gen = genBadge(R);
-    return Atlas.fold(R.pre + "-check", `Check yourself <span class="fold-sum">${s.cards.length} question${s.cards.length > 1 ? "s" : ""}</span>`,
-      `<p class="muted">Say each answer, then tap its bar. Your rating joins the Daily review.</p>
-      <div class="dz-check">${s.cards.map((c) => Atlas.testCard(R.pre + ":" + c.id,
-        `<p class="dz-q"><b>${esc(c.q)}</b>${c.gen ? " " + gen : ""}</p>${Atlas.ans(esc(c.a), "Answer")}`, true)).join("")}</div>`);
-  }
-
   function section(R, s) {
     const links = [...(s.watch ? [s.watch] : []), ...(s.see || [])];
     const gen = genBadge(R);
@@ -55,7 +47,7 @@ Atlas.views = Atlas.views || {};
       ${s.groups.map((g) => `${g.h ? `<h4>${esc(g.h)}${g.gen ? " " + gen : ""}</h4>` : g.gen ? gen : ""}<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
       ${s.note ? `<div class="note-box">${Atlas.badge("course", "Source note")} ${esc(s.note)}</div>` : ""}
       ${links.length ? `<div class="chips">${links.map(([h, l], i) => `<a class="chip" href="#${esc(h)}">${i === 0 && s.watch ? "▶ " : ""}${esc(l)}</a>`).join("")}</div>` : ""}
-      <div class="folds">${check(R, s)}</div>
+      ${Atlas.studyLink(s.cards.map((c) => R.pre + ":" + c.id))}
     </article>`;
   }
 

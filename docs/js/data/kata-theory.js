@@ -9,7 +9,7 @@ window.Atlas = window.Atlas || {};
 Atlas.KATA_THEORY = {
   t: "The kata in theory",
   ref: "Handbook 2.3, 2.7, 2.17, 2.33, 2.35-2.47, 3.58",
-  lead: "The course asks you to explain the kata in Chinese medicine terms rather than Western ones, and to know when to change or hold back the work. Read a section, then check yourself.",
+  lead: "The course asks you to explain the kata in Chinese medicine terms rather than Western ones, and to know when to change or hold back the work. Test yourself on it in the study guide.",
   note: "This is the course's traditional framework for a bodywork session, not medical advice. When in doubt, check it out (Handbook 2.9).",
   sections: [
     {

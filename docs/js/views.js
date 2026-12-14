@@ -18,14 +18,22 @@ Atlas.views = Atlas.views || {};
   }
 
   /* ---------- Kata ---------- */
-  /** A kata step's group, number, title, position, side and note: shared by the Kata and Connections cards. */
-  Atlas.kataFacts = function (i) {
-    const s = Atlas.KATA[i], grp = Atlas.KATA_GROUPS.find((g) => g.id === s.g);
-    const side = { L: "Client's left side", R: "Client's right side", both: "Both sides / midline" }[s.side];
+  /**
+   * A kata step's group, number, title, position, side, note, channels and points: shared by the
+   * Kata and Connections cards. pic: a window on the body at its first point, for a card away from the figure.
+   */
+  Atlas.kataFacts = function (i, { pic = true } = {}) {
+    const s = Atlas.KATA[i], grp = Atlas.KATA_GROUPS.find((g) => g.id === s.g), fn = Atlas.footnotes();
+    const side = { L: "client's left side", R: "client's right side", both: "both sides or the midline" }[s.side];
+    const pts = s.pts.filter((id) => Atlas.POINTS[id]);
+    const tiles = pts.length ? Atlas.glance(pts.map((id) => ["Point", Atlas.ptLink(id), esc(Atlas.POINTS[id].en)]), pic ? Atlas.pointPic(Atlas.POINTS[pts[0]]) : "") : "";
     return `<div class="eyebrow">${esc(grp.name)}</div>
         <div style="display:flex;gap:14px;align-items:end"><div class="kata-num">${esc(s.n)}</div><h2 style="font-size:22px">${esc(s.t)}</h2></div>
-        <div class="chips"><span class="chip">${grp.pos === "prone" ? "Prone" : "Supine"}</span><span class="chip">${side}</span><span class="chip mono">Handbook ${esc(s.ref)}</span></div>
-        <p style="margin:0">${esc(s.note)}</p>`;
+        <p class="card-sub">${grp.pos === "prone" ? "Prone" : "Supine"}, ${side}</p>
+        ${tiles ? (Atlas.inDeck("k:" + s.n) ? Atlas.testCard("k:" + s.n, tiles) : tiles) : ""}
+        <div class="card-prose" style="margin-top:12px"><p>${esc(s.note)}${fn.cite("Handbook " + s.ref)}</p></div>
+        ${Atlas.linkRows([["Channels", `${s.ch.map((c) => `<span class="chip" style="color:${Atlas.elColor(c)}"><span class="dot"></span>${esc(Atlas.CHANNELS[c].name)}</span>`).join("")}`]])}
+        ${fn.list()}`;
   };
   const KATA_REMINDER = `<p class="muted" style="font-size:12.5px;margin:0">Remember the pre-session interview and contraindications (2.7-2.19). For a pregnant client: no Long Life points, no deep pressure, no prone or supine after 13 weeks (2.33).</p>`;
   Atlas.kataReminder = KATA_REMINDER;
@@ -81,9 +89,7 @@ Atlas.views = Atlas.views || {};
       }
       $("#kata-card").innerHTML = `
         <div class="progress"><span style="width:${((i + 1) / Atlas.KATA.length) * 100}%"></span></div>
-        ${Atlas.kataFacts(i)}
-        ${s.ch.length ? `<div class="d-section"><h4>Channels under your hands</h4><div class="chips">${s.ch.map((c) => `<span class="chip" style="color:${Atlas.elColor(c)}"><span class="dot"></span>${esc(Atlas.CHANNELS[c].name)}</span>`).join("")}</div></div>` : ""}
-        ${s.pts.length ? ((h) => (Atlas.inDeck("k:" + s.n) ? Atlas.testCard("k:" + s.n, h) : h))(`<div class="d-section"><h4>Points</h4>${Atlas.ans(`<div>${s.pts.map((id) => `${Atlas.ptLink(id)} <span class="muted">${esc(Atlas.POINTS[id].en)}</span>`).join("<br>")}</div>`, "Points")}</div>`) : ""}
+        ${Atlas.kataFacts(i, { pic: false })}
         <div class="kata-nav">
           <button class="btn ghost" id="k-prev" ${i === 0 ? "disabled" : ""}>← Previous</button>
           <button class="btn" id="k-play">${timer ? "Pause" : "Play"}</button>
@@ -170,18 +176,28 @@ Atlas.views = Atlas.views || {};
       $("#clock-center").innerHTML = `<text y="-18" text-anchor="middle" style="font-family:var(--f-display);font-size:30px;fill:var(--ink)">${esc(ch.hz)}</text>
         <text y="10" text-anchor="middle" style="font-size:12px;fill:var(--ink)">${esc(ch.name)}</text><text y="28" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${esc(ch.limb)} ${esc(ch.div)}</text>`;
       const pts = Object.values(Atlas.POINTS).filter((p) => p.ch === c);
+      const link = (x) => `<button class="chip" data-clock="${x}">${x} ${esc(Atlas.CHANNELS[x].name)}</button>`;
       $("#clock-card").innerHTML = `
-        <div class="eyebrow">${Atlas.fmtTime(ch.time)}${c === nowCh() ? " · active now" : ""}</div>
+        <div class="eyebrow">${c === nowCh() ? "Active now" : "Channel"}</div>
         <div class="big-stat" style="color:${Atlas.elColor(c)}">${esc(ch.name)} ${esc(ch.hz)}</div>
-        <p style="margin:0">${esc(ch.organ)}</p>
-        <div class="d-section"><h4>Where it sits in the circuit</h4>
-          <ul><li>Receives Qi from <button class="chip" data-clock="${prev}">${prev} ${esc(Atlas.CHANNELS[prev].name)}</button></li>
-          <li>Passes Qi to <button class="chip" data-clock="${next}">${next} ${esc(Atlas.CHANNELS[next].name)}</button></li>
-          <li>Opposite on the clock (12 hours away): <button class="chip" data-clock="${opp}">${opp} ${esc(Atlas.CHANNELS[opp].name)}</button> <span class="tag-outside">general TCM</span></li>
-          <li>Paired channel (same element): <button class="chip" data-clock="${ch.pair}">${ch.pair} ${esc(Atlas.CHANNELS[ch.pair].name)}</button></li></ul></div>
-        <div class="d-section"><h4>Direction</h4><p style="margin:0">${direction(ch)}</p></div>
-        <div class="d-section"><h4>Points on this channel</h4><div class="chips">${pts.map((p) => `<button class="chip" data-pt="${p.id}">${esc(Atlas.code(p.id))}</button>`).join("")}</div></div>`;
+        <p class="card-sub">${esc(ch.limb)} ${esc(ch.div)}</p>
+        ${Atlas.glance([
+          ["Its two hours", Atlas.fmtTime(ch.time)],
+          ["Flows", directionShort(ch)],
+          ["Receives Qi from", esc(Atlas.CHANNELS[prev].name)],
+          ["Passes Qi to", esc(Atlas.CHANNELS[next].name)],
+        ])}
+        <div class="card-prose" style="margin-top:12px"><p>${esc(ch.organ)}</p></div>
+        ${Atlas.linkRows([["Circuit", link(prev) + link(next)], ["Paired", link(ch.pair)], ["Opposite", `${link(opp)}<span class="tag-outside">general TCM</span>`]])}
+        <div class="folds">
+          ${Atlas.fold("clock-dir", "Why it flows that way", `<p>${direction(ch)}</p>`)}
+          ${Atlas.fold("clock-pts", `Points on this channel <span class="fold-sum">${pts.length}</span>`, `<div class="chips">${pts.map((p) => `<button class="chip" data-pt="${p.id}">${esc(Atlas.code(p.id))}</button>`).join("")}</div>`)}
+        </div>`;
       figs.forEach((f) => { f.highlight([c], []); f.showChannels(new Set([c])); });
+    }
+    function directionShort(ch) {
+      if (ch.limb === "Arm") return ch.yy === "yin" ? "Chest to fingers" : "Fingers to face";
+      return ch.yy === "yang" ? "Face to toes" : "Toes to chest";
     }
     function direction(ch) {
       const arms = "With the hands raised above the head, Yin channels flow up from earth toward heaven and Yang channels flow down (3.31).";
@@ -198,29 +214,56 @@ Atlas.views = Atlas.views || {};
   };
 
   /* ---------- Five Phases ---------- */
-  /** An emotion's effect and the class handout's DZRRT approach to it. */
-  Atlas.emotionFacts = function (k) {
-    const em = Atlas.PHASES.emotions[k];
-    return `<p style="margin:0">${esc(em.effect)}</p>
-          <div class="course-note"><b>DZRRT approach.</b> ${esc(em.tx)} <b>Zone:</b> ${esc(em.zone)}. <b>Points:</b> ${em.pts.map(Atlas.ptLink).join(", ")}<div class="src">Pathogens and Emotions handout; Handbook 3.55</div></div>`;
+  const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+  /** An emotion's effect and the class handout's DZRRT approach to it. fn: the card's footnotes, if it keeps them. */
+  Atlas.emotionFacts = function (k, fn) {
+    const em = Atlas.PHASES.emotions[k], notes = fn || Atlas.footnotes();
+    return `<div class="card-prose"><p>${esc(em.effect)}${notes.cite("Handbook 3.55")}</p>
+      <p><b>In a session:</b> ${esc(em.tx)} Work ${esc(em.zone.charAt(0).toLowerCase() + em.zone.slice(1))}, and press ${andList(em.pts.map(Atlas.ptLink))}.${notes.cite("Pathogens and Emotions handout")}</p></div>${fn ? "" : notes.list()}`;
   };
-  /** A phase's cycles, organs, source points, emotion and personality type: shared by Five Phases and Connections. */
-  Atlas.phaseFacts = function (k) {
-    const P = Atlas.PHASES, i = P.order.indexOf(k), e = Atlas.ELEMENTS[k], org = P.organs[k];
+  /** The Sheng and Ko cycles drawn small, with one phase lit and the arrows that touch it. */
+  Atlas.phaseCycle = function (k) {
+    const P = Atlas.PHASES, n = P.order.length, i = P.order.indexOf(k), at = {};
+    P.order.forEach((x, j) => { const a = -Math.PI / 2 + (j * 2 * Math.PI) / n; at[x] = [66 + Math.cos(a) * 46, 70 + Math.sin(a) * 46]; });
+    const arrow = (a, b, cls) => {
+      const [x0, y0] = at[a], [x1, y1] = at[b], d = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / d, uy = (y1 - y0) / d;
+      return `<line class="pc-${cls}" x1="${(x0 + ux * 15).toFixed(1)}" y1="${(y0 + uy * 15).toFixed(1)}" x2="${(x1 - ux * 17).toFixed(1)}" y2="${(y1 - uy * 17).toFixed(1)}" marker-end="url(#pc-ah-${cls})"/>`;
+    };
+    const mother = P.order[(i + n - 1) % n], child = P.order[(i + 1) % n], target = P.order[(i + 2) % n];
+    const e = (x) => Atlas.ELEMENTS[x];
+    return `<svg class="phase-cycle" viewBox="0 -6 132 150" role="img" aria-label="${e(mother).name} nourishes ${e(k).name}, ${e(k).name} nourishes ${e(child).name}, and ${e(k).name} controls ${e(target).name}">
+      <defs>${["sheng", "ko"].map((c) => `<marker id="pc-ah-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" class="pc-head-${c}"/></marker>`).join("")}</defs>
+      ${arrow(mother, k, "sheng")}${arrow(k, child, "sheng")}${arrow(k, target, "ko")}
+      ${P.order.map((x) => { const [cx, cy] = at[x], on = x === k;
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13" style="stroke:var(${e(x).color});fill:${on ? `var(${e(x).color})` : "var(--surface-2)"}" class="pc-node"/>
+          <text x="${cx.toFixed(1)}" y="${(cy + (cy > 70 ? 25 : -17)).toFixed(1)}" text-anchor="middle" class="pc-label" style="fill:var(${e(x).color})">${e(x).name}</text>`; }).join("")}
+    </svg>`;
+  };
+  /** A phase's cycles, organs, source points, emotion and personality type: shared by Five Phases and Connections. pic: the small cycle, for a card away from the big diagram. */
+  Atlas.phaseFacts = function (k, { pic = true } = {}) {
+    const P = Atlas.PHASES, i = P.order.indexOf(k), e = Atlas.ELEMENTS[k], org = P.organs[k], fn = Atlas.footnotes();
     const name = (x) => Atlas.ELEMENTS[x].name;
+    const colored = (x) => `<span style="color:var(${Atlas.ELEMENTS[x].color})">${name(x)}</span>`;
     const chs = [org.yin, org.yang, org.yin2, org.yang2].filter(Boolean);
     const src = Object.values(Atlas.POINTS).filter((p) => chs.includes(p.ch) && p.cats.includes("source"));
-    return `<div class="eyebrow">Phase</div>
-        <div class="big-stat" style="color:var(${e.color})">${e.hz} ${e.name}</div>
-        ${Atlas.testCard("ph:" + k, `<dl class="essentials">
-          <div><dt>Nourishes (Sheng)</dt><dd>${Atlas.ans(`<b>${name(P.order[(i + 1) % 5])}</b> <span class="muted">· nourished by ${name(P.order[(i + 4) % 5])}</span>`, "Nourishes")}</dd></div>
-          <div><dt>Controls (Ko)</dt><dd>${Atlas.ans(`<b>${name(P.order[(i + 2) % 5])}</b> <span class="muted">· controlled by ${name(P.order[(i + 3) % 5])}</span>`, "Controls")}</dd></div>
-          <div><dt>Zang and Fu</dt><dd>${Atlas.ans(esc(chs.map((c) => Atlas.CHANNELS[c].name).join(", ")), "Zang and Fu")}</dd></div>
-          <div><dt>Emotion</dt><dd>${Atlas.ans(esc(P.emotions[k].e), "Emotion")}</dd></div></dl>`)}
-        <div class="d-section"><h4>Organs and channels</h4><div class="chips">${chs.map((c) => `<span class="chip" style="color:var(${e.color})"><span class="dot"></span>${c} ${esc(Atlas.CHANNELS[c].name)} (${Atlas.CHANNELS[c].yy})</span>`).join("")}</div></div>
-        <div class="d-section"><h4>Source points</h4><div>${src.map((p) => `${Atlas.ptLink(p.id)} <span class="muted">${esc(p.en)}</span>`).join(" · ")}</div></div>
-        <div class="d-section"><h4>Emotion: ${esc(P.emotions[k].e)}</h4>${Atlas.emotionFacts(k)}</div>
-        <div class="d-section"><h4>Personality type</h4><p style="margin:0">${esc(P.types[k])}</p><div class="src">Handbook 3.94-3.95</div></div>`;
+    const at = (j) => P.order[(i + j) % 5];
+    return `<div class="big-stat" style="color:var(${e.color})">${e.hz} ${e.name}</div>
+        <p class="card-sub">One of the Five Phases</p>
+        ${Atlas.testCard("ph:" + k, Atlas.glance([
+          ["Zang and Fu", esc(chs.map((c) => Atlas.CHANNELS[c].name).join(" · "))],
+          ["Emotion", esc(P.emotions[k].e)],
+          ["Nourishes", colored(at(1)), `fed by ${name(at(4))}`],
+          ["Controls", colored(at(2)), `checked by ${name(at(3))}`],
+        ], pic ? Atlas.phaseCycle(k) : ""))}
+        <h4 class="card-h">Working with ${esc(P.emotions[k].e.toLowerCase())}</h4>
+        ${Atlas.emotionFacts(k, fn)}
+        <div class="folds">
+          ${Atlas.fold("ph-type", "Personality type", `<p>${esc(P.types[k])}${fn.cite("Handbook 3.94-3.95")}</p>`)}
+          ${Atlas.fold("ph-channels", `Channels and source points <span class="fold-sum">${chs.join(", ")}</span>`,
+            `<div class="linked">${chs.map((c) => `<span class="chip" style="color:var(${e.color})"><span class="dot"></span>${c} ${esc(Atlas.CHANNELS[c].name)} (${Atlas.CHANNELS[c].yy})</span>`).join("")}</div>
+            <p class="muted" style="margin:10px 0 0">Source points: ${src.map((p) => `${Atlas.ptLink(p.id)} ${esc(p.en)}`).join(" · ")}</p>`)}
+        </div>
+        ${fn.list()}`;
   };
 
   Atlas.views.phases = function () {
@@ -268,7 +311,7 @@ Atlas.views = Atlas.views || {};
       const i = P.order.indexOf(k);
       root.querySelectorAll("#phase-svg .arrow").forEach((a) => a.style.opacity = a.dataset.from === k || a.dataset.to === k ? 1 : 0.18);
       root.querySelectorAll("#phase-svg .phase-node").forEach((g) => g.style.opacity = g.dataset.el === k ? 1 : 0.75);
-      $("#phase-card").innerHTML = Atlas.phaseFacts(k);
+      $("#phase-card").innerHTML = Atlas.phaseFacts(k, { pic: false });
       const t = $("#phase-table");
       t.querySelectorAll("td").forEach((td) => td.classList.toggle("on", Number(td.dataset.i) === i));
     }

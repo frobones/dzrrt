@@ -21,9 +21,9 @@ The header has five places:
   skeleton and its joints, and the organs the worksheets ask for), and Kata and arts has
   **The kata in theory** (the kata in channel terms, pregnancy and the questions before
   each session). Each section summarizes
-  its sources in our own words, links its video chapter, and ends with Check yourself
-  questions that join the Daily review. Each body region tour ends with Check yourself
-  questions too.
+  its sources in our own words, links its video chapter, and ends with a link to the
+  study guide topics where you test yourself on it. Each body region tour links its
+  questions there too.
 - **Practice** holds the **Daily review** and the Study quizzes. The review shows a few
   cards each day, mixed across the four exams. Each card asks only what its exam asks: a
   point's location, channel, course notes and caution; a muscle's origin, insertion and
@@ -41,7 +41,7 @@ The header has five places:
   guide topics, then the points the kata names and the channels; for anatomy the body
   terms, landmarks and bones, then the organs, the muscles in the order of the handbook's
   exam chart and the knee, then the movements, region questions and complaints. Every item
-  on the study guide checklists has cards that count towards it. Under **Your progress** you can save
+  in the study guides has cards that count towards it. Under **Your progress** you can save
   a copy of your progress as a file, open one on another device, or reset it.
 
   **Practice exams** mock each of the three written exams (DZRSI, Asian Medicine,
@@ -50,9 +50,11 @@ The header has five places:
   70% and the three averaging 75%. Then you see what you missed, and can send those cards
   to the Daily review.
 
-  Practice also has the **Study guide checklists**: each exam's handbook study guide as
-  topics to tick off, each linked to the page and video chapter that cover it. A topic
-  whose review cards you all know asks whether you are ready to tick it. **Client
+  Practice also has the **Study guides**: each exam's handbook study guide as a list of
+  topics. Pick a topic to see its handbook pages, the pages and video chapters that teach
+  it, and every review card that counts towards it, grouped by section or body region.
+  Test me hides the answers, and Practice runs the cards one at a time. A topic is known
+  when all its cards are known. **Client
   cases** are made-up clients whose sessions you work out step by step: read a case
   worked, then with some steps blank, then with all of them blank. Each case always
   shows its referral and contraindication notes.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Muscle pictures</title>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three-0.186.1/build/three.module.js", "three/addons/": "./vendor/three-0.186.1/examples/jsm/" } }
+  </script>
+  <style>body { margin: 0; } #v { width: 240px; height: 240px; position: relative; }</style>
+</head>
+<body>
+  <div id="v"></div>
+  <script>window.Atlas = { coarse: false };</script>
+  <script src="js/data/anatomy-muscles.js"></script>
+  <script src="js/data/anatomy-layers.js"></script>
+  <script type="module">
+    /* Served by tools/anatomy/muscle_thumbs.mjs: focus each muscle the way the Anatomy page does, and post a picture of it. */
+    import * as THREE from "three";
+    import { Viewer3D } from "./js/viewer3d.js";
+    /* A muscle whose left copy sits this far (metres) off the midline is framed on the left only, so a limb muscle fills the picture. */
+    const APART = 0.015;
+    /* Muscles the skeleton hides from every side: drawn without bones, from the side given. */
+    const NO_BONES = { subscapularis: "front" };
+    const frames = (n) => new Promise((r) => { const f = () => (--n ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); });
+    const post = (url, body) => fetch(url, { method: "POST", body }).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); });
+    try {
+      const v = new Viewer3D(document.getElementById("v"), { quiet: true });
+      v.renderer.setPixelRatio(1);
+      await v.ready;
+      v.resize();
+      const only = new URLSearchParams(location.search).get("only");
+      const list = Atlas.MUSCLES.filter((m) => v.map[m.id] && (!only || only.split(",").includes(m.id)));
+      for (const m of list) {
+        v.setPeel(Atlas.MUSCLE_LAYERS[m.id] ?? 0);
+        await v.setLayer("bones", !NO_BONES[m.id]);
+        await v.focusMuscle(m.id, { side: NO_BONES[m.id] || m.v });
+        const left = v.meshesNamed(v.groups.muscles, new Set([...v.focusParts].filter((n) => n.endsWith(".l"))));
+        if (left.length) {
+          const box = new THREE.Box3();
+          left.forEach((o) => box.expandByObject(o));
+          if (box.min.x > APART) v.frame(left, m.v);
+        }
+        await frames(40);
+        v.render();
+        const blob = await new Promise((r) => v.renderer.domElement.toBlob(r, "image/webp", 0.82));
+        await post(`__save?id=${encodeURIComponent(m.id)}`, blob);
+      }
+      await post("__done", String(list.length));
+    } catch (err) {
+      await post("__fail", String(err && err.stack || err));
+    }
+  </script>
+</body>
+</html>

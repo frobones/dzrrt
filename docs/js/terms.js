@@ -177,15 +177,12 @@ Atlas.views = Atlas.views || {};
         <div><h3>${esc(d.a)}</h3><p class="def">${Atlas.ans(esc(d.da) + (d.aAlt ? ` Also called ${esc(d.aAlt)}.` : ""), d.a)}</p></div>
         <div><h3>${esc(d.b)}</h3><p class="def">${Atlas.ans(esc(d.db) + (d.bAlt ? ` Also called ${esc(d.bAlt)}.` : ""), d.b)}</p></div>
       </div>`)}
-      <p class="plain"><span class="eyebrow">Plain words in this atlas</span> ${esc(d.plain)}</p>
-      <p style="margin:0">${esc(d.ex)}</p>
-      ${d.tcm ? `<p class="muted" style="margin:0">${esc(d.tcm)} ${TCM}</p>` : ""}
+      <div class="card-prose" style="margin-top:12px"><p>${esc(d.ex)}</p><p class="muted">In this atlas: ${esc(d.plain)}</p>
+      ${d.tcm ? `<p class="muted">${esc(d.tcm)} ${TCM}</p>` : ""}</div>
       ${d.id === "sd" ? layersSVG() : ""}
-      <div class="d-section"><h4>${pts.length} point${pts.length === 1 ? "" : "s"} ${d.cats ? "in these groups" : "use these words"}</h4>${
-        !pts.length ? `<p class="muted" style="margin:0">No point location in this atlas uses these words.</p>`
-        : pts.length <= 12 ? `<div class="pt-wrap">${ptList(pts)}</div>`
-        : `<details><summary>Show all ${pts.length}</summary><div class="pt-wrap">${ptList(pts)}</div></details>`}</div>
-      ${kata.length ? `<div class="d-section"><h4>Kata steps that use them</h4><div class="chips">${kata.map(kataChip).join("")}</div></div>` : ""}`;
+      ${Atlas.linkRows([["Kata steps", `${kata.map(kataChip).join("")}`]])}
+      <div class="folds">${Atlas.fold("tm-dir-pts", `Points ${d.cats ? "in these groups" : "that use these words"} <span class="fold-sum">${pts.length}</span>`,
+        pts.length ? `<div class="pt-wrap">${ptList(pts)}</div>` : `<p class="muted" style="margin:0">No point location in this atlas uses these words.</p>`)}</div>`;
   }
 
   function planeCard(p) {

@@ -112,7 +112,11 @@ Atlas.views = Atlas.views || {};
   function factsHTML(n) {
     const id = n.key.slice(n.key.indexOf(":") + 1);
     switch (n.type) {
-      case "point": { const p = Atlas.pointParts(Atlas.POINTS[id]); return p.head + p.location + p.course + p.actions; }
+      case "point": {
+        const p = Atlas.POINTS[id], parts = Atlas.pointParts(p), fn = Atlas.footnotes();
+        return parts.head + Atlas.pointGlance(p, fn) + Atlas.fold("cx-pt-find", "Finding it by touch", `<p>${esc(p.find)}</p>`)
+          + Atlas.fold("cx-pt-fx", `Traditional actions <span class="tag-outside">general TCM</span>`, parts.fx) + fn.list();
+      }
       case "muscle": return Atlas.muscleFacts(Atlas.MUSCLES.find((m) => m.id === id));
       case "kata": return Atlas.kataFacts(Number(id)) + Atlas.kataReminder;
       case "phase": return Atlas.phaseFacts(id);
