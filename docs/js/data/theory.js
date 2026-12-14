@@ -73,6 +73,39 @@ Atlas.PAIN = [
     tx: "Move the Qi, especially the Wei Qi. Wind can carry the other pathogens." },
 ];
 
+/* How to treat each of the six external pathogens with DZRRT. The Pathogens and
+   Emotions handout asks the question without answering it, so each answer is put
+   together from the course parts that do: signs from the handout and 3.51-3.54,
+   approach from the Types of Pain handout, topicals (3.46 and class notes),
+   moxibustion and food (3.100-3.101). `gen` marks an approach the course does not
+   give, which the card labels general TCM. */
+Atlas.PATHOGENS = [
+  { k: "wind", n: "Wind", signs: "Acute; pain that moves from place to place or comes and goes. Carries the other pathogens in.",
+    tx: "Move the Qi, especially the protective Wei Qi at the surface, and release the exterior.",
+    extra: "Points: LI 4 and GB 20 (Wind Pool), both for acute Wind invasion.",
+    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.51; Meridian pt 2 slides 8-9" },
+  { k: "cold", n: "Cold", signs: "Worse with cold, better with heat; cold to touch; slow pulse; contracting or stabbing pain and stiffness.",
+    tx: "Warm and move the stagnation together.",
+    extra: "Warming tools: moxibustion, red Tiger Balm, warming foods.",
+    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.52, 3.46, 3.100" },
+  { k: "heat", n: "Heat (Fire)", signs: "Worse with heat, better with cold; hot to touch and red (inflamed); fast pulse, yellow tongue coat. Fire is more intense Heat.",
+    tx: "Cool it and restore the Yin fluids. Working acute heat directly is often unwise.",
+    extra: "Cooling topicals: Dit Da Jiao, white Tiger Balm, Herbal Ice. Not moxibustion, which warms.",
+    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.52, 3.46, 3.100; class notes (topicals)" },
+  { k: "damp", n: "Damp", signs: "Heaviness, swelling, worse in humid or rainy weather; swollen tongue with tooth marks. Hard to expel.",
+    tx: "Move the Fluids, Qi and Blood deeply, over several sessions. Damp pain is the most likely to turn chronic.",
+    extra: "Topicals: Evil Bone Water to expel Damp; Tendon Lotion when Damp comes with Cold.",
+    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.53; class notes (topicals)" },
+  { k: "dryness", n: "Dryness", signs: "Feeling dehydrated, dry mouth or cough, dry skin. Rarely painful unless dehydration reaches the tissues.",
+    tx: "Moisten: restore the fluids (Yin).", gen: true,
+    extra: "Food: moistening foods, such as pork, which the handbook says lubricates dryness.",
+    ref: "Pathogens and Emotions handout; Handbook 3.53, 3.101" },
+  { k: "summerheat", n: "Summer Heat", signs: "From heat with humidity, usually in summer or late summer: nausea, headache, water retention, excess body heat.",
+    tx: "Treat it as Heat and Damp together: cool, and move the Fluids.", gen: true,
+    extra: "It often comes with Damp, so the Damp approach applies too.",
+    ref: "Pathogens and Emotions handout; Handbook 3.54" },
+];
+
 /* Deficient vs excess by pressure (Types of Pain handout; Handbook 3.48). */
 Atlas.PRESSURE = {
   def: "Feels better with pressure. Massage directly, then look nearby and on the opposite side for the excess and move it.",

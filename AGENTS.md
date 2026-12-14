@@ -23,7 +23,7 @@ The repository has three parts:
 | `CHUDEN ICHI-full.pdf` | The DZRSI *Chuden Ichi Program Student Handbook*: 298 pages in six sections. This is the primary source. | Text layer is good: `pdftotext -layout -f N -l N` |
 | `Asian Med 2026 Meridian Theory.pdf` | Class slides, Meridian Theory part 1. Covers the ocean/depth analogy, channel depth layers, and the "shallows vs depths" points LI 4 and ST 36. | **Image only, no text layer.** Render with `pdftoppm -r 70 -png` and view the images. |
 | `Asian Med 2026 Mod 2 Meridian pt 2 (1).pptx` | Class slides, Meridian Theory part 2. Covers the sinew channels and which kata lines they cover, plus points ST 36, LI 4 and GB 20. | Unzip it and read the `<a:t>` runs in `ppt/slides/slideN.xml`. The speaker notes are empty. |
-| `Asian Med Mod 2 Pathogens and Emotions (1).pdf` | Instructor handout on the six external pathogens and the seven emotions. Asks "How would you treat X with DZRRT?" and gives treatment zones and points. | Text layer OK |
+| `Asian Med Mod 2 Pathogens and Emotions (1).pdf` | Instructor handout on the six external pathogens and the seven emotions. Asks "How would you treat X with DZRRT?" It answers with zones and points for the emotions, but leaves the question open for the pathogens. | Text layer OK |
 | `Asian Med Mod 2 Types of Pain PDF.pdf` | Instructor handout "Pathophysiology of Pain", by a DZRSI Program Instructor. Covers the six pain types and the Eight Entities applied to pain. | Text layer OK |
 | `Anatomy Coloring Book.pdf` | *Netter's Anatomy Coloring Book*, the course's anatomy text (Handbook 4.54). 387 pages in 11 chapters; each plate is a text page followed by a figure page. Chapter 2 (skeletal, plates 2-1 to 2-20) is PDF pages 33–74 and chapter 3 (muscular, 3-1 to 3-32) is pages 77–143: plate 2-n starts on PDF page 31 + 2n, and plate 3-n on 75 + 2n. | Text layer OK. Origin/insertion tables interleave their columns, so rebuild rows with care. |
 
@@ -385,7 +385,7 @@ Then open `http://localhost:8765`. `.claude/launch.json` defines the same server
 | `docs/js/data/channels.js` | Channels, their drawn paths, horary times, and point categories |
 | `docs/js/data/points-1.js`, `points-2.js` | The points. The field list is documented at the top of `points-1.js` |
 | `docs/js/data/kata.js` | The 60 kata steps, the zoom regions, and the three kata back lines |
-| `docs/js/data/theory.js` | Five Phases, emotions, pain types, channel layers, depth zones |
+| `docs/js/data/theory.js` | Five Phases, emotions, pain types, the six external pathogens and how to treat each, channel layers, depth zones |
 | `docs/js/data/lenses.js` | Two Lenses content: ground rules, frame shifts, complaints, muscle map, terms |
 | `docs/js/data/arts.js` | The Chuden Ichi Seifukujitsu arts (#1-22, #50): condition, areas, technique in our own words, the handbook's referral advice, and heritage notes |
 | `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label |
@@ -452,7 +452,7 @@ review card wraps its tested facts in `Atlas.testCard(key, html)` and each fact 
 `m:<muscle>`, `ph:wood`, `k:<step>`, `art:<n>`, `dz:<question>`, `am:<question>`,
 `or:<question>`, `kt:<question>`, `mv:<region>:<movement>`, `rq:<region>-<question>`,
 `tm:<term>`, `lm:<landmark>`). Some deck cards have no page card of their own: `ch:<channel>`,
-`tx:emo-<phase>` and `tx:pain-<type>` (treatments), `bn:<bone group>`, `kn:<topic>` (the knee)
+`tx:emo-<phase>`, `tx:pain-<type>` and `tx:path-<pathogen>` (treatments), `bn:<bone group>`, `kn:<topic>` (the knee)
 and `cx:<complaint>`. A new kind of card
 needs a deck entry in `review.js` too. Progress is read and written only through
 `Atlas.progress`, so a later account backend replaces that one object.
