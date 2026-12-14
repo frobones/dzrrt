@@ -47,7 +47,7 @@ Atlas.views = Atlas.views || {};
     }
     if (h.startsWith("m-")) {
       const id = decodeURIComponent(h.slice(2));
-      const r = Atlas.MUSCLE_REGIONS.find((x) => x.teams.some((t) => t.members.includes(id)));
+      const r = Atlas.MUSCLE_REGIONS.find((x) => x.areas.some((a) => Atlas.areaMuscles(a).includes(id)));
       if (r) return { h: r.n, go: `#r-${r.id}` };
     }
     return { h: c.kind, go: null };

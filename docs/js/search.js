@@ -58,7 +58,7 @@ window.Atlas = window.Atlas || {};
         () => Atlas.go("arts", a.n));
     }
     for (const r of Atlas.MUSCLE_REGIONS) {
-      const ms = r.teams.flatMap((t) => t.members);
+      const ms = r.areas.flatMap(Atlas.areaMuscles);
       add("region", r.n, `Body region · ${ms.length} muscles and their movements`, [r.n, ...r.aka],
         [...r.intro, ...r.moves.map((x) => `${x.n} ${x.term}`), ...ms.map((id) => Atlas.MUSCLES.find((m) => m.id === id).n)].join(" "), true,
         () => Atlas.go("anatomy", { region: r.id }));

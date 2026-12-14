@@ -416,7 +416,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label. Sections and groups take the reading pages' `fig`, `show` and `fold` fields |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
-| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles in teams, its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs (general anatomy), how to find it, and course links; and `Atlas.REGION_CHECKS`, each region tour's worksheet-style questions (review cards, tested in the study guide) |
+| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles by area and layer (surface first), its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs (general anatomy), how to find it, and course links; and `Atlas.REGION_CHECKS`, each region tour's worksheet-style questions (review cards, tested in the study guide) |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: silhouette, channels, points, zoom and pan |
@@ -516,7 +516,9 @@ thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
 `#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#lm-<landmark>`,
-`#joint-<name>`, `#r-<body region>` (`#r-<body region>~<movement>` opens a movement),
+`#joint-<name>`, `#r-<body region>` (`#r-<body region>~<movement>` opens a
+movement, and `#r-<body region>~<movement>~<muscle>` a muscle picked in its
+tour, with the movement left empty when none is picked),
 `#ph-<phase>`, `#dz-<DZRSI section>` (its part, scrolled to the section),
 `#tm-<body term card>` (`dir-<id>`, `plane-<id>`, `move-<id>` or `g-<glossary term>`),
 `#cx-<Two Lenses complaint>`,
@@ -526,7 +528,9 @@ a reading page section (`#am-<section>` on Foundations or Chuden Ichi additions,
 holds it, `#or-<section>` and `#kt-<section>`) and `#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
 `Atlas.go(view, arg)` builds them; search uses the same calls. Every deliberate pick is a
 step for the browser's Back button: record it with `Atlas.setHash(hash)`, which adds a
-history entry, and pass `replace` for automatic moves such as kata Play. Never call
+history entry, and pass `replace` for automatic moves such as kata Play. It saves
+the scroll position with the step it leaves, and Back restores it once the view
+has rebuilt. Never call
 `history.replaceState` or `pushState` directly.
 
 The Atlas, Study, Anatomy and Connections pages carry an Exam | Everything switch
