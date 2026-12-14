@@ -189,7 +189,7 @@ window.Atlas = window.Atlas || {};
       + lines(260, 182, ["Upper tract: nose to larynx · lower tract: trachea to lungs"])),
 
     bloodflow: () => svg(100, "Arteries carry blood away from the heart and branch into arterioles, then capillaries, which drain into venules and veins that bring it back.",
-      chain([["Arteries", "from the heart", "fire"], ["Arterioles", "", "fire"], ["Capillaries", "gases, nutrients", "earth"], ["Venules", "", "water"], ["Veins", "to the heart", "water"]], 5, 92)),
+      chain([["Arteries", "from the heart", "fire"], ["Arterioles", "", "fire"], ["Capillaries", ["gases,", "nutrients"], "earth"], ["Venules", "", "water"], ["Veins", "to the heart", "water"]], 5, 80)),
 
     urinary: () => svg(80, "Kidneys, which filter the blood and make urine, then the ureters, the urinary bladder and the urethra.",
       chain([["Kidneys", "filter, make urine", "water"], ["Ureters", "carry it down", "water"], ["Bladder", "stores, releases", "water"], ["Urethra", "carries it out", "water"]], 4)),
@@ -221,17 +221,6 @@ window.Atlas = window.Atlas || {};
           + `<text x="56" y="${18 + i * 30}" text-anchor="end" class="rf-t">${y}</text><text x="86" y="${18 + i * 30}" class="rf-m">${t}</text>`).join("")
         + `<circle cx="300" cy="${18 + ev.length * 30}" r="5" style="fill:${PH.fire}"/>` + lines(310, 22 + ev.length * 30, ["Professor Okazaki"], "rf-s", "start")
         + `<circle cx="420" cy="${18 + ev.length * 30}" r="5" style="fill:${PH.water}"/>` + lines(430, 22 + ev.length * 30, ["AJJF and DZRSI"], "rf-s", "start"));
-    },
-
-    japan: () => {
-      const per = [["538-1192", "With Buddhism", ["monks bring Asian medicine from China;", "bodywork required for medical students (about 701)"], "metal"],
-        ["1192-1333", "Kamakura", ["Seifukujitsu, Kappo and Katsu,", "and Seigotsu"], "earth"],
-        ["1603-1867", "Edo", ["first records of Anma; Do-In and Ampuku;", "Anma a profession for the blind (Sakoku)"], "fire"],
-        ["1915", "Taisho", ["licensing rules: Anma renamed", "Shiatsu, finger pressure"], "water"]];
-      return svg(per.length * 70, "Bodywork in Japan by period: " + per.map(([y, n, d]) => `${n} (${y}): ${d.join(" ")}`).join("; ") + ".",
-        per.map(([y, n, d, ph], i) => `<rect x="10" y="${i * 70 + 4}" width="500" height="60" rx="10" class="rf-box" style="fill:${PH[ph]};stroke:${PH[ph]}"/>`
-          + `<text x="26" y="${i * 70 + 30}" class="rf-t">${n}</text>${lines(26, i * 70 + 48, [y], "rf-s", "start")}`
-          + lines(180, i * 70 + 28, d, "rf-m", "start")).join(""));
     },
 
     bleach: () => svg(100, "Blood clean-up: mix 1 part bleach to 10 parts water, fresh; gloved, dab it on the stain; wait about a minute; rinse well with cold water; peel the gloves off inside out and throw them away.",

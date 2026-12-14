@@ -17,7 +17,7 @@ Atlas.views = Atlas.views || {};
   const NEW_PER_DAY = 15;
   /* A card counts as known once it has been remembered twice in a row. */
   const KNOWN_BOX = 2;
-  const EXAMS = ["Asian Medicine", "Anatomy", "Kata and arts", "DZRSI exam"];
+  const EXAMS = ["Asian Medicine", "Anatomy", "Kata and arts", "Standards and History"];
 
   /* ---------- Dates, as local calendar days ---------- */
   const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -95,7 +95,12 @@ Atlas.views = Atlas.views || {};
     return `${ch.name} (${ch.limb} ${ch.div})${el ? `, a ${el.name} channel` : ""}`;
   };
 
-  /** Every exam card, built from the site's data. Each: { key, exam, kind, title, sub, facts, context, ref, open }. */
+  /**
+   * Every exam card, built from the site's data. Each: { key, exam, kind, title, sub, facts,
+   * context, ref, open }, and for the practice exams, optionally: wrong (written wrong answers
+   * by fact label), near (cards with the same near lend each other wrong options first; the
+   * default is the same sub) and notAsked (fact labels the title gives away, never asked).
+   */
   function buildDeck() {
     const deck = [];
     /*
@@ -109,12 +114,13 @@ Atlas.views = Atlas.views || {};
       key: "p:" + p.id, exam: "Asian Medicine", kind: "Point", title: Atlas.code(p.id), sub: `${p.py} · ${p.en}`,
       facts: facts([["Where", p.loc], ["Channel", p.ch ? plainMeta(p.ch) : "An extra point, on none of the 14 channels"],
         ["In the course", (p.course || []).map((c) => `${c.t} (${c.ref})`).join(" ")], ["Caution", p.caut]]),
+      near: p.ch, notAsked: ["Channel"],
       context: Atlas.kataSteps(p.id).length ? `Pressed at kata step ${Atlas.kataSteps(p.id).map((s) => s.n).join(", ")}.` : "",
       open: "#p-" + p.id,
     }));
     Atlas.MUSCLES.filter((m) => m.exam && (m.o || m.i || m.a)).sort((a, b) => mRank(a) - mRank(b)).forEach((m) => deck.push({
       key: "m:" + m.id, exam: "Anatomy", kind: "Muscle", title: m.n, sub: m.group || m.region,
-      facts: facts([["Origin", m.o], ["Insertion", m.i], ["Action", m.a]]), ref: `Netter plate ${m.plate}`, open: "#m-" + m.id,
+      facts: facts([["Origin", m.o], ["Insertion", m.i], ["Action", m.a]]), near: m.region, ref: `Netter plate ${m.plate}`, open: "#m-" + m.id,
     }));
     const P = Atlas.PHASES, name = (k) => k[0].toUpperCase() + k.slice(1);
     P.order.forEach((k, i) => {
@@ -143,12 +149,12 @@ Atlas.views = Atlas.views || {};
       facts: [["Condition", a.en], ["Where you work", a.areas.join("; ")]], ref: "Handbook " + a.ref, open: "#art-" + a.n,
     }));
     Atlas.DZRSI.questions.forEach((q) => deck.push({
-      key: "dz:" + q.id, exam: "DZRSI exam", kind: q.part === "history" ? "History" : "Standards of Practice", title: q.q, sub: "",
-      facts: [["Answer", q.a]], ref: "Handbook " + q.ref, open: "#dz-" + q.sec,
+      key: "dz:" + q.id, exam: "Standards and History", kind: q.part === "history" ? "History" : "Standards of Practice", title: q.q, sub: "",
+      facts: [["Answer", q.a]], wrong: { Answer: q.x }, ref: "Handbook " + q.ref, open: "#dz-" + q.sec,
     }));
     Atlas.readingSections().forEach(({ s, R: page }) => s.cards.forEach((c) => deck.push({
       key: `${page.pre}:${c.id}`, exam: page.exam, kind: page.kind, title: c.q, sub: s.t,
-      facts: [["Answer", c.a]], ref: Atlas.readingRef(s.ref), open: `#${page.pre}-${s.id}`, gen: c.gen && (page.general || "General anatomy"),
+      facts: [["Answer", c.a]], wrong: { Answer: c.x }, ref: Atlas.readingRef(s.ref), open: `#${page.pre}-${s.id}`, gen: c.gen && (page.general || "General anatomy"),
     })));
     Object.entries(Atlas.CHANNELS).forEach(([code, ch]) => deck.push({
       key: "ch:" + code, exam: "Asian Medicine", kind: "Channel", title: `${ch.name} channel (${Atlas.code(code)})`,
@@ -213,7 +219,7 @@ Atlas.views = Atlas.views || {};
     });
     Atlas.MUSCLE_REGIONS.forEach((r) => (Atlas.REGION_CHECKS[r.id] || []).forEach((q) => deck.push({
       key: `rq:${r.id}-${q.id}`, exam: "Anatomy", kind: "Region question", title: q.q, sub: r.n,
-      facts: [["Answer", q.a]], ref: Atlas.regionCheckRef(q), open: "#r-" + r.id,
+      facts: [["Answer", q.a]], wrong: { Answer: q.x }, ref: Atlas.regionCheckRef(q), open: "#r-" + r.id,
     })));
     Atlas.LENSES.complaints.forEach((x) => deck.push({
       key: "cx:" + x.id, exam: "Anatomy", kind: "Complaint", title: x.name, sub: "A common complaint, through both lenses",
@@ -223,7 +229,7 @@ Atlas.views = Atlas.views || {};
     const mName = (id) => Atlas.MUSCLES.find((m) => m.id === id).n;
     Atlas.MUSCLE_REGIONS.forEach((r) => r.moves.forEach((mv) => deck.push({
       key: `mv:${r.id}:${mv.id}`, exam: "Anatomy", kind: "Movement", title: mv.n, sub: `${mv.term.split(":")[0]} · ${r.n}`,
-      facts: facts([["Main movers", mv.prime.map(mName).join(", ")]]),
+      facts: facts([["Main movers", mv.prime.map(mName).join(", ")]]), near: r.id,
       context: mv.help.length ? `Helped by ${mv.help.map(mName).join(", ")}.` : "",
       ref: `Netter plates ${r.plates.join(", ")}`, open: `#r-${r.id}~${mv.id}`,
     })));
@@ -258,8 +264,12 @@ Atlas.views = Atlas.views || {};
       deck.push({
         key: "lm:" + id, exam: "Anatomy", kind: "Landmark", title: l.n, sub: "A landmark you palpate",
         facts: [["Bone", l.b], ["Where you feel it", l.note || (g && g.d)]], ref: "Handbook 4.64", open: "#lm-" + id,
+        /* "Ulnar styloid", "iliac spine": a name that starts to spell its bone gives the bone away. */
+        notAsked: l.n.toLowerCase().includes(l.b.toLowerCase().slice(0, 3)) ? ["Bone"] : [],
       });
     });
+    /* Fact cards' written wrong answers (data/exam-wrong.js) join any the card already has. */
+    deck.forEach((c) => { if (Atlas.EXAM_WRONG[c.key]) c.wrong = { ...c.wrong, ...Atlas.EXAM_WRONG[c.key] }; });
     /*
      * New cards join each exam in this order (the sort is stable): first the Long Life points; then
      * the reading pages, the Five Phases, body terms, landmarks and bones; then the other points,
