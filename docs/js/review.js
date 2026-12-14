@@ -37,8 +37,8 @@ Atlas.views = Atlas.views || {};
   }
 
   const KEY = "progress";
-  const EMPTY = () => ({ v: 1, cards: {}, days: {}, checks: {} });
-  const load = () => ({ checks: {}, ...Atlas.store.get(KEY, EMPTY()) });
+  const EMPTY = () => ({ v: 1, cards: {}, days: {}, checks: {}, exams: {} });
+  const load = () => ({ checks: {}, exams: {}, ...Atlas.store.get(KEY, EMPTY()) });
   const save = (p) => { Atlas.store.set(KEY, p); document.dispatchEvent(new CustomEvent("progresschange")); };
 
   Atlas.progress = {
@@ -67,18 +67,27 @@ Atlas.views = Atlas.views || {};
       if (on) p.checks[key] = today(); else delete p.checks[key];
       save(p);
     },
+    /** The latest practice exam result for a written exam (exam.js): { pct, day }, or undefined. */
+    exam: (id) => load().exams[id],
+    recordExam(id, pct) {
+      const p = load();
+      p.exams[id] = { pct, day: today() };
+      save(p);
+    },
     started: () => Object.keys(load().cards).length > 0,
     export: () => JSON.stringify({ app: "chuden-point-atlas", ...load() }, null, 1),
     /** Replace progress with a saved copy; throws on a file that isn't one. */
     import(text) {
       const p = JSON.parse(text);
       const obj = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
-      if (!obj(p) || p.app !== "chuden-point-atlas" || p.v !== 1 || !obj(p.cards) || !obj(p.days) || (p.checks !== undefined && !obj(p.checks))) {
+      if (!obj(p) || p.app !== "chuden-point-atlas" || p.v !== 1 || !obj(p.cards) || !obj(p.days) || (p.checks !== undefined && !obj(p.checks)) || (p.exams !== undefined && !obj(p.exams))) {
         throw new Error("This file is not a saved copy of your Atlas progress.");
       }
-      const valid = Object.values(p.cards).every((r) => Number.isInteger(r.box) && /^\d{4}-\d{2}-\d{2}$/.test(r.due));
+      const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+      const valid = Object.values(p.cards).every((r) => Number.isInteger(r.box) && isDay(r.due))
+        && Object.values(p.exams || {}).every((r) => obj(r) && Number.isInteger(r.pct) && r.pct >= 0 && r.pct <= 100 && isDay(r.day));
       if (!valid) throw new Error("This saved copy is damaged, so nothing was changed.");
-      save({ v: 1, cards: p.cards, days: p.days, checks: p.checks || {} });
+      save({ v: 1, cards: p.cards, days: p.days, checks: p.checks || {}, exams: p.exams || {} });
     },
     reset: () => save(EMPTY()),
     today,

@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+/*
+ * Checks the study site before it is published, and exits 1 with a list of problems if any
+ * check fails. It runs the site's own scripts (in index.html order) in Node against a stub
+ * page, so it tests the same review deck the browser builds.
+ *
+ *   node tools/site/check.mjs docs
+ *
+ * Checks:
+ * - The review deck has no duplicate keys or empty answers.
+ * - Every study guide term in exam-terms.mjs has a review card.
+ * - Every study guide checklist item has cards, and each of its card prefixes matches one.
+ * - Every link in the guides and reading pages opens something that exists.
+ * - Every point a point, kata step or emotion names exists.
+ * - Each written exam can make a full 50-question practice exam.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { EXAM_TERMS } from "./exam-terms.mjs";
+
+const root = process.argv[2];
+if (!root) {
+  console.error("Usage: node tools/site/check.mjs <site folder>");
+  process.exit(2);
+}
+
+/** Runs the site's classic scripts in a sandbox whose DOM answers every call with a no-op. */
+function loadSite(dir) {
+  const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script src="(js\/[^"?]+)"/g)].map((m) => m[1]);
+  const views = [...html.matchAll(/id="view-([a-z]+)"/g)].map((m) => m[1]);
+  const stub = new Proxy(function () {}, {
+    get: (_, k) => (k === Symbol.toPrimitive ? () => "" : k === "length" ? 0 : stub),
+    apply: () => stub,
+    construct: () => stub,
+  });
+  const ctx = {
+    console, URL, setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: () => 0,
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    document: new Proxy({ currentScript: { src: "http://localhost/js/x.js" }, baseURI: "http://localhost/" }, { get: (t, k) => (k in t ? t[k] : stub) }),
+    location: { hash: "", href: "http://localhost/" }, history: stub, navigator: { userAgent: "" },
+    addEventListener() {}, removeEventListener() {}, CustomEvent: class {}, MutationObserver: class { observe() {} disconnect() {} },
+    getComputedStyle: () => stub, innerWidth: 1200, innerHeight: 800,
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  for (const s of scripts) vm.runInContext(fs.readFileSync(path.join(dir, s), "utf8"), ctx, { filename: s });
+  return { Atlas: ctx.Atlas, views };
+}
+
+const { Atlas, views } = loadSite(root);
+const problems = [];
+const fail = (what, fix) => problems.push(`${what}\n    ${fix}`);
+const deck = Atlas.deck();
+const keys = deck.map((c) => c.key);
+const textOf = (c) => [c.title, c.sub, ...c.facts.flat(), c.context || ""].join(" ").replace(/<[^>]+>/g, "");
+
+/* The deck */
+const seen = new Set();
+for (const k of keys) {
+  if (seen.has(k)) fail(`Two review cards share the key ${k}.`, "Give one of them a different id in its data file.");
+  seen.add(k);
+}
+for (const c of deck) {
+  if (c.facts.some(([, v]) => !v)) fail(`The review card ${c.key} has an empty answer.`, "Fill in the missing field in its data file.");
+}
+
+/* Study guide terms */
+for (const { guide, term, pattern } of EXAM_TERMS) {
+  const hit = pattern.startsWith("key:")
+    ? keys.some((k) => k.startsWith(pattern.slice(4)))
+    : deck.some((c) => new RegExp(pattern, "i").test(textOf(c)));
+  if (!hit) fail(`Study guide ${guide} asks for "${term}", but no review card covers it.`, "Add a Check yourself question or a card for it, or fix its pattern in tools/site/exam-terms.mjs if a card covers it in other words.");
+}
+
+/* Links: what a hash opens */
+const videoChapter = (id, ch) => {
+  const v = Atlas.VIDEOS[id];
+  return Boolean(v) && (ch === undefined || Boolean(v.chapters[Number(ch)]));
+};
+const sections = Atlas.readingSections();
+const RESOLVERS = [
+  [/^v-([^~]+)(?:~(\d+))?$/, (m) => videoChapter(m[1], m[2])],
+  [/^intro~(\d+)$/, (m) => videoChapter("intro", m[1])],
+  [/^kata-(\d+)$/, (m) => Boolean(Atlas.KATA[Number(m[1])])],
+  [/^art-(\d+)$/, (m) => Atlas.ARTS.some((a) => String(a.n) === m[1])],
+  [/^p-(.+)$/, (m) => Boolean(Atlas.POINTS[m[1]])],
+  [/^ch-(.+)$/, (m) => Boolean(Atlas.CHANNELS[m[1]])],
+  [/^m-(.+)$/, (m) => Atlas.MUSCLES.some((x) => x.id === m[1])],
+  [/^g-(.+)$/, (m) => Atlas.MUSCLE_GROUPS.some((x) => x.id === m[1])],
+  [/^r-(.+)$/, (m) => Atlas.MUSCLE_REGIONS.some((x) => x.id === m[1])],
+  [/^bone-(.+)$/, (m) => Atlas.BONES.some((x) => x.name === decodeURIComponent(m[1]))],
+  [/^joint-(.+)$/, (m) => Atlas.JOINTS.some((x) => x.name === decodeURIComponent(m[1]))],
+  [/^lm-(.+)$/, (m) => Boolean(Atlas.LANDMARKS[m[1]])],
+  [/^sg-(.+)$/, (m) => Atlas.GUIDES.some((g) => g.id === m[1])],
+  [/^case-(.+)$/, (m) => Atlas.CASES.some((x) => x.id === m[1])],
+];
+function opens(hash) {
+  if (Atlas.readingPageOf(hash)) return sections.some(({ R, s }) => `${R.pre}-${s.id}` === hash);
+  for (const [re, ok] of RESOLVERS) {
+    const m = hash.match(re);
+    if (m) return ok(m);
+  }
+  return views.includes(hash);
+}
+const links = [];
+const walk = (x, where) => {
+  if (Array.isArray(x)) {
+    if (x.length === 2 && typeof x[0] === "string" && typeof x[1] === "string" && /^[a-z]/.test(x[0]) && !x[0].includes(" ")) links.push([x[0], where]);
+    else x.forEach((y) => walk(y, where));
+  } else if (x && typeof x === "object") Object.entries(x).forEach(([k, v]) => (k === "go" || k === "watch" || k === "see" || Array.isArray(v) || typeof v === "object") && walk(v, where));
+};
+for (const g of Atlas.GUIDES) for (const item of g.items) walk(item.go || [], `study guide ${g.id}, item ${item.id}`);
+for (const { R, s } of sections) {
+  if (s.watch) links.push([s.watch[0], `reading section ${R.pre}-${s.id}`]);
+  for (const l of s.see || []) links.push([l[0], `reading section ${R.pre}-${s.id}`]);
+}
+for (const [hash, where] of links) {
+  if (!opens(hash)) fail(`The link #${hash} in ${where} opens nothing.`, "Point it at a page, section, video chapter or item that exists.");
+}
+
+/* Study guide cards */
+for (const { id, items } of Atlas.GUIDES) {
+  for (const item of items) {
+    if (!item.cards || !item.cards.length) fail(`Study guide ${id} item ${item.id} has no review cards.`, "List the card key prefixes that test it in its cards field (data/guides.js).");
+    for (const p of item.cards || []) {
+      if (!keys.some((k) => k.startsWith(p))) fail(`Study guide ${id} item ${item.id} counts cards starting "${p}", but there are none.`, "Fix the prefix in data/guides.js, or add the cards.");
+    }
+  }
+}
+
+/* Point references */
+const point = (id, where) => {
+  if (!Atlas.POINTS[id]) fail(`${where} names the point ${id}, which doesn't exist.`, "Fix the id, or add the point to data/points-1.js or points-2.js.");
+};
+for (const p of Object.values(Atlas.POINTS)) {
+  (p.rel || []).forEach((r) => point(r, `Point ${p.id}'s rel`));
+  (p.combos || []).forEach((c) => point(c.w, `Point ${p.id}'s combos`));
+}
+Atlas.KATA.forEach((s) => (s.pts || []).forEach((r) => point(r, `Kata step ${s.n}`)));
+Object.entries(Atlas.PHASES).forEach(([k, ph]) => JSON.stringify(ph, (key, v) => (key === "pts" && Array.isArray(v) ? v.forEach((r) => point(r, `Phase ${k}`)) || v : v)));
+
+/* Practice exams */
+for (const e of Atlas.WRITTEN_EXAMS) {
+  const qs = Atlas.examQuestions(e.id, 50);
+  if (qs.length < 50) fail(`The ${e.n} practice exam can make only ${qs.length} of 50 questions.`, "Add cards for that exam, or check why exam.js finds too few wrong options.");
+  for (const q of qs) {
+    if (new Set(q.opts).size !== 4 || !q.opts.includes(q.right)) fail(`A ${e.n} question from ${q.card.key} lacks four different choices.`, "Check the card's facts in its data file.");
+  }
+}
+
+if (problems.length) {
+  console.error(`The site check found ${problems.length} problem${problems.length > 1 ? "s" : ""}:\n`);
+  console.error(problems.map((p) => `- ${p}`).join("\n"));
+  process.exit(1);
+}
+console.log(`Site check passed: ${deck.length} cards, ${EXAM_TERMS.length} study guide terms, ${links.length} links.`);

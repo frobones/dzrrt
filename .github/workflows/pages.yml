@@ -1,6 +1,7 @@
-# Publishes docs/ to GitHub Pages with every local script and stylesheet link versioned by
-# its contents (tools/site/fingerprint.mjs), so browsers never mix a new page with old
-# cached scripts. Requires the repository's Pages source to be "GitHub Actions".
+# Checks docs/ (tools/site/check.mjs: every study guide term has cards, every link opens
+# something), then publishes it to GitHub Pages with every local script and stylesheet
+# link versioned by its contents (tools/site/fingerprint.mjs), so browsers never mix a new
+# page with old cached scripts. Requires the repository's Pages source to be "GitHub Actions".
 name: Deploy site
 
 on:
@@ -23,6 +24,8 @@ jobs:
       pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the site
+        run: node tools/site/check.mjs docs
       - name: Version asset links
         run: node tools/site/fingerprint.mjs docs _site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

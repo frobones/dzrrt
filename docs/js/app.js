@@ -90,7 +90,7 @@ window.Atlas = window.Atlas || {};
       { n: "DZRSI exam", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
     { id: "practice", n: "Practice", groups: [
-      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["guides", "Study guide checklists", "Tick off each exam's topics as you learn them"],
+      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guide checklists", "Tick off each exam's topics as you learn them"],
         ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
@@ -145,7 +145,7 @@ window.Atlas = window.Atlas || {};
   Atlas.recent = () => store.get("recent", []);
 
   /* ---------- Routing ---------- */
-  const VIEWS = ["today", "review", "guides", "cases", "foundations", "chuden", "organs", "katatheory", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
+  const VIEWS = ["today", "review", "exam", "guides", "cases", "foundations", "chuden", "organs", "katatheory", "intro", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
   const inited = {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "today";
@@ -157,6 +157,7 @@ window.Atlas = window.Atlas || {};
     if (!inited[view]) { inited[view] = true; (view === "atlas" ? initAtlas : Atlas.views[view])(); }
     if (view === "today") Atlas.todayRefresh();
     if (view === "review") Atlas.reviewRefresh();
+    if (view === "exam") Atlas.examRefresh();
     if (view === "guides") Atlas.guidesGo(arg);
     if (view === "cases") Atlas.casesGo(arg);
     if (Atlas.READING[view]) Atlas.readingGo(view, arg);

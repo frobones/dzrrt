@@ -447,6 +447,19 @@ a.pt, button.pt {
 .options button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 12px; }
 .options button.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
 .options button.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.options button.picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.ex-wrap { display: grid; gap: 16px; max-width: 820px; }
+.ex-start { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.ex-pick { display: grid; gap: 8px; align-content: start; }
+.ex-pick .btn { justify-self: start; }
+.ex-q { position: static; }
+.ex-table { width: 100%; border-collapse: collapse; }
+.ex-table th, .ex-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.ex-table th { font-weight: 500; }
+.ex-avg th, .ex-avg td { font-weight: 600; }
+.ex-fail { color: var(--bad); font-weight: 600; }
+.ex-missed ol { display: grid; gap: 12px; padding-left: 20px; }
+.ex-missed p { margin: 2px 0; }
 .clues { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .clues li { padding-left: 2px; }
 .clues li::marker { color: var(--muted); font-family: var(--f-mono); font-size: 12px; }

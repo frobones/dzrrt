@@ -44,6 +44,12 @@ The header has five places:
   on the study guide checklists has cards that count towards it. Under **Your progress** you can save
   a copy of your progress as a file, open one on another device, or reset it.
 
+  **Practice exams** mock each of the three written exams (DZRSI, Asian Medicine,
+  Anatomy) with 10, 25 or 50 multiple-choice questions drawn from the review cards. You
+  see your score only at the end, against the handbook's pass marks: each exam at least
+  70% and the three averaging 75%. Then you see what you missed, and can send those cards
+  to the Daily review.
+
   Practice also has the **Study guide checklists**: each exam's handbook study guide as
   topics to tick off, each linked to the page and video chapter that cover it. A topic
   whose review cards you all know asks whether you are ready to tick it. **Client
@@ -240,8 +246,10 @@ Open <http://localhost:8765>.
 ## Publishing
 
 The site is static, with no build step to run locally. A GitHub Actions workflow
-(`.github/workflows/pages.yml`) publishes `docs/` on every push to `main`. On the way, it
-adds a version to every script and stylesheet link, taken from the file's contents
+(`.github/workflows/pages.yml`) publishes `docs/` on every push to `main`. It first runs
+the site check (`node tools/site/check.mjs docs`), which stops the publish if a study guide
+term has lost its review cards, a link opens nothing, or a point reference is broken. Run
+it yourself before committing a content change. On the way, the workflow also adds a version to every script and stylesheet link, taken from the file's contents
 (`tools/site/fingerprint.mjs`). After an update, browsers then load the new files at once,
 instead of mixing a new page with old cached scripts for up to ten minutes. In the
 repository's Pages settings, the source must be **GitHub Actions**.
