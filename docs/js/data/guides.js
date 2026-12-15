@@ -13,7 +13,7 @@ window.Atlas = window.Atlas || {};
 Atlas.GUIDES = [
   {
     id: "asian", exam: "Asian Medicine", n: "Asian Medicine", ref: "Handbook 3.4-3.8",
-    note: "The guide lists \"Heart\" among the emotions; the emotions chart (3.55) shows it should be Shock.",
+    note: "The guide lists \"Heart\" among the emotions; the emotions chart (3.55) shows it should be Shock. Its miscellaneous causes (diet, exercise, breath, sleep, trauma) also differ from 3.56, which lists diet, overwork, physical activity, rest and sleep, trauma and pestilence.",
     items: [
       { id: "tao", t: "The Tao and the order of creation", ref: "3.9", go: [["am-tao", "Read: The Tao and Yi"], ["v-intro~1", "Intro video: The Tao"]], cards: ["am:tao-what", "am:tao-order"] },
       { id: "yi", t: "Yi, intention", ref: "3.9", go: [["am-tao", "Read: The Tao and Yi"], ["v-intro~2", "Intro video: Yi, intention"]], cards: ["am:tao-yi"] },
@@ -34,7 +34,7 @@ Atlas.GUIDES = [
       { id: "eight", t: "The Eight Principles: what they are for, the four pairs, and sorting pain by them", ref: "3.48-3.49", go: [["am-eight", "Read: The Eight Principles"], ["depth", "Depth & Pain"], ["v-eight-principles", "Video: The Eight Principles"]], cards: ["am:eight-"] },
       { id: "external", t: "The six external pathogens: Wind, Heat, Cold, Damp, Dryness and Summer Heat", ref: "3.50-3.54", go: [["am-external", "Read: The six pathogens"], ["v-causes~1", "Video: The six external pathogens"], ["lenses", "Two Lenses"]], cards: ["am:external-", "tx:path-"] },
       { id: "emotions", t: "The emotions as internal causes of disease", ref: "3.55", go: [["am-emotions", "Read: The seven emotions"], ["phases", "Five Phases"], ["v-causes~7", "Video: The seven emotions"]], cards: ["am:emotions-", "tx:emo-", "p:LU1", "p:LV3", "p:YINTANG"] },
-      { id: "misc", t: "The miscellaneous causes: diet, exercise, breath, sleep and trauma", ref: "3.56", go: [["am-misc", "Read: Miscellaneous causes"], ["v-causes~9", "Video: Miscellaneous causes"]], cards: ["am:misc-"] },
+      { id: "misc", t: "The miscellaneous causes: diet, exercise, breath, sleep and trauma", ref: "3.6, 3.56", go: [["am-misc", "Read: Miscellaneous causes"], ["v-causes~9", "Video: Miscellaneous causes"]], cards: ["am:misc-"] },
       { id: "effects", t: "What Western, Asian, Hawaiian and DZRRT bodywork each do, and which channels DZRRT works directly", ref: "3.57-3.58", go: [["am-effects", "Read: Effects of bodywork"], ["v-bodywork~4", "Video: Two views of bodywork, Lomi Lomi, DZRRT"], ["lenses", "Two Lenses"]], cards: ["am:effects-"] },
       { id: "exams", t: "The Four Examinations: looking, listening and smelling, asking, and palpating with the pulse", ref: "3.59-3.61", go: [["am-exams", "Read: The Four Examinations"], ["v-assessment", "Video: Four ways to assess"]], cards: ["am:exams-"] },
       { id: "longlife", t: "Homework: the Long Life points LI 4, SI 11, ST 36 and KD 1", ref: "3.8", go: [["p-LI4", "LI 4 in the Atlas"], ["v-bodywork~7", "Video: Long Life points"]], cards: ["p:LI4", "p:SI11", "p:ST36", "p:KD1"] },

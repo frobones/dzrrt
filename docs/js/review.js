@@ -187,7 +187,7 @@ Atlas.views = Atlas.views || {};
       const e = P.emotions[k];
       deck.push({
         key: "tx:emo-" + k, exam: "Asian Medicine", kind: "Treatment", title: `How would you treat ${e.e.toLowerCase()} with DZRRT?`,
-        sub: `${name(k)} · an internal cause`, facts: [["Approach", e.tx], ["Zone to work", e.zone], ["Points", ptList(e.pts)]],
+        sub: `${name(k)} · an internal cause`, facts: facts([["Approach", e.tx], ["Zone to work", e.zone], ["Points", ptList(e.pts)]]),
         context: e.effect, ref: "Pathogens and Emotions handout; Handbook 3.55", open: "#ph-" + k,
       });
     });
@@ -199,7 +199,8 @@ Atlas.views = Atlas.views || {};
     Atlas.PATHOGENS.forEach((p) => deck.push({
       key: "tx:path-" + p.k, exam: "Asian Medicine", kind: "Treatment", title: `How would you treat ${p.n} with DZRRT?`,
       sub: "One of the six external pathogens",
-      facts: [["Signs", p.signs], [p.gen ? "Approach (general TCM)" : "Approach", p.tx], ["Tools and points", p.extra]],
+      /* An approach the course doesn't give (gen) is general TCM: shown on the page under Everything, never studied. */
+      facts: facts([["Signs", p.signs], ["Approach", p.gen ? "" : p.tx], ["Tools and points", p.extra]]),
       ref: p.ref, open: "#am-external",
     }));
     /* The 4.54 study guide asks for the skull, spine and limbs, not the single bones of the hands and feet. */

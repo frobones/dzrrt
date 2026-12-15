@@ -41,13 +41,13 @@ Atlas.PHASES = {
   /* Emotions and the handout's DZRRT treatment ideas. */
   emotions: {
     wood: { e: "Anger", effect: "Makes Qi rise. Liver Qi stagnates easily, causing stagnation pain and Heat; stress acts the same way.",
-      tx: "Encourage Liver Qi to move outward, the way the kata moves out toward the limbs.", zone: "Top of the shoulders", pts: ["LV3", "GB21"] },
+      tx: "Encourage Liver Qi to move outward, the way the kata moves out toward the limbs.", zone: "Top of the shoulders", pts: ["LV3"] },
     fire: { e: "Joy", effect: "Slows the Qi. Over-excited joy, manic laughter, or chasing joy unsettles the Heart.",
-      tx: "Settle the Shen: move the body from agitation to a more Yin, relaxed state, so the mind relaxes too.", zone: "The ears", pts: ["YINTANG", "KD1", "HT7"] },
+      tx: "Settle the Shen: move the body from agitation to a more Yin, relaxed state, so the mind relaxes too.", zone: "The ears", pts: ["YINTANG", "KD1"] },
     earth: { e: "Pensiveness", effect: "Knots the Qi. The constant grinding of thoughts.",
-      tx: "Bring the focus inward into the abdomen and hara, with deep breathing during the kata.", zone: "The abdomen", pts: ["CV6", "CV12", "ST25"] },
+      tx: "Bring the focus inward into the abdomen and hara, with deep breathing during the kata.", zone: "The abdomen", pts: [] },
     metal: { e: "Grief", effect: "Sadness dissolves the Qi. Grief lodges in the chest.",
-      tx: "Start calm and Yin, then slowly increase stimulation so the client leaves invigorated.", zone: "Pectorals and scalp", pts: ["LU1", "CV17", "GV20"] },
+      tx: "Start calm and Yin, then slowly increase stimulation so the client leaves invigorated.", zone: "Pectorals and scalp", pts: ["LU1"] },
     water: { e: "Fear", effect: "Makes Qi descend. The Kidney sinew channel runs up the spine, so fear shows in posture: shrinking, hunching.",
       tx: "Strengthen the spine.", zone: "Line 1 of the back (Hua Tuo Jia Ji)", pts: ["HTJJ", "KD1"] },
   },
@@ -76,12 +76,12 @@ Atlas.PAIN = [
 /* How to treat each of the six external pathogens with DZRRT. The Pathogens and
    Emotions handout asks the question without answering it, so each answer is put
    together from the course parts that do: signs from the handout and 3.51-3.54,
-   approach from the Types of Pain handout, topicals (3.46 and class notes),
+   approach from the Types of Pain handout, topicals (3.46),
    moxibustion and food (3.100-3.101). `gen` marks an approach the course does not
    give, which the card labels general TCM. */
 Atlas.PATHOGENS = [
   { k: "wind", n: "Wind", signs: "Acute; pain that moves from place to place or comes and goes. Carries the other pathogens in.",
-    tx: "Move the Qi, especially the protective Wei Qi at the surface, and release the exterior.",
+    tx: "Move the Qi, especially the protective Wei Qi, to help expel the Wind.",
     extra: "Points: LI 4 and GB 20 (Wind Pool), both for acute Wind invasion.",
     ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.51; Meridian pt 2 slides 8-9" },
   { k: "cold", n: "Cold", signs: "Worse with cold, better with heat; cold to touch; slow pulse; contracting or stabbing pain and stiffness.",
@@ -90,12 +90,12 @@ Atlas.PATHOGENS = [
     ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.52, 3.46, 3.100" },
   { k: "heat", n: "Heat (Fire)", signs: "Worse with heat, better with cold; hot to touch and red (inflamed); fast pulse, yellow tongue coat. Fire is more intense Heat.",
     tx: "Cool it and restore the Yin fluids. Working acute heat directly is often unwise.",
-    extra: "Cooling topicals: Dit Da Jiao, white Tiger Balm, Herbal Ice. Not moxibustion, which warms.",
-    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.52, 3.46, 3.100; class notes (topicals)" },
+    extra: "Cooling topicals: Dit Da Jiao, white Tiger Balm. Not moxibustion, which warms.",
+    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.52, 3.46, 3.100" },
   { k: "damp", n: "Damp", signs: "Heaviness, swelling, worse in humid or rainy weather; swollen tongue with tooth marks. Hard to expel.",
     tx: "Move the Fluids, Qi and Blood deeply, over several sessions. Damp pain is the most likely to turn chronic.",
-    extra: "Topicals: Evil Bone Water to expel Damp; Tendon Lotion when Damp comes with Cold.",
-    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.53; class notes (topicals)" },
+    extra: "",
+    ref: "Pathogens and Emotions handout; Types of Pain handout; Handbook 3.53" },
   { k: "dryness", n: "Dryness", signs: "Feeling dehydrated, dry mouth or cough, dry skin. Rarely painful unless dehydration reaches the tissues.",
     tx: "Moisten: restore the fluids (Yin).", gen: true,
     extra: "Food: moistening foods, such as pork, which the handbook says lubricates dryness.",
@@ -119,7 +119,7 @@ Atlas.LAYERS = [
   { k: "Luo (connecting) channels", lvl: "Wei", note: "Branch off horizontally, link Yin-Yang pairs, can be seen, hold excess emotion and pathogens.", ref: "3.30" },
   { k: "Primary channels", lvl: "Ying", note: "The 12 organ channels. Reached at the acupoints; carry Ying Qi in a 24-hour circuit.", ref: "3.31-3.32" },
   { k: "Divergent channels", lvl: "Wei and Yuan", note: "Branch from the primary channels through the major joints to the organs; divert pathogens away from them.", ref: "3.33" },
-  { k: "Extraordinary vessels", lvl: "Yuan", note: "Deep reservoirs of Jing and Yuan Qi; only Du and Ren have their own points.", ref: "3.34-3.36" },
+  { k: "Extraordinary vessels", lvl: "Yuan", note: "Deep reservoirs that absorb overflow Qi and circulate Yuan Qi; only Du and Ren have their own points.", ref: "3.34-3.36" },
 ];
 
 /* Depth model by zone: hands/feet shallow, elbows/knees deepen, trunk deepest, face/chest junction rises (Meridian Theory part 1). */
