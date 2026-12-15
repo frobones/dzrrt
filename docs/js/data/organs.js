@@ -7,11 +7,67 @@
  */
 window.Atlas = window.Atlas || {};
 
+/* Each organ's body system (the "system" extra on the nodes of organs.glb): its name and its color on the 3D body. */
+Atlas.ORGAN_SYSTEMS = {
+  heart: { n: "Cardiovascular", color: 0xb3263a }, respiratory: { n: "Respiratory", color: 0xe3a2a0 },
+  digestive: { n: "Digestive", color: 0xd29a5c }, urinary: { n: "Urinary", color: 0x9e4a3a },
+  endocrine: { n: "Endocrine", color: 0x8f6bb3 }, lymphoid: { n: "Immune (lymphoid)", color: 0x7a3d6b },
+  genital: { n: "Reproductive", color: 0xd98aa0 },
+};
+
+/*
+ * The organs to find on the 3D body: sys, its system (also names a second one); where it sits, from
+ * the plate or page in ref; sec, the section that covers it; parts, its pieces in organs.glb.
+ */
+Atlas.ORGAN_LIST = [
+  { id: "heart", n: "Heart", sys: "heart", where: "In the middle of the chest, between the lungs, resting on the diaphragm.", ref: "Netter plate 5-3", sec: "heart",
+    parts: ["Left atrium", "Right atrium", "Left ventricle", "Right ventricle"] },
+  { id: "lungs", n: "Lungs", sys: "respiratory", where: "In the chest, one on each side of the heart.", ref: "Netter plate 5-3", sec: "breathing",
+    parts: ["Superior lobe of left lung", "Inferior lobe of left lung", "Superior lobe of right lung", "Middle lobe of right lung", "Inferior lobe of right lung"] },
+  { id: "trachea", n: "Trachea", sys: "respiratory", where: "In front of the esophagus, from below the larynx down into the chest, where it splits into the two main bronchi.", ref: "Netter plate 7-5", sec: "breathing", parts: ["Trachea"] },
+  { id: "salivary", n: "Salivary glands", sys: "digestive", where: "Around the mouth: the parotid in front of the ear, the submandibular under the jaw and the sublingual under the tongue, on each side.", ref: "Netter plate 8-2", sec: "digestion",
+    parts: ["Parotid gland.l", "Parotid gland.r", "(Accessory parotid gland).l", "(Accessory parotid gland).r", "Submandibular gland.l", "Submandibular gland.r", "Sublingual gland.l", "Sublingual gland.r"] },
+  { id: "esophagus", n: "Esophagus", sys: "digestive", where: "Behind the trachea and the heart, from the pharynx (throat) down to the stomach.", ref: "Netter plates 5-3, 7-5, 8-1", sec: "digestion", parts: ["Oesophagus"] },
+  { id: "stomach", n: "Stomach", sys: "digestive", where: "Upper left of the abdomen, in front of the pancreas.", ref: "Netter plates 8-1, 8-10", sec: "digestion", parts: ["Stomach"] },
+  { id: "liver", n: "Liver", sys: "digestive", where: "Upper right of the abdomen, under the ribs and the diaphragm.", ref: "Netter plates 8-1, 8-9", sec: "glands", parts: ["Liver"] },
+  { id: "gallbladder", n: "Gallbladder", sys: "digestive", where: "Upper right of the abdomen, under the liver.", ref: "Netter plates 8-1, 8-9", sec: "glands", parts: ["Gallbladder"] },
+  { id: "pancreas", n: "Pancreas", sys: "digestive", also: "endocrine", where: "Behind the stomach, its head in the curve of the duodenum and its tail touching the spleen.", ref: "Handbook 4.71; Netter plate 8-10", sec: "glands", parts: ["Pancreas"] },
+  { id: "smallint", n: "Small intestine", sys: "digestive", where: "Coiled in the middle and lower abdomen, inside the frame the large intestine makes. Its first part, the duodenum, curves around the head of the pancreas.", ref: "Netter plates 8-1, 8-10", sec: "digestion", parts: ["Duodenum", "Jejunum", "Ileum"] },
+  { id: "largeint", n: "Large intestine", sys: "digestive", where: "Around the small intestine: up the right side, across, down the left side, then to the rectum in the pelvis.", ref: "Netter plate 8-1", sec: "digestion",
+    parts: ["Cecum", "Vermiform appendix", "Ascending colon", "Transverse colon", "Descending colon", "Sigmoid colon", "Rectum"] },
+  { id: "kidneys", n: "Kidneys", sys: "urinary", where: "High on the back wall of the abdomen, one on each side, in front of the deep back muscles.", ref: "Netter plate 9-1", sec: "urinary", parts: ["Kidney.l", "Kidney.r"] },
+  { id: "ureters", n: "Ureters", sys: "urinary", where: "From each kidney down to the bladder, along the back of the abdomen.", ref: "Netter plate 9-1", sec: "urinary", parts: ["Ureter.l", "Ureter.r"] },
+  { id: "bladder", n: "Urinary bladder", sys: "urinary", where: "In the front of the pelvis, behind the pubic symphysis.", ref: "Netter plates 9-1, 9-5", sec: "urinary", parts: ["Urinary bladder"] },
+  { id: "urethra", n: "Urethra", sys: "urinary", where: "From the bottom of the bladder to the outside; in the male it passes through the prostate.", ref: "Netter plate 9-5", sec: "urinary", parts: ["Urethra"] },
+  { id: "pituitary", n: "Pituitary gland", sys: "endocrine", where: "In the head, in a saddle of the sphenoid bone, hanging from the hypothalamus.", ref: "Netter plate 11-2", sec: "endocrine", parts: ["Adenohypophysis", "Neurohypophysis"] },
+  { id: "thyroid", n: "Thyroid gland", sys: "endocrine", where: "In the front of the neck, over the trachea, just below the larynx.", ref: "Netter plate 11-4", sec: "endocrine", parts: ["Thyroid gland"] },
+  { id: "adrenals", n: "Adrenal glands", sys: "endocrine", where: "On top of each kidney, under the diaphragm.", ref: "Netter plate 11-5", sec: "endocrine", parts: ["Suprarenal gland.l", "Suprarenal gland.r"] },
+  { id: "thymus", n: "Thymus", sys: "lymphoid", also: "endocrine", where: "In the upper chest, over the top of the heart. It is large in babies and shrinks after puberty.", ref: "Handbook 4.9; Netter plates 5-3, 6-4, 11-1", sec: "systems", parts: ["Left lobe of thymus", "Right lobe of thymus"] },
+  { id: "spleen", n: "Spleen", sys: "lymphoid", where: "Upper left of the abdomen, behind and to the side of the stomach, under the lower ribs.", ref: "Handbook 4.9; Netter plate 6-5", sec: "glands", parts: ["Spleen"] },
+  { id: "prostate", n: "Prostate", sys: "genital", where: "Around the urethra, where it leaves the bladder.", ref: "Handbook 4.63; Netter plate 10-6", sec: "regions", parts: ["Prostate"] },
+  { id: "testes", n: "Testes", sys: "genital", where: "In the scrotum, outside the abdominopelvic cavity.", ref: "Handbook 4.63; Netter plate 10-6", sec: "regions", parts: ["Testis.l", "Testis.r", "Epididymis.l", "Epididymis.r"] },
+];
+
 Atlas.ORGANS = {
   t: "Organs and systems",
   ref: "Handbook 4.9, 4.54, 4.62-4.71",
   lead: "For the organs, the exam asks each one's name, where it sits and which system it belongs to. The Chuden worksheets add the body's systems, three regions, how a long bone is built, and the heart, vessels, gut and urinary tract. Test yourself on it in the study guide.",
   sections: [
+    {
+      id: "where", t: "Where the organs sit", ref: "4.54, 4.63; Netter chapters 5 to 11",
+      lead: "The exam asks three things about each major organ: its name, where it sits and its system.",
+      groups: [{ show: "table", cols: ["Organ", "Where it sits", "System"], items: Atlas.ORGAN_LIST.map((o) =>
+        [o.n, o.where, [o.sys, o.also].filter(Boolean).map((k) => Atlas.ORGAN_SYSTEMS[k].n).join("; also ")]) }],
+      cards: [
+        { id: "where-heart", q: "Where is the heart, and which system is it part of?", a: "In the middle of the chest, between the lungs, resting on the diaphragm. Cardiovascular.", x: ["In the right side of the chest, beside the lungs, above the collarbone. Lymphatic.", "In the upper abdomen, under the diaphragm, in front of the liver. Cardiovascular.", "At the back of the chest, behind the esophagus, against the spine. Respiratory."] },
+        { id: "where-stomach", q: "Where is the stomach, and which system is it part of?", a: "In the upper left of the abdomen, in front of the pancreas. Digestive.", x: ["In the upper right of the abdomen, behind the liver. Digestive.", "In the lower left of the abdomen, behind the bladder. Urinary.", "In the middle of the chest, in front of the trachea. Endocrine."] },
+        { id: "where-trachea", q: "Which lies in front, the trachea or the esophagus, and which system is each part of?", a: "The trachea (respiratory) lies in front of the esophagus (digestive).", x: ["The esophagus (digestive) lies in front of the trachea (respiratory).", "The trachea (digestive) lies in front of the esophagus (respiratory).", "They lie side by side: trachea left (endocrine), esophagus right (digestive)."] },
+        { id: "where-largeint", q: "How does the large intestine run through the abdomen?", a: "Up the right side, across, down the left side, then to the rectum.", x: ["Up the left side, across, down the right side, then to the rectum.", "Down the right side, across, up the left side, then to the stomach.", "Down the middle, then around the bladder, and then to the rectum."] },
+        { id: "where-thymus", q: "Where are the thymus and the pituitary gland?", a: "The thymus is in the upper chest, over the top of the heart; the pituitary is in the head, in the sphenoid bone.", x: ["The thymus is in the neck, in front of the trachea; the pituitary is in the chest, behind the sternum.", "The thymus is in the upper abdomen, on top of the kidneys; the pituitary is in the neck, below the larynx.", "The thymus is in the head, above the sphenoid bone; the pituitary is in the abdomen, behind the stomach."] },
+      ],
+      watch: ["v-organs", "Video: The organs"], see: [["organ-all", "Find them on the 3D body"]],
+      note: "The 3D body is male, so it has no uterus or ovaries. The Regions section says where they sit.",
+    },
     {
       id: "systems", t: "The 12 systems of the body", ref: "4.9, 4.63",
       lead: "The handbook names twelve systems and what each contains.",

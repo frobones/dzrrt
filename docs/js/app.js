@@ -195,7 +195,7 @@ window.Atlas = window.Atlas || {};
     { id: "today", n: "Home", view: "today" },
     { id: "learn", n: "Learn", groups: [
       { n: "Asian Medicine", ref: "Handbook 3.4-3.7", items: [["foundations", "Foundations"], ["chuden", "Chuden Ichi additions"], ["phases", "Five Phases"], ["clock", "Body Clock"], ["depth", "Depth & Pain"], ["lenses", "Two Lenses"]] },
-      { n: "Anatomy", ref: "Handbook 4.54", items: [["anatomy", "Muscles, regions and bones"], ["organs", "Organs and systems"], ["terms", "Body Terms"]] },
+      { n: "Anatomy", ref: "Handbook 4.54", items: [["anatomy", "Muscles, bones and organs"], ["organs", "Organs and systems"], ["terms", "Body Terms"]] },
       { n: "Kata and arts", ref: "Handbook 2.2", items: [["kata", "Kata"], ["katatheory", "The kata in theory"], ["arts", "Seifukujitsu"]] },
       { n: "Standards and History", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
@@ -204,7 +204,7 @@ window.Atlas = window.Atlas || {};
         ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
-      { items: [["atlas", "Atlas", "Points and channels on the body"], ["anatomy", "Anatomy", "Muscles and bones in 3D"], ["connections", "Connections", "How any two things are linked"]] },
+      { items: [["atlas", "Atlas", "Points and channels on the body"], ["anatomy", "Anatomy", "Muscles, bones and organs in 3D"], ["connections", "Connections", "How any two things are linked"]] },
     ] },
     { id: "videos", n: "Videos", view: "videos" },
   ];
@@ -297,11 +297,11 @@ window.Atlas = window.Atlas || {};
     if (view === "lenses" && arg) Atlas.lensesGo(arg);
   }
   /*
-   * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #lm-<landmark>,
+   * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #organ-<organ>, #lm-<landmark>,
    * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video> (or #v-<video>~<chapter>), #sg-<study guide>,
    * #case-<client case>, #ph-<phase>, #dz-<DZRSI section>, #tm-<body term card id>, #cx-<complaint>, #r-<region>~<movement>~<muscle picked in its tour>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
  * #kt-<kata theory section>. The Atlas takes a point id or {ch}; Anatomy a muscle
-   * id, {group}, {region} (with an optional move and muscle), {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
+   * id, {group}, {region} (with an optional move and muscle), {organ}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
     if (arg === undefined || arg === null || arg === "") return view;
@@ -318,6 +318,7 @@ window.Atlas = window.Atlas || {};
     if (Atlas.READING[view]) return Atlas.READING[view].pre + "-" + arg;
     if (view === "connections") return "c-" + encodeURIComponent(arg);
     if (view === "anatomy") {
+      if (arg.organ) return "organ-" + arg.organ;
       if (arg.bone) return "bone-" + encodeURIComponent(arg.bone);
       if (arg.lm) return "lm-" + arg.lm;
       if (arg.joint) return "joint-" + encodeURIComponent(arg.joint);
@@ -333,7 +334,7 @@ window.Atlas = window.Atlas || {};
     foundations: "#view-foundations .am-card", chuden: "#view-chuden .am-card",
     organs: "#view-organs .am-card", katatheory: "#view-katatheory .am-card", dzrsi: "#view-dzrsi .dz-card" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["organ-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
   const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
   /* Tabs whose bare address shows a card of its own, so a pick from it is a step of its own. */
@@ -373,6 +374,7 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("m-")) return show("anatomy", h.slice(2));
     if (h.startsWith("ch-")) return show("atlas", { ch: h.slice(3) });
     if (h.startsWith("bone-")) return show("anatomy", { bone: decodeURIComponent(h.slice(5)) });
+    if (h.startsWith("organ-")) return show("anatomy", { organ: h.slice(6) });
     if (h.startsWith("lm-")) return show("anatomy", { lm: h.slice(3) });
     if (h.startsWith("joint-")) return show("anatomy", { joint: decodeURIComponent(h.slice(6)) });
     if (h.startsWith("c-")) return show("connections", decodeURIComponent(h.slice(2)));
@@ -403,6 +405,20 @@ window.Atlas = window.Atlas || {};
     if (a) { e.preventDefault(); Atlas.go("arts", Number(a.dataset.art)); return; }
     const v = e.target.closest("button[data-view]");
     if (v) { e.preventDefault(); Atlas.go(v.dataset.view); }
+  });
+
+  /* Muscle chips anywhere open the explorer; movement chips open Body Terms at that card. */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-muscle]");
+    if (b) { e.preventDefault(); Atlas.go("anatomy", b.dataset.muscle); return; }
+    const rg = e.target.closest("[data-region]");
+    if (rg) { e.preventDefault(); Atlas.go("anatomy", { region: rg.dataset.region }); return; }
+    const mv = e.target.closest("[data-move]");
+    if (mv) {
+      Atlas.go("terms");
+      const card = document.querySelector(`.move[data-m="${mv.dataset.move}"]`);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   });
 
   /* ---------- Atlas view ---------- */

@@ -65,7 +65,7 @@ Atlas.GUIDES = [
       { id: "knee", t: "The knee: its cartilage, ligaments, tendons and bones", ref: "4.54", go: [["joint-" + encodeURIComponent("Knee (tibiofemoral) joint"), "The knee joint"], ["v-bones~5", "Video: The knee"]], cards: ["kn:"] },
       { id: "terms", t: "Terms for the anatomical planes, position and direction", ref: "4.54, 4.5-4.7", go: [["terms", "Body Terms"], ["v-body-terms", "Video: Body terms"]], cards: ["tm:"] },
       { id: "muscles", t: "Each listed muscle's name, origin, insertion and action", ref: "4.55-4.61", go: [["anatomy", "Anatomy: Muscles"], ["v-muscles-trunk", "Video: Trunk muscles"], ["v-muscles-limbs", "Video: Limb muscles"], ["r-shoulder", "Region tours: who makes each movement"]], cards: ["m:", "mv:", "rq:"] },
-      { id: "organs", t: "The major organs: their names, where they sit, and which system each belongs to", ref: "4.54, 4.63", go: [["or-systems", "Read: Organs and systems"], ["v-organs", "Video: The organs"]], cards: ["or:"] },
+      { id: "organs", t: "The major organs: their names, where they sit, and which system each belongs to", ref: "4.54, 4.63", go: [["organ-all", "Find the organs on the body"], ["or-where", "Read: Where the organs sit"], ["or-systems", "Read: Organs and systems"], ["v-organs", "Video: The organs"]], cards: ["or:"] },
       { id: "ailments", t: "Some common ailments and complaints", ref: "4.54", go: [["lenses", "Two Lenses: complaints"], ["cases", "Client cases"]], cards: ["cx:"] },
     ],
   },

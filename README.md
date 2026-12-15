@@ -17,8 +17,9 @@ The header has five places:
   Kata and arts, and Standards and History. Asian Medicine starts with two reading pages:
   **Foundations**, the theory the study guide (Handbook 3.4-3.7) asks for in its order, and
   **Chuden Ichi additions**, the Chuden section's own material (3.89-3.101) with the
-  topicals. Anatomy has **Organs and systems** (the systems, the kinds of muscle, the
-  skeleton and its joints, and the organs the worksheets ask for), and Kata and arts has
+  topicals. Anatomy has **Organs and systems** (where each major organ sits, the
+  systems, the kinds of muscle, the skeleton and its joints, and the organs the
+  worksheets ask for, with links to each organ on the 3D body), and Kata and arts has
   **The kata in theory** (the kata in channel terms, pregnancy and the questions before
   each session). On these pages and the Standards and History page, content with a shape (where Qi
   comes from, the heart's two circuits, the three back lines, the history timeline) opens
@@ -201,7 +202,7 @@ the study guides and the practice exams always use course material.
   - a searchable glossary of landmarks, bony features and location words, and the
     abbreviations used in class and the handbook (GCT, HTJJ, the channel codes and
     their variants), each with where it comes from
-- **Anatomy.** Bones and muscles from *Netter's Anatomy Coloring Book*, the course's
+- **Anatomy.** Muscles, bones and organs from *Netter's Anatomy Coloring Book*, the course's
   anatomy text, cited by plate:
   - a muscle explorer that defaults to the Chuden exam list (Handbook 4.55-4.61) and
     can show all 188 muscles. Each muscle shows its origin, insertion, action and
@@ -245,6 +246,9 @@ the study guides and the practice exams always use course material.
   - picking a muscle's name on a bone's card draws the muscle see-through over the bones,
     with its origin in red and its insertion in blue, and a link to its own card. On the
     Muscles tab, picking a place turns the body to it and shows that muscle's area there
+  - the 22 major organs on the 3D body, colored by body system: click one, or pick it from
+    the list, for its name, where it sits and its system. **Hide the names** turns it into
+    a self-test
   - bones and joints on the 3D skeleton: pick a bone, or click one on the model, to
     light it and mark its landmarks. The list beside the body switches between Bones
     and Palpable, all the palpable landmarks from Handbook 4.64, including the
