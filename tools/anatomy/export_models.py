@@ -15,6 +15,11 @@ these collections, and the nervous-system collection is excluded outright.
 
 Z-Anatomy models each hip bone as one mesh but paints the ilium, ischium and pubis
 in three bone materials. split_hip() cuts it into those three pieces.
+
+A few of its left and right pieces sit on the other side of the body. own_side()
+mirrors them back, and the script stops if any piece still ends up on the wrong side.
+A few attachment surfaces exist on one side only; add_twins() mirrors those across.
+attach.json also lists the bones each attachment surface lies on, for map_muscles.py.
 """
 
 import json
@@ -23,6 +28,8 @@ import sys
 
 import bmesh
 import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 SKELETAL = "1: Skeletal system"
 MUSCULAR = "4: Muscular system"
@@ -44,6 +51,11 @@ MIN_TRIS = 240
 # The hip bone's materials -> the bone each one paints. Its joint surfaces are painted "Cartilage" instead.
 HIP_PARTS = {"Bone-6": "Ilium", "Bone-7": "Ischium", "Bone-1": "Pubis"}
 HIP_CARTILAGE = "Cartilage"
+
+# A piece whose center is this far (metres) past the midline is on the wrong side; midline pieces rest within it.
+OFF_SIDE = 0.0005
+# An attachment surface is cut from its bone's own surface, so its points lie within this (metres) of that bone.
+ON_BONE = 0.003
 
 MAIN = re.compile(r"\.(l|r|j)$")  # whole structures: left, right, or midline (joined)
 ATTACH = re.compile(r"\.([oe])\d*([lr])$")  # origin (o) and insertion/end (e) surfaces
@@ -127,19 +139,81 @@ def select(layer: str) -> list[tuple["bpy.types.Object", dict]]:
     return out
 
 
+def strays(picked: list) -> list["bpy.types.Object"]:
+    """The pieces named for one side of the body that sit on the other. The client's left is +x."""
+    out = []
+    for o, rec in picked:
+        x = sum((o.matrix_world @ Vector(c)).x for c in o.bound_box) / 8
+        if (rec["side"] == "l" and x < -OFF_SIDE) or (rec["side"] == "r" and x > OFF_SIDE):
+            out.append(o)
+    return out
+
+
+def own_side(picked: list) -> None:
+    """Free each piece from its parent where it stands, then mirror any that sit on the wrong side."""
+    for o, world in [(o, o.matrix_world.copy()) for o, _ in picked]:
+        o.parent = None  # parents are outside the layer, and deleting one would move its children
+        o.matrix_world = world
+    bpy.context.view_layer.update()
+    for o in strays(picked):
+        o.matrix_world = Matrix.Diagonal((-1, 1, 1, 1)) @ o.matrix_world
+
+
+def add_twins(picked: list) -> list:
+    """The pieces plus a mirrored copy of each one the model gives on a single side."""
+    names, out = {o.name for o, _ in picked}, list(picked)
+    for o, rec in picked:
+        if rec["side"] not in "lr":
+            continue
+        other = "r" if rec["side"] == "l" else "l"
+        name = o.name[:-1] + other
+        if name in names:
+            continue
+        twin = o.copy()
+        twin.name = name
+        for c in o.users_collection:
+            c.objects.link(twin)
+        twin.matrix_world = Matrix.Diagonal((-1, 1, 1, 1)) @ o.matrix_world
+        out.append((twin, {**rec, "side": other}))
+    return out
+
+
+def note_bones(picked: list) -> None:
+    """Add to each attachment surface's record the bones that at least a tenth of its points lie on."""
+    trees = []
+    for b, _ in select("bones"):
+        co = [b.matrix_world @ v.co for v in b.data.vertices]
+        trees.append((b.name, BVHTree.FromPolygons(co, [tuple(p.vertices) for p in b.data.polygons])))
+    for o, rec in picked:
+        pts = [o.matrix_world @ v.co for v in o.data.vertices]
+        rec["on"] = [
+            n for n, t in trees if sum(t.find_nearest(p, ON_BONE)[0] is not None for p in pts) * 10 >= len(pts)
+        ]
+        if not rec["on"]:
+            print(f"OFF BONE {o.name}")
+
+
 def main() -> None:
     """Export one layer, chosen on the command line, to <out_dir>/<layer>.glb and .json."""
     layer, out_dir = sys.argv[-2], sys.argv[-1]
     if layer not in BUDGET:
         raise SystemExit(f"unknown layer {layer!r}; expected one of {sorted(BUDGET)}")
-    if layer == "bones":
+    if layer in ("bones", "attach"):
         split_hip()
     picked = select(layer)
+    own_side(picked)
+    if layer == "attach":
+        picked = add_twins(picked)
+        bpy.context.view_layer.update()
+        note_bones(picked)
     keep = {o.name for o, _ in picked}
     # Remove everything else so the exporter sees only this layer.
     for o in list(bpy.data.objects):
         if o.name not in keep:
             bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.update()
+    if off := strays(picked):
+        raise SystemExit(f"{layer}: on the wrong side of the body: {sorted(o.name for o in off)}")
     total = sum(tris(o) for o, _ in picked)
     ratio = min(1.0, BUDGET[layer] / total) if total else 1.0
     records = []

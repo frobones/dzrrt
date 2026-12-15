@@ -56,14 +56,14 @@ Atlas.views = Atlas.views || {};
     ...Object.fromEntries(["external-abdominal-oblique", "internal-abdominal-oblique", "transversus-abdominis"].map((id) => [id, ["3-13"]])),
     ...Object.fromEntries(["pronator-teres", "pronator-quadratus", "supinator", "biceps-brachii"].map((id) => [id, ["3-20"]])),
   };
-  /** The book's summary of each plate, folded away, and its clinical notes. */
-  function fromPlates(ids, head = true) {
+  /** The book's summary of each plate, folded away (the first can start open), and its clinical notes. */
+  function fromPlates(ids, head = true, openFirst = false) {
     const ps = [...new Set(ids)].map((id) => PLATE[id]).filter(Boolean);
-    return ps.length ? `<div class="d-section">${head ? '<h4 class="card-h">From the book</h4>' : ""}${ps.map((p) => `
-      <details class="plate-more"><summary>Plate ${esc(p.id)}: ${esc(p.t)}${p.clin && p.clin.length ? ` <span class="fold-sum">${p.clin.length} clinical note${p.clin.length > 1 ? "s" : ""}</span>` : ""}</summary><p>${esc(p.d)}</p>
+    return ps.length ? `<div class="d-section">${head ? '<h4 class="card-h">From the book</h4>' : ""}${ps.map((p, i) => `
+      <details class="plate-more"${openFirst && !i ? " open" : ""}><summary>Plate ${esc(p.id)}: ${esc(p.t)}${p.clin && p.clin.length ? ` <span class="fold-sum">${p.clin.length} clinical note${p.clin.length > 1 ? "s" : ""}</span>` : ""}</summary><p>${esc(p.d)}</p>
       ${(p.clin || []).map((c) => `<div class="note-box"><b>${esc(c.t)}.</b> ${esc(c.d)}</div>`).join("")}</details>`).join("")}</div>` : "";
   }
-  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, tstep: 0, no3d: false, redraw: null };
+  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, tstep: 0, no3d: false, redraw: null, rail: null, boneTab: "spots" };
   /* A region tour runs as steps; "See it all" shows every step on one card, and is remembered. */
   const TOUR = ["The region", "Movements", "Layers by area", "Course and cautions"];
   const tourAll = () => Atlas.store.get("tourAll", false);
@@ -179,7 +179,6 @@ Atlas.views = Atlas.views || {};
 
   const inPool = (m) => !Atlas.examOnly() || m.exam;
   const examTag = (m) => m.exam ? `<span class="exam-tag" title="On the Chuden exam list, Handbook 4.55-4.61">Exam${typeof m.exam === "string" ? ` · ${esc(m.exam)}` : ""}</span>` : "";
-  const muscleChip = (m) => `<button class="chip" data-muscle="${m.id}">${esc(m.n)}</button>`;
   const kataChip = (s) => `<button class="chip" data-kata="${Atlas.KATA.indexOf(s)}">Step ${esc(s.n)} · ${esc(s.t)}</button>`;
 
   Atlas.views.anatomy = function () {
@@ -233,7 +232,9 @@ Atlas.views = Atlas.views || {};
       return;
     }
     const bone = arg.bone || (arg.lm ? Atlas.LANDMARKS[arg.lm].b : jointHome(arg.joint));
-    if (!Atlas.boneOnExam(bone)) Atlas.setExam(false);
+    /* The calcaneal spur is a palpable landmark on a bone the exam otherwise leaves out. */
+    const palpable = arg.lm && Atlas.LANDMARKS[arg.lm].palp;
+    if (!Atlas.boneOnExam(bone) && !palpable) Atlas.setExam(false);
     if (S.panel === "bones" && S.reselect && S.reselect({ ...arg, bone })) return;
     S.pending = { ...arg, bone };
     panel("bones");
@@ -286,8 +287,8 @@ Atlas.views = Atlas.views || {};
       $("#mus-tools [data-peel='-1']").disabled = level === 0;
       $("#mus-tools [data-peel='1']").disabled = level === PEEL.length - 1;
     };
-    /* A group opens peeled to its shallowest muscle's layer: a deep group isn't hidden, a surface one isn't skinned. */
-    S.peelGroup = (level) => { if (viewer) peelTo(viewer, level); };
+    /* A muscle opens peeled to its own layer, and a group to its shallowest muscle's: a deep group isn't hidden, a surface one isn't skinned. */
+    S.peelTo = (level) => { if (viewer) peelTo(viewer, level); };
     /* A new viewer picks up the toolbar as it stands. */
     const start3d = () => makeViewer($("#mus-3d"), { onPick, onHidden })
       .then((v) => whenLoaded(v, () => {
@@ -527,7 +528,7 @@ Atlas.views = Atlas.views || {};
     const mid = S.rmus && byId[S.rmus] ? S.rmus : null;
     if (mid) {
       const m = byId[mid], v = viewer;
-      if (v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(Atlas.MUSCLE_LAYERS[mid] ?? 0); v.setGhost(false); v.focusMuscle(mid, { side: m.v }); });
+      if (v) v.loaded.then((ok) => { if (!ok) return; S.peelTo(Atlas.MUSCLE_LAYERS[mid] ?? 0); v.setGhost(false); v.focusMuscle(mid, { side: m.v, turn: true }); });
       $("#mus-card").innerHTML = regionFacts(r, mv, mid);
       return;
     }
@@ -540,13 +541,13 @@ Atlas.views = Atlas.views || {};
     const sides = all.map((id) => byId[id].v).filter(Boolean);
     const side = sides.filter((v) => v === "back").length > sides.length / 2 ? "back" : "front";
     const v = viewer;
-    if (v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(layer); v.setGhost(Boolean(mv)); v.focusMuscles(lit, { side, help, attach: false, reveal: Boolean(mv) }); });
+    if (v) v.loaded.then((ok) => { if (!ok) return; S.peelTo(layer); v.setGhost(Boolean(mv)); v.focusMuscles(lit, { side, help, attach: false, reveal: Boolean(mv) }); });
     $("#mus-card").innerHTML = regionFacts(r, mv, null);
   }
 
   function showMuscle(m) {
     const v = viewer;
-    if (v) v.loaded.then((ok) => { if (ok) { v.setGhost(false); v.focusMuscle(m.id, { side: m.v }); } });
+    if (v) v.loaded.then((ok) => { if (ok) { S.peelTo(Atlas.MUSCLE_LAYERS[m.id] ?? 0); v.setGhost(false); v.focusMuscle(m.id, { side: m.v, turn: true }); } });
     const { pts, chs } = overBody([m]);
     const kata = kataFor(pts), moves = movesFor(m);
     $("#mus-card").innerHTML = `
@@ -584,7 +585,7 @@ Atlas.views = Atlas.views || {};
     const side = sides.filter((v) => v === "back").length > sides.length / 2 ? "back" : "front";
     const v = viewer;
     const layer = Math.min(...g.members.map((id) => Atlas.MUSCLE_LAYERS[id] ?? 0));
-    if (v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(layer); v.setGhost(false); v.focusMuscles(g.members, { side }); });
+    if (v) v.loaded.then((ok) => { if (!ok) return; S.peelTo(layer); v.setGhost(false); v.focusMuscles(g.members, { side }); });
     const { pts, chs } = overBody(ms);
     const kata = kataFor(pts);
     $("#mus-card").innerHTML = `
@@ -653,10 +654,20 @@ Atlas.views = Atlas.views || {};
     S.redraw = null;
     /* Hiding the dots lets you find a landmark on the bare bone first; one picked from the card still shows. */
     let marks = Atlas.store.get("anatMarks", true);
+    const palpIds = Object.keys(Atlas.LANDMARKS).filter((k) => Atlas.LANDMARKS[k].palp);
+    const regionOf = (id) => Atlas.BONES.find((b) => b.name === Atlas.LANDMARKS[id].b).region;
     $("#anat-body").innerHTML = `
-      <div class="anat-grid">
+      <div class="anat-grid bones-grid">
         <div class="rail panel">
-          <button class="chip" id="palp-btn" type="button" aria-pressed="false">Palpable landmarks (Handbook 4.64)</button>
+          <div class="seg rail-seg" role="group" aria-label="List to pick from"><button type="button" data-rail="bones">Bones</button><button type="button" data-rail="palp">Palpable</button></div>
+          <div data-list="palp">
+            <p class="muted anat-count">The bony landmarks the handbook expects you to find by touch (Handbook 4.64).</p>
+            <div id="palp-items" class="anat-list"><button type="button" data-all>Show all on the body</button>${BONE_REGIONS.map(([label, regs]) => {
+              const ids = palpIds.filter((k) => regs.includes(regionOf(k)));
+              return ids.length ? `<h4>${label}</h4>${ids.map((k) => `<button type="button" data-palp="${k}">${esc(Atlas.LANDMARKS[k].n)}</button>`).join("")}` : "";
+            }).join("")}</div>
+          </div>
+          <div data-list="bones">
           <p class="muted anat-count">${Atlas.examOnly()
             ? `${Atlas.BONES.length - NOT_ON_EXAM.size} bones. The exam leaves out the individual carpals, tarsals and sesamoids (Handbook 4.54).`
             : `All ${Atlas.BONES.length} bones, including the carpals, tarsals and sesamoids the exam leaves out (Handbook 4.54).`}</p>
@@ -664,6 +675,7 @@ Atlas.views = Atlas.views || {};
             const bs = Atlas.BONES.filter((b) => regs.includes(b.region) && !(Atlas.examOnly() && NOT_ON_EXAM.has(b.name)));
             return bs.length ? `<h4>${label}</h4>${bs.map((b) => `<button data-bone="${esc(b.name)}">${esc(b.name)}</button>`).join("")}` : "";
           }).join("")}</div>
+          </div>
         </div>
         ${figColumn("bone", "", `
           <h3>Body</h3><div class="sw-list">${layerRow("Muscles", "muscles", false)}${layerRow("Ligaments", "joints", false)}${SKIN}</div>
@@ -672,7 +684,6 @@ Atlas.views = Atlas.views || {};
       </div>`;
     /* What is on show: palp, a bone, a landmark or a joint. */
     let sel = { kind: "palp" };
-    const palpIds = Object.keys(Atlas.LANDMARKS).filter((k) => Atlas.LANDMARKS[k].palp);
     const boneIds = (name) => Object.keys(Atlas.LANDMARKS).filter((k) => Atlas.LANDMARKS[k].b === name);
     function draw() {
       const side = sel.side || "L";
@@ -687,14 +698,39 @@ Atlas.views = Atlas.views || {};
       } else if (sel.kind === "lm") {
         const { spots, pieces, view } = landmarks3d([sel.id]);
         /* Every landmark the panel lists sits on a listed bone; soft tissue (fascia, retinacula) never appears here. */
-        spec = { pieces: pieces.length ? pieces : Atlas.BONE3D[Atlas.LANDMARKS[sel.id].b], spots, side, view };
+        spec = { pieces: pieces.length ? pieces : Atlas.BONE3D[Atlas.LANDMARKS[sel.id].b], spots, side, view,
+          areas: attached([sel.id]).map(({ m }) => ({ id: m.id, o: m.ol.includes(sel.id), i: m.il.includes(sel.id) })) };
       } else {
         const j = Atlas.JOINT3D[sel.name], view = BACK_JOINTS.test(sel.name) ? "back" : "front";
         /* A joint shows its ligaments; the cranial sutures and others with none in the model light their bones. */
         spec = { pieces: j.parts.length ? j.parts : j.bones, side, view };
       }
-      v.loaded.then((ok) => { if (!ok) return; v.focusAnatomy(spec); if (sel.kind === "palp") v.view("front"); });
+      v.loaded.then((ok) => {
+        if (!ok) return;
+        v.focusAnatomy(spec).then((colors) => { if (colors && v === viewer) showKeys(colors); });
+        if (sel.kind === "palp") v.view("front");
+      });
     }
+    /* The open landmark's color keys. Pointing at a muscle's line, or pressing its key, grays the other areas. */
+    let pinned = null;
+    function showKeys(colors) {
+      pinned = null;
+      const open = card.querySelector(".open-row[data-lm][aria-expanded='true']");
+      if (!open) return;
+      const body = open.nextElementSibling;
+      body.querySelectorAll(".area-key").forEach((k) => {
+        const color = colors[k.dataset.area];
+        k.hidden = false;
+        k.disabled = !color;
+        k.style.setProperty("--area", color || "transparent");
+        k.title = color ? "Show only this muscle's area" : "No area in the 3D model";
+        k.setAttribute("aria-pressed", "false");
+      });
+      const hint = body.querySelector(".area-hint");
+      if (hint) hint.hidden = !Object.values(colors).some(Boolean);
+    }
+    const lightArea = (id) => { if (viewer) viewer.highlightArea(id); };
+    const areaOf = (t) => { const k = t && t.closest(".attach-line")?.querySelector(".area-key:not(:disabled)"); return k ? k.dataset.area : null; };
     const start3d = () => makeViewer($("#bone-3d"), { onBone: pickPiece })
       .then((v) => whenLoaded(v, () => { v.setGhost(true); v.setLayer("muscles", false); draw(); }));
     bindFigures("bone", start3d);
@@ -704,36 +740,93 @@ Atlas.views = Atlas.views || {};
       draw();
     });
 
-    const setPressed = (key) => {
-      $("#palp-btn").setAttribute("aria-pressed", String(key === "palp"));
-      $("#bone-items").querySelectorAll("[data-bone]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bone === key)));
-    };
-    function showPalp() {
-      setPressed("palp");
-      sel = { kind: "palp" };
-      draw();
-      $("#bone-card").innerHTML = `<span class="eyebrow">Handbook 4.64</span><h3 class="lens-muscle">Palpable landmarks</h3>
-        <p style="margin:0">The bony landmarks the handbook expects you to find by touch. Pick one to see what attaches to it.</p>
-        <div class="anat-list">${palpIds.map((k) => `<button data-lm="${k}">${esc(Atlas.LANDMARKS[k].n)}</button>`).join("")}</div>
-        <div id="lm-out"></div>`;
+    const card = $("#bone-card");
+    /* The bone whose card is open, or null on the opening card. */
+    let shown = null;
+    /* Match the lists, the card's rows and its tabs to the selection, without rebuilding them. */
+    function mark() {
+      $("#palp-items").querySelectorAll("button").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.palp ? sel.kind === "lm" && b.dataset.palp === sel.id : sel.kind === "palp")));
+      $("#bone-items").querySelectorAll("[data-bone]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bone === shown)));
+      card.querySelectorAll(".open-row").forEach((b) => {
+        const on = b.dataset.lm ? sel.kind === "lm" && b.dataset.lm === sel.id : sel.kind === "joint" && b.dataset.joint === sel.name;
+        b.setAttribute("aria-expanded", String(on));
+        b.nextElementSibling.hidden = !on;
+      });
     }
-    function showBone(name, side = "L") {
-      setPressed(name);
-      sel = { kind: "bone", name, side };
+    function showRail(id) {
+      S.rail = id;
+      $("#anat-body").querySelectorAll("[data-rail]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rail === id)));
+      $("#anat-body").querySelectorAll("[data-list]").forEach((l) => { l.hidden = l.dataset.list !== id; });
+    }
+    /* The chosen tab stays while you move between bones; a bone without it opens its first one. */
+    function showTab(want) {
+      const tabs = [...card.querySelectorAll("[role='tab']")];
+      if (!tabs.length) return;
+      const id = (tabs.find((t) => t.dataset.tab === want) || tabs[0]).dataset.tab;
+      tabs.forEach((t) => {
+        const on = t.dataset.tab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        $("#bone-panel-" + t.dataset.tab).hidden = !on;
+      });
+    }
+    function showPalp() {
+      shown = null;
+      sel = { kind: "palp" };
+      card.innerHTML = `<span class="eyebrow">Anatomy</span><h3 class="lens-muscle">Bones and joints</h3>
+        <p style="margin:0">Pick a palpable landmark or a bone from the list, or click a bone on the 3D body. The body is marking the palpable landmarks now.</p>`;
+      mark();
       draw();
+    }
+    function boneCard(name) {
+      shown = name;
       const b = Atlas.BONES.find((x) => x.name === name);
-      const ids = boneIds(name);
       const joints = jointsOf(name);
-      const attach = Atlas.MUSCLES.filter((m) => m.v && [...m.ol, ...m.il].some((id) => Atlas.LANDMARKS[id].b === name) && inPool(m));
-      $("#bone-card").innerHTML = `
+      const ids = boneIds(name);
+      const also = unplaced(b, ids);
+      const ms = attached(ids);
+      const book = fromPlates([b.plate, ...(RELATED_PLATES[name] || []), ...joints.map((j) => j.plate)], false, true);
+      const tabs = [
+        ["spots", "Landmarks", ids.length, ids.length || also.length ? `
+          ${ids.length ? `<p class="muted tab-hint">Pick one to find it on the body and see what attaches there.</p>` : ""}
+          ${ids.map((id) => landmarkRow(id)).join("")}
+          ${also.length ? `<p class="muted also-named"><b>${ids.length ? "Also named" : "Named"} in Netter:</b> ${also.map(esc).join("; ")}</p>` : ""}` : ""],
+        ["muscles", "Muscles", ms.length, ms.length ? `<p class="muted tab-hint">${Atlas.examOnly() ? "The exam muscles" : "The muscles"} that attach to this bone, and where.</p>${ms.map(({ m, spots }) =>
+          `<div class="attach-row">${muscleLink(m)}<span>${spots.map((id) => `${esc(Atlas.LANDMARKS[id].n)} <span class="muted">${endOf(m, id)}</span>`).join("<br>")}</span></div>`).join("")}` : ""],
+        ["joints", "Joints", joints.length, joints.map(jointRow).join("")],
+        ["book", "Book", 0, book],
+      ].filter(([, , , body]) => body);
+      card.innerHTML = `
         <span class="eyebrow">${esc(b.region)}</span><h3 class="lens-muscle">${esc(b.name)}</h3><p class="card-sub">Netter plate ${esc(b.plate)}</p>
         ${b.notes ? `<div class="card-prose" style="margin-top:10px"><p>${esc(b.notes)}</p></div>` : ""}
         ${!Atlas.BONE3D[name].length ? `<p class="muted" style="margin:0">Not in the 3D model.</p>` : ""}
-        ${(b.landmarks || []).length ? `<h4 class="card-h">Its landmarks</h4><div class="linked">${b.landmarks.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
-        ${ids.length ? `<h4 class="card-h">Find on the body</h4><div class="linked">${ids.map((k) => `<button class="chip" data-lm="${k}">${esc(Atlas.LANDMARKS[k].n)}</button>`).join("")}</div><div id="lm-out"></div>` : ""}
-        ${attach.length ? `<h4 class="card-h">Muscles that attach here${Atlas.examOnly() ? " (exam list)" : ""}</h4><div class="linked">${attach.map(muscleChip).join("")}</div>` : ""}
-        ${joints.length ? `<h4 class="card-h">Joints</h4>${joints.map(jointCard).join("")}` : ""}
-        ${fromPlates([b.plate, ...(RELATED_PLATES[name] || []), ...joints.map((j) => j.plate)])}`;
+        <div class="card-tabs" role="tablist" aria-label="About this bone">${tabs.map(([id, label, count]) =>
+          `<button type="button" role="tab" id="bone-tab-${id}" data-tab="${id}" aria-controls="bone-panel-${id}">${label}${count ? ` <span class="tab-n">${count}</span>` : ""}</button>`).join("")}</div>
+        ${tabs.map(([id, , , body]) => `<div role="tabpanel" id="bone-panel-${id}" aria-labelledby="bone-tab-${id}">${body}</div>`).join("")}`;
+      card.scrollTop = 0;
+    }
+    function select(next, bone, tab) {
+      sel = { ...next, side: next.side || sel.side };
+      if (shown !== bone) boneCard(bone);
+      showTab(tab);
+      mark();
+      draw();
+    }
+    const showBone = (name, side = "L") => select({ kind: "bone", name, side }, name, S.boneTab);
+    const selectLandmark = (id) => select({ kind: "lm", id }, Atlas.LANDMARKS[id].b, S.boneTab = "spots");
+    const showJoint = (name, bone) => select({ kind: "joint", name }, bone, S.boneTab = "joints");
+    /* Bring the picked item into the list's own scroll area, leaving the page where it is. */
+    function revealPick() {
+      const rail = $("#anat-body .rail"), b = rail.querySelector("[data-list]:not([hidden]) [aria-pressed='true']");
+      if (!b) return;
+      const r = rail.getBoundingClientRect(), p = b.getBoundingClientRect();
+      if (p.top < r.top || p.bottom > r.bottom) rail.scrollTop += p.top - r.top - rail.clientHeight / 2;
+    }
+    /* The same for the card's open row. */
+    function revealRow() {
+      const row = card.querySelector(".open-row[aria-expanded='true']");
+      if (row) card.scrollTop = Math.max(0, row.offsetTop - card.clientHeight / 6);
     }
     /* A click on the 3D skeleton picks that bone, on the side clicked. Teeth and cartilages have no entry. */
     function pickPiece(piece) {
@@ -744,62 +837,102 @@ Atlas.views = Atlas.views || {};
       if (!name) return;
       showBone(name, piece.endsWith(".r") ? "R" : "L");
       Atlas.setHash("bone-" + encodeURIComponent(name));
-      const b = $("#bone-items").querySelector(`[data-bone="${CSS.escape(name)}"]`);
-      if (b) b.scrollIntoView({ block: "nearest" });
+      revealPick();
     }
-    /* What you pick here is a step for the Back button: the palpable list is the tab itself. */
-    $("#palp-btn").addEventListener("click", () => { showPalp(); Atlas.setHash("anatomy"); });
-    $("#bone-items").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-bone]");
-      if (b) { showBone(b.dataset.bone); Atlas.setHash("bone-" + encodeURIComponent(b.dataset.bone)); }
+    /* What you pick is a step for the Back button; switching lists or tabs isn't. */
+    $("#anat-body .rail").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.rail) showRail(b.dataset.rail);
+      else if (b.dataset.bone) { showBone(b.dataset.bone); Atlas.setHash("bone-" + encodeURIComponent(b.dataset.bone)); }
+      else if (b.dataset.palp) { selectLandmark(b.dataset.palp); revealRow(); Atlas.setHash("lm-" + b.dataset.palp); }
+      else { showPalp(); Atlas.setHash("anatomy"); }
     });
-    function showJoint(name) {
-      sel = { kind: "joint", name, side: sel.side };
-      const card = $("#bone-card").querySelector(`[data-joint="${CSS.escape(name)}"]`);
-      if (card) card.closest(".joint").scrollIntoView({ block: "nearest" });
-      draw();
-    }
-    function selectLandmark(id) {
-      $("#bone-card").querySelectorAll("[data-lm]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.lm === id)));
-      const ms = Atlas.MUSCLES.filter((m) => m.v && [...m.ol, ...m.il].includes(id));
-      const note = Atlas.LANDMARKS[id].note;
-      $("#lm-out").innerHTML = `${Atlas.inDeck("lm:" + id) ? Atlas.deckCard("lm:" + id) : note ? `<div class="note-box">${esc(note)}</div>` : ""}<h4 class="card-h">Attaches here</h4>${ms.length ? `<div class="linked">${ms.map(muscleChip).join("")}</div>` : `<p class="muted" style="margin:0">No muscle in this atlas is placed on it.</p>`}`;
-      sel = { kind: "lm", id, side: sel.side };
-      draw();
-    }
-    $("#bone-card").addEventListener("click", (e) => {
-      const jb = e.target.closest("[data-joint]");
-      if (jb) { showJoint(jb.dataset.joint); Atlas.setHash("joint-" + encodeURIComponent(jb.dataset.joint)); return; }
-      const b = e.target.closest("[data-lm]");
-      if (b) { selectLandmark(b.dataset.lm); Atlas.setHash("lm-" + b.dataset.lm); }
+    ["pointerover", "focusin"].forEach((ev) => card.addEventListener(ev, (e) => {
+      if (e.pointerType !== "touch" && areaOf(e.target)) lightArea(areaOf(e.target));
+    }));
+    ["pointerout", "focusout"].forEach((ev) => card.addEventListener(ev, (e) => {
+      if (e.pointerType !== "touch" && areaOf(e.target) && areaOf(e.relatedTarget) !== areaOf(e.target)) lightArea(pinned);
+    }));
+    card.addEventListener("click", (e) => {
+      const key = e.target.closest(".area-key");
+      if (key) {
+        pinned = pinned === key.dataset.area ? null : key.dataset.area;
+        card.querySelectorAll(".area-key").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.area === pinned)));
+        lightArea(pinned);
+        if (pinned) viewer.faceArea(pinned, sel.side || "L");
+        return;
+      }
+      const t = e.target.closest("[role='tab']");
+      if (t) { showTab(S.boneTab = t.dataset.tab); return; }
+      const row = e.target.closest(".open-row");
+      if (!row) return;
+      if (row.getAttribute("aria-expanded") === "true") { showBone(shown, sel.side); Atlas.setHash("bone-" + encodeURIComponent(shown)); }
+      else if (row.dataset.lm) { selectLandmark(row.dataset.lm); Atlas.setHash("lm-" + row.dataset.lm); }
+      else { showJoint(row.dataset.joint, shown); Atlas.setHash("joint-" + encodeURIComponent(row.dataset.joint)); }
+    });
+    card.addEventListener("keydown", (e) => {
+      const t = e.target.closest("[role='tab']");
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!t || !step) return;
+      const tabs = [...card.querySelectorAll("[role='tab']")];
+      const next = tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length];
+      e.preventDefault();
+      showTab(S.boneTab = next.dataset.tab);
+      next.focus();
     });
     /* A deep link (Atlas.anatomyGo) names what to open; otherwise start on the palpable landmarks. */
     const open = (go) => {
-      showBone(go.bone);
       if (go.lm) selectLandmark(go.lm);
-      else if (go.joint) showJoint(go.joint);
+      else if (go.joint) showJoint(go.joint, go.bone);
+      else showBone(go.bone);
+      revealRow();
     };
     S.reselect = (go) => { open(go); return true; };
     const go = S.pending;
     S.pending = null;
+    showRail(S.rail || (go && !(go.lm && Atlas.LANDMARKS[go.lm].palp) ? "bones" : "palp"));
     if (go) open(go); else showPalp();
-    const picked = $("#bone-items [aria-pressed='true']");
-    if (picked) picked.scrollIntoView({ block: "nearest" });
+    revealPick();
   }
 
-  function jointCard(j) {
+  /* ---------- The bone card's rows ---------- */
+  const muscleLink = (m) => `<button type="button" class="linkish" data-muscle="${m.id}">${esc(m.n)}</button>`;
+  const endOf = (m, id) => [m.ol.includes(id) ? "origin" : "", m.il.includes(id) ? "insertion" : ""].filter(Boolean).join(" and ");
+  /** The muscles on any of these landmarks, by name, each with the landmarks it attaches to. */
+  const attached = (ids) => Atlas.MUSCLES.filter((m) => m.v && inPool(m))
+    .map((m) => ({ m, spots: ids.filter((id) => endOf(m, id)) })).filter((x) => x.spots.length)
+    .sort((a, b) => a.m.n.localeCompare(b.m.n));
+  /* Netter's names for spots the body marks under a name that doesn't contain them. */
+  const PLACED = { Pubis: ["pubic ramus"], Ulna: ["ulnar tuberosity"], Ilium: ["wing (ala) / iliac fossa"] };
+  const words = (t) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !["of", "the", "and"].includes(w));
+  /** The landmarks the book names on a bone that the 3D body doesn't mark. */
+  const unplaced = (b, ids) => (b.landmarks || []).filter((name) => !(PLACED[b.name] || []).includes(name)
+    && !ids.some((id) => { const marked = words(Atlas.LANDMARKS[id].n); return words(name).every((w) => marked.includes(w)); }));
+  /* A row that opens in place: its button, then the detail it shows. */
+  const openRow = (attrs, title, side, body) =>
+    `<button type="button" class="open-row" ${attrs} aria-expanded="false"><span class="open-t">${title}</span>${side}</button><div class="open-body" hidden>${body}</div>`;
+
+  function landmarkRow(id) {
+    const l = Atlas.LANDMARKS[id], ms = attached([id]);
+    const facts = Atlas.inDeck("lm:" + id) ? Atlas.deckCard("lm:" + id, "Bone") : l.note ? `<div class="note-box">${esc(l.note)}</div>` : "";
+    return openRow(`data-lm="${id}"`, esc(l.n),
+      `${l.palp ? `<span class="palp-tag" title="You find it by touch (Handbook 4.64)">Palpable</span>` : ""}${ms.length ? `<span class="open-n">${ms.length} muscle${ms.length > 1 ? "s" : ""}</span>` : ""}`,
+      `${facts}${ms.map(({ m }) => `<div class="attach-line"><button type="button" class="area-key" data-area="${m.id}" aria-label="Show only the ${esc(m.n)} area" hidden></button>${muscleLink(m)}<span class="muted">${endOf(m, id)}</span></div>`).join("")
+        + (ms.length ? `<p class="muted area-hint" hidden>Each color is that muscle's whole area on this bone, which can reach past the landmark. Press a color to see it alone; a dashed box has no area in the 3D model.</p>` : "")
+        || `<p class="muted">${Atlas.examOnly() ? "No muscle on the exam list attaches here." : "No muscle in this atlas is placed on it."}</p>`}`);
+  }
+
+  function jointRow(j) {
     const exam = /knee \(tibiofemoral\)/i.test(j.name);
     const tiles = [
       ...((j.movements || []).length ? [["Moves", esc(j.movements.join(", ")), "", true]] : []),
       ...((j.ligaments || []).length ? [["Ligaments and structures", esc(j.ligaments.join(", ")), "", true]] : []),
     ];
-    return `<div class="joint">
-      <div class="card-top"><b>${esc(j.name)}</b>${exam ? `<span class="exam-tag" title="Handbook 4.54">Exam: knee structure</span>` : ""}</div>
-      <p class="card-sub">${esc(j.type || "")} · plate ${esc(j.plate)}</p>
+    return openRow(`data-joint="${esc(j.name)}"`, esc(j.name), exam ? `<span class="exam-tag" title="Handbook 4.54">Exam: knee structure</span>` : "",
+      `<p class="card-sub">${esc(j.type || "")} · plate ${esc(j.plate)}</p>
       ${tiles.length ? Atlas.glance(tiles) : ""}
-      ${j.notes ? `<p class="muted" style="margin:8px 0 0">${esc(j.notes)}</p>` : ""}
-      <div style="margin-top:8px"><button class="chip" data-joint="${esc(j.name)}">Show on the 3D body</button></div>
-    </div>`;
+      ${j.notes ? `<p class="muted">${esc(j.notes)}</p>` : ""}`);
   }
 
   /* Muscle chips anywhere open the explorer; movement chips open Body Terms at that card. */

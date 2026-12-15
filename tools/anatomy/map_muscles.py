@@ -6,7 +6,8 @@ Map the site's muscles (docs/js/data/anatomy-muscles.js) to Z-Anatomy model part
 Reads <models_dir>/muscles.json and attach.json, written by export_models.py, and
 writes <models_dir>/muscle-map.json and layers.json (the superficial muscle parts):
 
-    {"<muscle id>": {"parts": [...node names], "o": [...origin surfaces], "i": [...insertion surfaces]}}
+    {"<muscle id>": {"parts": [...node names], "o": [...origin surfaces], "i": [...insertion surfaces],
+                     "on": {"<surface>": [...bones it lies on]}}}
 
 Names are matched after normalizing ("Gluteus maximus muscle" -> "gluteus maximus").
 Muscles the model splits into heads or parts, or names differently, are listed in
@@ -219,6 +220,7 @@ def main() -> None:
             "parts": found,
             "o": sorted({a["name"] for a in att if a["kind"] == "origin"}),
             "i": sorted({a["name"] for a in att if a["kind"] == "insertion"}),
+            "on": {a["name"]: a["on"] for a in sorted(att, key=lambda a: a["name"])},
         }
     (models / "muscle-map.json").write_text(json.dumps(out, separators=(",", ":")))
     # The viewer's "superficial only" layer: parts Z-Anatomy files under Superficial muscles.

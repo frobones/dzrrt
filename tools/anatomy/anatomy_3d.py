@@ -9,7 +9,8 @@ Run inside Blender (5.x) on the Z-Anatomy file, scripts in the .blend disabled:
 
 How it works: Z-Anatomy labels bony features with a two-vertex leader line (object
 "<feature>.j") whose bone end marks the feature. A landmark that names such a
-feature takes that spot. A landmark that spans whole bones (a run of vertebrae, a
+feature takes that spot. A landmark named for the tendons that meet there sits at the
+middle of their attachment areas. A landmark that spans whole bones (a run of vertebrae, a
 set of ribs) lights those bones instead. The few left over are lifted from the 2D
 figure through its frame (body_frame.py), cast onto the bones only. Soft
 tissue the model lacks (fascia, aponeuroses, retinacula) gets no 3D position.
@@ -78,7 +79,7 @@ CUNEIFORMS = [f"{k} cuneiform bone.l" for k in ("Medial", "Intermediate", "Later
 HAND_PHALANGES = phalanges("Proximal+Distal", range(1, 6), "hand") + phalanges("Middle", range(2, 6), "hand")
 FOOT_PHALANGES = phalanges("Proximal+Distal", range(1, 6), "foot") + phalanges("Middle", range(2, 6), "foot")
 
-# Landmark id -> ("label", Z-Anatomy feature) | ("parts", [pieces]) | ("fig", view) | None (not in the model).
+# Landmark id -> ("label", Z-Anatomy feature) | ("attach", bone piece, [attachment areas]) | ("parts", [pieces]) | ("fig", view) | None (not in the model).
 # "fig" places the landmark from its 2D figure position.
 LANDMARKS = {
     "eop": ("label", "External occipital protuberance"),
@@ -142,7 +143,7 @@ LANDMARKS = {
     "itt": None,
     "patella": ("parts", ["Patella.l"]),
     "tib_tub": ("label", "Tibial tuberosity"),
-    "pes": ("label", "Medial surface of tibia"),
+    "pes": ("attach", "Tibia.l", ["Sartorius muscle.el", "Gracilis muscle.el", "Semitendinosus muscle.el"]),
     "tib_cond_med": ("label", "Medial condyle of tibia"),
     "tib_cond_lat": ("label", "Lateral condyle of tibia"),
     "fib_head": ("label", "Head of fibula"),
@@ -574,6 +575,31 @@ def anchor(label: str, bones: BVHTree) -> list[float]:
     return gl(hit) + [round(c, 3) for c in gl(normal)]
 
 
+def area_center(o: "bpy.types.Object") -> Vector:
+    """The area-weighted center of a surface, so its mesh density doesn't pull the spot."""
+    total, center = 0.0, Vector()
+    vs = [o.matrix_world @ v.co for v in o.data.vertices]
+    for p in o.data.polygons:
+        a, *rest = (vs[i] for i in p.vertices)
+        for b, c in zip(rest, rest[1:]):
+            area = (b - a).cross(c - a).length / 2
+            total += area
+            center += area * (a + b + c) / 3
+    return center / total
+
+
+def among(bone: "bpy.types.Object", areas: list) -> list[float]:
+    """The spot on a bone in the middle of several attachment areas, each counting equally."""
+    tree = bvh_of([bone])
+    hit, normal, _, _ = tree.find_nearest(sum((area_center(o) for o in areas), Vector()) / len(areas))
+    # Some bones' faces are wound inward: a normal that runs into the same bone is turned outward.
+    if tree.ray_cast(hit + normal * 0.0005, normal)[0] is not None:
+        normal = -normal
+        if tree.ray_cast(hit + normal * 0.0005, normal)[0] is not None:
+            raise SystemExit(f"{bone.name}: can't tell which way is out at {gl(hit)}")
+    return gl(hit) + [round(c, 3) for c in gl(normal)]
+
+
 def main() -> None:
     """Place every landmark, map every bone and joint, and write the site data file."""
     args = sys.argv[sys.argv.index("--") + 1 :]
@@ -582,6 +608,7 @@ def main() -> None:
     bone_objs = [o for o, _ in select("bones")]
     pieces = {o.name for o in bone_objs} | {o.name for o, _ in select("joints")}
     bones = bvh_of(bone_objs)
+    attach = {o.name: o for o, _ in select("attach")}
 
     def check(names: list[str], where: str) -> list[str]:
         missing = [n for n in names if n not in pieces]
@@ -608,6 +635,12 @@ def main() -> None:
             lm[x["id"]] = None
         elif spec[0] == "label":
             lm[x["id"]] = {"p": anchor(spec[1], bones)}
+        elif spec[0] == "attach":
+            gone = [n for n in spec[2] if n not in attach]
+            if gone:
+                raise SystemExit(f"{x['id']}: no attachment area named {gone}")
+            bone = bpy.data.objects[check([spec[1]], x["id"])[0]]
+            lm[x["id"]] = {"p": among(bone, [attach[n] for n in spec[2]])}
         elif spec[0] == "parts":
             lm[x["id"]] = {"parts": check(spec[1], x["id"]), "v": "back" if x["id"] in BACK else "front"}
         else:

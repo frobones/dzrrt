@@ -229,20 +229,27 @@ the study guides and the practice exams always use course material.
     by touch, where the course works it, and what you may notice when it's tight or
     weak (marked as general anatomy, not course material)
   - a 3D body you can rotate, which highlights the chosen muscle with its origin and
-    insertion on the bones, and shows the ligaments. Muscles that lie in front of the
-    chosen one are hidden until the next pick, so even a deep muscle such as the psoas
-    is in plain view. A **Peel** slider removes the
+    insertion on the bones, and shows the ligaments. A muscle opens with the body peeled
+    to its own layer, and any muscle still in front of it is hidden until the next pick,
+    so even a deep muscle such as the psoas is in plain view. Where bone hides a muscle
+    from the front and back, the body turns to a side that shows it, and the rib cage
+    lifts away for the subscapularis. A **Peel** slider removes the
     muscles layer by layer, from the surface to the deepest, and **Hide on click** lets
     you remove single muscles that are in the way. Otherwise, click any muscle on
     the model to open it. Where the 3D body can't load, the card shows the muscle's
     picture instead
+  - picking a landmark on a bone colors the area where each muscle attaches, with the same
+    color beside the muscle's name. Pointing at a name, or pressing its color, shows that
+    area alone, and a press turns the body if bone hides it. A dashed box means the model
+    has no area for that muscle there
   - bones and joints on the 3D skeleton: pick a bone, or click one on the model, to
-    light it and mark its landmarks; all 18 palpable landmarks from Handbook 4.64 are
-    marked too, including the calcaneal spur (an abnormality, marked where one forms)
-    and the maxillary sinus (marked on the bone over it), and each joint can show its
-    ligaments. A Landmarks switch hides the
-    dots so you can find them yourself first. Each bone lists the muscles that
-    attach to it. A 2D toggle marks the landmarks on the flat figure instead
+    light it and mark its landmarks. The list beside the body switches between Bones
+    and Palpable, all the palpable landmarks from Handbook 4.64, including the
+    calcaneal spur (an abnormality, marked where one forms) and the maxillary sinus
+    (marked on the bone over it). Each bone's card has tabs: its landmarks, which open
+    in place to show what attaches there; every muscle on the bone and where it
+    attaches; its joints, which show their ligaments on the body; and the book's
+    notes. A Landmarks switch hides the dots so you can find them yourself first
   - the book's summary of each plate, and its clinical notes, on the muscle and bone
     cards
   - the Atlas point panel lists the muscles under each point
