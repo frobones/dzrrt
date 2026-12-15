@@ -617,7 +617,10 @@ def main() -> None:
             hit = cast(bones, view, from_fig(x2d, x["y"], view))
             if hit is None:
                 raise SystemExit(f"{x['id']}: the 2D position misses the bones")
-            lm[x["id"]] = {"p": gl(hit[0]) + [round(c, 3) for c in gl(hit[1])]}
+            # Some bones' faces are wound inward, so the normal is turned to face the viewer.
+            facing = hit[1].y * (-1 if view == "front" else 1) > 0
+            normal = hit[1] if facing else -hit[1]
+            lm[x["id"]] = {"p": gl(hit[0]) + [round(c, 3) for c in gl(normal)]}
 
     out_bones = {name: check(names, name) for name, names in BONES.items()}
     out_joints = {name: {"bones": check(b, name), "parts": check(p, name)} for name, (b, p) in JOINTS.items()}
