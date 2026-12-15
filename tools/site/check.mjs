@@ -19,6 +19,8 @@
  * - Each written exam can make a full 50-question practice exam, and can ask every one of its cards.
  * - Every question card has three different wrong answers, and its right answer isn't far longer
  *   or shorter than all of them.
+ * - Every client case answers the same five questions, each point with a course source, and has
+ *   no link to a point or kata step its text already links.
  * - No fixed element id is written in two files: every view stays in the page once opened, and
  *   a lookup by id finds the first one, so a second view with the same id writes into the first.
  * - Every review card cites a course source, and no source on the site cites the class notes,
@@ -137,7 +139,7 @@ const walk = (x, where) => {
 };
 for (const g of Atlas.GUIDES) for (const item of g.items) walk(item.go || [], `study guide ${g.id}, item ${item.id}`);
 for (const o of Atlas.ORGAN_LIST) links.push([`or-${o.sec}`, `organ ${o.id}`]);
-for (const c of Atlas.CASES) c.steps.forEach((st, i) => walk(st.go || [], `client case ${c.id}, step ${i + 1}`));
+for (const c of Atlas.CASES) for (const { k } of Atlas.CASE_STEPS) for (const p of c.steps[k] || []) if (p.go) links.push([p.go[0], `client case ${c.id}, ${k}`]);
 for (const x of Atlas.LENSES.complaints) links.push(["case-" + x.case, `the Two Lenses complaint ${x.id}`]);
 for (const { R, s } of sections) {
   if (s.watch) links.push([s.watch[0], `reading section ${R.pre}-${s.id}`]);
@@ -199,6 +201,15 @@ Object.entries(Atlas.PHASES).forEach(([k, ph]) => JSON.stringify(ph, (key, v) =>
 
 /* Course sources: the handbook, the 2026 slides and handouts, and Netter. */
 const COURSE_REF = /Handbook|^\d|Netter|slide|handout|Meridian|Types of Pain|Pathogens/i;
+for (const c of Atlas.CASES) {
+  for (const { k } of Atlas.CASE_STEPS) {
+    if (!(c.steps[k] || []).length) fail(`The client case ${c.id} has no answer for "${k}".`, "Add it to data/cases.js, or say there that the course or the story leaves it open.");
+    for (const p of c.steps[k] || []) {
+      if (!p.t || !p.ref || !COURSE_REF.test(p.ref)) fail(`The client case ${c.id}, ${k}, has a point without a course source.`, "Give it t and ref in data/cases.js.");
+      if (p.go && /^(p|kata)-/.test(p.go[0])) fail(`The client case ${c.id}, ${k}, links ${p.go[0]} twice.`, "Remove go: the page already links points and kata steps named in the text.");
+    }
+  }
+}
 for (const c of deck) if (!c.ref || !COURSE_REF.test(c.ref)) fail(`The review card ${c.key} cites no course source (${c.ref || "no ref"}).`,
   "Give it the handbook label, slide, handout or Netter plate it comes from. A fact no course source gives belongs under Everything, not in the review deck.");
 /* Glossary terms the owner approved from class, though no course source has them. */

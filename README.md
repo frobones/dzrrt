@@ -75,9 +75,10 @@ The header has five places:
   or body region. A question with an arrow opens its own page, and a
   group's heading links the section its questions share. Links open a quiz on the whole guide or on the picked topic.
   **Client
-  cases** are made-up clients whose sessions you work out step by step: read a case
-  worked, then with some steps blank, then with all of them blank. Each case always
-  shows its referral and contraindication notes.
+  cases** are made-up clients whose sessions you work out with the same five questions
+  every time: what the story points to, deficient or excess, what to check first, how to
+  work and where. Read a case worked, then with some steps blank, then with all of them
+  blank.
 - **Explore** opens the Atlas, Anatomy and Connections, the tools for browsing the body.
 - **Videos** is the narrated exam series.
 

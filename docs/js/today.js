@@ -94,7 +94,7 @@ Atlas.views = Atlas.views || {};
 
   const casesCard = () => `<section class="panel home-cases" aria-labelledby="home-cases-h">
       <h3 id="home-cases-h">Client cases</h3>
-      <p class="muted">Work out a session for a made-up client. Read a case worked out first, then try it with some steps blank, then with every step blank. ${Atlas.CASES.length} cases.</p>
+      <p class="muted">Work out a session for a made-up client, with the same five questions every time. Read a case worked out first, then try it with some steps blank, then with every step blank. ${Atlas.CASES.length} cases.</p>
       <a class="btn home-go home-quiz" href="#cases">Open client cases</a>
     </section>`;
 
