@@ -31,7 +31,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export_models import select  # importable once the line above puts this folder on the path
+from export_models import select, split_hip  # importable once the line above puts this folder on the path
 from body_frame import CX, from_fig
 from project_2d import cast, gl
 
@@ -121,7 +121,7 @@ LANDMARKS = {
     "linea_alba": None,
     "pubic_crest": ("label", "Pubic crest"),
     "pubic_tub": ("label", "Pubic tubercle"),
-    "pubis_body": ("label", "Body of pubis"),
+    "pubis_body": ("label", "Inferior pubic ramus"),
     "inguinal": None,
     "iliac_crest": ("label", "Iliac crest"),
     "asis": ("label", "Anterior superior iliac spine"),
@@ -221,7 +221,9 @@ BACK = {
     "coccyx",
 }
 
-# Bone name (Atlas.BONES) -> model pieces. The model's hip bone is one piece, so ilium, ischium and pubis share it.
+HIP = ["Ilium.l", "Ischium.l", "Pubis.l"]
+
+# Bone name (Atlas.BONES) -> model pieces.
 BONES = {
     "Frontal": ["Frontal bone", "Sinus of frontal bone"],
     "Parietal": ["Parietal bone.l"],
@@ -258,10 +260,10 @@ BONES = {
     "Metacarpals (1–5)": METACARPALS,
     "Phalanges of the hand": HAND_PHALANGES,
     "Sesamoid bones of the hand": [],
-    "Coxal (hip) bone": ["Hip bone.l"],
-    "Ilium": ["Hip bone.l"],
-    "Ischium": ["Hip bone.l"],
-    "Pubis": ["Hip bone.l"],
+    "Coxal (hip) bone": HIP,
+    "Ilium": ["Ilium.l"],
+    "Ischium": ["Ischium.l"],
+    "Pubis": ["Pubis.l"],
     "Femur": ["Femur.l"],
     "Patella": ["Patella.l"],
     "Tibia": ["Tibia.l"],
@@ -421,7 +423,7 @@ JOINTS = {
         ],
     ),
     "Sacro-iliac joint": (
-        ["Sacrum", "Hip bone.l"],
+        ["Sacrum", "Ilium.l"],
         [
             "Anterior sacro-iliac ligament.l",
             "Posterior sacro-iliac ligament.l",
@@ -431,11 +433,11 @@ JOINTS = {
         ],
     ),
     "Pubic symphysis": (
-        ["Hip bone.l", "Hip bone.r"],
+        ["Pubis.l", "Pubis.r"],
         ["Pubic symphysis", "Interpubic disc", "Superior pubic ligament", "Inferior pubic ligament"],
     ),
     "Hip joint": (
-        ["Femur.l", "Hip bone.l"],
+        ["Femur.l", *HIP],
         [
             "Articular capsule of hip joint.l",
             "Descending part of iliofemoral ligament.l",
@@ -576,6 +578,7 @@ def main() -> None:
     """Place every landmark, map every bone and joint, and write the site data file."""
     args = sys.argv[sys.argv.index("--") + 1 :]
     data = json.loads(Path(args[0]).read_text())
+    split_hip()
     bone_objs = [o for o, _ in select("bones")]
     pieces = {o.name for o in bone_objs} | {o.name for o, _ in select("joints")}
     bones = bvh_of(bone_objs)
