@@ -431,7 +431,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 }
 .dz-card { scroll-margin-top: var(--below-header, 150px); }
 /* Targets a review card's link scrolls to, below the sticky header. */
-#dir-card, .move, #gloss, .lens-section { scroll-margin-top: var(--below-header, 150px); }
+#dir-card, .pose, .move, #gloss, .lens-section { scroll-margin-top: var(--below-header, 150px); }
 .dz-card ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 @media (max-width: 800px) {
   /* The card leads on a phone; the list scrolls in its own box below it. */
@@ -577,19 +577,12 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .terms-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
 .terms-head .view-intro { margin: 0; }
 .pose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-.pose { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; }
+.pose { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.pose .demo { aspect-ratio: 3 / 4; }
 .pose h3 { font-size: 19px; }
 .pose p { margin: 4px 0 6px; }
-.pose-svg { width: 100%; height: auto; }
-.pose-body { fill: var(--skin); stroke: var(--ink); stroke-width: 2; }
-.pose-limb { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
-.pose-yin, .pose-yang { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.pose-yin { stroke: var(--water); }
-.pose-yang { stroke: var(--fire); }
-.pose-t { font: 500 11px var(--f-body); fill: var(--muted); }
 .dir-map { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-#dir-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#dir-figs .figure svg { max-height: 560px; }
+#dir-fig .demo { aspect-ratio: 1; width: 100%; max-height: 600px; }
 #dir-card { display: grid; gap: 10px; align-content: start; }
 .chip-plane { border-style: dashed; }
 .dir-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -599,48 +592,22 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .plain { margin: 0; }
 .plain .eyebrow { margin-right: 6px; }
 .pt-wrap { line-height: 2; }
-.ov-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
-.ov-dash { stroke-dasharray: 7 6; stroke-width: 1.6; }
-.ov-head { fill: var(--accent); }
-.ov-ring { fill: none; stroke: var(--accent); stroke-width: 2.4; }
-.ov-tint { fill: var(--accent); opacity: 0.08; }
-.ov-label { font: 600 14px var(--f-body); fill: var(--accent); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
-.layers-svg { width: 100%; max-width: 360px; height: auto; }
-.move-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
-.move { display: grid; gap: 8px; align-content: start; }
+.move-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; }
+.move { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
 .move h3 { font-size: 17px; }
+.move .chip { max-width: 100%; white-space: normal; text-align: left; }
 .move p { margin: 2px 0 0; }
-.demo { width: 100%; height: auto; max-height: 150px; background: var(--surface-2); border-radius: 8px; }
+.demo { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); border-radius: 8px; overflow: hidden; }
+.demo img, .demo canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.demo canvas { cursor: grab; border-radius: 8px; }
+.demo canvas:active { cursor: grabbing; }
+.demo canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* The section's intro says how to turn the figures; the hint would cover their labels. */
+.demo .touch-hint { display: none; }
 .demo-view { font-size: 12.5px; margin: 0; }
-.d-part { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-.d-seg { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.d-mv { stroke: var(--accent); }
-rect.d-mv { stroke: none; fill: var(--accent); opacity: 0.85; }
-.d-joint { fill: var(--skin); stroke: var(--ink); stroke-width: 2; }
-.d-end { fill: var(--accent); }
-.d-body { fill: var(--skin); stroke: var(--skin-line); stroke-width: 1.5; }
-.d-mid { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 5; }
-.d-palm { fill: var(--skin); stroke: var(--accent); stroke-width: 2; transition: fill 0.6s; }
-.demo[data-st="b"] .d-palm { fill: var(--skin-line); }
-.d-sole { stroke: var(--fire); stroke-width: 4; stroke-linecap: round; }
-.d-blade { fill: var(--accent); opacity: 0.85; }
-.d-part.spin { animation: circum 2.4s linear infinite; }
-/* Hovering or focusing a diagram loops rest → first term → rest → second term (vars set per part in terms.js). */
-.demo { cursor: pointer; }
-.demo:hover .d-part, .demo:focus-visible .d-part { animation: swing 3.2s ease-in-out infinite; }
-.demo[data-demo="circle"]:hover .d-part, .demo[data-demo="circle"]:focus-visible .d-part { animation: circum 2.4s linear infinite; }
-.demo:hover .d-palm, .demo:focus-visible .d-palm { animation: palmflip 3.2s ease-in-out infinite; }
-@keyframes swing {
-  0%, 100% { transform: var(--tn); } 18%, 32% { transform: var(--ta); }
-  50% { transform: var(--tn); } 68%, 82% { transform: var(--tb); }
-}
-@keyframes palmflip {
-  0%, 60% { fill: var(--skin); } 68%, 82% { fill: var(--skin-line); } 90%, 100% { fill: var(--skin); }
-}
-@keyframes circum {
-  0% { transform: rotate(-28deg); } 25% { transform: rotate(0deg) scaleY(0.8); }
-  50% { transform: rotate(28deg); } 75% { transform: rotate(0deg) scaleY(1.12); } 100% { transform: rotate(-28deg); }
-}
+/* A pair's two terms carry the colors of their arrows and ghosts in the figure. */
+.term-a::before, .term-b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--accent); vertical-align: 0.1em; }
+.term-b::before { background: var(--fire); }
 .move-mus { font-size: 13.5px; }
 .move-mus .eyebrow { margin-right: 6px; }
 .gloss-tools { display: grid; gap: 10px; }
@@ -652,13 +619,12 @@ rect.d-mv { stroke: none; fill: var(--accent); opacity: 0.85; }
 .gloss-top .chip { font-size: 11px; color: var(--muted); white-space: normal; text-align: right; }
 .gloss p { margin: 0; }
 .gloss summary { cursor: pointer; font-size: 13px; color: var(--accent); }
-.quiz .def:not(.shown) { filter: blur(6px); cursor: pointer; user-select: none; }
-.quiz .def:not(.shown):hover { filter: blur(4px); }
 @media (max-width: 1000px) {
   .dir-map { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
-  .pose { grid-template-columns: 110px minmax(0, 1fr); }
+  .pose { grid-template-columns: minmax(0, 1fr); }
+  .pose .demo { aspect-ratio: 1; }
   .dir-pair { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -851,7 +817,7 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
   .chip, .nav-top, .seg button { min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ch-flow, .d-part.spin, .demo .d-part, .demo .d-palm { animation: none !important; }
+  .ch-flow { animation: none !important; }
   * { transition: none !important; }
 }
 

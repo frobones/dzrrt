@@ -8,12 +8,14 @@
  * its opacity, muscles, bones), whose choice every 3D body figure shares, in the view's own panel,
  * and Front, Back, Left, Right and reset buttons on the body. Calls made
  * while the model is still loading are remembered and applied once it is ready.
+ * Atlas.loadTermFigures() loads the Body Terms figures (terms3d.js) on first use.
  * Atlas.dim(tab) is that tab's 2D/3D choice; Atlas.setDim(tab, d) saves it and fires "dimchange".
  */
 window.Atlas = window.Atlas || {};
 
 (function () {
   const VIEWER_URL = new URL("viewer3d.js", document.currentScript.src).href;
+  const TERMS_URL = new URL("terms3d.js", document.currentScript.src).href;
 
   /*
    * Each tab with a figure toggle (the Atlas) remembers its own figure type. It starts flat: the 2D
@@ -51,6 +53,17 @@ window.Atlas = window.Atlas || {};
     }
     v.loaded = v.ready.then(() => true, (err) => { v.fail(err); return false; });
     return v;
+  };
+
+  let termFigures = null;
+  /**
+   * The Body Terms figures (terms3d.js): resolves to { stage, FigureCard }, shared by every card,
+   * or rejects when the modules or WebGL aren't available.
+   */
+  Atlas.loadTermFigures = () => {
+    termFigures ??= Promise.all([import(VIEWER_URL), import(TERMS_URL)])
+      .then(([{ loadLayer }, { TermStage, FigureCard }]) => ({ stage: new TermStage(loadLayer), FigureCard }));
+    return termFigures;
   };
 
   /* The layers a 3D body figure starts with: the skin the points sit on, solid, over the muscles and bones. */

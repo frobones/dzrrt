@@ -192,15 +192,14 @@ and one choice applies across the site.
   - familiar words that mean something different in TCM
 - **Body Terms.** The anatomical vocabulary from the handbook's worksheets
   (Handbook 4.5-4.7):
-  - the Western and Traditional Asian Medicine starting positions
-  - direction pairs and body planes drawn on the figures, with the points whose
-    locations use each term
-  - animated movements such as flexion, abduction and rotation, with the muscles that
-    produce them
+  - the Western and Traditional Asian Medicine starting positions, posed on a 3D skeleton
+  - direction pairs and body planes on a 3D body you can turn, with a list of the points
+    whose locations use each term
+  - movements such as flexion, abduction and rotation, played on a 3D skeleton you can
+    turn, with the muscles that produce them
   - a searchable glossary of landmarks, bony features and location words, and the
     abbreviations used in class and the handbook (GCT, HTJJ, the channel codes and
     their variants), each with where it comes from
-  - **Hide definitions** turns the page into a self-test
 - **Anatomy.** Bones and muscles from *Netter's Anatomy Coloring Book*, the course's
   anatomy text, cited by plate:
   - a muscle explorer that defaults to the Chuden exam list (Handbook 4.55-4.61) and

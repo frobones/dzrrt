@@ -20,7 +20,8 @@
  *   or shorter than all of them.
  * - No fixed element id is written in two files: every view stays in the page once opened, and
  *   a lookup by id finds the first one, so a second view with the same id writes into the first.
- * - Every review card cites a course source, and no source on the site cites the class notes.
+ * - Every review card cites a course source, and no source on the site cites the class notes,
+ *   except the glossary terms the owner approved (FROM_CLASS).
  * - No review card asks general knowledge (a point's WHO location, finding tip, actions or
  *   pairings; the muscle guide's text; a general body term, reading group or pathogen
  *   approach) unless the card carries a general badge.
@@ -105,6 +106,7 @@ const RESOLVERS = [
   [/^ph-(.+)$/, (m) => Atlas.PHASES.order.includes(m[1])],
   [/^dz-(.+)$/, (m) => [...Atlas.DZRSI.standards, ...Atlas.DZRSI.history].some((s) => s.id === m[1])],
   [/^tm-(dir|plane)-(.+)$/, (m) => Atlas.TERMS[m[1] === "dir" ? "directions" : "planes"].some((x) => x.id === m[2])],
+  [/^tm-pose-(.+)$/, (m) => Atlas.TERMS.positions.some((x) => x.id === m[1])],
   [/^tm-move-(.+)$/, (m) => Atlas.TERMS.moves.some((x) => x.id === m[1])],
   [/^tm-g-(.+)$/, (m) => Atlas.TERMS.glossary.some((x) => x.t.toLowerCase() === decodeURIComponent(m[1]))],
   [/^bone-(.+)$/, (m) => Atlas.BONES.some((x) => x.name === decodeURIComponent(m[1]))],
@@ -181,12 +183,14 @@ Object.entries(Atlas.PHASES).forEach(([k, ph]) => JSON.stringify(ph, (key, v) =>
 const COURSE_REF = /Handbook|^\d|Netter|slide|handout|Meridian|Types of Pain|Pathogens/i;
 for (const c of deck) if (!c.ref || !COURSE_REF.test(c.ref)) fail(`The review card ${c.key} cites no course source (${c.ref || "no ref"}).`,
   "Give it the handbook label, slide, handout or Netter plate it comes from. A fact no course source gives belongs under Everything, not in the review deck.");
+/* Glossary terms the owner approved from class, though no course source has them. */
+const FROM_CLASS = new Set(["DSS, Reverse DSS", "OATS", "QOSP"]);
 const refsSeen = new Set();
 const refWalk = (x, where) => {
   if (!x || typeof x !== "object" || refsSeen.has(x)) return;
   refsSeen.add(x);
   for (const [k, v] of Object.entries(x)) {
-    if (typeof v === "string" && /^(ref|src|westRef|eastRef)$/.test(k) && /class/i.test(v)) fail(`${where} cites the class notes (${v}).`,
+    if (typeof v === "string" && /^(ref|src|westRef|eastRef)$/.test(k) && /\bclass\b|zoom/i.test(v) && !FROM_CLASS.has(x.t)) fail(`${where} cites the class notes (${v}).`,
       "The class notes are not a site source: cite the handbook, a slide, a handout or Netter, or remove the item.");
     else refWalk(v, where);
   }
