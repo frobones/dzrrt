@@ -78,6 +78,6 @@ Atlas.views = Atlas.views || {};
     if (id && Atlas.READING[page].data.sections.some((s) => s.id === id)) open[page] = id;
     render(page);
   };
-  /** Every reading page section, with the page it is on: for Today, search and the review deck. */
+  /** Every reading page section, with the page it is on: for Home, search and the review deck. */
   Atlas.readingSections = () => PAGES.flatMap((page) => Atlas.READING[page].data.sections.map((s) => ({ page, s, R: Atlas.READING[page] })));
 })();

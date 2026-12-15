@@ -8,10 +8,10 @@ each one to the kata, the Five Phases, and the course's pain and emotion materia
 
 The header has five places:
 
-- **Today** is the front page. A first visit gets a short "Start here" path (the intro
-  video, the four Long Life points, a first daily review). After that it shows the cards
-  due for review, where you left off, and the study pages grouped by exam, each with its
-  handbook study guide and how much of it you know. What you have opened and reviewed is
+- **Home** is the front page. It has a card each for the Review and Flash cards, with
+  your last graded session; a table row for each of the six study guides: how much of
+  it you know, the guide with its topics known, a **Quiz** on the whole guide, and its
+  study pages; and a Practice exams card with each written exam's last practice score. Your progress is
   remembered in this browser only.
 - **Learn** opens a menu of the study pages, grouped by exam: Asian Medicine, Anatomy,
   Kata and arts, and Standards and History. Asian Medicine starts with two reading pages:
@@ -26,9 +26,10 @@ The header has five places:
   its sources in our own words, links its video chapter, and ends with a link to the
   study guide topics where you test yourself on it. Each body region tour links its
   questions there too.
-- **Practice** holds the **Daily review** and the Study quizzes. The review is an
-  endless stream of cards, mixed across the four exams: the cards due today first, then
-  new ones, then cards ahead of their schedule, for as long as you like. Each card asks only what its exam asks: a
+- **Practice** holds the **Review**, **Flash cards** and the Study quizzes. The review is an
+  endless, shuffled stack of flash cards, mixed across the four exams, for as long as you
+  like. It shows no due dates or schedule; behind the scenes, cards you miss come round
+  again sooner than ones you know. Each card asks only what its exam asks: a
   point's location (its channel and caution are shown); a muscle's origin, insertion and
   action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; an art's condition and where the work goes; the Standards and History questions; the
   questions from the reading pages; each channel's course and partner; how to treat each
@@ -40,13 +41,15 @@ The header has five places:
   The kata steps aren't asked: they're learned by performing the kata. Each card is
   asked one part at a time (a muscle's origin, then its insertion, then its action) as
   multiple choice, marked for you; a part with no fair options is shown for you to check.
-  **Hard mode** drops the choices: recall the whole card, show the answer and grade
-  yourself Pass or Fail. A card passes when you get every part. A card you pass comes back after
-  1, 3, 7, 16, then 35 days; one you fail comes back tomorrow; passing a card ahead of
-  its schedule keeps its date. **Stop and grade** ends the session with the share you
+  **Flash cards** use the same cards with no choices, one question to a card: a card with
+  several parts (a muscle's origin, insertion and action) becomes that many flash cards in
+  a row. Say the answer, turn the card over, and mark yourself Got it or Missed it; the
+  marks count towards what you know as Review's answers do. A card passes when you get every part. Behind the
+  scenes a card you pass comes back after 1, 3, 7, 16, then 35 days and one you fail comes
+  back tomorrow; passing a card ahead of its schedule keeps its date. **Stop and grade** ends the session with the share you
   passed for each written exam, against the handbook's pass marks (each at least 70%,
-  the average at least 75%), and Today shows your last session. Today suggests the due
-  cards and up to 15 new ones a day. New cards come most examined first: the Long Life points, then the Five Phases and the study
+  the average at least 75%), and Home shows your last session. New cards come most
+  examined first: the Long Life points, then the Five Phases and the study
   guide topics, then the points the kata names and the channels; for anatomy the body
   terms, landmarks and bones, then the organs, the muscles in the order of the handbook's
   exam chart and the knee, then the movements, region questions and complaints. Every item
@@ -60,7 +63,7 @@ The header has five places:
   option's topic, form or length doesn't give it away. You
   see your score only at the end, against the handbook's pass marks: each exam at least
   70% and the three averaging 75%. Then you see what you missed, and can send those cards
-  to the Daily review.
+  to the Review.
 
   Practice also has the **Study guides**: each exam's handbook study guide as a list of
   topics. Pick a topic to see its handbook pages, the pages and video chapters that teach
