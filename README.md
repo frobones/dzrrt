@@ -268,10 +268,12 @@ and one choice applies across the site.
 ## Running locally
 
 ```bash
-python3 -m http.server 8765 --directory docs
+python3 tools/site/serve.py
 ```
 
-Open <http://localhost:8765>.
+Open <http://localhost:8765>. The script is Python's built-in file server plus the byte
+ranges a browser needs to skip through a video, so the chapter links work locally as they
+do on GitHub Pages.
 
 ## Publishing
 
