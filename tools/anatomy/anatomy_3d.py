@@ -11,9 +11,11 @@ How it works: Z-Anatomy labels bony features with a two-vertex leader line (obje
 "<feature>.j") whose bone end marks the feature. A landmark that names such a
 feature takes that spot. A landmark named for the tendons that meet there sits at the
 middle of their attachment areas. A landmark that spans whole bones (a run of vertebrae, a
-set of ribs) lights those bones instead. The few left over are lifted from the 2D
+set of ribs) lights those bones instead. Soft tissue that muscles attach to (the iliotibial
+tract, the linea alba) names its pieces in the muscles layer. The few left over are lifted from the 2D
 figure through its frame (body_frame.py), cast onto the bones only. Soft
-tissue the model lacks (fascia, aponeuroses, retinacula) gets no 3D position.
+tissue the exported layers lack or misplace (the thoracolumbar fascia, the palmar
+aponeurosis, the flexor retinaculum) gets no 3D position.
 
 Bones and joints map to the model's pieces by the hand-written tables below. Every
 landmark, bone and joint in the site data must have an entry, and every piece named
@@ -79,7 +81,8 @@ CUNEIFORMS = [f"{k} cuneiform bone.l" for k in ("Medial", "Intermediate", "Later
 HAND_PHALANGES = phalanges("Proximal+Distal", range(1, 6), "hand") + phalanges("Middle", range(2, 6), "hand")
 FOOT_PHALANGES = phalanges("Proximal+Distal", range(1, 6), "foot") + phalanges("Middle", range(2, 6), "foot")
 
-# Landmark id -> ("label", Z-Anatomy feature) | ("attach", bone piece, [attachment areas]) | ("parts", [pieces]) | ("fig", view) | None (not in the model).
+# Landmark id -> ("label", Z-Anatomy feature) | ("attach", bone piece, [attachment areas]) | ("parts", [pieces])
+# | ("tissue", [muscles layer pieces]) | ("fig", view) | None (no usable piece).
 # "fig" places the landmark from its 2D figure position.
 LANDMARKS = {
     "eop": ("label", "External occipital protuberance"),
@@ -119,11 +122,11 @@ LANDMARKS = {
     "ribs5_12": ("parts", ribs(5, 12)),
     "costal": ("parts", cartilages(5, 7)),
     "costal_low": ("parts", cartilages(7, 10)),
-    "linea_alba": None,
+    "linea_alba": ("tissue", ["Linea alba"]),
     "pubic_crest": ("label", "Pubic crest"),
     "pubic_tub": ("label", "Pubic tubercle"),
     "pubis_body": ("label", "Inferior pubic ramus"),
-    "inguinal": None,
+    "inguinal": ("tissue", ["Inguinal ligament.l"]),
     "iliac_crest": ("label", "Iliac crest"),
     "asis": ("label", "Anterior superior iliac spine"),
     "aiis": ("label", "Anterior inferior iliac spine"),
@@ -140,7 +143,7 @@ LANDMARKS = {
     "add_tub": ("label", "Adductor tubercle"),
     "fem_cond_lat": ("label", "Lateral condyle of femur"),
     "fem_cond_med": ("label", "Medial condyle of femur"),
-    "itt": None,
+    "itt": ("tissue", ["Iliotibial tract.l"]),
     "patella": ("parts", ["Patella.l"]),
     "tib_tub": ("label", "Tibial tuberosity"),
     "pes": ("attach", "Tibia.l", ["Sartorius muscle.el", "Gracilis muscle.el", "Semitendinosus muscle.el"]),
@@ -193,6 +196,7 @@ LANDMARKS = {
     "ulna_dist": ("fig", "front"),
     "ulnar_styloid": ("label", "Ulnar styloid process"),
     "pisiform": ("parts", ["Pisiform bone.l", "Hamate bone.l"]),
+    # Z-Anatomy's "Flexor retinaculum of wrist" wraps the ends of the forearm bones, clear of the thumb muscles.
     "retinaculum": None,
     "mc1": ("parts", METACARPALS[:1]),
     "mc2": ("parts", METACARPALS[1:3]),
@@ -610,6 +614,8 @@ def main() -> None:
     bones = bvh_of(bone_objs)
     attach = {o.name: o for o, _ in select("attach")}
 
+    tissue = {o.name for o, _ in select("muscles")}
+
     def check(names: list[str], where: str) -> list[str]:
         missing = [n for n in names if n not in pieces]
         if missing:
@@ -641,6 +647,11 @@ def main() -> None:
                 raise SystemExit(f"{x['id']}: no attachment area named {gone}")
             bone = bpy.data.objects[check([spec[1]], x["id"])[0]]
             lm[x["id"]] = {"p": among(bone, [attach[n] for n in spec[2]])}
+        elif spec[0] == "tissue":
+            gone = [n for n in spec[1] if n not in tissue]
+            if gone:
+                raise SystemExit(f"{x['id']}: no piece in the muscles layer named {gone}")
+            lm[x["id"]] = {"tissue": spec[1]}
         elif spec[0] == "parts":
             lm[x["id"]] = {"parts": check(spec[1], x["id"]), "v": "back" if x["id"] in BACK else "front"}
         else:
@@ -663,7 +674,8 @@ def main() -> None:
         " * tools/anatomy/anatomy_3d.py. Coordinates are glTF (y up, metres), matching docs/models.\n"
         ' * Paired structures are given for the client\'s left (".l", +x); mirror for the right.\n'
         " * LM3D: landmark id -> {p: [x, y, z, nx, ny, nz]} (a spot on the bone), {parts: [pieces]}\n"
-        " *   (whole bones or ligaments to light), or null (soft tissue not in the model).\n"
+        " *   (whole bones or ligaments to light), {tissue: [pieces]} (soft tissue in the muscles\n"
+        " *   layer), or null (soft tissue the models lack or misplace).\n"
         " * BONE3D: bone name -> pieces. JOINT3D: joint name -> {bones, parts: ligaments and discs}.\n */\n"
         "window.Atlas = window.Atlas || {};\n"
         f"Atlas.LM3D = {json.dumps(lm, separators=(',', ':'))};\n"
@@ -673,6 +685,7 @@ def main() -> None:
     kinds = [
         ("spots", lambda v: v and "p" in v),
         ("lit bones", lambda v: v and "parts" in v),
+        ("soft tissue", lambda v: v and "tissue" in v),
         ("not in model", lambda v: v is None),
     ]
     print(

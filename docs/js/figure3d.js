@@ -55,6 +55,16 @@ window.Atlas = window.Atlas || {};
     return v;
   };
 
+  /**
+   * The soft tissue a muscle's end attaches to, where the 3D body has it: the iliotibial tract for tensor
+   * fasciae latae's insertion. end: "o" or "i". Each one's name, and its model pieces on both sides.
+   */
+  Atlas.tissueAt = (id, end) => {
+    const m = Atlas.MUSCLES.find((x) => x.id === id);
+    return ((end === "o" ? m.ol : m.il) || []).filter((l) => Atlas.LM3D[l]?.tissue)
+      .map((l) => ({ n: Atlas.LANDMARKS[l].n, pieces: Atlas.LM3D[l].tissue.flatMap((p) => [...new Set([p, p.replace(/\.l$/, ".r")])]) }));
+  };
+
   let termFigures = null;
   /**
    * The Body Terms figures (terms3d.js): resolves to { stage, FigureCard }, shared by every card,

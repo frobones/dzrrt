@@ -149,6 +149,8 @@ _QUADS = [("Quadriceps femoris muscle", "insertion"), ("Patellar ligament", "ins
 _FLEXORS = [("Common flexor tendon", "origin")]
 _EXTENSORS = [("Common extensor tendon", "origin")]
 _ILIOPSOAS = [("Iliopsoas muscle", "insertion")]
+# The model's "Trochanteric insertion", on the medial side of the greater trochanter (Netter plate 3-25).
+_OBTURATOR = [("Trochanteric insertion", "insertion")]
 GROUP_ATTACH: dict[str, list[tuple[str, str]]] = {
     "Gastrocnemius": [("Triceps surae muscle", "insertion")],
     "Soleus": [("Triceps surae muscle", "insertion")],
@@ -158,6 +160,9 @@ GROUP_ATTACH: dict[str, list[tuple[str, str]]] = {
     "Vastus intermedius": _QUADS,
     "Iliacus": _ILIOPSOAS,
     "Psoas major": _ILIOPSOAS,
+    "Obturator internus": _OBTURATOR,
+    "Gemellus superior": _OBTURATOR,
+    "Gemellus inferior": _OBTURATOR,
     "Iliocostalis": [("Erector spinae", "origin")],
     "Longissimus": [("Erector spinae", "origin")],
     "Spinalis": [("Erector spinae", "origin")],

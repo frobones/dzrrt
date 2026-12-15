@@ -617,8 +617,11 @@ Atlas.views = Atlas.views || {};
   function pull3d(m) {
     const map = viewer && viewer.map && viewer.map[m.id];
     if (viewer && viewer.map && !map) return `<p class="muted pull-why">This muscle isn't in the 3D model.</p>`;
-    const ends = map ? [map.o.length ? '<span class="v3d-key o">origin</span>' : "", map.i.length ? '<span class="v3d-key i">insertion</span>' : ""].filter(Boolean) : [];
-    return `<p class="muted pull-why">Highlighted in orange on the 3D body${ends.length ? `, with its ${ends.join(" and ")} on the bone` : ""}. A muscle pulls its insertion toward its origin.</p>`;
+    const ends = map ? [["o", "origin"], ["i", "insertion"]].map(([k, word]) => {
+      const on = [map[k].length ? "bone" : "", ...Atlas.tissueAt(m.id, k).map((t) => t.n.toLowerCase())].filter(Boolean);
+      return on.length ? `its <span class="v3d-key ${k}">${word}</span> on the ${on.join(" and the ")}` : "";
+    }).filter(Boolean) : [];
+    return `<p class="muted pull-why">Highlighted in orange on the 3D body${ends.length ? `, with ${ends.join(" and ")}` : ""}. A muscle pulls its insertion toward its origin.</p>`;
   }
 
   /* ---------- Bones and joints ---------- */

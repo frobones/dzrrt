@@ -3,7 +3,7 @@
  * and the organs (docs/models, CC BY-SA 4.0) rendered with three.js.
  *
  * This is an ES module, loaded on demand with import() so the rest of the site stays
- * classic scripts. It exposes Atlas.Viewer3D. Model layers load lazily: bones and
+ * classic scripts. It exports Viewer3D. Model layers load lazily: bones and
  * muscles first, joints and attachments only when a view needs them.
  */
 import * as THREE from "three";
@@ -35,18 +35,13 @@ export function loadLayer(name) {
   if (!cache[name]) cache[name] = loader.loadAsync(MODELS + name + ".glb");
   return cache[name];
 }
+/* These links carry no version, so the browser checks its copy is current: an old map would not fit this script. */
+const loadJson = (f) => fetch(MODELS + f, { cache: "no-cache" }).then((r) => {
+  if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
+  return r.json();
+});
 let mapPromise = null;
-function loadMaps() {
-  if (!mapPromise) {
-    /* These links carry no version, so the browser checks its copy is current: an old map would not fit this script. */
-    const json = (f) => fetch(MODELS + f, { cache: "no-cache" }).then((r) => {
-      if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
-      return r.json();
-    });
-    mapPromise = Promise.all([json("muscle-map.json"), json("layers.json")]);
-  }
-  return mapPromise;
-}
+const loadMaps = () => (mapPromise ??= Promise.all([loadJson("muscle-map.json"), loadJson("layers.json")]));
 
 /* GLTFLoader sanitizes node names ("Trapezius muscle.l" -> "Trapezius_musclel") and keeps the original here. */
 const partName = (o) => o.userData.name ?? o.name;
@@ -89,6 +84,7 @@ export class Viewer3D {
     this.hiddenParts = new Set();
     this.clearedParts = new Set();
     this.overParts = new Set();
+    this.tissue = new Map();
     this.hiddenKeys = new Set();
     this.peel = 0;
     this.lit = new Set();
@@ -256,6 +252,7 @@ export class Viewer3D {
     this.focusParts = new Set(ms.flatMap((m) => m.parts));
     this.helpParts = new Set(hs.flatMap((m) => m.parts).filter((n) => !this.focusParts.has(n)));
     const shown = attach ? ms : [];
+    this.colorTissue(attach ? ids : []);
     if (shown.some((m) => m.o.length || m.i.length)) await this.addLayer("attach");
     if (this.groups.attach) {
       const o = new Set(shown.flatMap((m) => m.o)), i = new Set(shown.flatMap((m) => m.i));
@@ -277,6 +274,12 @@ export class Viewer3D {
     if (ms.length && frame) this.frame(from && from.x ? leftCopies(lit) : lit, from);
     this.render();
     return this.focusParts.size > 0;
+  }
+
+  /** Color the soft tissue these muscles attach to, such as the iliotibial tract, as their origin or insertion. */
+  colorTissue(ids, keep = () => true) {
+    this.tissue = new Map(["o", "i"].flatMap((end) => ids.flatMap((id) => Atlas.tissueAt(id, end)).flatMap((t) => t.pieces)
+      .filter(keep).map((n) => [n, end === "o" ? this.mats.origin : this.mats.insertion])));
   }
 
   liftRibs(on) {
@@ -302,6 +305,7 @@ export class Viewer3D {
     this.applyLit();
     this.setSpots([]);
     this.overParts = near(m.parts);
+    this.colorTissue([id], (n) => !far.test(n));
     this.applyMuscleStyle();
     this.liftRibs(BEHIND_RIBS.has(id));
     this.frame(this.meshesNamed(this.groups.muscles, this.overParts), BEHIND_RIBS.has(id) ? "front" : view);
@@ -318,8 +322,9 @@ export class Viewer3D {
       if (!o.isMesh) return;
       const n = partName(o), isFocus = this.focusParts.has(n), isHelp = this.helpParts.has(n);
       const layer = this.partLayer[n] ?? (this.superficial.has(n) ? 0 : 2);
-      o.visible = over.has(n) || (on && !this.hiddenParts.has(n) && !this.clearedParts.has(n) && (isFocus || isHelp || layer >= this.peel));
-      o.material = over.has(n) ? this.mats.over : isFocus ? this.mats.focus : isHelp ? this.mats.helper : fadeRest ? this.mats.faded : this.mats.muscles;
+      const tissue = this.tissue.get(n);
+      o.visible = over.has(n) || (tissue && over.size > 0) || (on && !this.hiddenParts.has(n) && (Boolean(tissue) || (!this.clearedParts.has(n) && (isFocus || isHelp || layer >= this.peel))));
+      o.material = tissue || (over.has(n) ? this.mats.over : isFocus ? this.mats.focus : isHelp ? this.mats.helper : fadeRest ? this.mats.faded : this.mats.muscles);
       o.renderOrder = isFocus || isHelp ? 1 : 0;
     });
     this.render();
@@ -358,6 +363,7 @@ export class Viewer3D {
     if (request !== this.anatomyRequest) return undefined;
     if (this.overParts.size) {
       this.overParts = new Set();
+      this.tissue = new Map();
       this.applyMuscleStyle();
       this.liftRibs(false);
     }
@@ -989,6 +995,3 @@ export class Viewer3D {
     this.status.textContent = `The 3D model couldn't load. Check your connection and reload${this.opts.only3d ? "" : ", or switch to the 2D view"}.`;
   }
 }
-
-window.Atlas = window.Atlas || {};
-Atlas.Viewer3D = Viewer3D;
