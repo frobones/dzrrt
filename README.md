@@ -169,7 +169,7 @@ the study guides and the practice exams always use course material.
     and informed consent, personal safety and client records
   - History: the AJJF and DZRSI, Lomi Lomi, Professor Okazaki's life and his martial
     and healing arts, and bodywork history in China, Japan, Europe and America
-- **Study.** Seven quiz modes:
+- **Study.** Eight quiz modes:
   - Locate: click where a point is on the body.
   - Name: identify a highlighted point.
   - Function: pick the point that matches a description.
@@ -180,6 +180,11 @@ the study guides and the practice exams always use course material.
   - Muscles: name a muscle from its origin, insertion and action, or pick what it
     does, beside the 3D body. When you name a muscle, the body stays blank until you
     ask for it or answer, then shows the muscle with its origin and insertion.
+  - Find it: click where a named structure is on the 3D body: the 19 palpable landmarks
+    (Handbook 4.64), the bones, or the major organs. The first click zooms in and the next
+    one answers; then the body shows where it is, beside your click if a landmark was missed.
+    Anywhere along the iliac crest or the spine of the scapula counts. Bones deep inside the
+    skull are left out, since they can't be clicked.
   - Standards & History: 90 questions on Standards of Practice and History.
 
   Questions are random by default. Turn on **Every question once** to go through the

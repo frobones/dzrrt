@@ -89,6 +89,9 @@ window.Atlas = window.Atlas || {};
     K.S = { item: null, stage: 0, test: false, told: false, queue: [] };
   }
 
+  /** Draw the organs over see-through bones in a loaded viewer, for Find it (find.js). */
+  Atlas.organBody = (v) => KINDS.organ.draw(v, KINDS.organ);
+
   /**
    * Draw panel `kind` ("organ" or "knee") in page.body, starting on part `id` ("all" for none; undefined keeps the last).
    * page: the Anatomy tab's { body, figColumn, bindFigures, makeViewer, whenLoaded, revealFigure }.

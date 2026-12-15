@@ -77,6 +77,7 @@ export class Viewer3D {
    * @param {{onPick?: (muscleId: string) => void, onPoint?: (pointId: string) => void,
    *   onBone?: (piece: string) => void, onPiece?: (piece: string) => void, pieceName?: (piece: string) => string, layers?: string[], quiet?: boolean, onHidden?: (count: number) => void}} opts
    *   quiet: no name on hover. pieceName: what to call an organ or knee piece on hover. layers: loaded first (bones and muscles).
+   *   onAim: instead of picking, called with every hit of a click on the layer named by targets, nearest first, and the click's ray.
    *   onHidden: called with how many muscles are hidden by click, after each change.
    */
   constructor(host, opts = {}) {
@@ -611,6 +612,7 @@ export class Viewer3D {
     };
     const hit = (e) => {
       aim(e);
+      if (this.opts.onAim) return { hits: ray.intersectObject(this.groups[this.opts.targets], true), ray: ray.ray.clone() };
       /* Points sit on the surface, so test them first; then the muscles under them. */
       if (this.groups.points && this.groups.points.visible) {
         const p = ray.intersectObjects([this.groups.points], true).find((x) => x.object.visible);
@@ -628,7 +630,8 @@ export class Viewer3D {
       return id || (part && this.clickHides) ? { muscle: id, part } : null;
     };
     const pick = (h) => {
-      if (h && h.point && this.opts.onPoint) {
+      if (h && h.hits) this.opts.onAim(h.hits, h.ray);
+      else if (h && h.point && this.opts.onPoint) {
         this.picked = h.mesh; // focusPoint frames this copy of a bilateral point
         this.opts.onPoint(h.point);
       }
