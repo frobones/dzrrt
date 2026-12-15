@@ -977,16 +977,19 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
 .home-subject { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 12px 14px 12px 18px; }
 .home-subject h4 { margin: 0; font: 600 17px/1.4 var(--f-body); }
 .home-subject p { grid-column: 1 / -1; margin: 0; font-size: 13.5px; }
-.home-exams { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px 32px; align-items: center; padding: 22px 26px; }
-.home-exams-text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.home-exams h3, .home-exams p { margin: 0; }
-.home-exam-scores { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.home-apply { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.home-exams { grid-column: span 2; }
+.home-exams-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.home-cases, .home-exams { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 26px; }
+.home-apply h3, .home-apply p { margin: 0; }
+.home-apply p { flex: 1; }
+.home-exam-scores { list-style: none; margin: 0; padding: 0; align-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .home-exam-scores li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); }
 .home-exam-scores .muted { font-size: 12.5px; line-height: 1.35; }
 .home-exam-scores b { font-size: 22px; }
 .home-exam-scores b.good { color: var(--good); }
 .home-exam-scores b.bad { color: var(--bad); }
-@media (max-width: 760px) { .home-exams { grid-template-columns: 1fr; } .home-exam-scores { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .home-apply { grid-template-columns: minmax(0, 1fr); } .home-exams { grid-column: auto; } }
 .home-pages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 20px; }
 .home-pages a { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 3px 0; text-decoration: none; }
 .home-pages b { font-weight: 500; }

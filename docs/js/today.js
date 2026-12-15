@@ -1,9 +1,10 @@
 /*
  * The Home view, the site's front page (address #today): a card each for the Review and Flash
  * cards with the last graded session, one table row per study guide (Atlas.GUIDES) with
- * its guide and quiz and its pages (from its exam's Learn group in
- * Atlas.NAV), a small card per quiz subject (Atlas.QUIZ_SUBJECTS, study.js) with its page and
- * quiz, and a Practice exams card with each written exam's last score.
+ * its guide and quiz, its pages (from its exam's Learn group in Atlas.NAV) and its videos
+ * (Atlas.VIDEO_SERIES, videos.js), a small card per quiz subject (Atlas.QUIZ_SUBJECTS, study.js)
+ * with its page and quiz, then a Client cases card beside a Practice exams card with each
+ * written exam's last score.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -59,13 +60,27 @@ Atlas.views = Atlas.views || {};
     return (own && own.length ? own : group.items.filter(([v]) => !others.includes(v))).map(([v, n]) => [`#${v}`, n, PAGE_NOTE[v]]);
   }
 
+  /*
+   * A guide's videos, as one more link: its own episode where it has one by name (Standards of
+   * Practice, History), otherwise its exam's episodes, which the exam's first guide takes.
+   */
+  function videosOf(g) {
+    const own = Atlas.VIDEO_SERIES.filter((e) => e.id === g.id);
+    const first = Atlas.GUIDES.find((x) => x.exam === g.exam) === g;
+    const eps = own.length ? own : first ? Atlas.VIDEO_SERIES.filter((e) => e.exam === g.exam) : [];
+    if (!eps.length) return [];
+    const mins = eps.map((e) => e.min), low = Math.min(...mins), high = Math.max(...mins);
+    return [[`#v-${eps[0].id}`, eps.length > 1 ? "Videos" : "Video",
+      eps.length > 1 ? `${eps.length} episodes, ${low} to ${high} minutes each` : `1 episode, ${low} minutes`]];
+  }
+
   /* One row of the study guide table; on a phone each row stacks as a card (style.css). */
   function guideRow(g, group) {
     return `<tr>
       <th scope="row"><span class="home-guide">${esc(g.n)}</span><span class="src">${esc(g.ref)}</span></th>
       <td><div class="home-acts"><a class="btn home-go" href="#sg-${g.id}">Study guide</a>
         <a class="btn home-go home-quiz" href="#quiz-${g.id}">Quiz</a></div></td>
-      <td><ul class="home-pages">${pagesOf(g, group).map(([h, n, d]) => `<li><a href="${esc(h)}"><b>${esc(n)} <span aria-hidden="true">›</span></b><span class="muted">${esc(d)}</span></a></li>`).join("")}</ul></td>
+      <td><ul class="home-pages">${[...pagesOf(g, group), ...videosOf(g)].map(([h, n, d]) => `<li><a href="${esc(h)}"><b>${esc(n)} <span aria-hidden="true">›</span></b><span class="muted">${esc(d)}</span></a></li>`).join("")}</ul></td>
     </tr>`;
   }
 
@@ -77,6 +92,12 @@ Atlas.views = Atlas.views || {};
       <p class="muted">${esc(s.ways)}</p>
     </li>`;
 
+  const casesCard = () => `<section class="panel home-cases" aria-labelledby="home-cases-h">
+      <h3 id="home-cases-h">Client cases</h3>
+      <p class="muted">Work out a session for a made-up client. Read a case worked out first, then try it with some steps blank, then with every step blank. ${Atlas.CASES.length} cases.</p>
+      <a class="btn home-go home-quiz" href="#cases">Open client cases</a>
+    </section>`;
+
   /* The Practice exams card: each written exam's last practice score against the pass marks. */
   function examsCard() {
     const { each, average } = Atlas.PASS_MARKS;
@@ -85,10 +106,10 @@ Atlas.views = Atlas.views || {};
       return `<li><span class="muted">${esc(e.n)}</span><b class="${cls}">${s ? `${s.pct}%` : "Not taken"}</b>${s ? `<span class="muted">last practice exam</span>` : ""}</li>`;
     }).join("");
     return `<section class="panel home-exams" aria-labelledby="home-exams-card-h">
-      <div class="home-exams-text"><h3 id="home-exams-card-h">Practice exams</h3>
-        <p class="muted">A mock of each written exam, scored like the real one: at least ${each}% on each and an average of at least ${average}% <span class="src">Handbook 1.10-1.11</span></p>
-        <a class="btn home-go home-quiz" href="#exam">Take a practice exam</a></div>
+      <div class="home-exams-head"><h3 id="home-exams-card-h">Practice exams</h3><span class="src">Handbook 1.10-1.11</span></div>
+      <p class="muted">A mock of each written exam, scored like the real one: at least ${each}% on each and an average of at least ${average}%.</p>
       <ul class="home-exam-scores">${tiles}</ul>
+      <a class="btn home-go home-quiz" href="#exam">Take a practice exam</a>
     </section>`;
   }
 
@@ -97,7 +118,8 @@ Atlas.views = Atlas.views || {};
     const learn = Atlas.NAV.find((p) => p.id === "learn");
     root.innerHTML = `<div class="home">
       <div class="today-head"><h2>Home</h2>
-        <p class="muted">A study companion for the Chuden Ichi exams. Review a few cards, then work through a study guide or a subject below.</p></div>
+        <p class="muted">A study companion for the Chuden Ichi exams. Review a few cards, then work through a study guide or a subject below.
+          New here? <a href="#v-intro">Start with the ${Atlas.VIDEO_SERIES.find((e) => e.id === "intro").min}‑minute intro video</a>.</p></div>
       ${review()}
       <section aria-labelledby="home-exams-h">
         <h3 id="home-exams-h">Study by guide</h3>
@@ -110,7 +132,7 @@ Atlas.views = Atlas.views || {};
         <h3 id="home-subjects-h">Study by subject</h3>
         <ul class="home-subjects">${Atlas.QUIZ_SUBJECTS.map(subjectCard).join("")}</ul>
       </section>
-      ${examsCard()}
+      <div class="home-apply">${casesCard()}${examsCard()}</div>
       <p class="muted today-note">Your progress is kept in this browser only, and nothing is sent anywhere. To keep a copy or move it to another device, use <a href="#review">Review</a> → Saved progress.</p>
     </div>`;
   }

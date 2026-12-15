@@ -8,12 +8,13 @@ each one to the kata, the Five Phases, and the course's pain and emotion materia
 
 The header has five places:
 
-- **Home** is the front page. It has a card each for the Review and Flash cards, with
-  your last graded session; a table row for each of the six study guides: links
-  to the guide, a **Quiz** on the whole guide, and its study pages; a card for each quiz
-  subject (points, muscles, bones, landmarks, organs and treatment) with **Explore**, the
-  page to study it on, and its **Quiz**; and a Practice exams card with each written exam's
-  last practice score. Your progress is remembered in this browser only.
+- **Home** is the front page. It has a link to the intro video; a card each for the
+  Review and Flash cards, with your last graded session; a table row for each of the six
+  study guides: links to the guide, a **Quiz** on the whole guide, its study pages and
+  its videos; a card for each quiz subject (points, muscles, bones, landmarks, organs
+  and treatment) with **Explore**, the page to study it on, and its **Quiz**; a Client
+  cases card; and a Practice exams card with each written exam's last practice score.
+  Your progress is remembered in this browser only.
 - **Learn** opens a menu of the study pages, grouped by exam: Asian Medicine, Anatomy,
   Kata and arts, and Standards and History. Asian Medicine starts with two reading pages:
   **Foundations**, the theory the study guide (Handbook 3.4-3.7) asks for in its order, and
