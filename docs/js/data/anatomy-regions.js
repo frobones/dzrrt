@@ -18,7 +18,8 @@
  *   tight: what you may notice when it is tight or weak. General anatomy, not course material;
  *     the card labels it so. Keep it to common, uncontroversial signs.
  *   find: how to find it by touch, using the site's bony landmarks.
- *   course: [{t, ref}] where course material names it: the kata, arts, slides and class.
+ *   does and find are general anatomy too: the card shows all three only under Everything.
+ *   course: [{t, ref}] where course material names it: the kata, arts, handbook and slides.
  */
 window.Atlas = window.Atlas || {};
 
@@ -32,7 +33,7 @@ Atlas.MUSCLE_REGIONS = [
     parts: [{ id: "head", n: "The head and neck" }, { id: "ribs", n: "Breathing" }],
     intro: [
       "The neck carries the head on seven small cervical vertebrae and lets it nod, tip and turn. The front and sides hold the sternocleidomastoid and the scalenes; the back holds layers of muscle from the trapezius on top to the splenius and semispinalis underneath.",
-      "Neck muscles do double duty. The scalenes also lift the first two ribs when you breathe hard, and the trapezius and levator scapulae also move the shoulder blade, so a tense shoulder and a stiff neck usually go together.",
+      "Neck muscles do double duty. The scalenes also lift the first two ribs when you breathe hard, and the trapezius and levator scapulae also move the shoulder blade,.",
     ],
     areas: [
       { n: "Front and side of the neck", d: "From behind the ear down to the collarbone, beside the windpipe: client face up.",
@@ -54,7 +55,7 @@ Atlas.MUSCLE_REGIONS = [
       { t: "GB 20 sits in the hollow between the trapezius and sternocleidomastoid attachments below the skull.", ref: "Meridian slide 9" },
     ],
     cautions: [
-      { t: "Neck stretch: never more than 90 degrees, and skip it for frail or elderly clients, atherosclerosis or unexplained dizziness.", ref: "Handbook 2.46" },
+      { t: "Neck stretch: never more than 90 degrees, and skip it for a frail client or one not in good health. Don't stretch the neck with atherosclerosis; refer a client with new or unexplained dizziness to their provider.", ref: "Handbook 2.46, 2.10, 2.12" },
       { t: "Atherosclerosis: don't stretch the neck or work the front of the neck.", ref: "Handbook 2.10" },
       { t: "Disc injury: avoid deep pressure anywhere that produces radiating pain.", ref: "Handbook 2.12" },
     ],
@@ -97,8 +98,7 @@ Atlas.MUSCLE_REGIONS = [
       { t: "The prone kata works the shoulder in steps 5 to 8: three arcs around the scapula over the upper trapezius, SI 11 in the infraspinatus, ironing strokes, then the shoulder joint itself.", ref: "Handbook 2.37" },
       { t: "Supine, steps 27 to 29 work the hollow below the clavicle, the front of the shoulder joint and the biceps.", ref: "Handbook 2.41" },
       { t: "Art #20 Kata no Kori, shoulder stiffness: heat, General Circulation Therapy, and deep work on the stiff muscles, without over-treating.", ref: "Handbook 2.58" },
-      { t: "Three channels cross the shoulder: Small Intestine over the back of the scapula, Large Intestine and San Jiao over the joint, Gall Bladder over the top. The handout's zone for anger and stress is the top of the shoulders.", ref: "Meridian slides; Pathogens handout" },
-      { t: "In class, the area around the scapula was described as stagnating along the outer UB line where it meets the SI myofascial channel; the trapezius and rhomboids share the scapula, so easing the back lets the shoulder settle.", ref: "Class, 12 December 2026" },
+      { t: "The Small Intestine channel covers the back of the shoulder; the Large Intestine and San Jiao sinew channels run over the shoulder. The handout's zone for anger and stress is the top of the shoulders.", ref: "Meridian part 2 slide 5; Handbook 3.65, 3.73; Pathogens handout" },
     ],
     cautions: [
       { t: "Frozen shoulder: never force the joint.", ref: "Handbook 2.14" },
@@ -164,7 +164,7 @@ Atlas.MUSCLE_REGIONS = [
       { id: "flex", n: "Curl the trunk forward", term: "Flexion", of: "trunk", prime: ["rectus-abdominis"], help: ["external-abdominal-oblique", "internal-abdominal-oblique", "psoas-major"] },
       { id: "rotate", n: "Twist the trunk", term: "Rotation", of: "trunk", prime: ["external-abdominal-oblique", "internal-abdominal-oblique"], help: [] },
       { id: "side", n: "Bend to the side", term: "Lateral flexion", of: "trunk", prime: ["quadratus-lumborum"], help: ["psoas-major"] },
-      { id: "brace", n: "Brace the belly", term: "Compression of the abdomen", of: "trunk", prime: ["transversus-abdominis"], help: ["rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique"] },
+      { id: "brace", n: "Brace the belly", term: "Compression of the abdomen", of: "trunk", prime: ["rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique", "transversus-abdominis"], help: [] },
       { id: "inhale", n: "Breathe in", term: "Inspiration", of: "breath", prime: ["diaphragm"], help: ["external-intercostals", "quadratus-lumborum"] },
       { id: "ribs-down", n: "Pull the ribs down", term: "Rib depression", of: "breath", prime: ["internal-intercostals"], help: [] },
     ],
@@ -174,7 +174,7 @@ Atlas.MUSCLE_REGIONS = [
       { t: "Art #17, intercostal neuralgia, strokes between the ribs in time with the breath.", ref: "Handbook 2.57" },
     ],
     cautions: [
-      { t: "Skip the abdomen for an aneurysm, hernia, ulcer or pregnancy.", ref: "Handbook 2.43" },
+      { t: "Skip the abdominal work for an aortic aneurysm, a hernia or a gastric ulcer. In pregnancy, no sustained points (especially on the abdomen) and no deep pressure.", ref: "Handbook 2.10, 2.15, 2.19, 2.33" },
       { t: "Abdominal aortic aneurysm: skip the abdominal work entirely.", ref: "Handbook 2.10" },
       { t: "Hiatal hernia: without specific training, skip the abdominal work.", ref: "Handbook 2.15" },
     ],
@@ -212,7 +212,7 @@ Atlas.MUSCLE_REGIONS = [
       { id: "f-ext", n: "Straighten the fingers", term: "Finger extension at the knuckles", of: "wrist", prime: ["extensor-digitorum"], help: [] },
     ],
     course: [
-      { t: "Prone, kata steps 9 to 12 work the triceps along the Small Intestine, San Jiao and Large Intestine channels, the palm side of the forearm at PC 6 and LU 7, the palm, and a rock from the elbow.", ref: "Handbook 2.38" },
+      { t: "Prone, kata steps 9 to 12 work the triceps along the Small Intestine, San Jiao and Large Intestine channels, the hand and wrist flexors on the palm side of the forearm, the palm, and an olecranon rock in the palm.", ref: "Handbook 2.38" },
       { t: "Supine, step 29 works the biceps along the Heart, Pericardium and Lung channels and step 30 presses LI 11 at the elbow crease.", ref: "Handbook 2.41" },
       { t: "Steps 31 to 36 stroke the back of the forearm along San Jiao, press Long Life point LI 4 in the thenar space, work between the metacarpals and each finger, and seal off the fingertips.", ref: "Handbook 2.42" },
     ],
@@ -226,8 +226,8 @@ Atlas.MUSCLE_REGIONS = [
     plates: ["3-14", "3-15", "3-25", "3-26", "3-27", "3-28", "3-32"],
     parts: [{ id: "hip", n: "The hip" }, { id: "knee", n: "The knee" }],
     intro: [
-      "The hip is a deep ball and socket, far more stable than the shoulder, and the muscles around it are the body's largest. Each side of the thigh has its own job: the front (quadriceps) straightens the knee, the back (hamstrings) swings the leg back and bends the knee, and the inside (adductors) brings the legs together.",
-      "The buttock muscles extend the hip and, just as important, the gluteus medius and minimus keep the pelvis level every time you stand on one leg. Several thigh muscles cross both hip and knee, so tightness in one joint often shows up in the other.",
+      "The hip is a deep ball and socket, far more stable than the shoulder. Each side of the thigh has its own job: the front (quadriceps) straightens the knee, the back (hamstrings) swings the leg back and bends the knee, and the inside (adductors) brings the legs together.",
+      "The buttock muscles extend the hip and, just as important, the gluteus medius and minimus keep the pelvis level every time you stand on one leg. Several thigh muscles cross both the hip and the knee.",
     ],
     areas: [
       { n: "Buttock", d: "From the sacrum and the back of the hip bone to the top of the thigh: client face down.",
@@ -256,7 +256,7 @@ Atlas.MUSCLE_REGIONS = [
       { id: "k-rot-out", n: "Turn the shin out (knee bent)", term: "Lateral rotation of the knee", of: "knee", prime: ["biceps-femoris-long-head", "biceps-femoris-short-head"], help: [] },
     ],
     course: [
-      { t: "Prone, kata steps 15 to 19 rock the sacrum, work the gluteal muscles and the sciatic area at GB 30, the hamstring attachment at the gluteal crease, then the hamstrings along the Kidney, Bladder and Gall Bladder channels to UB 40 behind the knee.", ref: "Handbook 2.39" },
+      { t: "Prone, kata steps 15 to 19 rock the sacrum, work the gluteal muscles (Ju Liao) and the sciatic area (Huantiao), the hamstring attachment at the gluteal crease, then the hamstrings along the Kidney, Bladder and Gall Bladder channels.", ref: "Handbook 2.39" },
       { t: "Supine, step 38 works the quadriceps along the Liver, Spleen and Stomach channels, step 39 four points around the kneecap, and step 48 (Nishi) lifts and vibrates the leg.", ref: "Handbook 2.44, 2.45" },
       { t: "The Gall Bladder channel runs down the side of the thigh over the IT band and tensor fasciae latae.", ref: "Meridian slide 4" },
       { t: "Art #19, sciatica: heat to the low back and buttocks, General Circulation Therapy, deep elbow work around the sciatic foramen, then joint movements of the legs.", ref: "Handbook 2.58" },
@@ -316,7 +316,6 @@ Atlas.MUSCLE_GUIDE = {
     find: "Pinch the ridge between the side of the neck and the acromion: that is the upper trapezius. The middle part lies flat between the spine and the spine of the scapula; ask the client to squeeze the shoulder blades together and it firms up.",
     course: [
       { t: "Kata step 5 works three arcs around the scapula over the upper trapezius; step 2 includes an upper trapezius lift.", ref: "Handbook 2.35, 2.37" },
-      { t: "GB 21 sits at the top of the trapezius.", ref: "Meridian slide 9" },
     ],
   },
   "levator-scapulae": {
@@ -324,7 +323,6 @@ Atlas.MUSCLE_GUIDE = {
     tight: "A stiff neck that won't turn fully, with an ache at the top inner corner of the shoulder blade, often from carrying bags on one shoulder or holding a phone with the shoulder.",
     find: "Just above the superior angle of the scapula, under the trapezius. Have the client make a tiny shrug and feel the cord-like band tighten as it runs up toward the side of the neck.",
     course: [
-      { t: "Named with the upper trapezius as a cause of a stiff shoulder in the Two Lenses page.", ref: "Muscle chart, Handbook 4.57-4.58" },
     ],
   },
   "rhomboid-minor": {
@@ -393,7 +391,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Tires and aches with long overhead work; weakness makes lifting the arm out to the side hard.",
     find: "The rounded cap from the lateral clavicle, acromion and spine of the scapula down to the deltoid tuberosity halfway down the side of the humerus.",
     course: [
-      { t: "Kata steps 8 and 28 work the shoulder joint under it, back and front, at LI 15 and SJ 14. Don't over-abduct or over-rotate the joint.", ref: "Handbook 2.37, 2.41" },
+      { t: "Kata steps 8 and 28 work the shoulder joint under it, back and front. Don't over-abduct or over-rotate the humerus.", ref: "Handbook 2.37, 2.41" },
     ],
   },
   "pectoralis-major": {
@@ -401,7 +399,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Rounds the shoulders forward and limits reaching overhead and back.",
     find: "The front of the chest from the clavicle and sternum to the front fold of the armpit, which is mostly this muscle.",
     course: [
-      { t: "Supine kata step 27 works the hollow below the clavicle at LU 1, and step 28 the front of the shoulder joint.", ref: "Handbook 2.41" },
+      { t: "Supine kata step 27 works the subclavicular fossa and step 28 the front of the shoulder joint. The handout's zone for grief is the pectorals, including Lung 1.", ref: "Handbook 2.41; Pathogens and Emotions handout" },
     ],
   },
   "latissimus-dorsi": {
@@ -594,7 +592,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Shallow, upper-chest breathing, a feeling of not getting a full breath, and stitches under the ribs.",
     find: "It lies inside the rib cage and can't be felt directly; feel the belly rise as the client breathes in, and work gently just under the edge of the lower ribs.",
     course: [
-      { t: "Kata step 37 works up to the edge of the ribs at CV 12 and around the abdomen's perimeter.", ref: "Handbook 2.43" },
+      { t: "Kata step 37 works the abdomen: the umbilicus, the four quadrants, the hara points and the perimeter.", ref: "Handbook 2.43" },
       { t: "The asthma art (#8) works the chest, abdomen and back to ease breathing.", ref: "Handbook 2.53" },
     ],
   },
@@ -611,7 +609,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "An ache on the palm side of the forearm and wrist with gripping work.",
     find: "On the palm side of the forearm; its tendon is the prominent one toward the thumb side of the wrist when the client bends the wrist against resistance.",
     course: [
-      { t: "Kata step 10 works the palm side of the forearm at PC 6 and LU 7.", ref: "Handbook 2.38" },
+      { t: "Kata step 10 strokes the hand and wrist flexors on the palm side of the forearm.", ref: "Handbook 2.38" },
     ],
   },
   "palmaris-longus": {
@@ -619,7 +617,6 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Rarely a problem on its own.",
     find: "Touch the thumb and little finger together and bend the wrist slightly: its thin tendon stands out in the middle of the wrist, if the client has one.",
     course: [
-      { t: "PC 6 sits between its tendon and the flexor carpi radialis; kata step 10 works there.", ref: "Handbook 2.38" },
     ],
   },
   "flexor-carpi-ulnaris": {
@@ -651,7 +648,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Pain at the outer elbow with gripping and lifting, part of the tennis elbow picture.",
     find: "Just behind the brachioradialis on the thumb side of the forearm, near the elbow. Have the client make a fist and bend the wrist back.",
     course: [
-      { t: "Supine kata step 31 strokes the back of the forearm along the San Jiao channel.", ref: "Handbook 2.42" },
+      { t: "Supine kata step 31 strokes the back of the forearm along the Triple Warmer channel.", ref: "Handbook 2.42" },
     ],
   },
   "extensor-carpi-radialis-brevis": {
@@ -667,7 +664,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Aching on the back of the forearm and stiff fingers after typing or piano playing.",
     find: "The middle of the back of the forearm. Have the client lift the fingers and watch the tendons stand out on the back of the hand.",
     course: [
-      { t: "Supine kata step 31 strokes the back of the forearm along the San Jiao channel, at SJ 4 and SJ 5.", ref: "Handbook 2.42" },
+      { t: "Supine kata step 31 strokes the back of the forearm along the Triple Warmer channel.", ref: "Handbook 2.42" },
     ],
   },
   "extensor-carpi-ulnaris": {
@@ -698,7 +695,7 @@ Atlas.MUSCLE_GUIDE = {
     find: "The upper outer buttock, just below the iliac crest and above the greater trochanter. Have the client lift the leg out to the side while lying on the other side.",
     course: [
       { t: "Prone kata step 16 works the gluteal muscles.", ref: "Handbook 2.39" },
-      { t: "The Gall Bladder channel runs over the side of the hip, through GB 29 and GB 30.", ref: "Meridian slide 4" },
+      { t: "The Gall Bladder channel runs down the side of the body over the iliotibial band and tensor fasciae latae; kata step 16 names Ju Liao in the gluteal muscles.", ref: "Meridian part 2 slide 4; Handbook 2.39" },
     ],
   },
   "gluteus-minimus": {
@@ -714,8 +711,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Deep buttock pain; the sciatic nerve runs right beside it, so a tight piriformis may go with pain down the back of the leg.",
     find: "Deep under the gluteus maximus on a line from the side of the sacrum to the top of the greater trochanter. Find the midpoint and press in slowly.",
     course: [
-      { t: "Prone kata step 17 works the sciatic area at GB 30 (Huantiao); piriformis is felt in the gluteal kata.", ref: "Handbook 2.39, 4.25" },
-      { t: "Art #19, sciatica, uses deep elbow work around the sciatic foramen, where the piriformis passes.", ref: "Handbook 2.58" },
+      { t: "Prone kata step 17 works the sciatic area, naming Huantiao (GB 30).", ref: "Handbook 2.39" },
     ],
   },
   "tensor-fasciae-latae": {
@@ -739,7 +735,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "As for the other hamstrings: tight backs of the thighs, limited forward bending, and a pull on the low back.",
     find: "Either side of the semitendinosus tendon at the inner back of the knee, deeper and broader.",
     course: [
-      { t: "Prone kata step 19 works the hamstrings to the popliteal area at UB 40.", ref: "Handbook 2.39" },
+      { t: "Prone kata step 19 works the hamstrings in three lines, along the Kidney, Bladder and Gall Bladder channels.", ref: "Handbook 2.39" },
     ],
   },
   "biceps-femoris-long-head": {
@@ -771,7 +767,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Tightness tips the pelvis forward and makes the low back sway; strains happen in kicking and sprinting.",
     find: "Down the middle of the front of the thigh from just below the ASIS to the kneecap. Have the client straighten the knee and lift the leg.",
     course: [
-      { t: "Supine kata step 38 works the quadriceps along the Liver, Spleen and Stomach channels, at ST 34 and SP 10.", ref: "Handbook 2.44" },
+      { t: "Supine kata step 38 works the quadriceps along the Liver, Spleen and Stomach channels.", ref: "Handbook 2.44" },
     ],
   },
   "vastus-lateralis": {
@@ -779,7 +775,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Tightness on the outside of the thigh and pain at the outer knee; it can pull the kneecap out of line.",
     find: "The outer front of the thigh, under the iliotibial tract. Have the client tighten the thigh with the knee straight.",
     course: [
-      { t: "Supine kata step 38 works the quadriceps, and ST 34 sits above the outer corner of the kneecap.", ref: "Handbook 2.44" },
+      { t: "Supine kata step 38 works the quadriceps along the Liver, Spleen and Stomach channels.", ref: "Handbook 2.44" },
       { t: "The Gall Bladder channel runs down the outside of the thigh over it.", ref: "Meridian slide 4" },
     ],
   },
@@ -788,7 +784,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Weakness lets the kneecap drift out, giving pain at the front of the knee.",
     find: "The teardrop bulge just above and inside the kneecap when the client tightens the thigh.",
     course: [
-      { t: "Supine kata steps 38 and 39 work the quadriceps and four points around the kneecap, including SP 10 over this muscle.", ref: "Handbook 2.44" },
+      { t: "Supine kata steps 38 and 39 work the quadriceps and four points around the kneecap.", ref: "Handbook 2.44" },
     ],
   },
   "vastus-intermedius": {
@@ -818,7 +814,6 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Tight inner thighs limit spreading the legs; it can also be strained in a groin pull.",
     find: "The bulk of the inner thigh behind the other adductors, down to the adductor tubercle just above the inner knee.",
     course: [
-      { t: "Supine kata step 38 works the inner thigh along the Liver channel.", ref: "Handbook 2.44" },
     ],
   },
   gracilis: {
@@ -826,7 +821,6 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Adds to tight inner thighs and an ache at the inner knee.",
     find: "The most superficial muscle of the inner thigh, from the pubic bone to the inside of the upper tibia; its tendon is felt at the inner back of the bent knee.",
     course: [
-      { t: "Supine kata step 38 works the inner thigh along the Liver channel.", ref: "Handbook 2.44" },
     ],
   },
   "tibialis-anterior": {
@@ -843,7 +837,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Weakness goes with repeated ankle sprains; tightness aches along the outside of the lower leg.",
     find: "On the outside of the lower leg, from just below the head of the fibula down. Have the client turn the sole out and feel it work; its tendon passes behind the lateral malleolus.",
     course: [
-      { t: "The Gall Bladder channel runs down the outside of the leg over it, through GB 34.", ref: "Meridian slide 4; Handbook 2.44" },
+      { t: "The Gall Bladder channel runs down the side of the body; Line 3 of kata step 41 follows it down the lower leg.", ref: "Meridian part 2 slide 4; Handbook 2.44" },
     ],
   },
   "fibularis-peroneus-brevis": {
@@ -859,7 +853,7 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Calf cramps, especially at night, and a tight Achilles that limits pulling the foot up.",
     find: "The two bulges of the upper calf, inner and outer heads, from just above the back of the knee down to the Achilles tendon. Have the client rise onto the toes.",
     course: [
-      { t: "Prone kata step 20 works the gastrocnemius along the Kidney, Bladder (lighter pressure) and Gall Bladder channels, at UB 57.", ref: "Handbook 2.40" },
+      { t: "Prone kata step 20 works the gastrocnemius along the Kidney, Bladder (lighter pressure) and Gall Bladder channels.", ref: "Handbook 2.40" },
       { t: "Step 21 works the Achilles tendon between the ankle bones.", ref: "Handbook 2.40" },
     ],
   },
@@ -876,8 +870,8 @@ Atlas.MUSCLE_GUIDE = {
     tight: "Repeated pulling of its tendon is the main cause of shin splints along the inner shin; weakness lets the arch fall.",
     find: "Deep in the calf; it can't be felt directly. Its tendon passes just behind the medial malleolus when the client turns the sole in.",
     course: [
-      { t: "The Liver and Spleen channels run up the inside of the lower leg over it, through SP 6.", ref: "Meridian slide 6; Handbook 2.44" },
-      { t: "Kata step 42 circles the medial malleolus at KD 3 and KD 6, where its tendon passes.", ref: "Handbook 2.45" },
+      { t: "The Liver and Spleen channels run up the inside of the lower leg over it.", ref: "Meridian part 2 slide 6; Handbook 2.44" },
+      { t: "Kata step 42 strokes around the malleoli in both directions.", ref: "Handbook 2.45" },
     ],
   },
 };
@@ -901,7 +895,7 @@ Atlas.REGION_CHECKS = {
     { id: "blade", q: "Which muscles move the shoulder blade?", a: "Trapezius, levator scapulae, rhomboid major and minor, serratus anterior and pectoralis minor.", x: ["Deltoid, supraspinatus, infraspinatus, teres minor, subscapularis and teres major.","Pectoralis major, coracobrachialis, biceps brachii, brachialis and triceps brachii.","Splenius capitis, scalenes, sternocleidomastoid, erector spinae and quadratus lumborum."], mus: ["trapezius", "levator-scapulae", "rhomboid-major", "rhomboid-minor", "serratus-anterior", "pectoralis-minor"], ref: "Netter plates 3-9, 3-18, 3-24" },
   ],
   back: [
-    { id: "erector", q: "Which muscle group is the main extensor of the back, and how do its fibers run?", a: "The erector spinae: iliocostalis, longissimus and spinalis. Its fibers run up and down beside the spine.", x: ["The rotator cuff: supraspinatus, infraspinatus and teres minor. Its fibers run out sideways to the humerus.","The abdominals: rectus abdominis and the two obliques. Its fibers run up and down the front of the belly.","The scalenes: anterior, middle and posterior scalene. Its fibers run down from the neck to the first ribs."], mus: ["iliocostalis", "longissimus", "spinalis"] },
+    { id: "erector", q: "Which muscle group extends the vertebral column and head and bends them to the side, and what are its three parts?", a: "The erector spinae: iliocostalis, longissimus and spinalis.", x: ["The transversospinal group: semispinalis, multifidi and rotatores.", "The splenius group: splenius capitis and splenius cervicis.", "The rotator cuff: supraspinatus, infraspinatus and teres minor."], mus: ["iliocostalis", "longissimus", "spinalis"] },
     { id: "erector-one", q: "What do the erector spinae do when only one side works?", a: "Bend the spine and head toward that side.", x: ["Turn the spine and head to the other side.","Flex the spine and draw the head forward.","Lift the ribs on that side to aid breathing."], mus: ["iliocostalis", "longissimus", "spinalis"] },
     { id: "ql", q: "What does quadratus lumborum do, and what does it steady when you breathe in?", a: "It extends the spine and bends it to its own side, and it anchors rib 12 during inspiration.", x: ["It flexes the trunk and compresses the abdomen, and it lifts rib 1 during inspiration.","It flexes the hip and rotates the spine, and it pulls rib 12 up during expiration.","It rotates the trunk to the other side, and it raises the first rib during inspiration."], mus: ["quadratus-lumborum"] },
   ],

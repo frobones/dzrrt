@@ -1,7 +1,8 @@
 /*
- * Muscle groups: the twelve the exam muscle list names as one item (Handbook 4.55-4.61), with
- * the members the handbook gives, plus the transversospinal group of Netter plate 3-10, which
- * study worksheets ask about. Location and action are summaries in our own words of the
+ * Muscle groups: the groups the exam muscle chart names as one row or heading (Handbook
+ * 4.55-4.61, exam: true), groups of chart rows gathered as a study aid (the gluteals, the
+ * abdominal wall, the fibularis pair), and the transversospinal group of Netter plate 3-10,
+ * which study worksheets ask about. Where the chart names no members, a note says whose they are. Location and action are summaries in our own words of the
  * handbook chart and the book's plate text.
  *
  * Fields: id, n (name), aka (other names to search by, such as the worksheet's wording), exam
@@ -27,7 +28,7 @@ Atlas.MUSCLE_GROUPS = [
     id: "erector-spinae", n: "Erector spinae", aka: ["erectors", "spinal erectors"], exam: true, ref: "Handbook 4.56", plates: ["3-10"],
     members: ["iliocostalis", "longissimus", "spinalis"],
     loc: "Three vertical columns on each side of the spine, the middle layer of the deep back muscles: iliocostalis outermost, longissimus in the middle and spinalis next to the spinous processes. They share an origin on the sacrum, iliac crest and lower spine and climb to the ribs, the vertebrae and the skull.",
-    act: "Extend the spine and head, as the spine's main extensor, and bend them to the side. They hold the trunk upright.",
+    act: "Extend the spine and head, and bend them to the side.",
   },
   {
     id: "transversospinal", n: "Transversospinalis", aka: ["transversospinal"], exam: false, ref: "Handbook 4.56", plates: ["3-10"],
@@ -37,10 +38,11 @@ Atlas.MUSCLE_GROUPS = [
     note: "The book calls this group transversospinal. The exam list names semispinalis and multifidi on their own rather than as a group.",
   },
   {
-    id: "abdominal-wall", n: "Anterior abdominal wall", aka: ["abdominals", "abs", "abdominal muscles"], exam: true, ref: "Handbook 4.56", plates: ["3-12"],
+    id: "abdominal-wall", n: "Anterior abdominal wall", aka: ["abdominals", "abs", "abdominal muscles"], exam: false, ref: "Handbook 4.56", plates: ["3-12"],
     members: ["rectus-abdominis", "external-abdominal-oblique", "internal-abdominal-oblique", "transversus-abdominis"],
     loc: "The front and sides of the abdomen. Rectus abdominis is a vertical strap on each side of the midline; three sheets wrap around the sides in layers, external oblique outermost, then internal oblique, then transversus abdominis.",
     act: "Compress the abdomen and raise the pressure inside it, as in lifting and forced breathing out. Rectus abdominis flexes the trunk, and the obliques flex and rotate it.",
+    note: "A study group: the exam chart lists each of the four as its own row.",
   },
   {
     id: "rotator-cuff", n: "Rotator cuff", aka: ["SITS"], exam: true, ref: "Handbook 4.57", plates: ["3-17"],
@@ -53,18 +55,21 @@ Atlas.MUSCLE_GROUPS = [
     members: ["flexor-carpi-radialis", "palmaris-longus", "flexor-carpi-ulnaris", "flexor-digitorum-superficialis"],
     loc: "The front, palm side of the forearm. A superficial layer starts from the medial epicondyle of the humerus and a deeper layer from the front of the radius, ulna and interosseous membrane; the tendons cross the wrist to the carpals, metacarpals and fingers.",
     act: "Flex the wrist and fingers. Flexor carpi radialis also tilts the wrist toward the thumb (abduction) and flexor carpi ulnaris toward the little finger (adduction).",
+    note: "The exam chart's row is \"flexors of hand and wrist (multiple muscles)\" and names none; these four are the superficial flexors of Netter plate 3-21.",
   },
   {
     id: "forearm-extensors", n: "Extensors of the hand and wrist", aka: ["wrist and finger extensors", "forearm extensors", "extensors of the wrist"], exam: true, ref: "Handbook 4.59", plates: ["3-22"],
     members: ["extensor-carpi-radialis-longus", "extensor-carpi-radialis-brevis", "extensor-digitorum", "extensor-carpi-ulnaris"],
     loc: "The back of the forearm. A superficial layer starts from the lateral epicondyle and supracondylar ridge of the humerus and a deeper layer from the back of the radius, ulna and interosseous membrane; the tendons reach the metacarpals and the extensor expansions over the fingers.",
     act: "Extend the wrist and fingers. The two radialis muscles also abduct the wrist and extensor carpi ulnaris adducts it. Holding the wrist extended makes the grip stronger.",
+    note: "The exam chart's row is \"extensors of hand and wrist (multiple muscles)\" and names none; these four are the superficial extensors of Netter plate 3-22.",
   },
   {
-    id: "gluteals", n: "Gluteals", aka: ["glutes", "buttock muscles"], exam: true, ref: "Handbook 4.59", plates: ["3-25"],
+    id: "gluteals", n: "Gluteals", aka: ["glutes", "buttock muscles"], exam: false, ref: "Handbook 4.59", plates: ["3-25"],
     members: ["gluteus-maximus", "gluteus-medius", "gluteus-minimus"],
     loc: "The buttock. Gluteus maximus lies on the surface, from the back of the ilium, sacrum and coccyx to the iliotibial tract and femur; gluteus medius and minimus lie deeper, from the outer ilium to the greater trochanter.",
     act: "Gluteus maximus extends the hip and helps rotate it outward; it is the strongest muscle overall and does the work of standing up and climbing stairs. Medius and minimus abduct the hip and keep the pelvis level while the other foot is off the ground.",
+    note: "A study group: the exam chart lists each gluteus as its own row.",
   },
   {
     id: "hamstrings", n: "Hamstrings", aka: ["hamstring group"], exam: true, ref: "Handbook 4.59", plates: ["3-26"],
@@ -86,10 +91,11 @@ Atlas.MUSCLE_GROUPS = [
     act: "Pull the thigh in toward the midline at the hip. Some also flex the hip, and the hamstring part of adductor magnus extends it. A strain here is a groin pull.",
   },
   {
-    id: "fibularis", n: "Fibularis longus and brevis", aka: ["peroneals", "peroneus longus and brevis", "fibulars"], exam: true, ref: "Handbook 4.60-4.61", plates: ["3-29"],
+    id: "fibularis", n: "Fibularis longus and brevis", aka: ["peroneals", "peroneus longus and brevis", "fibulars"], exam: false, ref: "Handbook 4.60-4.61", plates: ["3-29"],
     members: ["fibularis-peroneus-longus", "fibularis-peroneus-brevis"],
     loc: "The outer side of the leg (lateral compartment), from the fibula down behind the lateral malleolus. Longus crosses under the foot to the 1st metatarsal and medial cuneiform; brevis ends on the 5th metatarsal.",
     act: "Evert the foot, turning the sole outward, and weakly point it (plantarflexion).",
+    note: "A study group: the exam chart lists longus and brevis as their own rows.",
   },
 ];
 

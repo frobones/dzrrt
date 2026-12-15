@@ -427,6 +427,7 @@ Atlas.views = Atlas.views || {};
    */
   Atlas.muscleFacts = function (m, { pic = true } = {}) {
     const g = Atlas.MUSCLE_GUIDE[m.id], rs = regionsOf[m.id] || [];
+    const gen = g && !Atlas.examOnly();
     const plates = fromPlates([m.plate, ...(RELATED_PLATES[m.id] || [])], false);
     const img = pic && Atlas.MUSCLE_THUMBS.has(m.id)
       ? `<button class="pic-btn" type="button" data-muscle="${m.id}" title="Open it on the 3D body"><img src="models/thumbs/${m.id}.webp" alt="${esc(m.n)} highlighted on the 3D body" width="132" height="132" loading="lazy"></button>` : "";
@@ -434,14 +435,14 @@ Atlas.views = Atlas.views || {};
     return `<div class="card-top"><span class="eyebrow">${esc(m.group || m.region)}</span>${examTag(m)}</div>
       <h3 class="lens-muscle">${esc(m.n)}</h3>
       <p class="card-sub">Netter plate ${esc(m.plate)}</p>
-      ${g || img ? `<div class="glance"><div class="glance-in${img ? "" : " no-pic"}">${g ? `<p class="guide-does">${esc(g.does)}</p>` : "<span></span>"}${img ? `<div class="glance-pic">${img}</div>` : ""}</div></div>` : ""}
+      ${gen || img ? `<div class="glance"><div class="glance-in${img ? "" : " no-pic"}">${gen ? `<p class="guide-does">${esc(g.does)} ${GEN_ANAT}</p>` : "<span></span>"}${img ? `<div class="glance-pic">${img}</div>` : ""}</div></div>` : ""}
       ${tiles.length ? Atlas.glance(tiles) : ""}
       ${!m.o && !m.i ? `<p class="muted" style="margin:0">The book names this muscle without giving its attachments.</p>` : ""}
       ${m.chart ? `<div class="note-box">${Atlas.badge("exam", "Exam chart")} ${esc(m.chart)}</div>` : ""}
       ${m.note ? `<div class="note-box">${esc(m.note)}</div>` : ""}
       <div class="folds">
-        ${g ? Atlas.fold("m-find", "How to find it", `<p>${esc(g.find)}</p>`) : ""}
-        ${g ? Atlas.fold("m-tight", `When it's tight or weak ${GEN_ANAT}`, `<p>${esc(g.tight)}</p>`) : ""}
+        ${gen ? Atlas.fold("m-find", `How to find it ${GEN_ANAT}`, `<p>${esc(g.find)}</p>`) : ""}
+        ${gen ? Atlas.fold("m-tight", `When it's tight or weak ${GEN_ANAT}`, `<p>${esc(g.tight)}</p>`) : ""}
         ${g && g.course.length ? Atlas.fold("m-course", `In the course <span class="fold-sum">${g.course.length} note${g.course.length > 1 ? "s" : ""}</span>`,
           `<ul class="guide-course">${g.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul>`) : ""}
         ${m.nerve || rs.length ? Atlas.fold("m-nerve", `Nerve and region tours <span class="fold-sum">${esc(m.nerve || "")}</span>`,
@@ -513,12 +514,12 @@ Atlas.views = Atlas.views || {};
   })();
   /** One muscle, summed up inside the region card, with the way to its full card and back to the region. */
   function regionMuscle(r, id) {
-    const m = byId[id], g = Atlas.MUSCLE_GUIDE[id];
+    const m = byId[id], g = !Atlas.examOnly() && Atlas.MUSCLE_GUIDE[id];
     return `<div class="rmus-box" aria-live="polite">
       <div class="card-top"><b>${esc(m.n)}</b>${examTag(m)}</div>
-      ${g ? `<p>${esc(g.does)}</p>` : ""}
+      ${g ? `<p>${esc(g.does)} ${GEN_ANAT}</p>` : ""}
       ${m.a ? `<div class="oia"><span class="eyebrow">Action</span><p>${esc(m.a)}</p></div>` : ""}
-      ${g ? `<div class="oia"><span class="eyebrow">How to find it</span><p>${esc(g.find)}</p></div>` : ""}
+      ${g ? `<div class="oia"><span class="eyebrow">How to find it ${GEN_ANAT}</span><p>${esc(g.find)}</p></div>` : ""}
       <div class="chips"><button class="chip" data-muscle="${id}">Open full card</button><button class="chip" data-rmus="">Show the whole ${esc(r.n.toLowerCase())}</button></div>
     </div>`;
   }

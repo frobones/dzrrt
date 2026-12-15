@@ -104,6 +104,9 @@ Atlas.EXAM_WRONG = {
   "mv:back:rotate": {
     "Main movers": ["Iliocostalis, Longissimus", "Quadratus lumborum, Psoas major", "Latissimus dorsi, Serratus posterior inferior"]
   },
+  "mv:core:brace": {
+    "Main movers": ["Diaphragm, External intercostals, Internal intercostals, Quadratus lumborum", "Psoas major, Iliacus, Quadratus lumborum, Rectus femoris", "Iliocostalis, Longissimus, Spinalis, Multifidi"]
+  },
   "mv:core:rotate": {
     "Main movers": ["Rectus abdominis, Transversus abdominis", "Quadratus lumborum, Psoas major", "Rectus abdominis, External abdominal oblique"]
   },

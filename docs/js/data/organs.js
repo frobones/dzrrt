@@ -60,30 +60,30 @@ Atlas.ORGANS = {
       note: "The Shoden study guide (4.4) lists the three types as skeletal, striated and cardiac. Striated is another name for skeletal muscle and smooth muscle is missing; the systems list at 4.9 gives the right three.",
     },
     {
-      id: "regions", t: "Regions and the reproductive organs", ref: "4.63",
+      id: "regions", t: "Regions and the reproductive organs", ref: "4.63; Netter plates 1-1, 10-1, 10-6",
       lead: "The worksheet asks where three regions are and where four reproductive organs sit.",
       groups: [
-        { show: "tiles", wide: true, h: "Regions", gen: true, items: [
-          "Axillary: the armpit, under the shoulder joint between the arm and the chest wall.",
+        { show: "tiles", wide: true, h: "Regions", items: [
+          "Axillary: the axilla, or armpit.",
           "Popliteal: the hollow at the back of the knee.",
-          "Inguinal: the groin, the crease where the front of the thigh meets the abdomen, along the inguinal ligament.",
+          "Inguinal: the groin.",
         ] },
-        { show: "tiles", wide: true, h: "Reproductive organs", gen: true, items: [
-          "Prostate: in the male pelvis, just below the urinary bladder, around the start of the urethra.",
-          "Testes: in the scrotum, outside the body cavity.",
+        { show: "tiles", wide: true, h: "Reproductive organs", items: [
+          "Prostate: a walnut-sized gland around the urethra where it leaves the urinary bladder.",
+          "Testes: in the scrotum, outside the abdominopelvic cavity.",
           "Uterus: in the female pelvis, between the bladder in front and the rectum behind.",
-          "Ovaries: one on each side of the uterus, against the side wall of the pelvis.",
+          "Ovaries: one on each side, hung between the side wall of the pelvis and the uterus.",
         ] },
       ],
       cards: [
         { id: "regions-three", q: "Where are the axillary, popliteal and inguinal regions?", a: "Axillary: the armpit. Popliteal: the back of the knee. Inguinal: the groin.", x: ["Axillary: the groin. Popliteal: the front of the elbow. Inguinal: the armpit.","Axillary: the back of the knee. Popliteal: the groin. Inguinal: the armpit.","Axillary: the side of the neck. Popliteal: the calf. Inguinal: the navel."] },
-        { id: "regions-prostate", q: "Where does the prostate sit?", a: "In the male pelvis, just below the urinary bladder, around the start of the urethra.", x: ["In the male pelvis, just above the urinary bladder, beside the ends of the ureters.","In the scrotum, just below the testes, around the end of the urethra.","In the lower abdomen, just behind the rectum, against the sacrum and coccyx."] },
-        { id: "regions-testes", q: "Where are the testes?", a: "In the scrotum, outside the body cavity.", x: ["In the pelvis, just below the bladder.","In the abdomen, beside the kidneys.","In the groin, inside the inguinal canal."] },
-        { id: "regions-uterus", q: "Where are the uterus and the ovaries?", a: "The uterus is in the pelvis between the bladder and the rectum; an ovary lies on each side of it.", x: ["The uterus is in the pelvis in front of the bladder; an ovary lies just behind the rectum.","The uterus is in the abdomen above the navel; the ovaries lie below the kidneys.","The uterus is in the pelvis behind the rectum; both ovaries lie in front of the bladder."] },
+        { id: "regions-prostate", q: "Where does the prostate sit?", a: "Around the urethra, where it leaves the urinary bladder.", x: ["In the male pelvis, just above the urinary bladder, beside the ends of the ureters.","In the scrotum, just below the testes, around the end of the urethra.","In the lower abdomen, just behind the rectum, against the sacrum and coccyx."] },
+        { id: "regions-testes", q: "Where are the testes?", a: "In the scrotum, outside the abdominopelvic cavity.", x: ["In the pelvis, just below the bladder.","In the abdomen, beside the kidneys.","In the groin, inside the inguinal canal."] },
+        { id: "regions-uterus", q: "Where are the uterus and the ovaries?", a: "The uterus is in the pelvis between the bladder and the rectum; an ovary hangs on each side, between it and the pelvic wall.", x: ["The uterus is in the pelvis in front of the bladder; an ovary lies just behind the rectum.","The uterus is in the abdomen above the navel; the ovaries lie below the kidneys.","The uterus is in the pelvis behind the rectum; both ovaries lie in front of the bladder."] },
       ],
     },
     {
-      id: "bone", t: "How a long bone is built", ref: "4.62-4.63; Netter plate 2-1",
+      id: "bone", t: "How a long bone is built", ref: "4.62-4.63; Netter plates 2-1, 1-6, 1-7, 2-15",
       fig: "longbone",
       lead: "Bone is living tissue with a set structure.",
       groups: [
@@ -95,9 +95,10 @@ Atlas.ORGANS = {
           "Compact bone forms the dense outer wall; spongy (trabecular) bone fills the ends.",
         ] },
         { h: "Where the connective tissues are", items: [
-          "Ligaments join bone to bone, across joints. Tendons join muscle to bone.",
+          "Tendons and ligaments are dense connective tissue: many fibers and few cells.",
           "Fibrocartilage is tough, fibrous cartilage that cushions and steadies joints: the intervertebral discs, the menisci of the knee and the pubic symphysis.",
         ] },
+        { h: "Tendons and ligaments", gen: true, items: ["Ligaments join bone to bone, across joints. Tendons join muscle to bone."] },
       ],
       cards: [
         { id: "bone-tissue", q: "Bone is a specialized form of what tissue?", a: "Connective tissue (mineralized).", x: ["Epithelial tissue (hardened).","Muscle tissue (calcified).","Nervous tissue (mineralized)."] },
@@ -108,7 +109,7 @@ Atlas.ORGANS = {
       ],
       watch: ["v-bones~0", "Video: What the exam asks"],
       see: [["anatomy", "Anatomy: bones and joints"]],
-      note: "The fibrocartilage examples are general anatomy; the worksheet (4.62) asks for them and the lecture covers them.",
+      note: "Netter names the discs and menisci as fibrocartilage (plate 1-7) and the pubic symphysis disc (plate 2-15).",
     },
     {
       id: "skeleton", t: "The skeleton and its joints", ref: "4.54; Netter plates 1-7, 1-8, 1-9",
@@ -200,7 +201,7 @@ Atlas.ORGANS = {
         ] },
         { h: "Veins of the legs", items: [
           "Limb veins have valves that stop blood flowing back; leg muscles squeeze the blood upward. Weakened valves let veins swell into varicose veins.",
-          "A blood clot in a deep leg vein (deep vein thrombosis) brings swelling, warmth and redness. The handbook says to send a pregnant client with these signs straight to their medical provider (2.33), and not to rub a limb with phlebitis (2.17).",
+          "Pain in the leg, sometimes with redness and swelling, could mean a clot in a deep leg vein (deep venous thrombosis). The handbook says to send a pregnant client with these signs to their medical provider (2.33), and not to rub a limb with phlebitis (2.17).",
         ] },
       ],
       cards: [
@@ -209,7 +210,7 @@ Atlas.ORGANS = {
         { id: "vessels-upper", q: "Name the pulse points of the upper limb.", a: "Brachial, cubital (at the elbow), radial and ulnar.", x: ["Femoral, popliteal (at the knee), tibial and pedal.","Carotid, temporal (at the ear), facial and occipital.","Aortic, carotid (at the neck), temporal and facial."] },
         { id: "vessels-lower", q: "Name the pulse points of the lower limb.", a: "Femoral, popliteal, posterior tibial and dorsalis pedis.", x: ["Brachial, cubital (at the elbow), radial and ulnar.","Carotid, superficial temporal, facial and subclavian.","Iliac, saphenous, fibular and plantar digital."] },
         { id: "vessels-distal", q: "Which pulse is the farthest from the heart?", a: "The dorsalis pedis, on top of the foot.", x: ["The posterior tibial, behind the ankle.","The radial, on the thumb side of the wrist.","The popliteal, at the back of the knee."] },
-        { id: "vessels-dvt", q: "What are the signs of a clot in a deep leg vein, and what do you do?", a: "Swelling, warmth and redness, often with pain. Don't work the limb; refer the client to their medical provider.", x: ["Coldness, pallor and numbness, often with cramp. Work the limb firmly; it will move the clot along.","Bruising and itching, often with a rash. Massage above the clot; the pressure helps break it up.","Stiffness and a dull ache, often after rest. Stretch the calf gently; then work the limb as usual."] },
+        { id: "vessels-dvt", q: "What are the signs of a clot in a deep leg vein, and what do you do?", a: "Pain in the leg, sometimes with redness and swelling. Don't work the limb; refer the client to their medical provider.", x: ["Coldness, pallor and numbness, often with cramp. Work the limb firmly; it will move the clot along.","Bruising and itching, often with a rash. Massage above the clot; the pressure helps break it up.","Stiffness and a dull ache, often after rest. Stretch the calf gently; then work the limb as usual."] },
         { id: "vessels-valves", q: "What helps blood in the leg veins flow back to the heart?", a: "Valves in the veins, and the squeeze of the leg muscles.", x: ["The pumping of the arteries, and the pull of gravity.","Valves in the arteries, and the stretch of the vein walls.","Pressure from the lymph vessels, and the pull of gravity."] },
       ],
       watch: ["v-organs~3", "Video: Heart and vessels"],
