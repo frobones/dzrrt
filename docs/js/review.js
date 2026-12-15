@@ -1,6 +1,5 @@
 /*
- * Spaced review: the progress store, the review deck, the Test me mode on cards, and the
- * Review view.
+ * Spaced review: the progress store, the review deck, and the Review and Flash cards views.
  *
  * Every card tests only what its exam asks (a point's location, channel and course notes; a
  * muscle's origin, insertion and action; and so on). Rating a card moves it along a Leitner
@@ -301,112 +300,24 @@ Atlas.views = Atlas.views || {};
   }
   let deckCache = null;
   Atlas.deck = () => deckCache || (deckCache = buildDeck());
-  /** Whether a card key is a review card, so a page can offer Test me on it. */
   /*
    * The cards Review asks: every deck card but the kata steps, which are learned by
    * performing the kata (Handbook 2.2), not by recall. Only these can become known.
    */
   Atlas.inReview = (c) => c.kind !== "Kata step";
   const reviewDeck = () => Atlas.deck().filter(Atlas.inReview);
+  /** Whether a card key is a review card. */
   Atlas.inDeck = (key) => Atlas.deck().some((c) => c.key === key);
-  /** A deck card's facts as a Test me card, for a page that shows the card the way the review does. */
-  Atlas.deckTestCard = (key) => {
+  /** A deck card's facts as tiles, for a page that shows the card the way the review does. */
+  Atlas.deckCard = (key) => {
     const c = Atlas.deck().find((x) => x.key === key);
-    return Atlas.testCard(key, Atlas.glance(c.facts.map(([l, v]) => [l, esc(v), "", v.length > 40])));
+    return Atlas.glance(c.facts.map(([l, v]) => [l, esc(v), "", v.length > 40]));
   };
 
   Atlas.examProgress = () => EXAMS.map((e) => {
     const cards = reviewDeck().filter((c) => c.exam === e);
     return { exam: e, total: cards.length, known: cards.filter((c) => Atlas.progress.known(c.key)).length };
   });
-
-  /* ---------- Test me mode on cards ---------- */
-  /*
-   * A card marks what it tests with .ans inside a [data-card] block. The header switch turns
-   * Test me on for every card; each card's own button flips just that card.
-   */
-  const testing = () => Atlas.store.get("testme", false);
-  const cardTesting = (card) => card.classList.contains("tm-on") || (testing() && !card.classList.contains("tm-off"));
-
-  /**
-   * Wrap a card's tested facts. key names the card in progress, such as "p:LI4". hidden starts
-   * this card in Test me whatever the header switch says, for self-check questions.
-   */
-  Atlas.testCard = (key, inner, hidden = false) => `<div class="tm${hidden ? " tm-on" : ""}" data-card="${esc(key)}">
-    <div class="tm-bar"><span class="tm-hint muted">Say each answer, then tap its bar.</span><button class="chip tm-toggle" type="button">Test me</button></div>
-    ${inner}
-    <div class="tm-rate" hidden><span>How did you do?</span><button class="btn ghost" type="button" data-rate="again">Missed some</button><button class="btn" type="button" data-rate="good">Got them all</button></div>
-    <p class="tm-msg muted" hidden></p></div>`;
-  /** One tested fact: hidden behind a bar while the card is in Test me mode. */
-  Atlas.ans = (html, label) => `<span class="ans" tabindex="-1" aria-label="${esc(label || "Answer")}">${html}</span>`;
-
-  function sync(card) {
-    const on = cardTesting(card);
-    card.classList.toggle("tm-testing", on);
-    card.querySelector(".tm-toggle").textContent = on ? "Show all" : "Test me";
-    card.querySelectorAll(".ans").forEach((a) => {
-      const hidden = on && !a.classList.contains("shown");
-      a.setAttribute("role", hidden ? "button" : "presentation");
-      a.tabIndex = hidden ? 0 : -1;
-    });
-    const all = [...card.querySelectorAll(".ans")].every((a) => a.classList.contains("shown"));
-    card.querySelector(".tm-rate").hidden = !(on && all);
-  }
-  Atlas.syncTestCards = (root = document) => root.querySelectorAll("[data-card]").forEach(sync);
-  new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
-    if (n.nodeType !== 1) return;
-    if (n.matches("[data-card]")) sync(n);
-    n.querySelectorAll && n.querySelectorAll("[data-card]").forEach(sync);
-  }))).observe(document.documentElement, { childList: true, subtree: true });
-
-  function reveal(a) {
-    const card = a.closest("[data-card]");
-    if (!card || !cardTesting(card)) return;
-    a.classList.add("shown");
-    sync(card);
-  }
-  document.addEventListener("click", (e) => {
-    const t = e.target.closest(".tm-toggle");
-    if (t) {
-      const card = t.closest("[data-card]"), on = cardTesting(card);
-      card.classList.toggle("tm-on", !on && !testing());
-      card.classList.toggle("tm-off", on && testing());
-      card.querySelectorAll(".ans").forEach((a) => a.classList.remove("shown"));
-      card.querySelector(".tm-msg").hidden = true;
-      sync(card);
-      return;
-    }
-    const a = e.target.closest(".ans");
-    if (a) { reveal(a); return; }
-    const r = e.target.closest(".tm-rate [data-rate]");
-    if (r) {
-      const card = r.closest("[data-card]");
-      Atlas.progress.rate(card.dataset.card, r.dataset.rate === "good");
-      card.classList.remove("tm-on");
-      if (testing()) card.classList.add("tm-off");
-      sync(card);
-      const msg = card.querySelector(".tm-msg");
-      msg.textContent = "Saved.";
-      msg.hidden = false;
-    }
-  });
-  document.addEventListener("keydown", (e) => {
-    const a = e.target.closest && e.target.closest(".ans");
-    if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); reveal(a); }
-  });
-
-  function initSwitch() {
-    const b = document.querySelector("#testme");
-    const show = () => { b.setAttribute("aria-pressed", String(testing())); b.textContent = testing() ? "Test me: on" : "Test me: off"; };
-    show();
-    b.addEventListener("click", () => {
-      Atlas.store.set("testme", !testing());
-      document.querySelectorAll("[data-card]").forEach((c) => { c.classList.remove("tm-on", "tm-off"); c.querySelectorAll(".ans").forEach((a) => a.classList.remove("shown")); });
-      show();
-      Atlas.syncTestCards();
-    });
-  }
-  window.addEventListener("DOMContentLoaded", initSwitch);
 
   /* ---------- The Review view ---------- */
   /*

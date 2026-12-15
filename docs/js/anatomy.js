@@ -435,7 +435,7 @@ Atlas.views = Atlas.views || {};
       <h3 class="lens-muscle">${esc(m.n)}</h3>
       <p class="card-sub">Netter plate ${esc(m.plate)}</p>
       ${g || img ? `<div class="glance"><div class="glance-in${img ? "" : " no-pic"}">${g ? `<p class="guide-does">${esc(g.does)}</p>` : "<span></span>"}${img ? `<div class="glance-pic">${img}</div>` : ""}</div></div>` : ""}
-      ${tiles.length ? (m.exam ? (h) => Atlas.testCard("m:" + m.id, h) : (h) => h)(Atlas.glance(tiles)) : ""}
+      ${tiles.length ? Atlas.glance(tiles) : ""}
       ${!m.o && !m.i ? `<p class="muted" style="margin:0">The book names this muscle without giving its attachments.</p>` : ""}
       ${m.chart ? `<div class="note-box">${Atlas.badge("exam", "Exam chart")} ${esc(m.chart)}</div>` : ""}
       ${m.note ? `<div class="note-box">${esc(m.note)}</div>` : ""}
@@ -469,7 +469,7 @@ Atlas.views = Atlas.views || {};
     const fn = Atlas.footnotes();
     const box = mv ? `<div class="move-box" aria-live="polite">
         <p><b>${esc(mv.n)}</b> <span class="muted">(${esc(mv.term)})</span></p>
-        ${Atlas.testCard(`mv:${r.id}:${mv.id}`, `<div class="oia"><span class="eyebrow"><span class="swatch prime"></span>Main movers</span><div class="chips">${Atlas.ans(mv.prime.map(chip).join(""), "Main movers")}</div></div>`)}
+        <div class="oia"><span class="eyebrow"><span class="swatch prime"></span>Main movers</span><div class="chips">${mv.prime.map(chip).join("")}</div></div>
         ${mv.help.length ? `<div class="oia"><span class="eyebrow"><span class="swatch help"></span>Helpers</span><div class="chips">${mv.help.map(chip).join("")}</div></div>` : ""}
         ${inMove ? regionMuscle(r, mid) : ""}
         <p class="muted" style="margin:6px 0 0">${`Main movers are bright orange on the 3D body and helpers pale, with the other muscles faded${mv.help.some((id) => (Atlas.MUSCLE_LAYERS[id] ?? 0) < Math.min(...mv.prime.map((p) => Atlas.MUSCLE_LAYERS[p] ?? 0))) ? "; helpers that lie over the main movers are peeled away" : ""}.`} Main movers follow ${r.plates.includes("3-24") ? "the book's summary of upper limb muscles (plate 3-24)" : r.plates.includes("3-32") ? "the book's summary of lower limb muscles (plate 3-32)" : "each muscle's action in the book"}; helpers come from each muscle's own action.</p>
@@ -763,7 +763,7 @@ Atlas.views = Atlas.views || {};
       $("#bone-card").querySelectorAll("[data-lm]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.lm === id)));
       const ms = Atlas.MUSCLES.filter((m) => m.v && [...m.ol, ...m.il].includes(id));
       const note = Atlas.LANDMARKS[id].note;
-      $("#lm-out").innerHTML = `${Atlas.inDeck("lm:" + id) ? Atlas.deckTestCard("lm:" + id) : note ? `<div class="note-box">${esc(note)}</div>` : ""}<h4 class="card-h">Attaches here</h4>${ms.length ? `<div class="linked">${ms.map(muscleChip).join("")}</div>` : `<p class="muted" style="margin:0">No muscle in this atlas is placed on it.</p>`}`;
+      $("#lm-out").innerHTML = `${Atlas.inDeck("lm:" + id) ? Atlas.deckCard("lm:" + id) : note ? `<div class="note-box">${esc(note)}</div>` : ""}<h4 class="card-h">Attaches here</h4>${ms.length ? `<div class="linked">${ms.map(muscleChip).join("")}</div>` : `<p class="muted" style="margin:0">No muscle in this atlas is placed on it.</p>`}`;
       sel = { kind: "lm", id, side: sel.side };
       draw();
     }

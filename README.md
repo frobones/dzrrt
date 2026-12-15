@@ -77,10 +77,9 @@ The header has five places:
 - **Explore** opens the Atlas, Anatomy and Connections, the tools for browsing the body.
 - **Videos** is the narrated exam series.
 
-**Test me** in the header hides the tested facts on every card as you read, so a page
-becomes a quiz: say the answer, then tap the bar to check it, and mark how you did once
-every bar is open. Each card's own Test me button does the same for that card alone.
-Cards fold their other sections, and each fold remembers whether you left it open.
+The pages are for reading; quiz yourself in Review, Flash cards, the study guides'
+quizzes and the practice exams. The site starts in your device's light or dark
+setting; the sun/moon switch in the header flips it, and remembers your choice. Cards fold their other sections, and each fold remembers whether you left it open.
 Labels come in three looks: a filled **Exam** badge for what a written exam covers, an
 outlined badge for course facts such as "Long Life point", and a muted dashed badge for
 general TCM or anatomy and approximations.

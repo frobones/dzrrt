@@ -69,7 +69,7 @@ Atlas.views = Atlas.views || {};
   }
 
   const genBadge = (c) => (c.gen ? " " + Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : "");
-  const answer = (c) => c.facts.map(([l, v]) => `<span class="sg-fact">${l === "Answer" ? "" : `<b>${esc(l)}</b> `}${Atlas.ans(esc(v), l)}</span>`).join("");
+  const answer = (c) => c.facts.map(([l, v]) => `<span class="sg-fact">${l === "Answer" ? "" : `<b>${esc(l)}</b> `}${esc(v)}</span>`).join("");
 
   /** One card: its question, a source line (left out where it repeats the topic's own), and its answer. */
   function cardRow(c, topicRef) {

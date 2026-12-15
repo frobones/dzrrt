@@ -173,10 +173,10 @@ Atlas.views = Atlas.views || {};
     const kata = kataHits(d.re);
     return `
       <span class="eyebrow">Terms of relationship</span>${d.ref ? ` <span class="src">${esc(d.ref)}</span>` : ""}
-      ${Atlas.testCard("tm:dir-" + d.id, `<div class="dir-pair">
-        <div><h3>${esc(d.a)}</h3><p class="def">${Atlas.ans(esc(d.da) + (d.aAlt ? ` Also called ${esc(d.aAlt)}.` : ""), d.a)}</p></div>
-        <div><h3>${esc(d.b)}</h3><p class="def">${Atlas.ans(esc(d.db) + (d.bAlt ? ` Also called ${esc(d.bAlt)}.` : ""), d.b)}</p></div>
-      </div>`)}
+      <div class="dir-pair">
+        <div><h3>${esc(d.a)}</h3><p class="def">${esc(d.da) + (d.aAlt ? ` Also called ${esc(d.aAlt)}.` : "")}</p></div>
+        <div><h3>${esc(d.b)}</h3><p class="def">${esc(d.db) + (d.bAlt ? ` Also called ${esc(d.bAlt)}.` : "")}</p></div>
+      </div>
       <div class="card-prose" style="margin-top:12px"><p>${esc(d.ex)}</p><p class="muted">In this atlas: ${esc(d.plain)}</p>
       ${d.tcm ? `<p class="muted">${esc(d.tcm)} ${TCM}</p>` : ""}</div>
       ${d.id === "sd" ? layersSVG() : ""}
@@ -189,7 +189,7 @@ Atlas.views = Atlas.views || {};
     return `
       <span class="eyebrow">Body plane</span> <span class="src">Handbook 4.7 (Plate 1-2)</span>
       <h3 class="lens-muscle">${esc(p.t)}</h3>
-      ${Atlas.testCard("tm:plane-" + p.id, `<p class="def" style="margin:0">${Atlas.ans(esc(p.d), "How it divides the body")}</p>`)}
+      <p class="def" style="margin:0">${esc(p.d)}</p>
       <p style="margin:0">${esc(p.ex)}</p>`;
   }
 
@@ -345,8 +345,8 @@ Atlas.views = Atlas.views || {};
         ${demoSVG(m)}
         <p class="demo-view muted">${esc(m.view)}</p>
         <div class="chips">${sides.map((s) => `<button class="chip" data-st="${s.st}" aria-pressed="false">${esc(s.t)}</button>`).join("")}</div>
-        ${((h) => (Atlas.inDeck("tm:move-" + m.id) ? Atlas.testCard("tm:move-" + m.id, h) : h))(`${sides.map((s) => `<div><h3>${esc(s.t)}</h3><p class="def">${Atlas.ans(esc(s.d), s.t)}</p></div>`).join("")}
-        <p class="move-mus"><span class="eyebrow">Muscles</span>${m.musGen ? GEN : ""} ${m.ref.startsWith("Handbook") ? esc(m.mus) : Atlas.ans(esc(m.mus), "Who does it")}</p>`)}
+        ${sides.map((s) => `<div><h3>${esc(s.t)}</h3><p class="def">${esc(s.d)}</p></div>`).join("")}
+        <p class="move-mus"><span class="eyebrow">Muscles</span>${m.musGen ? GEN : ""} ${esc(m.mus)}</p>
         ${m.kata.length ? `<div class="chips">${m.kata.map((n) => Atlas.KATA.find((s) => s.n === n)).filter(Boolean).map(kataChip).join("")}</div>` : ""}
         <div class="src">${esc(m.ref)}</div>
       </article>`;
@@ -382,7 +382,7 @@ Atlas.views = Atlas.views || {};
         <div class="gloss">
           <div class="gloss-top"><h3>${esc(g.t)}</h3><span class="chip">${esc(T.cats[g.cat])}</span></div>
           ${g.alt ? `<p class="plain"><span class="eyebrow">Also called</span> ${esc(g.alt)}</p>` : ""}
-          ${g.cat === "soft" ? Atlas.testCard("tm:g-" + g.t.toLowerCase(), `<p class="def">${Atlas.ans(esc(g.d), "Meaning")}</p>`) : `<p class="def">${esc(g.d)}${g.tcm ? ` ${TCM}` : ""}</p>`}
+          <p class="def">${esc(g.d)}${g.cat !== "soft" && g.tcm ? ` ${TCM}` : ""}</p>
           ${g.hits.length ? `<details><summary>${g.hits.length} point${g.hits.length === 1 ? "" : "s"} in this atlas</summary><div class="pt-wrap">${ptList(g.hits)}</div></details>` : ""}
           ${g.src ? `<div class="src">${esc(g.src)}</div>` : ""}
         </div>`).join("")

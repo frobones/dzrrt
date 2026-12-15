@@ -30,7 +30,7 @@ Atlas.views = Atlas.views || {};
     return `<div class="eyebrow">${esc(grp.name)}</div>
         <div style="display:flex;gap:14px;align-items:end"><div class="kata-num">${esc(s.n)}</div><h2 style="font-size:22px">${esc(s.t)}</h2></div>
         <p class="card-sub">${grp.pos === "prone" ? "Prone" : "Supine"}, ${side}</p>
-        ${tiles ? (Atlas.inDeck("k:" + s.n) ? Atlas.testCard("k:" + s.n, tiles) : tiles) : ""}
+        ${tiles || ""}
         <div class="card-prose" style="margin-top:12px"><p>${esc(s.note)}${fn.cite("Handbook " + s.ref)}</p></div>
         ${Atlas.linkRows([["Channels", `${s.ch.map((c) => `<span class="chip" style="color:${Atlas.elColor(c)}"><span class="dot"></span>${esc(Atlas.CHANNELS[c].name)}</span>`).join("")}`]])}
         ${fn.list()}`;
@@ -228,12 +228,12 @@ Atlas.views = Atlas.views || {};
     const at = (j) => P.order[(i + j) % 5];
     return `<div class="big-stat" style="color:var(${e.color})">${e.hz} ${e.name}</div>
         <p class="card-sub">One of the Five Phases</p>
-        ${Atlas.testCard("ph:" + k, Atlas.glance([
+        ${Atlas.glance([
           ["Zang and Fu", esc(chs.map((c) => Atlas.CHANNELS[c].name).join(" · "))],
           ["Emotion", esc(P.emotions[k].e)],
           ["Nourishes", colored(at(1)), `fed by ${name(at(4))}`],
           ["Controls", colored(at(2)), `checked by ${name(at(3))}`],
-        ], pic ? Atlas.phaseCycle(k) : ""))}
+        ], pic ? Atlas.phaseCycle(k) : "")}
         <h4 class="card-h">Working with ${esc(P.emotions[k].e.toLowerCase())}</h4>
         ${Atlas.emotionFacts(k, fn)}
         <div class="folds">
