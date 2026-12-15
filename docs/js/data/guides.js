@@ -85,13 +85,13 @@ Atlas.GUIDES = [
     items: [
       { id: "esoteric", t: "The Esoteric Principles of Danzan Ryu Jujitsu", ref: "5.5", go: [["dzrsi", "Standards and History"], ["v-standards~1", "Video: Ethics"]], cards: ["dz:s-eso"] },
       { id: "code", t: "The DZRSI Code of Ethics", ref: "5.6", go: [["dzrsi", "Standards and History"], ["v-standards~1", "Video: Ethics"]], cards: ["dz:s-code"] },
-      { id: "hygiene", t: "Hygiene: when you are ill, when the client is ill, boundaries, and Universal Precautions", ref: "5.9-5.12", go: [["dzrsi", "Standards and History"], ["v-standards~3", "Video: Hygiene"]], cards: ["dz:s-universal", "dz:s-sick", "dz:s-glove", "dz:s-latex", "dz:s-skin", "dz:s-oils-mild"] },
+      { id: "hygiene", t: "Hygiene: when you are ill, when the client is ill, boundaries, and Universal Precautions", ref: "5.9-5.13", go: [["dzrsi", "Standards and History"], ["v-standards~3", "Video: Hygiene"]], cards: ["dz:s-universal", "dz:s-sick", "dz:s-glove", "dz:s-latex", "dz:s-skin", "dz:s-oils-mild"] },
       { id: "different", t: "Which client conditions need different handling, and how", ref: "5.9-5.14", go: [["dzrsi", "Standards and History"]], cards: ["dz:s-broken", "dz:s-allergy", "dz:s-chronic"] },
-      { id: "housekeeping", t: "Housekeeping: sanitizing the workplace, handwashing and linens", ref: "5.13", go: [["dzrsi", "Standards and History"], ["v-standards~3", "Video: Hygiene"]], cards: ["dz:s-wash", "dz:s-linen", "dz:s-bleach", "dz:s-dip"] },
+      { id: "housekeeping", t: "Housekeeping: sanitizing the workplace, handwashing and linens", ref: "5.10-5.13", go: [["dzrsi", "Standards and History"], ["v-standards~3", "Video: Hygiene"]], cards: ["dz:s-wash", "dz:s-linen", "dz:s-bleach", "dz:s-dip"] },
       { id: "legal", t: "Legal guidelines: your responsibilities and client confidentiality", ref: "5.8", go: [["dzrsi", "Standards and History"], ["v-standards~2", "Video: Legal guidelines"]], cards: ["dz:s-confid", "dz:s-scope"] },
       { id: "relationships", t: "The client relationship and its boundaries", ref: "5.14-5.17", go: [["dzrsi", "Standards and History"], ["v-standards~4", "Video: Relationships"]], cards: ["dz:s-boundary", "dz:s-romance", "dz:s-sensual", "dz:s-arousal", "dz:s-consent", "dz:s-respect", "dz:s-brace", "dz:s-safety"] },
       { id: "records", t: "Client history records: why you keep them and how", ref: "5.20-5.22", go: [["dzrsi", "Standards and History"], ["v-standards~5", "Video: Client records"]], cards: ["dz:s-form", "dz:s-release", "dz:s-followup"] },
-      { id: "scope", t: "What a DZRRT bodyworker may and may not do", ref: "5.8, 1.6-1.7", go: [["dzrsi", "Standards and History"]], cards: ["dz:s-never", "dz:s-use"] },
+      { id: "scope", t: "What a DZRRT bodyworker may and may not do", ref: "5.8, 5.16, 1.6-1.7", go: [["dzrsi", "Standards and History"]], cards: ["dz:s-never", "dz:s-use"] },
     ],
   },
   {

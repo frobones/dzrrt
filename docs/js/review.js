@@ -243,6 +243,7 @@ Atlas.views = Atlas.views || {};
       key: "cx:" + x.id, exam: "Anatomy", kind: "Complaint", title: x.name, sub: "A common complaint, through both lenses",
       facts: [["The Western view", x.west], ["The Chinese medicine view", x.east]],
       context: `Worked out as a client case: ${Atlas.CASES.find((k) => k.id === x.case).n}.`, ref: `${x.westRef}; ${x.eastRef}`, open: "#cx-" + x.id,
+      gen: x.westGen && "Western view: general anatomy",
     }));
     const mName = (id) => Atlas.MUSCLES.find((m) => m.id === id).n;
     Atlas.MUSCLE_REGIONS.forEach((r) => r.moves.forEach((mv) => deck.push({
@@ -251,28 +252,23 @@ Atlas.views = Atlas.views || {};
       context: mv.help.length ? `Helped by ${mv.help.map(mName).join(", ")}.` : "",
       ref: `Netter plates ${r.plates.join(", ")}`, open: `#r-${r.id}~${mv.id}`,
     })));
-    const T = Atlas.TERMS, listed = "Handbook 4.5-4.7 lists the term; the definition is general anatomy";
-    T.directions.forEach((d) => deck.push({
+    /* Body terms from Netter's chapter 1 plates; general entries stay out, except the worksheet's tendon and ligament. */
+    const T = Atlas.TERMS;
+    T.directions.filter((d) => !d.gen).forEach((d) => deck.push({
       key: "tm:dir-" + d.id, exam: "Anatomy", kind: "Body term", title: `${d.a} and ${d.b}`, sub: "Directions",
-      facts: [[d.a, d.da + (d.aAlt ? ` Also called ${d.aAlt}.` : "")], [d.b, d.db + (d.bAlt ? ` Also called ${d.bAlt}.` : "")]], context: d.ex, ref: listed, open: "#tm-dir-" + d.id,
+      facts: [[d.a, d.da + (d.aAlt ? ` Also called ${d.aAlt}.` : "")], [d.b, d.db + (d.bAlt ? ` Also called ${d.bAlt}.` : "")]], context: d.ex, ref: d.ref, open: "#tm-dir-" + d.id,
     }));
     T.planes.forEach((p) => deck.push({
       key: "tm:plane-" + p.id, exam: "Anatomy", kind: "Body term", title: p.t, sub: "Planes",
-      facts: [["How it divides the body", p.d]], context: p.ex, ref: listed, open: "#tm-plane-" + p.id,
+      facts: [["How it divides the body", p.d]], context: p.ex, ref: "Netter plate 1-2; Handbook 4.8", open: "#tm-plane-" + p.id,
     }));
-    T.moves.filter((m) => m.b && m.ref.startsWith("Handbook")).forEach((m) => deck.push({
-      key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: `${m.a.t} and ${m.b.t}`, sub: "Movements",
-      facts: [[m.a.t, m.a.d], [m.b.t, m.b.d]], ref: m.ref, open: "#tm-move-" + m.id,
-    }));
-    /* Movement pairs the handbook doesn't define; each names a chart muscle that makes it. */
-    T.moves.filter((m) => !m.ref.startsWith("Handbook")).forEach((m) => deck.push({
-      key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: m.n || (m.b ? `${m.a.t} and ${m.b.t}` : m.a.t), sub: "Movements",
-      facts: facts([[m.a.t, m.a.d], m.b ? [m.b.t, m.b.d] : ["", ""], ["Who does it", m.mus]]), gen: true,
-      ref: "General anatomy; the muscles are from the Chuden muscle chart, Handbook 4.55-4.61", open: "#tm-move-" + m.id,
+    T.moves.filter((m) => !m.gen).forEach((m) => deck.push({
+      key: "tm:move-" + m.id, exam: "Anatomy", kind: "Body term", title: m.b ? `${m.a.t} and ${m.b.t}` : m.a.t, sub: "Movements",
+      facts: facts([[m.a.t, m.a.d], m.b ? [m.b.t, m.b.d] : ["", ""]]), ref: m.ref, open: "#tm-move-" + m.id,
     }));
     T.glossary.filter((g) => g.cat === "soft").forEach((g) => deck.push({
       key: "tm:g-" + g.t.toLowerCase(), exam: "Anatomy", kind: "Body term", title: g.t, sub: "Soft tissue",
-      facts: [["Meaning", g.d]], ref: g.src, open: "#tm-g-" + encodeURIComponent(g.t.toLowerCase()),
+      facts: [["Meaning", g.d]], ref: g.src, gen: g.gen, open: "#tm-g-" + encodeURIComponent(g.t.toLowerCase()),
     }));
     /* The glossary describes some landmarks in pairs (ASIS, the epicondyles); a landmark of its own carries a note instead. */
     const PAIR = { asis: "ASIS", psis: "PSIS", med_epi: "Medial and lateral epicondyles", lat_epi: "Medial and lateral epicondyles",

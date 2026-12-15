@@ -83,7 +83,6 @@ Atlas.DZRSI = {
         { show: "rule", items: ["Know the local rules: bodywork regulations differ from place to place, and following them where you work is your responsibility (5.8)."] },
         { h: "Who you may work on", items: [
           "A DZRRT graduate may work on family and friends unless the state forbids it (1.6-1.7).",
-          "DZRRT training is not a license.",
         ] },
         { show: "tiles", h: "Never", items: ["Diagnose disease.", "Prescribe medication.", "Share a client's confidential information.", "Work beyond your training (Code of Ethics)."] },
         { h: "Confidentiality", items: ["Keep what clients tell you private, even when they are family, friends or acquaintances."] },

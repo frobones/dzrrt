@@ -20,7 +20,9 @@ Atlas.views = Atlas.views || {};
     const out = new Set(extra);
     if (re) for (const id in Atlas.POINTS) {
       const p = Atlas.POINTS[id];
-      if (re.test(`${p.loc || ""} ${p.find || ""}`)) out.add(id);
+      /* Exam view matches only the course's own wording for where a point is. */
+      const text = Atlas.examOnly() ? (p.where ? p.where.t : "") : `${p.where ? p.where.t : ""} ${p.loc || ""} ${p.find || ""}`;
+      if (re.test(text)) out.add(id);
     }
     return [...out].filter((id) => Atlas.POINTS[id]);
   }
@@ -29,7 +31,7 @@ Atlas.views = Atlas.views || {};
     return Atlas.KATA.filter((s, i) => re.test(`${s.t} ${s.note || ""}`) && Atlas.KATA.findIndex((x) => x.n === s.n) === i);
   }
   const kataChip = (s) => `<button class="chip" data-kata="${Atlas.KATA.indexOf(s)}">Step ${esc(s.n)} · ${esc(s.t)}</button>`;
-  const ptList = (ids) => ids.map((id) => `${Atlas.ptLink(id)} <span class="muted">${esc(Atlas.POINTS[id].en)}</span>`).join(" · ");
+  const ptList = (ids) => ids.map((id) => `${Atlas.ptLink(id)} <span class="muted">${esc(Atlas.pointName(Atlas.POINTS[id]))}</span>`).join(" · ");
 
   let pickDir = null, findGloss = null;
   /**
@@ -46,12 +48,23 @@ Atlas.views = Atlas.views || {};
     if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
   };
 
+  document.addEventListener("scopechange", () => { if ($("#view-terms").innerHTML) Atlas.views.terms(); });
+
   Atlas.views.terms = function () {
-    const T = Atlas.TERMS;
+    /* Exam view leaves out general entries, except a glossary term a worksheet asks for (it has a src). */
+    const ex = Atlas.examOnly(), A = Atlas.TERMS;
+    const glossary = A.glossary.filter((g) => !ex || ((!g.gen || g.src) && !g.tcm));
+    const T = {
+      ...A, glossary,
+      directions: A.directions.filter((d) => !ex || !d.gen),
+      moves: A.moves.filter((m) => !ex || !m.gen),
+      cats: Object.fromEntries(Object.entries(A.cats).filter(([k]) => glossary.some((g) => g.cat === k))),
+    };
     const root = $("#view-terms");
     root.innerHTML = `
       <div class="terms-head">
-        <p class="view-intro">The Western words for directions, planes and movements. Handbook 4.5-4.7 lists these terms for you to define; this page is a study key for that worksheet. The definitions are ${GEN}. Each term also shows the everyday word this atlas uses in its point locations, and the points and kata steps it describes.</p>
+        <p class="view-intro">The Western words for directions, planes and movements. Handbook 4.6-4.8 asks you to define them, and Netter plates 1-1 to 1-3 give the definitions. Each term also shows the everyday word this atlas uses in its point locations, and the points and kata steps it describes.</p>
+        ${Atlas.scopeSwitch("Exam: the terms the worksheets ask for. Everything adds more terms, labelled general.")}
         <button class="btn ghost" id="terms-quiz" type="button" aria-pressed="false">Hide definitions</button>
       </div>
 
@@ -80,13 +93,13 @@ Atlas.views = Atlas.views || {};
 
       <section class="lens-section">
         <h2>Movements</h2>
-        <p class="muted lens-lede">Hover over a diagram to play both movements in a loop, or press a term to hold that position. Muscles come from the handbook's muscle chart (Handbook 4.46-4.48) unless marked ${GEN}.</p>
+        <p class="muted lens-lede">Hover over a diagram to play both movements in a loop, or press a term to hold that position. Netter plate 1-3 defines each movement. Muscles come from the handbook's muscle charts or the Netter plate named, unless marked ${GEN}.</p>
         <div class="move-grid">${T.moves.map(moveCard).join("")}</div>
       </section>
 
       <section class="lens-section">
         <h2>Glossary</h2>
-        <p class="muted lens-lede">Landmarks, bony features and the place words that point locations depend on, plus the abbreviations used in class and the handbook. Open a count to see the points that use a term.</p>
+        <p class="muted lens-lede">Landmarks, bony features and the place words that point locations depend on, plus the abbreviations the handbook and this site use. Open a count to see the points that use a term.</p>
         <div class="gloss-tools">
           <input class="search" id="gloss-q" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Search terms, like crease, ankle or GCT" aria-label="Search the glossary">
           <div class="chips" id="gloss-cats">
@@ -172,7 +185,7 @@ Atlas.views = Atlas.views || {};
   function dirCard(d, pts) {
     const kata = kataHits(d.re);
     return `
-      <span class="eyebrow">Terms of relationship</span>${d.ref ? ` <span class="src">${esc(d.ref)}</span>` : ""}
+      <span class="eyebrow">Terms of relationship</span>${d.ref ? ` <span class="src">${esc(d.ref)}</span>` : ""}${d.gen ? ` ${GEN}` : ""}
       <div class="dir-pair">
         <div><h3>${esc(d.a)}</h3><p class="def">${esc(d.da) + (d.aAlt ? ` Also called ${esc(d.aAlt)}.` : "")}</p></div>
         <div><h3>${esc(d.b)}</h3><p class="def">${esc(d.db) + (d.bAlt ? ` Also called ${esc(d.bAlt)}.` : "")}</p></div>
@@ -187,7 +200,7 @@ Atlas.views = Atlas.views || {};
 
   function planeCard(p) {
     return `
-      <span class="eyebrow">Body plane</span> <span class="src">Handbook 4.7 (Plate 1-2)</span>
+      <span class="eyebrow">Body plane</span> <span class="src">Netter plate 1-2; Handbook 4.8</span>
       <h3 class="lens-muscle">${esc(p.t)}</h3>
       <p class="def" style="margin:0">${esc(p.d)}</p>
       <p style="margin:0">${esc(p.ex)}</p>`;
@@ -348,7 +361,7 @@ Atlas.views = Atlas.views || {};
         ${sides.map((s) => `<div><h3>${esc(s.t)}</h3><p class="def">${esc(s.d)}</p></div>`).join("")}
         <p class="move-mus"><span class="eyebrow">Muscles</span>${m.musGen ? GEN : ""} ${esc(m.mus)}</p>
         ${m.kata.length ? `<div class="chips">${m.kata.map((n) => Atlas.KATA.find((s) => s.n === n)).filter(Boolean).map(kataChip).join("")}</div>` : ""}
-        <div class="src">${esc(m.ref)}</div>
+        <div class="src">${esc(m.ref)}</div>${m.gen ? GEN : ""}
       </article>`;
   }
 
@@ -382,7 +395,7 @@ Atlas.views = Atlas.views || {};
         <div class="gloss">
           <div class="gloss-top"><h3>${esc(g.t)}</h3><span class="chip">${esc(T.cats[g.cat])}</span></div>
           ${g.alt ? `<p class="plain"><span class="eyebrow">Also called</span> ${esc(g.alt)}</p>` : ""}
-          <p class="def">${esc(g.d)}${g.cat !== "soft" && g.tcm ? ` ${TCM}` : ""}</p>
+          <p class="def">${esc(g.d)}${g.tcm ? ` ${TCM}` : g.gen ? ` ${GEN}` : ""}</p>
           ${g.hits.length ? `<details><summary>${g.hits.length} point${g.hits.length === 1 ? "" : "s"} in this atlas</summary><div class="pt-wrap">${ptList(g.hits)}</div></details>` : ""}
           ${g.src ? `<div class="src">${esc(g.src)}</div>` : ""}
         </div>`).join("")
