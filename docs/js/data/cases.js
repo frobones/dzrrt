@@ -1,137 +1,321 @@
 /*
- * Client cases for applying the course: a made-up client, then the steps of working out the
- * session. Each case is studied worked first, then with some steps blank, then fully blank.
- * Every answer restates course material already on the site, with its reference; the clients
- * are invented placeholders.
+ * Client cases for applying the course: a made-up client, worked out with the same five
+ * questions every time, so the order becomes a habit. The clients are invented placeholders;
+ * every answer comes from the course, each with its source. Where the course leaves a question
+ * open, the answer says so.
  *
- * Atlas.CASES is a list of { id, n (title), exam, client (the story), steps, refer }. A step is
- * { q, a, ref, fade (blank in the partly blank stage), go (optional [hash, label]) }. refer is
- * the referral and contraindication notes, always shown, each ending in its handbook label.
+ * Atlas.CASE_STEPS is the five questions in order: { k, q, fade (blank in the partly blank stage) }.
+ * Atlas.CASES is a list of { id, n (title), exam, client (the story), steps }. `steps` has one
+ * entry per question key: a list of points, each { t, ref, go (optional [hash, label], for a page
+ * the text doesn't already link) }.
  */
 window.Atlas = window.Atlas || {};
+
+Atlas.CASE_STEPS = [
+  { k: "story", q: "What matters in the story, and what does it point to?", fade: false },
+  { k: "press", q: "Deficient or excess?", fade: true },
+  { k: "check", q: "What do you check or rule out first?", fade: false },
+  { k: "how", q: "How do you work?", fade: true },
+  { k: "where", q: "Where do you work?", fade: true },
+];
 
 Atlas.CASES = [
   {
     id: "wind-headache", n: "Headache after a windy day", exam: "Asian Medicine",
-    client: "Client A spent the day outdoors in a cold wind. That evening a headache started at the back of the head, with a stiff neck. They are not pregnant and have no fever.",
-    steps: [
-      { q: "Which external pathogen fits the story?", a: "Wind: it came on suddenly, the same evening, and Wind often brings Cold in with it.", ref: "Handbook 3.51; Types of Pain handout", fade: true },
-      { q: "Before you press any Long Life point, what do you check?", a: "Pregnancy. Long Life points are never pressed for a pregnant client. This client is not pregnant.", ref: "Handbook 2.7, 2.33", fade: false },
-      { q: "Which point at the base of the skull is named for Wind, and where is it in the kata?", a: "GB 20, Feng Chi, Wind Pool. Kata step 2 presses it at the neck, and step 58 again at the finish.", ref: "Handbook 2.35, 2.47", fade: true, go: ["p-GB20", "GB 20"] },
-      { q: "Which hand point treats headache and acute Wind far from where it sits?", a: "LI 4, Hegu, Joining Valley: a point in the shallows, pressed at kata step 32.", ref: "Handbook 2.42; Meridian Theory part 1; Meridian part 2 slide 8", fade: false, go: ["p-LI4", "LI 4"] },
-      { q: "What does moving the Qi do against Wind?", a: "Moving the Qi, especially the protective Wei Qi, helps expel it.", ref: "Handbook 3.51; Types of Pain handout", fade: true },
-    ],
-    refer: [
-      "Fever means no bodywork (2.13).",
-      "Treating headache or migraine as such is for trained practitioners; a general DZRRT session as tolerated is fine (2.13).",
-      "Unexplained dizziness or new ringing in the ears: refer the client, and skip work on the front of the neck and neck stretches (2.7, 2.12, 2.18).",
-    ],
-  },
-  {
-    id: "grief", n: "Tight chest after a loss", exam: "Asian Medicine",
-    client: "Client B lost a close relative last month. They sigh often, say their chest feels tight, and feel flat and tired.",
-    steps: [
-      { q: "Which emotion is this, and which phase and organ does it belong to?", a: "Grief: the Metal phase and the Lungs.", ref: "Handbook 3.55", fade: false, go: ["phases", "Five Phases"] },
-      { q: "What does grief do to the Qi?", a: "Sadness dissolves the Qi. Grief lodges in the chest.", ref: "Handbook 3.55; Pathogens and Emotions handout", fade: true },
-      { q: "Where does the handout suggest working?", a: "The pectorals, including LU 1, and a scalp massage, which invigorates.", ref: "Pathogens and Emotions handout", fade: true },
-      { q: "How do you pace the session?", a: "Start calm and Yin, then build the stimulation slowly so the client leaves invigorated.", ref: "Pathogens and Emotions handout", fade: false },
-      { q: "Which kata steps work the chest below the collarbone and the scalp?", a: "Step 27 works the subclavicular fossa while the client breathes deeply; step 60 finishes by scrubbing the scalp.", ref: "Handbook 2.41, 2.47", fade: true, go: ["p-LU1", "LU 1"] },
-    ],
-    refer: [
-      "A pattern is not a diagnosis: you shape the session, you don't tell the client what is wrong (5.8).",
-      "When in doubt, check it out: refer the client to their medical provider when something doesn't fit (2.9).",
-    ],
+    client: "Client A spent the day outdoors in a cold wind. That evening a headache started suddenly at the back of the head, with a stiff neck. It comes and goes.",
+    steps: {
+      story: [
+        { t: "Sudden, comes and goes, after a windy day: Wind.", ref: "Handbook 3.51, 3.97" },
+        { t: "The stiff neck may be Cold, which Wind often carries in.", ref: "Handbook 3.51; Pathogens and Emotions handout" },
+      ],
+      press: [
+        { t: "The story doesn't say. Ask how pressing the neck feels: better means deficient, worse means excess.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "Fever, or feeling ill: no bodywork today.", ref: "Handbook 2.7, 2.13, 2.15" },
+        { t: "Pregnancy: no Long Life points, and only medium to light pressure.", ref: "Handbook 2.7" },
+        { t: "Unexplained dizziness or ringing in the ears: refer. Skip the front of the neck and the neck stretches.", ref: "Handbook 2.7, 2.12, 2.19" },
+        { t: "Atherosclerosis: check with their physician. No neck stretch and no work on the front of the neck.", ref: "Handbook 2.10" },
+        { t: "Give a general session as tolerated. Treating the headache itself is for those trained in it.", ref: "Handbook 2.14" },
+      ],
+      how: [
+        { t: "Move the Qi, especially the protective Wei Qi, to help expel the Wind.", ref: "Types of Pain handout" },
+        { t: "Start superficial and go deeper only as tolerated.", ref: "Types of Pain handout" },
+      ],
+      where: [
+        { t: "GB 20, Wind Pool, at steps 2 and 58.", ref: "Handbook 2.35, 2.47; Meridian part 2 slide 9" },
+        { t: "LI 4 at step 32: in the hand, but used for headache and acute Wind.", ref: "Handbook 2.42; Meridian part 2 slide 8" },
+      ],
+    },
   },
   {
     id: "blood-back", n: "Low back pain worst in the morning", exam: "Asian Medicine",
-    client: "Client C has a sharp, fixed ache in the low back. It is worst first thing in the morning and eases once they move around gently. Nothing runs down the legs.",
-    steps: [
-      { q: "Which of the six pain types fits?", a: "Blood pain: sharp, stabbing and fixed, worse with inactivity and in the morning, better with gentle activity.", ref: "Handbook 3.97; Types of Pain handout", fade: true, go: ["depth", "Depth & Pain"] },
-      { q: "How do you tell whether the area is deficient or excess?", a: "By pressure: deficient feels better with pressure, excess feels worse.", ref: "Handbook 3.48; Types of Pain handout", fade: false },
-      { q: "How do you work Blood pain?", a: "Start slow with firm pressure (Yin), then grow more vigorous (Yang). Once it moves, it keeps moving, like a rolling boulder.", ref: "Types of Pain handout", fade: true },
-      { q: "Which organ and fire does the low back belong to in Chinese medicine?", a: "The Kidneys and the Life Gate (Ming Men). A cold, achy low back can point to deficient Premier Fire.", ref: "Handbook 3.42, 3.96", fade: true },
-      { q: "Which kata lines run over the low back, and what lies under them?", a: "The back lines: line 1 over the Hua Tuo Jia Ji points beside the spine, lines 2 and 3 over the Urinary Bladder channel and its Shu points.", ref: "Handbook 2.35", fade: true, go: ["kata-1", "Kata step 1"] },
-      { q: "Which other kata steps and points work the low back?", a: "Step 15, the sacral rock, and step 26, percussion over the lower lumbar area with a cupped hand.", ref: "Handbook 2.39-2.40", fade: true, go: ["kata-28", "Kata step 26"] },
-    ],
-    refer: [
-      "Pain running into the legs, numbness, or unusual weakness: refer the client to a specialist (2.7).",
-      "Disc injury: no deep pressure anywhere that sends pain outward (2.12).",
-      "Sciatica: avoid any area that makes the symptoms worse (2.18).",
-    ],
+    client: "Client B has a sharp pain in one spot in the low back. It is worst first thing in the morning and eases once they move around gently. Pressing on it hurts more.",
+    steps: {
+      story: [
+        { t: "Sharp, fixed, worst after rest and better with gentle movement: Blood pain.", ref: "Handbook 3.97; Types of Pain handout", go: ["depth", "The six pain types"] },
+      ],
+      press: [
+        { t: "Excess: pressure makes it worse. Sharp, fixed pain is also a sign of excess, from congealed Blood.", ref: "Handbook 3.48-3.49" },
+      ],
+      check: [
+        { t: "Pain down one or both legs, unusual weakness or loss of feeling: urge them to see a specialist.", ref: "Handbook 2.7" },
+        { t: "A disc injury: no deep pressure anywhere that sends pain outward.", ref: "Handbook 2.12" },
+        { t: "A strain or sprain: stay off the spot itself for at least six weeks, unless you are trained in it.", ref: "Handbook 2.18" },
+        { t: "Pregnancy: no deep pressure, no Long Life points, and not fully face down after 13 weeks.", ref: "Handbook 2.7, 2.33" },
+      ],
+      how: [
+        { t: "Excess: work around it first, above and below. Then work the spot only if it feels right to the client.", ref: "Types of Pain handout" },
+        { t: "Blood: start slow with firm pressure (Yin), then grow more vigorous (Yang) as tolerated. Once it moves, it carries on by itself.", ref: "Types of Pain handout" },
+      ],
+      where: [
+        { t: "Above: the back lines of step 3, from the upper back down. Below: the gluteals and hamstrings, steps 16-19.", ref: "Handbook 2.36, 2.39" },
+        { t: "Then the low back: the lower end of the same lines, and the sacral rock, step 15.", ref: "Handbook 2.36, 2.39" },
+      ],
+    },
+  },
+  {
+    id: "qi-legs", n: "Sore calves after a day standing", exam: "Asian Medicine",
+    client: "Client C stands all day at work. Both calves are fine in the morning, then a dull ache builds until evening. Sitting down helps, and so does squeezing them.",
+    steps: {
+      story: [
+        { t: "Dull and achy, building through the day and better with rest: Qi pain.", ref: "Handbook 3.97; Types of Pain handout", go: ["depth", "The six pain types"] },
+      ],
+      press: [
+        { t: "Deficient: pressure makes it feel better.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "Leg pain, sometimes with redness and swelling, can be a blood clot. If you suspect one, don't work; tell them to contact their medical provider immediately.", ref: "Handbook 2.6, 2.11" },
+        { t: "Varicose veins: don't rub them. Phlebitis: don't rub the limb.", ref: "Handbook 2.17, 2.19" },
+        { t: "Pregnancy: no bodywork while the leg hurts. They contact their medical provider immediately, because it could be a clot.", ref: "Handbook 2.33" },
+      ],
+      how: [
+        { t: "Deficient: work the calves directly, then look nearby and on the other side for excess to move.", ref: "Types of Pain handout" },
+        { t: "Qi: start superficial (Yang) and go deeper as tolerated (Yin). Move slowly, toward a restful Yin state.", ref: "Types of Pain handout" },
+      ],
+      where: [
+        { t: "The calves at step 20, with lighter pressure on the middle line.", ref: "Handbook 2.40" },
+        { t: "Nearby: the hamstrings at step 19, the Achilles and foot at steps 21-24, and the lower leg at step 41.", ref: "Handbook 2.39-2.40, 2.44" },
+      ],
+    },
+  },
+  {
+    id: "cold-knee", n: "Stiff knee in cold weather", exam: "Asian Medicine",
+    client: "Client D hurt a knee a year ago. The swelling went long ago, but the knee still gets stiff and achy in cold weather and feels cold to the touch. A warm bath helps.",
+    steps: {
+      story: [
+        { t: "Cold to touch, stiff, worse with cold and better with heat: Cold pain.", ref: "Handbook 3.48; Types of Pain handout", go: ["depth", "The six pain types"] },
+        { t: "An old injury that still aches and flares in the cold: the third stage of Jinshang.", ref: "Handbook 3.99" },
+      ],
+      press: [
+        { t: "The story doesn't say. Ask how pressing around the knee feels: better means deficient, worse means excess.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "If pain stops them moving the knee, urge them to see a specialist.", ref: "Handbook 2.7" },
+        { t: "Arthritis: move the joint gently.", ref: "Handbook 2.10" },
+        { t: "Skin allergies, before you use any topical.", ref: "Handbook 2.7" },
+        { t: "Pregnancy: no ST 36, a Long Life point, and none of the held points around the patella.", ref: "Handbook 2.7, 2.33, 2.44" },
+      ],
+      how: [
+        { t: "Warm it and move the stagnation, both together.", ref: "Types of Pain handout" },
+        { t: "Warming tools the course names: red Tiger Balm, and moxibustion if you are trained in it.", ref: "Handbook 2.6, 3.46, 3.99-3.100" },
+        { t: "Cold is Yin: start slow with firm pressure, then grow more vigorous as tolerated.", ref: "Types of Pain handout" },
+      ],
+      where: [
+        { t: "At the knee: the four points around the patella, step 39.", ref: "Handbook 2.44" },
+        { t: "Above and below: the quadriceps at step 38, ST 36 at step 40 and the lower leg at step 41.", ref: "Handbook 2.44" },
+      ],
+    },
+  },
+  {
+    id: "hot-ankle", n: "Hot, swollen ankle", exam: "Asian Medicine",
+    client: "Client E twisted an ankle yesterday. It is red, swollen and hot to the touch. A cold pack eases it, and pressing on it hurts. They can walk on it.",
+    steps: {
+      story: [
+        { t: "Red, hot to touch and better with cold: Hot pain.", ref: "Handbook 3.48; Types of Pain handout", go: ["depth", "The six pain types"] },
+        { t: "Swelling, pain and redness in the first days: the first stage of Jinshang.", ref: "Handbook 3.99" },
+      ],
+      press: [
+        { t: "Excess: pressure makes it worse.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "If it could be broken, or pain stops them moving it, refer them.", ref: "Handbook 2.7, 2.9, 2.14" },
+        { t: "A sprain: no work on the site for at least six weeks unless you are trained in it.", ref: "Handbook 2.18" },
+        { t: "Swelling: don't work the area, or anything below it.", ref: "Handbook 2.13" },
+        { t: "Skin allergies, before you use any topical.", ref: "Handbook 2.7" },
+      ],
+      how: [
+        { t: "Leave the hot area alone: the handout calls bodywork on acute heat difficult or unwise.", ref: "Types of Pain handout" },
+        { t: "Cool it. Only cooling topicals fit this stage, so no moxibustion or red Tiger Balm.", ref: "Handbook 3.46, 3.99-3.100" },
+        { t: "Excess is usually worked above and below. Here the swelling rules out below, so stay above.", ref: "Types of Pain handout; Handbook 2.13" },
+      ],
+      where: [
+        { t: "On that leg: the thigh, at steps 19 and 38, well above the ankle.", ref: "Handbook 2.39, 2.44" },
+        { t: "Leave out that ankle and foot: steps 21-25 and 42-48.", ref: "Handbook 2.40, 2.45" },
+      ],
+    },
   },
   {
     id: "damp", n: "Heavy and foggy in rainy weather", exam: "Asian Medicine",
-    client: "Client D says their legs feel heavy and their head foggy, worse in wet, rainy weeks. It has gone on for months.",
-    steps: [
-      { q: "Which pathogen and pain type fit?", a: "Damp: heavy, foggy and sluggish, worse in wet, humid or rainy weather.", ref: "Handbook 3.53; Types of Pain handout", fade: true },
-      { q: "Why does it matter that it has lasted months?", a: "Damp is the pain most likely to become chronic, so expect to work it over time.", ref: "Types of Pain handout", fade: true },
-      { q: "What does the session aim to move?", a: "Fluids, Qi and Blood, deeply and over time.", ref: "Types of Pain handout", fade: false },
-      { q: "Which Long Life point lies in the depths of the leg, and what do you check before pressing it?", a: "ST 36, Leg Three Miles, at kata step 40. Check for pregnancy first: no Long Life points for a pregnant client.", ref: "Handbook 2.44, 2.7, 2.33; Meridian Theory part 1", fade: true, go: ["p-ST36", "ST 36"] },
-    ],
-    refer: [
-      "When in doubt, check it out: the course does not offer DZRRT in place of medical opinion (2.9).",
-    ],
+    client: "Client F says their legs feel heavy and their head foggy, worse in wet, rainy weeks. It has gone on for months.",
+    steps: {
+      story: [
+        { t: "Heavy, foggy and worse in wet weather: Damp.", ref: "Handbook 3.53; Types of Pain handout" },
+        { t: "Months, not days: Damp is the pain most likely to become chronic.", ref: "Types of Pain handout" },
+      ],
+      press: [
+        { t: "The story doesn't say. Ask how pressing the legs feels: better means deficient, worse means excess.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "New or unexplained swelling: refer. Don't work the area, or anything below it.", ref: "Handbook 2.13" },
+        { t: "Sudden, unexplained fatigue: don't accept the client; refer them.", ref: "Handbook 2.13" },
+        { t: "Pregnancy: no Long Life points, so no ST 36.", ref: "Handbook 2.7" },
+      ],
+      how: [
+        { t: "Move the Fluids, Qi and Blood deeply. Expect it to take time.", ref: "Types of Pain handout" },
+        { t: "Damp is Yin: start slow with firm pressure, then grow more vigorous as tolerated.", ref: "Handbook 3.53; Types of Pain handout" },
+      ],
+      where: [
+        { t: "The course names no area for Damp. The heavy legs suggest the leg steps, 19-20, 38 and 41.", ref: "Handbook 2.39-2.40, 2.44" },
+        { t: "ST 36 at step 40 supports the Spleen and Stomach.", ref: "Handbook 2.44; Meridian part 2 slide 7" },
+      ],
+    },
   },
   {
-    id: "shoulder-art", n: "Stiff shoulders from desk work", exam: "Kata and arts",
-    client: "Client E works long hours at a desk. The tops of both shoulders are stiff and sore, and turning the head feels tight. The shoulder joints move freely.",
-    steps: [
-      { q: "Which Seifukujitsu art fits?", a: "Art #20, Kata no Kori: shoulder stiffness.", ref: "Handbook 2.58", fade: false, go: ["art-20", "Art #20"] },
-      { q: "How does the art work, and what is the warning?", a: "Hot applications, GCT and deep work on the stiff muscles, but don't over-treat: too much makes the stiffness worse.", ref: "Handbook 2.58", fade: true },
-      { q: "Which channels does the kata follow over the back of the shoulder and arm?", a: "The Small Intestine channel over the back of the shoulder; the Small Intestine, Triple Burner and Large Intestine lines down the back of the upper arm.", ref: "Meridian part 2 slide 5; Handbook 2.38", fade: true },
-      { q: "Stress and long hours: which emotion and organ does the handout tie to the tops of the shoulders?", a: "Anger and stress make Liver Qi stagnate; the handout treats the top of the shoulders.", ref: "Handbook 3.55; Pathogens and Emotions handout", fade: true },
-      { q: "Which kata steps and points work the shoulder?", a: "Step 5, arcs around the scapula over the upper trapezius; step 6 at SI 11, a Long Life point; steps 8 and 28 at the shoulder joint, back and front.", ref: "Handbook 2.37, 2.41", fade: true, go: ["kata-6", "Kata step 6"] },
-    ],
-    refer: [
-      "Frozen shoulder: never force the joint (2.14).",
-      "Rotator cuff problems: don't force the joint, and use deep pressure with caution (2.17).",
-      "Shoulder joint work: don't over-abduct or over-rotate (2.37).",
-    ],
+    id: "grief", n: "Tight chest after a loss", exam: "Asian Medicine",
+    client: "Client G lost a close relative last month. They sigh often, say their chest feels tight, and feel flat and tired.",
+    steps: {
+      story: [
+        { t: "A loss, and a tight chest: grief, which lodges in the chest. It belongs to the Metal phase and the Lungs.", ref: "Pathogens and Emotions handout", go: ["ph-metal", "Metal phase"] },
+        { t: "Flat and tired: sadness dissolves the Qi.", ref: "Handbook 3.55" },
+      ],
+      press: [
+        { t: "The story doesn't say. Ask how pressing the chest feels: better means deficient, worse means excess.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "Don't assume the tight chest is grief. If there is any doubt, they see their medical provider first.", ref: "Handbook 2.9" },
+        { t: "Sudden, unexplained fatigue: don't accept the client; refer them.", ref: "Handbook 2.13" },
+        { t: "Heart disease: they ask their medical provider about bodywork first.", ref: "Handbook 2.14" },
+        { t: "Asthma or bronchitis: they may not be comfortable lying down.", ref: "Handbook 2.11" },
+      ],
+      how: [
+        { t: "If the grief seems stuck, start calm and Yin, then build the stimulation slightly, so they leave invigorated.", ref: "Pathogens and Emotions handout" },
+      ],
+      where: [
+        { t: "The pectorals, the handout's zone for grief: steps 27 and 28. Its point there is LU 1, which the kata doesn't name.", ref: "Pathogens and Emotions handout; Handbook 2.41" },
+        { t: "The scalp at step 60, which invigorates.", ref: "Pathogens and Emotions handout; Handbook 2.47" },
+      ],
+    },
   },
   {
     id: "stress-headache", n: "Headache in a stressful week", exam: "Asian Medicine",
-    client: "Client F has had a tight, aching band across the head most afternoons this week, during a deadline at work. The neck and the tops of the shoulders feel tight, and they say they are short-tempered. They are not pregnant and have no fever.",
-    steps: [
-      { q: "Which emotion and organ does the story point to?", a: "Anger and stress, the Wood phase: they make Liver Qi stagnate, and stuck Liver Qi can rise to the head.", ref: "Handbook 3.55; Pathogens and Emotions handout", fade: true, go: ["ph-wood", "Wood phase"] },
-      { q: "How is this different from a Wind headache?", a: "Wind comes on suddenly and shifts, often with a cold. This one builds with stress and sits with a tight neck and shoulders, so the lens is stuck Liver Qi, not an external pathogen.", ref: "Handbook 3.51; Pathogens and Emotions handout", fade: true, go: ["case-wind-headache", "Client A"] },
-      { q: "Before you press any Long Life point, what do you check?", a: "Pregnancy. Long Life points are never pressed for a pregnant client. This client is not pregnant.", ref: "Handbook 2.7, 2.33", fade: false },
-      { q: "How do you help stuck Liver Qi?", a: "Help it move outward toward the limbs, as the kata does, and focus on the tops of the shoulders.", ref: "Pathogens and Emotions handout", fade: true },
-      { q: "Which kata steps and points work the head and neck?", a: "Step 2 at the neck and step 58 at GB 20; step 49, fingertip circles on the neck; step 51, the neck stretch; step 56 at the temples (Taiyang). For anger and stress the handout adds LV 3.", ref: "Handbook 2.35, 2.46-2.47; Pathogens and Emotions handout", fade: false, go: ["p-LV3", "LV 3"] },
-    ],
-    refer: [
-      "Unexplained dizziness or new ringing in the ears: refer the client, and skip work on the front of the neck and neck stretches (2.7, 2.12, 2.18).",
-      "Treating headache or migraine as such is for trained practitioners; a general DZRRT session as tolerated is fine (2.13).",
-      "Atherosclerosis: no neck stretch and no work on the front of the neck (2.10).",
-    ],
+    client: "Client H has had a dull, aching band across the head most afternoons this week, during a deadline at work. The tops of the shoulders feel tight, and they say they are short-tempered.",
+    steps: {
+      story: [
+        { t: "Stress and a short temper: anger, the Wood phase. It makes Liver Qi stagnate.", ref: "Pathogens and Emotions handout", go: ["ph-wood", "Wood phase"] },
+        { t: "Anger makes the Qi rise, which fits a headache.", ref: "Handbook 3.55" },
+        { t: "It returns each afternoon with the stress, not suddenly after wind, so Wind fits less well.", ref: "Handbook 3.51", go: ["case-wind-headache", "Compare Client A"] },
+      ],
+      press: [
+        { t: "The story doesn't say. Ask how pressing the shoulders feels: better means deficient, worse means excess.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "Fever, or feeling ill: no bodywork today.", ref: "Handbook 2.7, 2.13, 2.15" },
+        { t: "Pregnancy: no Long Life points, so no GB 20.", ref: "Handbook 2.7, 2.35" },
+        { t: "Unexplained dizziness or ringing in the ears: refer. Skip the front of the neck and the neck stretches.", ref: "Handbook 2.7, 2.12, 2.19" },
+        { t: "Atherosclerosis: check with their physician. No neck stretch and no work on the front of the neck.", ref: "Handbook 2.10" },
+        { t: "Give a general session as tolerated. Treating the headache itself is for those trained in it.", ref: "Handbook 2.14" },
+      ],
+      how: [
+        { t: "Help the Liver Qi move outward. The kata already does this by working toward the limbs.", ref: "Pathogens and Emotions handout" },
+      ],
+      where: [
+        { t: "The tops of the shoulders, the handout's zone for anger: step 5.", ref: "Pathogens and Emotions handout; Handbook 2.37" },
+        { t: "LV 3, the handout's point for anger. It isn't a kata step.", ref: "Pathogens and Emotions handout" },
+        { t: "GB 20 at steps 2 and 58, for headache and neck pain.", ref: "Handbook 2.35, 2.47; Meridian part 2 slide 9" },
+      ],
+    },
   },
   {
     id: "poor-sleep", n: "Tired but can't sleep", exam: "Asian Medicine",
-    client: "Client G sleeps badly and wakes in the night with a racing mind. They feel tired but can't rest, and say they can't stop going over things in their head.",
-    steps: [
-      { q: "Which spirit does sleep belong to, and what anchors it?", a: "The Shen, which the Heart houses and Blood anchors at night.", ref: "Handbook 3.18, 3.22", fade: true },
-      { q: "How does the strongest feeling guide the session?", a: "Each emotion strains its own organ, so the strongest feeling shows where to focus. Here it is overthinking (pensiveness): the Earth phase and the Spleen.", ref: "Handbook 3.55; Pathogens and Emotions handout", fade: true, go: ["ph-earth", "Earth phase"] },
-      { q: "Where does the handout suggest working for overthinking?", a: "Bring the focus into the abdomen and hara, with deep breathing.", ref: "Pathogens and Emotions handout", fade: true },
-      { q: "Tired but can't rest: deficient or excess?", a: "Deficient: drained rather than wired. Work a deficient area directly, then look nearby for excess to move.", ref: "Handbook 3.48; Types of Pain handout", fade: false },
-      { q: "Which kata steps and points help settle the client?", a: "Step 52, forehead strokes; step 56, the temples (Taiyang); step 57, the ears; step 60, the scalp. For settling the Shen the handout names Yintang and KD 1, and the ears as a zone.", ref: "Handbook 2.46-2.47; Pathogens and Emotions handout", fade: true, go: ["p-YINTANG", "Yintang"] },
-    ],
-    refer: [
-      "Treating insomnia as such is for trained practitioners (2.15).",
-      "Sudden unexplained fatigue: don't accept the client; refer them (2.13).",
-    ],
+    client: "Client I wakes in the night and can't stop going over things in their head. They feel tired but can't rest. Nothing hurts.",
+    steps: {
+      story: [
+        { t: "Constant grinding thoughts: pensiveness, which knots the Qi. It belongs to the Earth phase and the Spleen.", ref: "Handbook 3.55; Pathogens and Emotions handout", go: ["ph-earth", "Earth phase"] },
+        { t: "Poor sleep: a disturbance of the Shen, which the Heart houses. At night Blood embraces the mind, and we sleep.", ref: "Handbook 3.18, 3.22" },
+      ],
+      press: [
+        { t: "It leans deficient: trouble sleeping with restlessness is a sign of deficient Blood.", ref: "Handbook 3.19" },
+        { t: "The pressure test doesn't help here, because nothing hurts.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "Sudden, unexplained fatigue: don't accept the client; refer them.", ref: "Handbook 2.13" },
+        { t: "A hernia, gastric ulcer or abdominal aortic aneurysm: skip the abdomen.", ref: "Handbook 2.10, 2.15, 2.19" },
+        { t: "Pregnancy: no Long Life points, and none of the held points on the abdomen.", ref: "Handbook 2.7, 2.33" },
+        { t: "Give a general session. Treating the insomnia itself is for those trained in it.", ref: "Handbook 2.15" },
+      ],
+      how: [
+        { t: "Bring their focus inward, to the abdomen and hara, with deep breathing.", ref: "Pathogens and Emotions handout" },
+        { t: "Settle the Shen: move them toward a calm Yin state. Relax the body to relax the mind.", ref: "Pathogens and Emotions handout" },
+      ],
+      where: [
+        { t: "The abdomen at step 37, the zone for overthinking.", ref: "Pathogens and Emotions handout; Handbook 2.43" },
+        { t: "To settle the Shen: the ears at step 57, KD 1 at step 24, and Yintang, which isn't a kata step.", ref: "Pathogens and Emotions handout; Handbook 2.40, 2.47" },
+      ],
+    },
   },
   {
     id: "upset-stomach", n: "Bloated stomach in a busy month", exam: "Asian Medicine",
-    client: "Client H has a full, bloated stomach that feels worse when pressed. It has been worse during a month of overthinking at work. Warmth on the belly makes no difference. They are not pregnant, have no fever, and their doctor has ruled out an ulcer.",
-    steps: [
-      { q: "Which organs and phase does digestion belong to?", a: "The Spleen and Stomach, the Earth phase.", ref: "Handbook 3.42", fade: true, go: ["ph-earth", "Earth phase"] },
-      { q: "Pressure makes it worse: deficient or excess?", a: "Excess. Work around it first, above and below, then work it directly only as far as the client allows.", ref: "Handbook 3.48; Types of Pain handout", fade: true },
-      { q: "What does overthinking do to the Spleen, and what else can clog it?", a: "Overthinking knots the Spleen's Qi. Damp, felt as heaviness and fog, clogs it.", ref: "Handbook 3.53, 3.55", fade: true },
-      { q: "Why ask what warmth does?", a: "Warmth that helps points to Cold; warmth that hurts, or burning, points to Heat. Here it makes no difference, so neither stands out.", ref: "Handbook 3.52; Types of Pain handout", fade: false },
-      { q: "Which kata steps and points?", a: "Step 37, the seven abdominal points, entered and left slowly; step 40 at ST 36, a Long Life point in the depths.", ref: "Handbook 2.43-2.44; Meridian Theory part 1", fade: true, go: ["p-ST36", "ST 36"] },
-    ],
-    refer: [
-      "Skip the abdominal work for a gastric ulcer, a hernia or an abdominal aortic aneurysm; in pregnancy, no sustained points on the abdomen and no deep pressure (2.10, 2.15, 2.19, 2.33).",
-      "Fever means no bodywork (2.13).",
-    ],
+    client: "Client J has a full, bloated stomach that feels worse when pressed. It has been worse during a month of overthinking at work. Warmth makes no difference. Their doctor has ruled out an ulcer.",
+    steps: {
+      story: [
+        { t: "Bloated and full: stagnant Qi.", ref: "Handbook 3.49" },
+        { t: "A month of overthinking: it knots the Qi of the Spleen, the Earth phase.", ref: "Handbook 3.55; Pathogens and Emotions handout", go: ["ph-earth", "Earth phase"] },
+        { t: "Warmth makes no difference, so neither Cold nor Heat stands out.", ref: "Handbook 3.48" },
+      ],
+      press: [
+        { t: "Excess: pressure makes it worse, and bloating is a sign of excess too.", ref: "Handbook 3.48-3.49" },
+      ],
+      check: [
+        { t: "A hernia or abdominal aortic aneurysm: skip the abdomen. The same goes for an ulcer, ruled out here.", ref: "Handbook 2.10, 2.15, 2.19" },
+        { t: "Pregnancy: no Long Life points, and none of the held points on the abdomen.", ref: "Handbook 2.7, 2.33" },
+        { t: "Fever, or feeling ill: no bodywork today.", ref: "Handbook 2.7, 2.13, 2.15" },
+      ],
+      how: [
+        { t: "Excess: work around it first. Then work the abdomen only if it feels right to the client.", ref: "Types of Pain handout" },
+        { t: "Enter each abdominal point slowly and leave it slowly. Use deep breathing to bring their focus inward.", ref: "Handbook 2.43; Pathogens and Emotions handout" },
+      ],
+      where: [
+        { t: "Away from it first: the Spleen and Stomach lines of the legs, at steps 38 and 41, and ST 36 at step 40.", ref: "Handbook 2.44; Meridian part 2 slide 7" },
+        { t: "Then the abdomen: the seven points of step 37.", ref: "Handbook 2.43" },
+      ],
+    },
+  },
+  {
+    id: "shoulder-art", n: "Stiff shoulders from desk work", exam: "Kata and arts",
+    client: "Client K works long hours at a desk. The tops of both shoulders are stiff and sore, and firm pressure there feels good. The shoulder joints move freely.",
+    steps: {
+      story: [
+        { t: "Stiff shoulder muscles: Seifukujitsu art #20, Kata no Kori.", ref: "Handbook 2.58", go: ["art-20", "Art #20"] },
+        { t: "Long hours count as overwork, one of the miscellaneous causes of disease.", ref: "Handbook 3.56" },
+      ],
+      press: [
+        { t: "Deficient: pressure makes it feel better.", ref: "Handbook 3.48" },
+      ],
+      check: [
+        { t: "Pain from the neck or shoulder down one or both arms: urge them to see a specialist.", ref: "Handbook 2.7" },
+        { t: "Frozen shoulder or a rotator cuff injury: never force the joint.", ref: "Handbook 2.14, 2.17" },
+        { t: "Pregnancy: no Long Life points, so no SI 11 or GB 20, and no deep pressure.", ref: "Handbook 2.7, 2.33, 2.35, 2.37" },
+      ],
+      how: [
+        { t: "The art uses hot applications, general circulation therapy and deep work on the stiff muscles.", ref: "Handbook 2.58" },
+        { t: "Don't over-treat: too much makes the stiffness worse.", ref: "Handbook 2.58" },
+        { t: "Deficient: work the muscles directly, then look nearby for excess to move.", ref: "Types of Pain handout" },
+      ],
+      where: [
+        { t: "The upper trapezius at step 5, and the base of the neck at step 2.", ref: "Handbook 2.35, 2.37" },
+        { t: "SI 11 at step 6, on the Small Intestine channel, which covers the back of the shoulder.", ref: "Handbook 2.37; Meridian part 2 slide 5" },
+      ],
+    },
   },
 ];

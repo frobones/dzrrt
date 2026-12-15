@@ -1,7 +1,8 @@
 /*
  * The Client cases view (data/cases.js): a made-up client and the steps of working out their
- * session. Each case can be read worked, then studied with some steps blank, then all blank, so
- * the learner takes over more of the reasoning each time. The referral notes always show.
+ * session, the same five questions (Atlas.CASE_STEPS) for every client. Each case can be read
+ * worked, then studied with some steps blank, then all blank, so the learner takes over more of
+ * the reasoning each time.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -21,9 +22,10 @@ Atlas.views = Atlas.views || {};
     const c = Atlas.CASES.find((x) => x.id === S.id);
     const blank = (st) => S.stage === "blank" || (S.stage === "faded" && st.fade);
     root.innerHTML = `<div class="cases">
-      <p class="view-intro">Apply the course to a made-up client. Read a case worked out first, then try it with some
-        steps blank, then with every step blank. These practise the course's traditional framework for shaping a session;
-        they are not diagnosis or medical advice.</p>
+      <p class="view-intro">Apply the course to a made-up client, with the same five questions every time. Read a case
+        worked out first, then try it with some steps blank, then with every step blank. The clients and their stories were written for this site, not taken from
+        the course; the answers come from the course, each with its source. These practise the course's traditional framework
+        for shaping a session; they are not diagnosis or medical advice.</p>
       <div class="cases-split">
         <nav class="panel cases-list" aria-label="Cases"><ol>${Atlas.CASES.map((x) =>
           `<li><button type="button" data-case="${x.id}" aria-current="${x.id === S.id}"><b>${esc(x.n)}</b><span class="muted">${esc(x.exam)}</span></button></li>`).join("")}</ol></nav>
@@ -33,14 +35,13 @@ Atlas.views = Atlas.views || {};
             `<button type="button" data-stage="${k}" aria-pressed="${S.stage === k}">${l}</button>`).join("")}</div>
           <div class="case-client"><span class="eyebrow">The client (made up)</span><p>${esc(c.client)}</p></div>
           <p class="muted case-hint">${HINTS[S.stage]}</p>
-          <ol class="case-steps">${c.steps.map((st, i) => {
+          <ol class="case-steps">${Atlas.CASE_STEPS.map((st, i) => {
             const hidden = blank(st) && !S.open.has(i);
             return `<li><b>${esc(st.q)}</b>
               ${hidden ? `<button type="button" class="case-blank" data-open="${i}" aria-label="Show the answer to step ${i + 1}"></button>`
-                : `<p>${Atlas.linkText(st.a)}${st.go ? ` <a href="#${esc(st.go[0])}">${esc(st.go[1])}</a>` : ""}</p><div class="src">${esc(st.ref)}</div>`}</li>`;
+                : `<ul>${c.steps[st.k].map((p) => `<li>${Atlas.linkText(p.t)}${p.go ? ` <a href="#${esc(p.go[0])}">${esc(p.go[1])}</a>` : ""}<div class="src">${esc(p.ref)}</div></li>`).join("")}</ul>`}</li>`;
           }).join("")}</ol>
-          <div class="caution case-refer"><b>Always check.</b><ul>${c.refer.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-            <p>When in doubt, check it out (Handbook 2.9).</p></div>
+          <p class="caution">Before any session, ask the interview questions, including pregnancy (Handbook 2.7). When in doubt, check it out: refer the client to their medical provider (2.9).</p>
         </article>
       </div></div>`;
   }
