@@ -69,7 +69,8 @@ The header has five places:
   Practice also has the **Study guides**: each exam's handbook study guide as a list of
   topics. Pick a topic to see its handbook pages, the pages and video chapters that teach
   it, and every review card that counts towards it with its answers, grouped by section
-  or body region. Links open a quiz on the whole guide or on the picked topic.
+  or body region. A question with an arrow opens its own page, and a
+  group's heading links the section its questions share. Links open a quiz on the whole guide or on the picked topic.
   **Client
   cases** are made-up clients whose sessions you work out step by step: read a case
   worked, then with some steps blank, then with all of them blank. Each case always
