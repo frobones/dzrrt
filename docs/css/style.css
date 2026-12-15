@@ -110,6 +110,13 @@ nav.tabs { display: flex; gap: 4px; align-items: center; margin-left: auto; }
 .nav-group a[aria-current="page"] { background: var(--surface-2); font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .theme-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+.theme-switch { position: relative; flex: none; width: 60px; height: 32px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.ts-icon { position: relative; z-index: 1; display: grid; place-items: center; transition: color 0.2s; }
+.ts-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); transition: transform 0.2s ease; }
+.theme-switch[aria-checked="true"] .ts-knob { transform: translateX(28px); }
+.theme-switch[aria-checked="false"] .ts-sun, .theme-switch[aria-checked="true"] .ts-moon { color: var(--accent-ink); }
+.theme-switch:hover { border-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .ts-knob, .ts-icon { transition: none; } }
 .site-search { position: relative; width: 220px; }
 .site-search .search { width: 100%; margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; }
 .site-results {
@@ -988,29 +995,7 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 .oia-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
 .oia-grid .oia { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 
-/* ---------- Test me ---------- */
-/* Hidden facts become plain bars; the hint shows once per card, not on every line. */
-.tm-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 -4px; }
-.tm .tm-bar { display: flex; }
-.tm-hint { display: none; font-size: 12.5px; }
-.tm-testing .tm-hint { display: inline; }
-.tm-toggle { margin-left: auto; }
-.tm-testing .ans:not(.shown) {
-  display: block; min-height: 1.4em; max-height: 2.8em; overflow: hidden; border-radius: 6px; cursor: pointer;
-  background: var(--surface-2); color: transparent; user-select: none;
-}
-.tm-testing .ans:not(.shown) * { visibility: hidden; }
-.tm-testing .ans:not(.shown):hover { background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); }
-.tm-testing .ans:not(.shown):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ans.shown { animation: tm-in 0.25s ease; }
-@keyframes tm-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ans.shown { animation: none; } }
-.tm-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.tm-rate span { font-size: 13.5px; color: var(--muted); margin-right: auto; }
-.tm-msg { font-size: 13px; margin: 8px 0 0; }
-#testme[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
-/* ---------- Daily review ---------- */
+/* ---------- Review and Flash cards ---------- */
 .review { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .rv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .rv-head h2 { margin: 0; }

@@ -18,10 +18,10 @@ Atlas.views = Atlas.views || {};
     return `<span class="eyebrow">Seifukujitsu #${a.n}</span>
       <h3 class="lens-muscle">${esc(a.jp)}</h3>
       ${a.words ? `<p class="card-sub">${esc(a.words)}</p>` : ""}
-      ${Atlas.testCard("art:" + a.n, Atlas.glance([
+      ${Atlas.glance([
         ["Condition", esc(a.en)],
         ["Where the work goes", `<ul class="card-list">${a.areas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, "", true],
-      ]))}
+      ])}
       ${a.refer ? `<div class="caution" style="margin-top:12px"><b>Refer.</b> ${esc(Atlas.ARTS_REFER[a.refer])}</div>` : ""}
       <h4 class="card-h">How it's done</h4>
       <div class="card-prose"><p>${esc(a.tech)}${fn.cite("Handbook " + a.ref)}</p></div>

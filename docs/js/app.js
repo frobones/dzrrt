@@ -46,11 +46,10 @@ window.Atlas = window.Atlas || {};
   /* ---------- At a glance ---------- */
   /*
    * A card opens with its exam facts as tiles beside one picture of its subject, so they can be
-   * taken in at a glance. tiles: [label, value html, note html?, wide?]; the value is what Test me
-   * hides. A wide tile takes the whole row, for a sentence rather than a name.
+   * taken in at a glance. tiles: [label, value html, note html?, wide?]. A wide tile takes the whole row, for a sentence rather than a name.
    */
   Atlas.glance = (tiles, pic = "") => `<div class="glance"><div class="glance-in${pic ? "" : " no-pic"}"><div class="tiles">${tiles.map(([label, value, note, wide]) =>
-    `<div class="tile${wide ? " wide" : ""}"><span class="tile-k">${esc(label)}</span><span class="tile-v">${Atlas.ans(value, label)}</span>${note ? `<span class="tile-n">${note}</span>` : ""}</div>`).join("")}</div>${pic ? `<div class="glance-pic">${pic}</div>` : ""}</div></div>`;
+    `<div class="tile${wide ? " wide" : ""}"><span class="tile-k">${esc(label)}</span><span class="tile-v">${value}</span>${note ? `<span class="tile-n">${note}</span>` : ""}</div>`).join("")}</div>${pic ? `<div class="glance-pic">${pic}</div>` : ""}</div></div>`;
   /**
    * Sources as numbered notes: cite(ref) gives the mark to put after a sentence, list() the
    * notes for the foot of the card. A ref cited twice keeps its first number.
@@ -155,18 +154,27 @@ window.Atlas = window.Atlas || {};
   const chName = (c) => (Atlas.CHANNELS[c] ? Atlas.CHANNELS[c].name : "Extra");
 
   /* ---------- Theme ---------- */
-  function applyTheme(t) {
-    if (t === "system") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", t);
-    $("#theme").textContent = { system: "Theme: auto", light: "Theme: light", dark: "Theme: dark" }[t];
+  /*
+   * Light or dark, as a switch (on is dark). Until you flip it the page follows your device
+   * (prefers-color-scheme), and keeps following it if the device switches; flipping it saves
+   * your choice.
+   */
+  const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
+  /* The saved choice, if any; "system" was the old auto setting and means no choice. */
+  const savedTheme = () => { const t = store.get("theme", null); return t === "light" || t === "dark" ? t : null; };
+  const currentTheme = () => savedTheme() || (deviceDark.matches ? "dark" : "light");
+  function applyTheme() {
+    const t = currentTheme();
+    if (savedTheme()) document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    $("#theme").setAttribute("aria-checked", String(t === "dark"));
   }
   function initTheme() {
-    let t = store.get("theme", "system");
-    applyTheme(t);
+    applyTheme();
+    deviceDark.addEventListener("change", applyTheme);
     $("#theme").addEventListener("click", () => {
-      t = { system: "light", light: "dark", dark: "system" }[t];
-      store.set("theme", t);
-      applyTheme(t);
+      store.set("theme", currentTheme() === "dark" ? "light" : "dark");
+      applyTheme();
     });
   }
 
@@ -620,7 +628,6 @@ window.Atlas = window.Atlas || {};
   const QUICK = ["longlife", "kata"];
 
   /* ---------- Detail panel ---------- */
-  /* Course points are review cards: Test me hides their tested facts (review.js). */
   /* Muscles near a point named on its card before the rest fold under "more". */
   const NEAR_SHOWN = 4;
   function kataSteps(id) { return Atlas.KATA.filter((s) => s.pts.includes(id)); }
@@ -707,20 +714,20 @@ window.Atlas = window.Atlas || {};
     };
   };
   /**
-   * A point's tested facts at a glance: caution, where, channel and what the course says, as a
-   * Test me card for course points. fn collects the sources. pic adds the window on the body,
+   * A point's tested facts at a glance: caution, where, channel and what the course says.
+   * fn collects the sources. pic adds the window on the body,
    * for a card that sits away from the body figures.
    */
   Atlas.pointGlance = function (p, fn, { pic = true } = {}) {
     const ch = p.ch ? Atlas.CHANNELS[p.ch] : null;
-    const html = `${p.caut ? `<div class="caution">${Atlas.ans(`<b>Caution.</b> ${esc(p.caut)}`, "Caution")}</div>` : ""}
+    const html = `${p.caut ? `<div class="caution"><b>Caution.</b> ${esc(p.caut)}</div>` : ""}
       ${Atlas.glance([
         ["Where", esc(p.loc), "", true],
         ["Channel", ch ? esc(ch.name) : "Extra point", ch ? Atlas.channelMeta(p.ch) : "Not on one of the 14 channels"],
       ], pic ? Atlas.pointPic(p) : "")}
       ${p.course && p.course.length ? `<h4 class="card-h">In the course</h4>
-        <ul class="card-list">${p.course.map((c) => `<li>${Atlas.ans(esc(c.t), "In the course")}${fn.cite(c.ref)}</li>`).join("")}</ul>` : ""}`;
-    return Atlas.isCourse(p) ? Atlas.testCard("p:" + p.id, html) : html;
+        <ul class="card-list">${p.course.map((c) => `<li>${esc(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul>` : ""}`;
+    return html;
   };
   /** A channel's limb, Yin/Yang division, phase and horary time on one line. */
   Atlas.channelMeta = function (c) {
