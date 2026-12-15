@@ -318,7 +318,7 @@ Atlas.views = Atlas.views || {};
         <div class="panel">
           <label class="eyebrow" for="depth-ch">Channel</label>
           <select id="depth-ch" class="search" style="margin:4px 0 10px">${chOpts}</select>
-          <p class="depth-how"><b>How to read it:</b> follow the channel left to right, the way its Qi flows. Lower means deeper: shallow at the fingers or toes, deepest near the trunk, rising again where it ends. Each point sits at the depth of its part of the limb. ${Atlas.badge("general", "Shape only", "The slides give the shallow, deep, shallow pattern, not measured depths. The heights here are an illustration.")}</p>
+          <p class="depth-how"><b>How to read it:</b> follow the channel left to right, the way its Qi flows. Lower means deeper: shallow at the fingers or toes, deep through the elbows, knees and upper limbs, rising again where it ends on the face or chest. Each point sits at the depth of its part of the limb. ${Atlas.badge("general", "Shape only", "The slides give the shallow, deep, shallow pattern, not measured depths. The heights here are an illustration.")}</p>
           <svg id="depth-svg" viewBox="0 0 600 316" role="img" aria-label="Depth profile of the selected channel"></svg>
           <p class="muted" style="font-size:12.5px;margin:6px 0 0">Click a point to open it in the Atlas. A numbered circle is a run of points close together; it opens the channel.</p>
         </div>
@@ -370,7 +370,8 @@ Atlas.views = Atlas.views || {};
         ? (ch.yy === "yin" ? ["d", "l", "j", "p", "t"] : ["d", "l", "j", "p", "n", "h"])
         : (ch.yy === "yang" ? ["d", "l", "j", "p", "t", "n", "h"] : ["d", "l", "j", "p", "t"]);
       const X = (i) => 60 + (i / (stops.length - 1)) * 480;
-      const Y = (z) => TOP + (Atlas.ZONES[z].depth / 5) * (DEEP - TOP);
+      /* The slides draw the channel shallow again where it ends on the face or chest, so a yin channel rises at the trunk. */
+      const Y = (z) => TOP + ((ch.yy === "yin" && z === "t" ? Atlas.ZONES.h.depth : Atlas.ZONES[z].depth) / 5) * (DEEP - TOP);
       const curve = Atlas.catmull(stops.map((z, i) => [X(i), Y(z)]), false);
       const names = ZONE_LABEL[ch.limb];
       const color = Atlas.elColor(c);

@@ -44,8 +44,7 @@ Atlas.P("LU1", { py: "Zhōngfǔ", hz: "中府", en: "Central Treasury", ch: "LU"
   loc: "Upper lateral chest, in the 1st intercostal space, about 6 cun from the midline, just below the hollow under the outer end of the collarbone.",
   find: "Find the hollow below the collarbone near the shoulder, then slide one rib space down.",
   fx: ["Front-Mu point of the Lung", "Descends and disperses Lung Qi", "Cough, wheezing, fullness in the chest"],
-  course: [{ t: "Grief lodges in the chest. Work the pectorals, including Lung 1, starting calm and building stimulation so the client leaves invigorated.", ref: "Pathogens and Emotions handout (Grief - Metal - Lung)" },
-           { t: "Kata step 27 works the subclavicular fossa while the client takes a deep breath, right beside this point.", ref: "Handbook 2.41" }],
+  course: [{ t: "Grief lodges in the chest. Work the pectorals, including Lung 1, starting calm and building stimulation so the client leaves invigorated.", ref: "Pathogens and Emotions handout (Grief - Metal - Lung)" }],
   combos: [{ w: "UB13", n: "Shu-Mu pair", t: "Lung back-Shu with Lung front-Mu: treats the Lung from front and back together." }],
   rel: ["LU7", "LU9", "CV17"] });
 

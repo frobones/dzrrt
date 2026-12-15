@@ -854,7 +854,7 @@ Atlas.MUSCLE_GUIDE = {
     find: "The two bulges of the upper calf, inner and outer heads, from just above the back of the knee down to the Achilles tendon. Have the client rise onto the toes.",
     course: [
       { t: "Prone kata step 20 works the gastrocnemius along the Kidney, Bladder (lighter pressure) and Gall Bladder channels.", ref: "Handbook 2.40" },
-      { t: "Step 21 works the Achilles tendon between the ankle bones.", ref: "Handbook 2.40" },
+      { t: "Step 21 presses and kneads up both sides of the Achilles tendon.", ref: "Handbook 2.40" },
     ],
   },
   soleus: {
