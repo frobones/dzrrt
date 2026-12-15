@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["channels"] = {
   "title": "The Channel System",
-  "video": "media/channels/channels-v1.mp4",
-  "captions": "media/channels/channels-v1.vtt",
-  "poster": "media/channels/channels-v1.jpg",
-  "duration": 446,
+  "video": "media/channels/channels-v2.mp4",
+  "captions": "media/channels/channels-v2.vtt",
+  "poster": "media/channels/channels-v2.jpg",
+  "duration": 447,
   "chapters": [
     {
       "t": 0,
@@ -137,7 +137,7 @@ Atlas.VIDEOS["channels"] = {
       ],
       "text": [
         "To recap. From surface to depth: cutaneous, myofascial, Luo, primary, divergent and extraordinary. Myofascial channels run from the digits to the trunk, with no points. Primary channels carry the points, in a twenty four hour circuit. And disease moves from the surface inward.",
-        "For the exam, you also need to trace fourteen channels: the twelve primary channels, Du and Ren. The next videos draw each one. To practice now, open the Atlas or the Depth tab on the study site."
+        "For the exam, you also need to trace fourteen channels: the twelve primary channels, Du and Ren. The next videos draw each one. To practice now, open the Atlas, or the Depth and Pain page, on the study site."
       ]
     }
   ]

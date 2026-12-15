@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["organs"] = {
   "title": "Organs and Systems",
-  "video": "media/organs/organs-v1.mp4",
-  "captions": "media/organs/organs-v1.vtt",
-  "poster": "media/organs/organs-v1.jpg",
-  "duration": 246,
+  "video": "media/organs/organs-v2.mp4",
+  "captions": "media/organs/organs-v2.vtt",
+  "poster": "media/organs/organs-v2.jpg",
+  "duration": 247,
   "chapters": [
     {
       "t": 0,
@@ -90,7 +90,7 @@ Atlas.VIDEOS["organs"] = {
       ],
       "text": [
         "To recap. The heart pumps two loops: lungs, and body. Air runs from nose to alveoli. Food runs from mouth to anal canal, helped by the liver, gallbladder and pancreas. The kidneys filter the blood, high on the back wall. For each organ, know its name, its place, and its system.",
-        "The study site's Anatomy tab shows the bones and muscles around these organs. For the organs themselves, color the Netter plates named here."
+        "The Organs tab on the study site's Anatomy page shows these organs in 3D. To learn them by hand, color the Netter plates named here."
       ]
     }
   ]

@@ -374,20 +374,6 @@ export default {
     panel(s, SHENG.map((a, i) => [`${PH[a].name} feeds ${PH[SHENG[(i + 1) % 5]].name}`, `feeds#${i + 1}`, PH[a].color]), { gap: 9 });
   },
 
-  'sheng-3'(s) {
-    s.camera([]);
-    const g = wheelGeo(s);
-    wheel(s, g, { nodes: -1, sheng: [-1, -1, -1, -1, -1] });
-    panel(s, [
-      ['a memory aid, not from the handbook', '#memory', 'muted'],
-      ['wood burns to make fire', 'burns'],
-      ['fire leaves ash that becomes earth', 'ash'],
-      ['earth holds metal ore', 'ore'],
-      ['metal gathers water as dew', 'dew'],
-      ['water makes trees grow', 'grow'],
-    ], { gap: 9, size: 4.2 });
-  },
-
   // ---------- 5. The Ko cycle ----------
   ko(s) {
     s.camera([]);
@@ -402,26 +388,6 @@ export default {
     const g = wheelGeo(s);
     wheel(s, g, { nodes: -1, sheng: [-1, -1, -1, -1, -1], shengAlpha: 0.35, ko: ['controls#1', 'controls#2', 'controls#3', 'controls#4', 'controls#5'] });
     panel(s, KO.map(([a, b], i) => [`${PH[a].name} controls ${PH[b].name}`, `controls#${i + 1}`, PH[a].color]), { gap: 9 });
-  },
-
-  'ko-3'(s) {
-    const u = unit(s);
-    s.camera([]);
-    const g = wheelGeo(s);
-    wheel(s, g, { nodes: -1, sheng: [-1, -1, -1, -1, -1], shengAlpha: 0.35, ko: [-1, -1, -1, -1, -1] });
-    panel(s, [
-      ['a memory aid, not from the handbook', '#memory', 'muted'],
-      ['roots hold the soil', 'roots'],
-      ['a bank of earth holds back water', 'bank'],
-      ['water puts out fire', 'out'],
-      ['fire melts metal', 'melts'],
-      ['an axe cuts wood', 'axe'],
-    ], { gap: 9, size: 4.2 });
-    // Two steps ahead: Wood, past Fire, to Earth, traced just outside the circle.
-    s.draw({ x: g.x, y: g.y, at: '#skip', dur: 1.6 }, (ctx, life) => {
-      arrowStroke(ctx, arcPoints('wood', 'earth', g.R + g.nr * 1.6, 0.25), { p: life.p, w: u * 0.9, color: CINNABAR, seed: 77 });
-    });
-    s.text('two steps ahead', { x: g.x, y: g.y - g.R - g.nr * 2.6, size: u * 3.8, color: 'red', at: '#skip' });
   },
 
   // ---------- 6. Drawing the diagram ----------
@@ -454,28 +420,8 @@ export default {
       ['Sheng nourishes, Ko contains', '#balance'],
       ['out of balance', '#imbalance', 'red'],
       ['the phases overact or insult', '#imbalance'],
+      ['rebalance through the cycles', '#rebalance', 'green'],
     ], { gap: 9 });
-  },
-
-  'balance-2'(s) {
-    const u = unit(s);
-    s.camera([]);
-    const g = wheelGeo(s);
-    fullWheel(s, g, { shengAlpha: 0.3, koAlpha: 0.3 });
-    const [a, b] = chordPoints('wood', 'earth', g.R, g.nr * 1.3);
-    s.draw({ x: g.x, y: g.y, at: '#over', dur: 1.2 }, (ctx, life) => arrowStroke(ctx, [a, b], { p: life.p, w: u * 2, color: CINNABAR, seed: 81 }));
-    const off = [(b[1] - a[1]) * 0.08, -(b[0] - a[0]) * 0.08];
-    s.draw({ x: g.x, y: g.y, at: '#insult', dur: 1.2 }, (ctx, life) => {
-      arrowStroke(ctx, [[b[0] + off[0], b[1] + off[1]], [a[0] + off[0], a[1] + off[1]]], { p: life.p, w: u * 1.2, color: PH.earth.hex, seed: 82 });
-    });
-    panel(s, [
-      ['overacting', '#over', 'red'],
-      ['control presses too hard', '#over'],
-      ['insulting', '#insult', PH.earth.color],
-      ['control runs backward', '#insult'],
-      ['the cycles restore balance', '#rebalance', 'green'],
-    ], { gap: 9 });
-    s.text('general TCM, outside the course material', { x: s.cx + s.safe.w * 0.06, y: s.safe.bottom - u * 3, size: u * 3.2, color: 'muted', align: 'left', at: '#over' });
   },
 
   // ---------- 8. The Five Spirits ----------
@@ -535,7 +481,7 @@ export default {
     s.camera([]);
     const g = { x: s.cx, y: s.cy - u * 10, R: u * 17, nr: u * 5.6 };
     fullWheel(s, g, { shengAlpha: 0.7, koAlpha: 0.6 });
-    s.text('Study site: the Five Phases tab', { y: s.safe.bottom - u * 16, size: u * 5, font: 'display', at: '#site' });
+    s.text('Study site: the Five Phases page', { y: s.safe.bottom - u * 16, size: u * 5, font: 'display', at: '#site' });
     s.text('A traditional framework that guides the work. It does not replace medical care.', { y: s.safe.bottom - u * 5, size: u * 3.8, color: 'muted', at: '#care', maxWidth: s.safe.w * 0.8 });
   },
 };

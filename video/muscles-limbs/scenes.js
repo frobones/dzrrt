@@ -131,6 +131,6 @@ export default {
     s.camera([]);
     heading(s, 'Recap', -1);
     RECAP.forEach(([str], i) => s.text(str, { y: s.safe.top + u * (26 + i * 11), size: u * 4.4, at: -1 }));
-    s.text('Study site: the Anatomy tab, in 3D', { y: s.safe.bottom - u * 4, size: u * 4.6, font: 'display', color: 'red', at: '#site' });
+    s.text('Study site: the Anatomy page, in 3D', { y: s.safe.bottom - u * 4, size: u * 4.6, font: 'display', color: 'red', at: '#site' });
   },
 };

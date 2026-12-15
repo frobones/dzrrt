@@ -6,17 +6,17 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["body-terms"] = {
   "title": "Body Terms",
-  "video": "media/body-terms/body-terms-v1.mp4",
-  "captions": "media/body-terms/body-terms-v1.vtt",
-  "poster": "media/body-terms/body-terms-v1.jpg",
-  "duration": 200,
+  "video": "media/body-terms/body-terms-v2.mp4",
+  "captions": "media/body-terms/body-terms-v2.vtt",
+  "poster": "media/body-terms/body-terms-v2.jpg",
+  "duration": 199,
   "chapters": [
     {
       "t": 0,
       "title": "Why the words matter",
       "refs": [
-        "4.5",
-        "4.7"
+        "4.6",
+        "4.54"
       ],
       "text": [
         "Anatomy has its own language for where things are and how they move. The anatomy exam uses it, and the handbook's worksheets ask you to define it. Every word starts from one pose."
@@ -26,7 +26,7 @@ Atlas.VIDEOS["body-terms"] = {
       "t": 12.2,
       "title": "Anatomical position",
       "refs": [
-        "3.30"
+        "3.31"
       ],
       "text": [
         "In the anatomical position, the body stands upright and faces forward, arms at the sides with the palms facing forward, legs together and feet pointing forward. Directions are always given as if the body were in this pose, whatever position it is really in. And right and left always mean the client's right and left, not yours.",
@@ -45,20 +45,20 @@ Atlas.VIDEOS["body-terms"] = {
       "t": 66.4,
       "title": "Directions",
       "refs": [
-        "4.7"
+        "3.11",
+        "3.29",
+        "2.44"
       ],
       "text": [
         "The terms of relationship come in pairs. Superior means toward the head, and inferior toward the feet. Anterior means toward the front, and posterior toward the back. Medial means toward the midline, and lateral away from it.",
         "Proximal means nearer to a reference point, usually where a limb joins the trunk, and distal means farther from it. The elbow is proximal to the wrist. Superficial means nearer the surface, and deep means farther below it. Skin is superficial to muscle.",
-        "These words show up in the channel routes too. In general Chinese medicine, the Yin channels run on the medial side of the limbs, and the Yang channels on the lateral and back surfaces. The Spleen and Liver channels climb the medial lower leg, and the Stomach and Gall Bladder channels run down its lateral side."
+        "These words describe the channels too. The Yin channels run on the anterior and medial surfaces of the limbs, and the Yang channels on the posterior and lateral surfaces. On the lower leg, the Spleen and Liver channels run along the medial side, and the Gall Bladder along the lateral side."
       ]
     },
     {
-      "t": 119.4,
+      "t": 118.5,
       "title": "Movements",
-      "refs": [
-        "4.7"
-      ],
+      "refs": [],
       "text": [
         "Movements happen at the joints. Flexion bends a joint so its angle gets smaller, and extension straightens it so the angle gets larger. Abduction moves a limb away from the midline, and adduction brings it back toward it.",
         "Lateral rotation turns a limb on its long axis away from the midline, and medial rotation turns it toward the midline. Circumduction moves a limb so its end traces a circle. Elevation lifts a part, as in a shrug, and depression lowers it.",
@@ -66,14 +66,14 @@ Atlas.VIDEOS["body-terms"] = {
       ]
     },
     {
-      "t": 174.7,
+      "t": 173.8,
       "title": "Recap",
       "refs": [
-        "4.7"
+        "4.54"
       ],
       "text": [
         "To recap. Start from the anatomical position, and use the client's right and left. Three planes: sagittal, frontal and transverse. Direction words in pairs. And movements in pairs, each the opposite of the other.",
-        "The Body Terms tab on the study site animates every movement, and shows which points each direction word describes."
+        "The Body Terms page on the study site draws every direction and plane on the body, and animates every movement."
       ]
     }
   ]

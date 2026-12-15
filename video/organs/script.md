@@ -44,5 +44,5 @@
 [#recap] To recap. [#heart] The heart pumps two loops: lungs, and body. [#lungs] Air runs from nose to alveoli. [#gut] Food runs from mouth to anal canal, helped by the liver, gallbladder and pancreas. [#kidney] The kidneys filter the blood, high on the back wall. [#system] For each organ, know its name, its place, and its system.
 
 ## closing
-[#site] The study site's Anatomy tab shows the bones and muscles around these organs. For the organs themselves, color the Netter plates named here.
+[#site] The Organs tab on the study site's Anatomy page shows these organs in 3D. To learn them by hand, color the Netter plates named here.
 > Handbook 4.54, 4.63

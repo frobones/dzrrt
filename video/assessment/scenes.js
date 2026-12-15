@@ -144,7 +144,7 @@ export default {
     s.camera([]);
     const F = figure(s, s.cx - s.safe.w * 0.26);
     drawFigure(s, F, 0);
-    const [hx, hy] = F.at(150, 45);
+    const [hx, hy] = F.at(150, 55);
     s.draw({ x: hx, y: hy, at: '#look', dur: 1.2 }, (ctx, life) => enso(ctx, u * 9, life.p, { w: u * 0.4, color: CINNABAR }));
     s.draw({ x: s.cx - s.safe.w * 0.42, y: s.safe.top + u * 10, at: '#look', dur: 1 }, (ctx, life) => GLYPH.look(ctx, u * 5, life.p));
     sidePanel(s, 'Looking', [['the face, eyes and ears', '#look'], ['the body', '#look'], ['the spirit and manner', '#look'], ['and the tongue', '#tongue', 'red']], { x: s.cx + s.safe.w * 0.02 });
@@ -184,17 +184,17 @@ export default {
     const u = unit(s);
     s.camera([]);
     const F = figurePair(s);
-    const [lx, ly] = F.front.at(205, 440);
+    const [lx, ly] = F.front.at(181, 466);
     s.draw({ x: lx, y: ly, at: '#local', dur: 1 }, (ctx, life) => bloom(ctx, 0, 0, u * 3.5, life.p, CINNABAR, { alpha: 0.5, rings: 3 }));
-    for (const gy of [175, 215, 255, 290]) {
-      const [x, y] = F.front.at(150 + (gy > 250 ? 0 : 30), gy);
+    for (const gy of [150, 190, 226, 280]) {
+      const [x, y] = F.front.at(150 + (gy > 200 ? 0 : 28), gy);
       s.draw({ x, y, at: '#mushu', dur: 0.8 }, (ctx, life) => bloom(ctx, 0, 0, u * 1.2, life.p, HEX.earth, { alpha: 0.9, rings: 2 }));
     }
-    for (let gy = 150; gy <= 330; gy += 22) for (const sd of [-1, 1]) {
-      const [x, y] = F.back.at(150 + sd * 18, gy);
+    for (let gy = 133; gy <= 298; gy += 20) for (const sd of [-1, 1]) {
+      const [x, y] = F.back.at(150 + sd * 11, gy);
       s.draw({ x, y, at: '#mushu', dur: 0.8 }, (ctx, life) => bloom(ctx, 0, 0, u * 1, life.p, HEX.water, { alpha: 0.9, rings: 2 }));
     }
-    const [wx, wy] = F.front.at(255, 395);
+    const [wx, wy] = F.front.at(251, 318);
     s.draw({ x: wx, y: wy, at: '#pulse', dur: 1 }, (ctx, life) => enso(ctx, u * 3, life.p, { w: u * 0.35, color: CINNABAR }));
     sidePanel(s, 'Palpating', [['a painful, swollen or hot area', '#local', 'red'], ['Mu points on the front', '#mushu', '#866923'], ['Shu points on the back', '#mushu', 'blue'], ['the pulse at the wrist', '#pulse', 'red']]);
   },
@@ -319,7 +319,7 @@ export default {
     heading(s, 'Recap', -1);
     fourRow(s, { at: -1, y: s.safe.top + u * 26 });
     s.text('A traditional framework for bodywork, not a medical diagnosis. When in doubt, check it out.', { y: s.safe.top + u * 58, size: u * 4, color: 'red', at: '#care' });
-    s.text('Study site: questions on all of these in the Study tab', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', at: '#site' });
+    s.text('Study site: questions on all of these in Study guides', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', at: '#site' });
   },
 };
 

@@ -13,8 +13,8 @@
 > Handbook 3.46
 
 ## topicals-2
-[#tiger] Tiger Balm comes in two kinds. The handbook lists white for warm conditions, and red for cold. [#oil] And there is {Okazaki|oh-kah-zah-kee} massage oil. [#class] In class, {Dit Da Jiao|dit dah jow} was named for swelling and bruising, and {Zheng Gu Shui|jung goo shway} for the bones.
-> Handbook 3.46; class notes
+[#tiger] Tiger Balm comes in two kinds. The handbook lists white for warm conditions, and red for cold. [#oil] And there is {Okazaki|oh-kah-zah-kee} massage oil.
+> Handbook 3.46
 
 ## needles {chapter="Acupuncture and other treatments"}
 [#needles] Acupuncture places needles at the points, and with moxibustion it acts on the {Qi|chee} and Blood in the channels. [#what] It can reduce excess, fill deficiency, warm cold, cool heat, and move what is stuck. [#other] The handbook adds cupping, {gua sha|gwah shah} scraping, moxibustion, and {Qi Gong|chee gung}.
@@ -29,8 +29,8 @@
 > Handbook 3.47, 3.86
 
 ## words
-[#words] The study guide lists three more words, which the handbook does not define. From general Japanese and Chinese usage, outside the course material: [#hara] {hara|hah-rah} is the belly, the body's center; [#ashi] {Ashi|ah-shee} points are tender spots that are not on a channel; [#tsubo] and {tsubo|tsoo-boh} is the Japanese word for a point.
-> Handbook 3.5; general usage, outside the course material
+[#words] The study guide lists three more words, which the handbook does not define: [#hara] {hara|hah-rah}, [#ashi] {Ashi|ah-shee} points, [#tsubo] and {tsubo|tsoo-boh}.
+> Handbook 3.5
 
 ## effects {chapter="Two views of bodywork"}
 [#east] In Asian medicine, the primary goal of bodywork is to restore balance. [#list] It regulates the {Qi|chee}, balances Yin and Yang, relaxes tendons and muscles, smooths the channels, promotes the flow of {Qi|chee} and Blood, and relieves pain by moving the {Qi|chee}.
@@ -60,5 +60,5 @@
 [#recap] To recap. [#pillars] Three pillars: herbs, bodywork and acupuncture. [#ways] Swedish works toward the heart; {Lomi Lomi|loh-mee loh-mee} works away from it, with the forearm and elbow. [#dz] And DZRRT moves the {Qi|chee} along the myofascial channels to restore balance, with five Long Life points along the way.
 
 ## closing
-[#site] The study site's Two Lenses tab sets the Asian and Western views side by side.
+[#site] The study site's Two Lenses page sets the Asian and Western views side by side.
 > Handbook 3.57

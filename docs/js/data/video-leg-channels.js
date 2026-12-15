@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["leg-channels"] = {
   "title": "Tracing the Leg Channels, Du and Ren",
-  "video": "media/leg-channels/leg-channels-v1.mp4",
-  "captions": "media/leg-channels/leg-channels-v1.vtt",
-  "poster": "media/leg-channels/leg-channels-v1.jpg",
-  "duration": 281,
+  "video": "media/leg-channels/leg-channels-v2.mp4",
+  "captions": "media/leg-channels/leg-channels-v2.vtt",
+  "poster": "media/leg-channels/leg-channels-v2.jpg",
+  "duration": 257,
   "chapters": [
     {
       "t": 0,
@@ -30,95 +30,102 @@ Atlas.VIDEOS["leg-channels"] = {
       "title": "Stomach",
       "refs": [
         "3.29",
+        "3.31",
         "3.32",
         "2.44",
         "3.8"
       ],
       "text": [
-        "The Stomach channel is Leg Yang Ming, an Earth channel, from seven to nine in the morning. It begins just below the eye. It circles the face to the jaw and up to the corner of the forehead, then runs down the neck, over the chest and down the abdomen. It runs down the front of the thigh and the outside of the shin, and ends at the second toe.",
+        "The Stomach channel is Leg Yang Ming, an Earth channel, the Spleen's partner, from seven to nine in the morning. Like the other leg Yang channels, it flows down from the head: along the front of the body and the leg, all the way to the toes.",
         "Below the knee sits Zu San Li, Stomach thirty six, a Long Life point, at step forty of the kata. Its myofascial channel runs from the second and third toes up to the cheek."
       ]
     },
     {
-      "t": 70.6,
+      "t": 64.5,
       "title": "Spleen",
       "refs": [
         "3.29",
+        "3.31",
         "3.32"
       ],
       "text": [
-        "The Spleen channel is Leg Tai Yin, the Stomach's Earth partner, from nine to eleven in the morning. It begins at the big toe. It runs along the inner foot and up the inner edge of the shin, the inner knee and the inner thigh. Then it climbs the side of the abdomen and ends on the side of the chest."
+        "The Spleen channel is Leg Tai Yin, the Stomach's Earth partner, from nine to eleven in the morning. It starts on the big toe, and like the other leg Yin channels, it flows up: along the inner side of the leg, into the trunk. Its myofascial channel starts at the big toe too, and follows the inner leg to the genitals."
       ]
     },
     {
-      "t": 89.4,
+      "t": 85,
       "title": "Urinary Bladder",
       "refs": [
         "3.29",
+        "3.31",
         "3.32",
         "2.35"
       ],
       "text": [
-        "The Urinary Bladder channel is Leg Tai Yang, a Water channel, from three to five in the afternoon. It begins at the inner corner of the eye. It runs up over the top of the head, then down the back in two lines on each side of the spine. The lines join behind the knee, and the channel runs down the calf and behind the outer ankle, and ends at the little toe.",
+        "The Urinary Bladder channel is Leg Tai Yang, a Water channel, the Kidney's partner, from three to five in the afternoon. It flows down from the head, along the back of the body and the back of the leg, to the toes.",
         "In the kata, back line two follows the inner line, with the Shu points, and back line three follows the outer line. The hamstring and calf work follows it down the leg. Its myofascial channel runs from the little toe to the cheek."
       ]
     },
     {
-      "t": 128.6,
+      "t": 115.1,
       "title": "Kidney",
       "refs": [
         "2.40",
         "3.8",
         "3.29",
+        "3.31",
         "3.32"
       ],
       "text": [
-        "The Kidney channel is Leg Shao Yin, the Bladder's Water partner, from five to seven in the evening. It begins on the sole of the foot, at Yong Quan, Bubbling Spring, a Long Life point worked at step twenty four. It circles the inner ankle and climbs the inner leg. Then it runs up the abdomen and chest close to the midline, and ends just below the collarbone."
+        "The Kidney channel is Leg Shao Yin, the Bladder's Water partner, from five to seven in the evening. On the sole of the foot is Yong Quan, Bubbling Spring, Kidney one, a Long Life point worked at step twenty four. The channel flows up from the foot, along the inner side of the leg, into the trunk. Its myofascial channel runs from the bottom of the foot up the inner leg to the genitals."
       ]
     },
     {
-      "t": 152.7,
+      "t": 140.9,
       "title": "Gall Bladder",
       "refs": [
         "3.29",
+        "3.31",
         "3.32",
         "2.35",
         "2.39"
       ],
       "text": [
-        "The Gall Bladder channel is Leg Shao Yang, a Wood channel, from eleven at night to one in the morning. It begins at the outer corner of the eye. It zigzags over the side of the head to the base of the skull, crosses the top of the shoulder, and runs down the side of the trunk. Then it runs down the outside of the hip, thigh and leg, and ends at the fourth toe.",
-        "At the base of the skull is Feng Chi, Wind Pool, Gall Bladder twenty, which the kata marks as a Long Life point at step two. Kata steps sixteen and seventeen work the hip, over points on this channel. Its myofascial channel runs from the fourth toe to the cheek."
+        "The Gall Bladder channel is Leg Shao Yang, a Wood channel, the Liver's partner, from eleven at night to one in the morning. It flows down from the head, along the side of the body and the outside of the leg, to the toes.",
+        "At the base of the skull is Feng Chi, Wind Pool, Gall Bladder twenty, which the kata marks as a Long Life point at step two. On the outer thigh, the channel covers the iliotibial band and the tensor fasciae latae. At the hip, the handbook labels step sixteen Ju Liao, on the Dai channel, and step seventeen Huantiao. The Gall Bladder's myofascial channel runs from the fourth toe to the cheek."
       ]
     },
     {
-      "t": 193.7,
+      "t": 182.9,
       "title": "Liver",
       "refs": [
         "3.29",
+        "3.31",
         "3.32",
         "2.44",
         "2.45",
         "3.28"
       ],
       "text": [
-        "The Liver channel is Leg Jue Yin, the Gall Bladder's Wood partner, from one to three in the morning. It begins at the big toe. It crosses the top of the foot between the first two toes, climbs the inner leg and thigh to the groin, and ends on the ribs, below the nipple.",
+        "The Liver channel is Leg Jue Yin, the Gall Bladder's Wood partner, from one to three in the morning. Like the Spleen, it starts on the big toe, and flows up: along the inner side of the leg, into the trunk.",
         "Step forty three works the top of the foot, where the handbook names Liver two. And step forty one works the inner lower leg, along the Liver and Spleen channels. The three leg Yin myofascial channels all run up to the genitals."
       ]
     },
     {
-      "t": 227.1,
+      "t": 211.8,
       "title": "Ren and Du",
       "refs": [
         "3.34",
-        "3.35"
+        "3.35",
+        "3.36"
       ],
       "text": [
-        "Ren, the sea of Yin, runs up the front midline of the body, from the pubic bone, over the abdomen and chest, to the hollow below the lower lip.",
-        "Du, the sea of Yang, runs up the back midline, from the tailbone along the spine, up the neck and over the top of the head, and down the forehead to the upper lip. Together, the two make one circle around the body's midline."
+        "Ren, the sea of Yin, runs up the front midline of the body, over the abdomen and the chest.",
+        "Du, the sea of Yang, runs up the back midline, along the spine. Of the eight extraordinary vessels, only Du and Ren have points of their own."
       ]
     },
     {
-      "t": 252.2,
+      "t": 228.2,
       "title": "Recap",
       "refs": [
         "3.4"

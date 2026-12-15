@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["bodywork"] = {
   "title": "Bodywork Traditions and DZRRT",
-  "video": "media/bodywork/bodywork-v1.mp4",
-  "captions": "media/bodywork/bodywork-v1.vtt",
-  "poster": "media/bodywork/bodywork-v1.jpg",
-  "duration": 268,
+  "video": "media/bodywork/bodywork-v2.mp4",
+  "captions": "media/bodywork/bodywork-v2.vtt",
+  "poster": "media/bodywork/bodywork-v2.jpg",
+  "duration": 249,
   "chapters": [
     {
       "t": 0,
@@ -31,11 +31,11 @@ Atlas.VIDEOS["bodywork"] = {
       ],
       "text": [
         "The handbook names several. Dit Da Jiao clears stuck Qi and Blood, and clears heat. Zheng Gu Shui clears stagnation, soothes pain, and helps bones, ligaments and tendons heal in an acute injury. Po Sum On is for Blood pain.",
-        "Tiger Balm comes in two kinds. The handbook lists white for warm conditions, and red for cold. And there is Okazaki massage oil. In class, Dit Da Jiao was named for swelling and bruising, and Zheng Gu Shui for the bones."
+        "Tiger Balm comes in two kinds. The handbook lists white for warm conditions, and red for cold. And there is Okazaki massage oil."
       ]
     },
     {
-      "t": 53.8,
+      "t": 47.4,
       "title": "Acupuncture and other treatments",
       "refs": [
         "3.47"
@@ -45,7 +45,7 @@ Atlas.VIDEOS["bodywork"] = {
       ]
     },
     {
-      "t": 72.2,
+      "t": 65.8,
       "title": "Asian bodywork styles",
       "refs": [
         "3.47",
@@ -55,11 +55,11 @@ Atlas.VIDEOS["bodywork"] = {
       "text": [
         "From China: Amma, everyday bodywork; Tuina, medical bodywork; and Do-In, self-treatment. From Japan: Anma, everyday bodywork, and Shiatsu, medical bodywork with the thumbs, fingers and palms.",
         "Japan also has Ampuku, abdominal bodywork; Jin Shin Jitsu, energy balancing; and three that live on in Danzan Ryu: Seifukujitsu, restorative bodywork; Kappo, resuscitation; and Seigotsu, bone-setting.",
-        "The study guide lists three more words, which the handbook does not define. From general Japanese and Chinese usage, outside the course material: hara is the belly, the body's center; Ashi points are tender spots that are not on a channel; and tsubo is the Japanese word for a point."
+        "The study guide lists three more words, which the handbook does not define: hara, Ashi points, and tsubo."
       ]
     },
     {
-      "t": 124.9,
+      "t": 106.3,
       "title": "Two views of bodywork",
       "refs": [
         "3.57"
@@ -70,7 +70,7 @@ Atlas.VIDEOS["bodywork"] = {
       ]
     },
     {
-      "t": 158.8,
+      "t": 140.2,
       "title": "Lomi Lomi",
       "refs": [
         "3.58"
@@ -80,7 +80,7 @@ Atlas.VIDEOS["bodywork"] = {
       ]
     },
     {
-      "t": 173.5,
+      "t": 154.9,
       "title": "DZRRT",
       "refs": [
         "3.58"
@@ -91,7 +91,7 @@ Atlas.VIDEOS["bodywork"] = {
       ]
     },
     {
-      "t": 212.7,
+      "t": 194.1,
       "title": "Long Life points",
       "refs": [
         "3.8",
@@ -105,14 +105,14 @@ Atlas.VIDEOS["bodywork"] = {
       ]
     },
     {
-      "t": 239.4,
+      "t": 220.8,
       "title": "Recap",
       "refs": [
         "3.57"
       ],
       "text": [
         "To recap. Three pillars: herbs, bodywork and acupuncture. Swedish works toward the heart; Lomi Lomi works away from it, with the forearm and elbow. And DZRRT moves the Qi along the myofascial channels to restore balance, with five Long Life points along the way.",
-        "The study site's Two Lenses tab sets the Asian and Western views side by side."
+        "The study site's Two Lenses page sets the Asian and Western views side by side."
       ]
     }
   ]

@@ -1,6 +1,6 @@
 // Scenes for "Organs and Systems": one function per scene in script.md. The organs are
 // simple ink shapes on the site figure, zoomed to the trunk, colored by system. Their
-// places follow the overview figures in Netter's chapters 5-11 and are approximate.
+// places are simplified from the site's 3D organs (docs/models/organs.glb), on the same body.
 import { TAU, CINNABAR, brush, bloom, unit, heading } from './lib/ink.js';
 import { figurePair, drawFigure, sidePanel, HEX } from './lib/trace.js';
 
@@ -16,20 +16,20 @@ const SYS = {
 
 /** Organs: system, ellipses as [gx, gy, rx, ry] on the 300 x 640 grid (front view), label side. */
 const ORGANS = {
-  brain: ['nervous', [[150, 52, 22, 18]], 'brain', 1],
-  lungs: ['resp', [[126, 192, 19, 40], [175, 192, 19, 40]], 'lungs', -1],
-  heart: ['cardio', [[157, 202, 13, 15]], 'heart', 1],
-  liver: ['digest', [[134, 240, 30, 13]], 'liver', -1],
-  gallbladder: ['digest', [[142, 255, 5, 5]], 'gallbladder', -1],
-  stomach: ['digest', [[168, 246, 15, 12]], 'stomach', 1],
-  spleen: ['immune', [[188, 240, 6, 11]], 'spleen', 1],
-  pancreas: ['digest', [[156, 263, 20, 4]], 'pancreas', 1],
-  small: ['digest', [[150, 302, 22, 17]], 'small intestine', 1],
-  kidneys: ['urinary', [[127, 274, 7, 13], [173, 274, 7, 13]], 'kidneys', -1],
-  bladder: ['urinary', [[150, 352, 12, 8]], 'bladder', -1],
-  thyroid: ['endocrine', [[150, 113, 8, 4]], 'thyroid', -1],
-  thymus: ['endocrine', [[150, 165, 6, 6]], 'thymus', 1],
-  adrenals: ['endocrine', [[127, 258, 4, 3], [173, 258, 4, 3]], 'adrenals', 1],
+  brain: ['nervous', [[150, 41, 20, 18]], 'brain', 1],
+  lungs: ['resp', [[127, 162, 19, 44], [174, 162, 19, 44]], 'lungs', -1],
+  heart: ['cardio', [[157, 166, 14, 17]], 'heart', 1],
+  liver: ['digest', [[138, 204, 28, 18]], 'liver', -1],
+  gallbladder: ['digest', [[134, 220, 5, 7]], 'gallbladder', -1],
+  stomach: ['digest', [[165, 208, 16, 17]], 'stomach', 1],
+  spleen: ['immune', [[182, 211, 7, 11]], 'spleen', 1],
+  pancreas: ['digest', [[155, 228, 20, 5]], 'pancreas', 1],
+  small: ['digest', [[152, 270, 25, 24]], 'small\nintestine', 1],
+  kidneys: ['urinary', [[129, 235, 9, 18], [172, 228, 9, 18]], 'kidneys', -1],
+  bladder: ['urinary', [[150, 320, 12, 8]], 'bladder', -1],
+  thyroid: ['endocrine', [[150, 101, 8, 5]], 'thyroid', -1],
+  thymus: ['endocrine', [[154, 147, 8, 9]], 'thymus', 1],
+  adrenals: ['endocrine', [[133, 216, 5, 4], [167, 209, 6, 4]], 'adrenals', 1],
 };
 
 /** The front figure, zoomed so the trunk fills the frame, with its midline at `x`. */
@@ -40,6 +40,9 @@ function trunk(s, x) {
 }
 
 const FX = (s) => s.cx - s.safe.w * 0.24;
+
+/** The grid distance from the midline at which a label clears the arm at height `gy`. */
+const clearOfArm = (gy) => (gy < 120 ? 64 : 92 + (gy - 150) * 0.19);
 
 /** Draw organ `key` on figure F at cue `at`, labelled outside the body unless `label` is false. */
 function organ(s, F, key, at, { label = true, alpha = 0.55 } = {}) {
@@ -57,7 +60,7 @@ function organ(s, F, key, at, { label = true, alpha = 0.55 } = {}) {
   if (!label) return;
   const [gx, gy] = shapes[side < 0 ? 0 : shapes.length - 1];
   const [ox, oy] = F.at(gx + side * shapes[0][2] * 0.6, gy);
-  const lx = F.at(150 + side * 70, gy)[0];
+  const lx = F.at(150 + side * clearOfArm(gy), gy)[0];
   s.draw({ at, ...timing }, (ctx, life) => brush(ctx, [[ox, oy], [ox + (lx - ox) * life.p, oy]], { w: u * 0.2, alpha: 0.5, seed: 5 }));
   s.text(name, { x: lx + side * u * 1, y: oy, size: u * 3.4, color: text, align: side < 0 ? 'right' : 'left', at });
 }
@@ -65,13 +68,13 @@ function organ(s, F, key, at, { label = true, alpha = 0.55 } = {}) {
 /** The large intestine as a frame around the small intestine, cecum to rectum. */
 function colon(s, F, at, { label = true } = {}) {
   const u = unit(s);
-  const P = [[126, 336], [123, 290], [128, 280], [172, 280], [177, 290], [176, 332], [162, 344], [152, 350]].map(([gx, gy]) => F.at(gx, gy));
+  const P = [[121, 290], [117, 262], [123, 230], [150, 242], [180, 222], [187, 250], [180, 290], [164, 300], [152, 314], [150, 330]].map(([gx, gy]) => F.at(gx, gy));
   s.draw({ at, ...(at === -1 ? {} : { dur: 1.6 }) }, (ctx, life) => brush(ctx, P, { p: life.p, w: u * 2.2, color: HEX.earth, alpha: 0.5, seed: 8 }));
   if (label) {
-    const [ox, oy] = F.at(123, 310);
-    const lx = F.at(80, 310)[0];
+    const [ox, oy] = F.at(117, 262);
+    const lx = F.at(150 - clearOfArm(262), 262)[0];
     s.draw({ at, ...(at === -1 ? {} : { dur: 1 }) }, (ctx, life) => brush(ctx, [[ox, oy], [ox + (lx - ox) * life.p, oy]], { w: u * 0.2, alpha: 0.5, seed: 6 }));
-    s.text('large intestine', { x: lx - u, y: oy, size: u * 3.4, color: '#866923', align: 'right', at });
+    s.text('large\nintestine', { x: lx - u, y: oy, size: u * 3.4, color: '#866923', align: 'right', at });
   }
 }
 
@@ -119,9 +122,9 @@ export default {
     s.camera([]);
     const F = body(s);
     const u = unit(s);
-    s.draw({ x: F.x, y: F.y, at: '#largest', dur: 1.2 }, (ctx, life) => bloom(ctx, 0, F.K * (250 - 320), u * 4, life.p, CINNABAR, { alpha: 0.12, rings: 3 }));
+    s.draw({ x: F.x, y: F.y, at: '#largest', dur: 1.2 }, (ctx, life) => bloom(ctx, 0, F.K * (225 - 320), u * 4, life.p, CINNABAR, { alpha: 0.12, rings: 3 }));
     organ(s, F, 'brain', '#nerves');
-    tube(s, F, [[150, 74], [150, 300]], '#nerves', SYS.nervous[0], 1.2);
+    tube(s, F, [[150, 60], [150, 235]], '#nerves', SYS.nervous[0], 1.2);
     sidePanel(s, 'Skin and nerves', [['skin: the largest organ', '#largest', 'red'], ['epidermis, dermis, fat below', '#largest'], ['protects, cools, senses', '#largest'], ['central: brain and spinal cord', '#nerves', '#7a5c8a'], ['peripheral: nerves branching out', '#nerves']], PANEL(s));
   },
 
@@ -137,7 +140,7 @@ export default {
     const u = unit(s);
     s.camera([]);
     const F = figurePair(s);
-    const pulses = [['front', [-84, 350], 'wrist'], ['front', [-28, 346], 'groin'], ['back', [18, 470], 'behind the knee'], ['front', [-12, 584], 'above the inner ankle'], ['front', [-24, 610], 'top of the foot']];
+    const pulses = [['front', [-101, 318], 'wrist'], ['front', [-30, 312], 'groin'], ['back', [30, 466], 'behind the knee'], ['front', [-15, 582], 'above the inner ankle'], ['front', [-30, 608], 'top of the foot']];
     pulses.forEach(([v, [dx, gy]], i) => {
       const [x, y] = F[v].at(150 + dx, gy);
       s.draw({ x, y, at: '#pulse', dur: 0.6 + i * 0.2 }, (ctx, life) => bloom(ctx, 0, 0, u * 1.4, life.p, CINNABAR, { alpha: 0.95, rings: 2 }));
@@ -149,8 +152,8 @@ export default {
   breath(s) {
     s.camera([]);
     const F = body(s);
-    tube(s, F, [[150, 100], [150, 150], [138, 165]], '#path', HEX.metal, 1.2);
-    tube(s, F, [[150, 150], [162, 165]], '#path', HEX.metal, 1.2);
+    tube(s, F, [[150, 105], [150, 142], [138, 156]], '#path', HEX.metal, 1.2);
+    tube(s, F, [[150, 142], [162, 156]], '#path', HEX.metal, 1.2);
     organ(s, F, 'lungs', '#path');
     sidePanel(s, 'Respiratory', [['nose and sinuses, pharynx,', '#path'], ['larynx, trachea, bronchi,', '#path'], ['alveoli in the lungs', '#path', 'gray'], ['filters and humidifies air', '#jobs'], ['exchanges oxygen and CO2', '#jobs'], ['voice and smell', '#jobs']], PANEL(s));
   },
@@ -159,7 +162,7 @@ export default {
   digest(s) {
     s.camera([]);
     const F = body(s);
-    tube(s, F, [[150, 100], [152, 180], [160, 238]], '#tube', HEX.earth, 0.8);
+    tube(s, F, [[150, 103], [152, 160], [157, 200]], '#tube', HEX.earth, 0.8);
     organ(s, F, 'stomach', '#tube');
     organ(s, F, 'small', '#small');
     colon(s, F, '#large');
@@ -181,10 +184,10 @@ export default {
     s.camera([]);
     const F = body(s);
     organ(s, F, 'kidneys', '#kidneys');
-    tube(s, F, [[130, 286], [140, 330], [146, 348]], '#ureters', HEX.water, 0.5);
-    tube(s, F, [[170, 286], [160, 330], [154, 348]], '#ureters', HEX.water, 0.5);
+    tube(s, F, [[134, 246], [138, 280], [145, 312]], '#ureters', HEX.water, 0.5);
+    tube(s, F, [[167, 240], [164, 280], [155, 312]], '#ureters', HEX.water, 0.5);
     organ(s, F, 'bladder', '#ureters');
-    tube(s, F, [[150, 358], [150, 372]], '#urethra', HEX.water, 0.5);
+    tube(s, F, [[150, 328], [150, 345]], '#urethra', HEX.water, 0.5);
     sidePanel(s, 'Urinary', [['kidneys: high on the back wall', '#kidneys', 'blue'], ['filter the blood, make urine', '#kidneys'], ['ureters down to the bladder', '#ureters'], ['bladder: front of the pelvis', '#ureters'], ['urethra carries it out', '#urethra']], PANEL(s));
   },
 
@@ -193,9 +196,9 @@ export default {
     s.camera([]);
     const F = body(s);
     const u = unit(s);
-    const [hx, hy] = F.at(150, 50);
+    const [hx, hy] = F.at(150, 54);
     s.draw({ x: hx, y: hy, at: '#glands', dur: 0.8 }, (ctx, life) => bloom(ctx, 0, 0, u * 1.5, life.p, HEX.wood, { alpha: 0.9, rings: 2 }));
-    s.text('pituitary', { x: F.at(230, 50)[0], y: hy, size: u * 3.4, color: 'green', align: 'left', at: '#glands' });
+    s.text('pituitary', { x: F.at(230, 54)[0], y: hy, size: u * 3.4, color: 'green', align: 'left', at: '#glands' });
     for (const k of ['thyroid', 'thymus', 'adrenals']) organ(s, F, k, '#glands');
     organ(s, F, 'pancreas', '#glands', { label: false });
     sidePanel(s, 'Endocrine', [['hormones through the blood', '#hormones'], ['to targets far away', '#hormones'], ['head: hypothalamus, pituitary', '#glands', 'green'], ['neck: thyroid, parathyroids', '#glands'], ['chest: thymus', '#glands'], ['adrenals, pancreas, ovaries, testes', '#glands']], PANEL(s));
@@ -213,7 +216,7 @@ export default {
     s.camera([]);
     heading(s, 'Recap', -1);
     RECAP.forEach(([str], i) => s.text(str, { y: s.safe.top + u * (26 + i * 10), size: u * 4.4, at: -1 }));
-    s.text('Study site: the Anatomy tab · for organs, color the Netter plates', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
+    s.text('Study site: the Organs tab in Anatomy, in 3D', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
   },
 };
 

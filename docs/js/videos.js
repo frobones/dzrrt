@@ -37,13 +37,13 @@ Atlas.views = Atlas.views || {};
     {
       id: "arm-channels",
       exam: "Asian Medicine",
-      about: "The six arm channels traced on the body: where each begins and ends, its Yin-Yang name, Phase and hours, and the kata points along it.",
+      about: "The six arm channels traced on the body: each one's Yin-Yang name, Phase, partner and hours, which way its Qi and its sinew channel run, and the kata points along it.",
       ref: "Handbook 3.30-3.32, 3.64-3.81",
     },
     {
       id: "leg-channels",
       exam: "Asian Medicine",
-      about: "The six leg channels with Du and Ren traced on the body: where each begins and ends, its Yin-Yang name, Phase and hours, and the kata points along it.",
+      about: "The six leg channels with Du and Ren traced on the body: each one's Yin-Yang name, Phase, partner and hours, which way its Qi and its sinew channel run, and the kata points along it.",
       ref: "Handbook 3.30-3.35, 3.64-3.81",
     },
     {
@@ -157,6 +157,7 @@ Atlas.views = Atlas.views || {};
         <div class="videos-main">
           <div class="videos-now"></div>
           <div class="videos-player"></div>
+          <p class="v3d-credit">${Atlas.BODY_CREDIT}</p>
         </div>
       </div>`;
     view.querySelector(".videos-rail").addEventListener("click", (e) => {

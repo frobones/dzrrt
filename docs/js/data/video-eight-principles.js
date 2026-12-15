@@ -6,9 +6,9 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["eight-principles"] = {
   "title": "The Eight Principles and Pain",
-  "video": "media/eight-principles/eight-principles-v1.mp4",
-  "captions": "media/eight-principles/eight-principles-v1.vtt",
-  "poster": "media/eight-principles/eight-principles-v1.jpg",
+  "video": "media/eight-principles/eight-principles-v2.mp4",
+  "captions": "media/eight-principles/eight-principles-v2.vtt",
+  "poster": "media/eight-principles/eight-principles-v2.jpg",
   "duration": 258,
   "chapters": [
     {
@@ -89,7 +89,7 @@ Atlas.VIDEOS["eight-principles"] = {
       ],
       "text": [
         "To recap. Four pairs: Yin and Yang, interior and exterior, cold and hot, deficient and excess. Six types of pain: Qi, Blood, Wind, Damp, Cold and Hot. Pressure tells deficient from excess. And this is a traditional way of sorting pain, not a diagnosis. When in doubt, check it out.",
-        "The Study tab on the study site has pain questions for practice, and the Two Lenses tab compares this view with Western anatomy."
+        "The quizzes on the study site have pain questions for practice, and the Two Lenses page compares this view with Western anatomy."
       ]
     }
   ]

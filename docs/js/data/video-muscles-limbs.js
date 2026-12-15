@@ -6,9 +6,9 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["muscles-limbs"] = {
   "title": "Muscles of the Limbs",
-  "video": "media/muscles-limbs/muscles-limbs-v1.mp4",
-  "captions": "media/muscles-limbs/muscles-limbs-v1.vtt",
-  "poster": "media/muscles-limbs/muscles-limbs-v1.jpg",
+  "video": "media/muscles-limbs/muscles-limbs-v2.mp4",
+  "captions": "media/muscles-limbs/muscles-limbs-v2.vtt",
+  "poster": "media/muscles-limbs/muscles-limbs-v2.jpg",
   "duration": 334,
   "chapters": [
     {
@@ -109,7 +109,7 @@ Atlas.VIDEOS["muscles-limbs"] = {
       ],
       "text": [
         "To recap. At the shoulder: the rotator cuff, teres major, deltoid, and the chest wall muscles. In the arm: biceps, brachialis and coracobrachialis in front, triceps behind, then the forearm flexors and extensors. At the hip: the gluteals, piriformis, iliopsoas and tensor fasciae latae. And below: the quadriceps, hamstrings and adductors, then the shin and calf.",
-        "The Anatomy tab on the study site shows every one of these muscles in 3D, and quizzes you on their attachments."
+        "The Anatomy page on the study site shows every one of these muscles in 3D, and the quizzes test you on their attachments."
       ]
     }
   ]

@@ -64,5 +64,5 @@
 [#recap] To recap. [#four] Four ways to assess: looking, listening and smelling, asking, and palpating. [#buxie] {Bu|boo} fills what is deficient; {Xie|shyeh} empties what is in excess. [#stages] Injuries heal in three stages: cool, then move, then warm.
 
 ## closing
-[#care] This is a traditional framework for bodywork, not a medical diagnosis. When in doubt, check it out. [#site] The study site's Study tab has questions on all of these.
+[#care] This is a traditional framework for bodywork, not a medical diagnosis. When in doubt, check it out. [#site] The study site's study guides have questions on all of these.
 > Handbook 2.9

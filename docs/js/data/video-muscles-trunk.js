@@ -6,9 +6,9 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["muscles-trunk"] = {
   "title": "Muscles of the Trunk",
-  "video": "media/muscles-trunk/muscles-trunk-v1.mp4",
-  "captions": "media/muscles-trunk/muscles-trunk-v1.vtt",
-  "poster": "media/muscles-trunk/muscles-trunk-v1.jpg",
+  "video": "media/muscles-trunk/muscles-trunk-v2.mp4",
+  "captions": "media/muscles-trunk/muscles-trunk-v2.vtt",
+  "poster": "media/muscles-trunk/muscles-trunk-v2.jpg",
   "duration": 300,
   "chapters": [
     {
@@ -89,7 +89,7 @@ Atlas.VIDEOS["muscles-trunk"] = {
       ],
       "text": [
         "To recap. In the neck: platysma, sternocleidomastoid, the scalenes, and the splenius muscles. Over the back: trapezius, latissimus dorsi, levator scapulae, the rhomboids, and the two serratus posterior muscles. Along the spine: the erector spinae, semispinalis, multifidi, and quadratus lumborum. And in front: the four abdominal muscles, and the diaphragm.",
-        "The Anatomy tab on the study site shows each muscle's line of pull on the body, with its origin, insertion and action, and quizzes you on them."
+        "The Anatomy page on the study site shows each muscle in 3D, with its origin, insertion and action, and the quizzes test you on them."
       ]
     }
   ]

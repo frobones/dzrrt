@@ -80,12 +80,8 @@
 > Handbook 3.44
 
 ## extra {chapter="The extraordinary organs"}
-[#six] The handbook also names six extraordinary Yang organs, which do not fit neatly into either group. [#list] They are the uterus, the brain, the marrow, the bones, the blood vessels, and the Gall Bladder. [#both] Notice that the Gall Bladder appears on both lists. It is a {Fu|foo} organ and an extraordinary organ.
-> Handbook 3.45, glossary 3.84
-
-## extra-2
-[#why] General Chinese medicine explains why: the Gall Bladder is hollow like a {Fu|foo} organ, but it stores a clean fluid, bile, the way a {Zang|dzang} organ stores. [#exam] On the exam, name it as a {Fu|foo} organ, paired with the Liver.
-> The explanation is general TCM, outside the course material; the pairing is Handbook 3.41
+[#six] The handbook also names six extraordinary Yang organs, which do not fit neatly into either group. [#list] They are the uterus, the brain, the marrow, the bones, the blood vessels, and the Gall Bladder. [#both] Notice that the Gall Bladder appears on both lists. It is a {Fu|foo} organ and an extraordinary organ. [#exam] For the exam, remember its pair: the Gall Bladder is the {Fu|foo} partner of the Liver.
+> Handbook 3.45, 3.41, glossary 3.84
 
 ## lifegate {chapter="Life Gate and Premier Fire"}
 [#gate] Back to the Kidney's Life Gate, {Ming Men|ming mun}. [#chuden] The Chuden Ichi notes describe its fire, the Premier Fire, as the origin of life. [#strong] The aim is to keep it strong: good breathing, meditative exercise, supportive food, and work that does not burn it out.

@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["intro"] = {
   "title": "An Introduction to Asian Medicine",
-  "video": "media/intro/intro-v1.mp4",
-  "captions": "media/intro/intro-v1.vtt",
-  "poster": "media/intro/intro-v1.jpg",
-  "duration": 522,
+  "video": "media/intro/intro-v2.mp4",
+  "captions": "media/intro/intro-v2.vtt",
+  "poster": "media/intro/intro-v2.jpg",
+  "duration": 525,
   "chapters": [
     {
       "t": 0,
@@ -18,12 +18,12 @@ Atlas.VIDEOS["intro"] = {
         "3.3"
       ],
       "text": [
-        "Western anatomy asks what the body is made of. Traditional Asian Medicine asks how the body moves, and how its parts relate to each other.",
+        "The handbook calls this subject an introduction to understanding things in a new way. It covers the basic ideas of Traditional Asian Medicine, and how they relate to DZRRT.",
         "This video covers the ideas the whole system rests on. It starts with the Tao, then Yin and Yang, then Qi and the other four substances. It ends at the treatment table."
       ]
     },
     {
-      "t": 22.2,
+      "t": 25.2,
       "title": "The Tao",
       "refs": [
         "3.9"
@@ -34,7 +34,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 44,
+      "t": 47,
       "title": "Yi, intention",
       "refs": [
         "3.9"
@@ -45,7 +45,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 60.6,
+      "t": 63.6,
       "title": "Yin and Yang",
       "refs": [
         "3.10",
@@ -64,7 +64,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 161.7,
+      "t": 164.7,
       "title": "Qi",
       "refs": [
         "3.12",
@@ -77,7 +77,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 207.7,
+      "t": 210.7,
       "title": "The types of Qi",
       "refs": [
         "3.13",
@@ -98,7 +98,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 304.5,
+      "t": 307.5,
       "title": "When Qi goes wrong",
       "refs": [
         "3.16"
@@ -110,7 +110,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 338.7,
+      "t": 341.7,
       "title": "Blood and Body Fluids",
       "refs": [
         "3.18",
@@ -125,7 +125,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 398.1,
+      "t": 401.1,
       "title": "Jing and Shen",
       "refs": [
         "3.21",
@@ -139,7 +139,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 443.4,
+      "t": 446.4,
       "title": "The Three Treasures",
       "refs": [
         "3.23",
@@ -151,7 +151,7 @@ Atlas.VIDEOS["intro"] = {
       ]
     },
     {
-      "t": 473.8,
+      "t": 476.8,
       "title": "Back to the table",
       "refs": [
         "3.58",

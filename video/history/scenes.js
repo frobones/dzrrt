@@ -7,7 +7,7 @@ const RECAP = [
   ['DZRSI: 1983', '#dzrsi'],
   ['Okazaki: jujitsu, Lomi Lomi, Japan’s healing arts', '#okazaki'],
   ['China’s four texts · Japan’s medical arts', '#asia'],
-  ['Ling and Kellogg in the West', '#west'],
+  ['Ling: Swedish Movement Treatment · Kellogg: U.S.', '#west'],
 ];
 
 export default {
@@ -47,7 +47,7 @@ export default {
     card(s, 'Japan: the medical arts', [['Edo: Anma, massage', '#anma', 'red'], ['Do-In: self-healing', '#doin'], ['Ampuku: the abdomen', '#doin'], ['Taisho: Shiatsu, finger pressure', '#shiatsu', 'red'], ['Kiai-jutsu: healing with the shout', '#kiai']]);
   },
   west(s) {
-    card(s, 'Europe and America', [['Henrik Ling, Sweden', '#ling', 'red'], ['Swedish Movement Treatment', '#ling'], ['1813: first European bodywork college', '#institute'], ['Dr. John Kellogg, America', '#kellogg', 'red'], ['The Art of Massage; Battle Creek, 1876', '#kellogg']], { markAt: '#ling' });
+    card(s, 'Europe and America', [['Henrik Ling, Sweden', '#ling', 'red'], ['Swedish Movement Treatment', '#ling'], ['1813: first European bodywork college', '#institute'], ['Dr. John Kellogg, America', '#kellogg', 'red'], ['The Art of Massage (6.12: of Bodywork)', '#kellogg'], ['Battle Creek Sanatorium, 1876', '#kellogg']], { markAt: '#ling' });
   },
   recap(s) {
     const u = unit(s);
@@ -60,6 +60,6 @@ export default {
     s.camera([]);
     heading(s, 'Recap', -1);
     RECAP.forEach(([str], i) => s.text(str, { y: s.safe.top + u * (26 + i * 10), size: u * 4.4, at: -1 }));
-    s.text('Study site: the DZRSI Exam tab, with quiz questions', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
+    s.text('Study site: Standards and History, with quizzes', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
   },
 };

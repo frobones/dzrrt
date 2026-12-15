@@ -85,7 +85,7 @@ export default {
     const F = figurePair(s);
     ['external-abdominal-oblique', 'internal-abdominal-oblique', 'transversus-abdominis', 'rectus-abdominis'].forEach((id, c) => muscle(s, F, id, -1, c, { alpha: 0.35 }));
     const [lx] = F.front.at(150, 300);
-    s.draw({ at: '#line', dur: 0.8 }, (ctx, life) => { ctx.save(); ctx.strokeStyle = '#a8322a'; ctx.lineWidth = u * 0.4; ctx.setLineDash([u, u]); ctx.beginPath(); ctx.moveTo(lx, F.front.at(150, 232)[1]); ctx.lineTo(lx, F.front.at(150, 232)[1] + (F.front.at(150, 372)[1] - F.front.at(150, 232)[1]) * life.p); ctx.stroke(); ctx.restore(); });
+    s.draw({ at: '#line', dur: 0.8 }, (ctx, life) => { ctx.save(); ctx.strokeStyle = '#a8322a'; ctx.lineWidth = u * 0.4; ctx.setLineDash([u, u]); ctx.beginPath(); ctx.moveTo(lx, F.front.at(150, 190)[1]); ctx.lineTo(lx, F.front.at(150, 190)[1] + (F.front.at(150, 321)[1] - F.front.at(150, 190)[1]) * life.p); ctx.stroke(); ctx.restore(); });
     sidePanel(s, 'Together', [['support the organs', '#jobs'], ['obliques: flex, rotate trunk', '#jobs'], ['rectus: flexes it', '#jobs'], ['they meet at the linea alba', '#line', 'red']], PANEL(s));
   },
 
@@ -111,6 +111,6 @@ export default {
     s.camera([]);
     heading(s, 'Recap', -1);
     RECAP.forEach(([str], i) => s.text(str, { y: s.safe.top + u * (26 + i * 11), size: u * 4.4, at: -1 }));
-    s.text('Study site: the Anatomy tab, with each line of pull', { y: s.safe.bottom - u * 4, size: u * 4.6, font: 'display', color: 'red', at: '#site' });
+    s.text('Study site: the Anatomy page, in 3D', { y: s.safe.bottom - u * 4, size: u * 4.6, font: 'display', color: 'red', at: '#site' });
   },
 };

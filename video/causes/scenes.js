@@ -171,7 +171,7 @@ export default {
     const u = unit(s);
     threeCauses(s, true, true);
     s.text('A traditional framework, not a diagnosis. When in doubt, check it out.', { y: s.safe.bottom - u * 12, size: u * 4.4, color: 'red', at: '#care' });
-    s.text('Study site: Treatment questions in the Study tab', { y: s.safe.bottom - u * 3, size: u * 4.4, font: 'display', at: '#site' });
+    s.text('Study site: Treatment questions in Quizzes', { y: s.safe.bottom - u * 3, size: u * 4.4, font: 'display', at: '#site' });
   },
 };
 
@@ -201,19 +201,19 @@ function treatScene(s, second) {
     });
   };
   if (!second) {
-    zone(back, 108, 132, 26, 10, '#anger', HEX.wood); zone(back, 192, 132, 26, 10, '#anger', HEX.wood);
+    zone(back, 110, 124, 27, 10, '#anger', HEX.wood); zone(back, 190, 124, 27, 10, '#anger', HEX.wood);
     markPoint(s, F, 'LV3', { at: '#anger', label: 'LV 3' });
-    zone(front, 122, 62, 7, 12, '#joy', HEX.fire); zone(front, 178, 62, 7, 12, '#joy', HEX.fire);
+    zone(front, 121, 60, 7, 12, '#joy', HEX.fire); zone(front, 179, 60, 7, 12, '#joy', HEX.fire);
     markPoint(s, F, 'YINTANG', { at: '#joy', label: 'Yintang' });
     markPoint(s, F, 'KD1', { at: '#joy', label: 'KD 1' });
-    zone(front, 150, 280, 34, 36, '#pensive', HEX.earth);
+    zone(front, 150, 250, 34, 38, '#pensive', HEX.earth);
     sidePanel(s, 'The handout’s zones', [['anger: shoulders, LV 3; Qi outward', '#anger', 'green'], ['joy: the ears, Yintang, KD 1; settle', '#joy', 'red'], ['overthinking: the abdomen; breathe', '#pensive', '#866923']], { x: s.cx + s.safe.w * 0.06, width: 0.42 });
   } else {
-    zone(front, 120, 180, 24, 20, '#grief', HEX.metal); zone(front, 180, 180, 24, 20, '#grief', HEX.metal);
+    zone(front, 121, 156, 24, 20, '#grief', HEX.metal); zone(front, 179, 156, 24, 20, '#grief', HEX.metal);
     markPoint(s, F, 'LU1', { at: '#grief', label: 'LU 1' });
     for (const side of [-1, 1]) {
       const pts = [];
-      for (let gy = 130; gy <= 360; gy += 6) pts.push(back.at(150 + side * 6, gy));
+      for (let gy = 112; gy <= 305; gy += 6) pts.push(back.at(150 + side * 6, gy));
       s.draw({ at: '#fear', dur: 2 }, (ctx, life) => brush(ctx, pts, { p: life.p, w: u * 0.8, color: HEX.water, seed: 90 + side }));
     }
     markPoint(s, F, 'KD1', { at: '#fear', label: 'KD 1' });

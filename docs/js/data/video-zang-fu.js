@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["zang-fu"] = {
   "title": "Zang and Fu",
-  "video": "media/zang-fu/zang-fu-v1.mp4",
-  "captions": "media/zang-fu/zang-fu-v1.vtt",
-  "poster": "media/zang-fu/zang-fu-v1.jpg",
-  "duration": 425,
+  "video": "media/zang-fu/zang-fu-v2.mp4",
+  "captions": "media/zang-fu/zang-fu-v2.vtt",
+  "poster": "media/zang-fu/zang-fu-v2.jpg",
+  "duration": 415,
   "chapters": [
     {
       "t": 0,
@@ -89,16 +89,15 @@ Atlas.VIDEOS["zang-fu"] = {
       "title": "The extraordinary organs",
       "refs": [
         "3.45",
-        "3.84",
-        "3.41"
+        "3.41",
+        "3.84"
       ],
       "text": [
-        "The handbook also names six extraordinary Yang organs, which do not fit neatly into either group. They are the uterus, the brain, the marrow, the bones, the blood vessels, and the Gall Bladder. Notice that the Gall Bladder appears on both lists. It is a Fu organ and an extraordinary organ.",
-        "General Chinese medicine explains why: the Gall Bladder is hollow like a Fu organ, but it stores a clean fluid, bile, the way a Zang organ stores. On the exam, name it as a Fu organ, paired with the Liver."
+        "The handbook also names six extraordinary Yang organs, which do not fit neatly into either group. They are the uterus, the brain, the marrow, the bones, the blood vessels, and the Gall Bladder. Notice that the Gall Bladder appears on both lists. It is a Fu organ and an extraordinary organ. For the exam, remember its pair: the Gall Bladder is the Fu partner of the Liver."
       ]
     },
     {
-      "t": 327.9,
+      "t": 317.8,
       "title": "Life Gate and Premier Fire",
       "refs": [
         "3.42",
@@ -111,7 +110,7 @@ Atlas.VIDEOS["zang-fu"] = {
       ]
     },
     {
-      "t": 360.5,
+      "t": 350.4,
       "title": "Back to the table",
       "refs": [
         "3.57",
@@ -124,7 +123,7 @@ Atlas.VIDEOS["zang-fu"] = {
       ]
     },
     {
-      "t": 394.7,
+      "t": 384.5,
       "title": "Recap",
       "refs": [
         "3.5",

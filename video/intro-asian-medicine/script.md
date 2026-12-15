@@ -1,8 +1,8 @@
 # An Introduction to Asian Medicine
 
 ## opening {chapter="A different way of seeing"}
-[#west] Western anatomy asks what the body is made of. [#east] Traditional Asian Medicine asks how the body moves, and how its parts relate to each other.
-> Framing for the course: Handbook 3.3, an introduction to understanding things in a new way.
+[#new] The handbook calls this subject an introduction to understanding things in a new way. [#relate] It covers the basic ideas of Traditional Asian Medicine, and how they relate to {DZRRT|D Z R R T}.
+> Handbook 3.3
 
 ## roadmap
 [#path] This video covers the ideas the whole system rests on. [#stops] It starts with the {Tao|dow}, then Yin and Yang, then {Qi|chee} and the other four substances. [#table] It ends at the treatment table.
