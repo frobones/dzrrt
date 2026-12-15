@@ -1,7 +1,7 @@
 /*
  * The Home view, the site's front page (address #today): a card each for the Review and Flash
- * cards with the last graded session, one table row per study guide (Atlas.GUIDES) with how
- * much of it you know, its guide and quiz and its pages (from its exam's Learn group in
+ * cards with the last graded session, one table row per study guide (Atlas.GUIDES) with
+ * its guide and quiz and its pages (from its exam's Learn group in
  * Atlas.NAV), and a Practice exams card with each written exam's last score.
  */
 window.Atlas = window.Atlas || {};
@@ -60,12 +60,9 @@ Atlas.views = Atlas.views || {};
 
   /* One row of the study guide table; on a phone each row stacks as a card (style.css). */
   function guideRow(g, group) {
-    const prog = Atlas.guideProgress(g), p = pct(prog.known, prog.cards);
     return `<tr>
       <th scope="row"><span class="home-guide">${esc(g.n)}</span><span class="src">${esc(g.ref)}</span></th>
-      <td class="home-known"><div><b>${p}%</b> <span class="muted">${prog.known} of ${prog.cards} cards</span></div>
-        <div class="today-meter" title="${prog.known} of ${prog.cards} review cards known"><span style="width:${p}%"></span></div></td>
-      <td><div class="home-acts"><a class="btn home-go" href="#sg-${g.id}">Study guide <span class="home-count">${prog.done}/${prog.total}</span></a>
+      <td><div class="home-acts"><a class="btn home-go" href="#sg-${g.id}">Study guide</a>
         <a class="btn home-go home-quiz" href="#quiz-${g.id}">Quiz</a></div></td>
       <td><ul class="home-pages">${pagesOf(g, group).map(([h, n, d]) => `<li><a href="${esc(h)}"><b>${esc(n)} <span aria-hidden="true">›</span></b><span class="muted">${esc(d)}</span></a></li>`).join("")}</ul></td>
     </tr>`;
@@ -96,12 +93,12 @@ Atlas.views = Atlas.views || {};
       <section aria-labelledby="home-exams-h">
         <h3 id="home-exams-h">Study by guide</h3>
         <div class="panel home-guides"><table>
-          <thead><tr><th scope="col">Guide</th><th scope="col">Known</th><th scope="col">Study and quiz</th><th scope="col">Study pages</th></tr></thead>
+          <thead><tr><th scope="col">Guide</th><th scope="col">Study and quiz</th><th scope="col">Study pages</th></tr></thead>
           <tbody>${Atlas.GUIDES.map((g) => guideRow(g, learn.groups.find((x) => x.n === g.exam))).join("")}</tbody>
         </table></div>
       </section>
       ${examsCard()}
-      <p class="muted today-note">Your progress is kept in this browser only, and nothing is sent anywhere. To keep a copy or move it to another device, use <a href="#review">Review</a> → Your progress.</p>
+      <p class="muted today-note">Your progress is kept in this browser only, and nothing is sent anywhere. To keep a copy or move it to another device, use <a href="#review">Review</a> → Saved progress.</p>
     </div>`;
   }
 

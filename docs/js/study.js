@@ -208,7 +208,7 @@ Atlas.views = Atlas.views || {};
           <div class="seg" id="qz-scope" role="group" aria-label="How much of the guide"><button type="button" data-scope-of="whole" aria-pressed="true">Whole guide</button><button type="button" data-scope-of="one" aria-pressed="false">One topic</button></div>
           <select id="qz-topic" aria-label="Topic"></select>
           <span class="muted" id="qz-help"></span></div>
-        <div class="qz-known" id="qz-known"></div>
+        <div class="qz-guide" id="qz-guide"></div>
         <div id="qz-scope-note">${Atlas.scopeNote("the points the course names, and the exam muscles and bones.", "also the classical points and the rest of Netter's muscles and bones.")}</div>
       </div>
       <div class="study" id="qz-body">
@@ -530,7 +530,6 @@ Atlas.views = Atlas.views || {};
         missed.forEach((t) => Atlas.progress.rate(t.card.key, false));
         rv.disabled = true;
         $("#q-said").textContent = `Added. ${missed.length === 1 ? "It comes" : "They come"} back in tomorrow's review.`;
-        renderNav();
       });
       const m = $("#q-missed");
       if (m) m.addEventListener("click", () => { newRound(missed); next(); });
@@ -555,17 +554,14 @@ Atlas.views = Atlas.views || {};
       const decks = g ? {} : SUBJECTS[S.what].decks, ways = Object.keys(decks).length > 1;
       $("#qz-ways").hidden = !ways;
       $("#qz-ways").querySelectorAll("[data-way]").forEach((b) => { const k = b.dataset.way; b.hidden = k !== "mixed" && !decks[k]; press(b, ways && k === way()); });
-      $("#qz-scope").hidden = $("#qz-known").hidden = !g;
+      $("#qz-scope").hidden = $("#qz-guide").hidden = !g;
       $("#qz-scope-note").hidden = Boolean(g) || S.what === "treatment" || S.what === "landmarks" || S.what === "organs";
       $("#qz-topic").hidden = !g || !S.topic;
       $("#qz-help").textContent = !g ? SUBJECTS[S.what].help || WAYS[way()][1] : S.topic ? "" : "Questions from every topic in the guide, shuffled.";
       if (!g) return;
       $("#qz-scope").querySelectorAll("button").forEach((b) => press(b, (b.dataset.scopeOf === "one") === Boolean(S.topic)));
-      $("#qz-topic").innerHTML = Atlas.guideTopics(g).map((t) => `<option value="${t.id}"${t.id === S.topic ? " selected" : ""}>${esc(t.t)} (${t.known}/${t.cards})</option>`).join("");
-      const p = Atlas.guideProgress(g);
-      $("#qz-known").innerHTML = `<div class="today-meter"><span style="width:${Math.round((p.done / p.total) * 100)}%"></span></div>
-        <span><b>${p.done} of ${p.total}</b> <span class="muted">topics known · ${p.known} of ${p.cards} cards</span></span>
-        <span class="src">Study guide: ${esc(g.ref)}</span><a href="#sg-${g.id}${S.topic ? "~" + S.topic : ""}">Open the study guide</a>`;
+      $("#qz-topic").innerHTML = Atlas.guideTopics(g).map((t) => `<option value="${t.id}"${t.id === S.topic ? " selected" : ""}>${esc(t.t)}</option>`).join("");
+      $("#qz-guide").innerHTML = `<span class="src">Study guide: ${esc(g.ref)}</span><a href="#sg-${g.id}${S.topic ? "~" + S.topic : ""}">Open the study guide</a>`;
     }
     /* Take a pick and ask from it; a link's pick is already in the address. */
     function choosePick(pick, linked = false) {
@@ -576,7 +572,7 @@ Atlas.views = Atlas.views || {};
       if (S.deckMode) newRound();
       next();
     }
-    const firstTopic = () => { const ts = Atlas.guideTopics(guide()); return (ts.find((t) => t.known < t.cards) || ts[0]).id; };
+    const firstTopic = () => Atlas.guideTopics(guide())[0].id;
     $("#qz-nav").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b || b.getAttribute("aria-pressed") === "true") return;

@@ -2,8 +2,8 @@
  * The Study guide view: each exam's handbook study guide (data/guides.js) as a list of topics
  * beside a panel for the picked topic. The panel shows the topic's handbook pages, the pages and
  * videos that teach it, and every review card that counts towards it, grouped by the section or
- * body region the card comes from, with its answers. A topic counts as known when all its cards
- * are known in your review (Atlas.progress). Each guide's quiz is on the Quizzes page (study.js).
+ * body region the card comes from, with its answers.
+ * Each guide's quiz is on the Quizzes page (study.js).
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -15,10 +15,8 @@ Atlas.views = Atlas.views || {};
 
   /* The review cards a topic counts: every deck card whose key starts with one of its prefixes. */
   const cardsOf = (it) => Atlas.deck().filter((c) => it.cards.some((pre) => c.key.startsWith(pre)));
-  /* Only the cards Review asks can become known (the kata steps are learned by doing them). */
+  /* The cards Review asks (the kata steps are learned by doing them). */
   const testedOf = (it) => cardsOf(it).filter(Atlas.inReview);
-  const knownOf = (cards) => cards.filter((c) => Atlas.progress.known(c.key)).length;
-  const topicKnown = (it) => { const cards = testedOf(it); return knownOf(cards) === cards.length; };
 
   /**
    * A link to the study guide topics that the given review cards count towards, for the end of a
@@ -30,19 +28,12 @@ Atlas.views = Atlas.views || {};
     return `<p class="study-link">Test yourself on this in the study guide: ${hits.map(([g, it]) => `<a href="#sg-${esc(g.id)}~${esc(it.id)}">${esc(it.t)}</a>`).join(" · ")}</p>`;
   };
 
-  /* The topics the review tests; performing the kata is learned by doing it. */
-  const testedTopics = (g) => g.items.filter((it) => testedOf(it).length);
   /** The review cards a guide's quiz asks from: all of them, or one topic's. */
   Atlas.guideCards = (g, topic) => [...new Set(g.items.filter((it) => !topic || it.id === topic).flatMap(cardsOf))];
-  /** The topics a guide's quiz can ask on their own, each with its cards and how many are known. */
-  Atlas.guideTopics = (g) => testedTopics(g).map((it) => { const cards = testedOf(it); return { id: it.id, t: it.t, cards: cards.length, known: knownOf(cards) }; });
+  /** The topics a guide's quiz can ask on their own, each with its id and name (t). */
+  Atlas.guideTopics = (g) => g.items.filter((it) => testedOf(it).length).map((it) => ({ id: it.id, t: it.t }));
   /** The guide's topic that a review card counts towards. */
   Atlas.guideTopicOf = (g, card) => g.items.find((it) => it.cards.some((pre) => card.key.startsWith(pre)));
-  /** A guide's progress, for Home and the Quizzes: its topics known of those the review tests, and its review cards known. */
-  Atlas.guideProgress = (g) => {
-    const items = testedTopics(g), cards = [...new Set(items.flatMap(testedOf))];
-    return { done: items.filter(topicKnown).length, total: items.length, known: knownOf(cards), cards: cards.length };
-  };
 
   /* Where a card's facts are taught: its reading or DZRSI section, its muscle's body region, or its kind. */
   function groupOf(c) {
@@ -77,17 +68,16 @@ Atlas.views = Atlas.views || {};
 
   /** One card: its question, a source line (left out where it repeats the topic's own), and its answer. */
   function cardRow(c, topicRef) {
-    const known = Atlas.progress.known(c.key), own = c.ref && c.ref.replace(/^Handbook /, "") !== topicRef;
+    const own = c.ref && c.ref.replace(/^Handbook /, "") !== topicRef;
     return `<li class="sg-card">
-      <span class="sg-mark${known ? " on" : ""}" role="img" aria-label="${known ? "Known" : "Not known yet"}">${known ? "✓" : "·"}</span>
       <div class="sg-q"><b>${esc(c.title)}</b><span class="sg-meta">${own && c.sub ? esc(c.sub) : ""}${genBadge(c)}${own ? ` <span class="src">${esc(c.ref)}</span>` : ""}<a class="sg-open" href="${esc(c.open)}">Its page</a></span></div>
       <div class="sg-a">${answer(c)}</div></li>`;
   }
 
   function topicPanel(g, it) {
-    const cards = cardsOf(it), tested = testedOf(it), known = knownOf(tested), gs = groups(cards);
+    const cards = cardsOf(it), gs = groups(cards);
     const body = `
-      ${tested.length ? `<p class="${known === tested.length ? "sg-done" : "muted"}">${known === tested.length ? `Known · all ${tested.length} cards` : `${known} of ${tested.length} cards known`}</p>` : '<p class="muted">Learned by performing the kata, so Review doesn\'t ask these.</p>'}
+      ${testedOf(it).length ? "" : '<p class="muted">Learned by performing the kata, so Review doesn\'t ask these.</p>'}
       <div class="sg-cardlist">${gs.map((x) => `<section class="sg-group">
         ${gs.length > 1 ? `<h4 class="sg-group-h"><span>${esc(x.h)}</span>${x.go ? `<a href="${esc(x.go)}">Read this section</a>` : ""}</h4>` : ""}
         <ul>${x.cards.map((c) => cardRow(c, it.ref)).join("")}</ul></section>`).join("")}</div>`;
@@ -100,23 +90,19 @@ Atlas.views = Atlas.views || {};
   function render() {
     const root = document.querySelector("#view-guides");
     const g = Atlas.GUIDES.find((x) => x.id === cur);
-    if (!picked[cur]) picked[cur] = (g.items.find((it) => testedOf(it).length && !topicKnown(it)) || g.items[0]).id;
+    if (!picked[cur]) picked[cur] = g.items[0].id;
     const it = g.items.find((x) => x.id === picked[cur]);
     root.innerHTML = `<div class="guides">
       <p class="view-intro">Each exam's study guide from the handbook, topic by topic. Pick a topic to see where to
-        learn it and every review card that counts towards it, with the answers. A topic is known when all its cards are known, and the
-        <a href="#review">Review</a> keeps bringing them back.</p>
+        learn it and every review card that counts towards it, with the answers. The <a href="#review">Review</a> keeps
+        bringing those cards back.</p>
       <div class="seg sg-tabs" role="group" aria-label="Study guide">${Atlas.GUIDES.map((x) =>
         `<button type="button" data-guide="${x.id}" aria-pressed="${x.id === cur}">${esc(x.n)}</button>`).join("")}</div>
       <div class="sg-head"><h2 id="sg-h">${esc(g.n)}</h2><span class="src">Study guide: ${esc(g.ref)}</span><a class="sg-quiz" href="#quiz-${g.id}">Quiz yourself on this guide</a></div>
       ${g.note ? `<p class="note-box">${esc(g.note)}</p>` : ""}
       <div class="sg-layout">
-        <nav class="panel sg-topics" aria-label="Topics">${g.items.map((x) => {
-          const cards = testedOf(x), k = knownOf(cards);
-          return `<button type="button" data-topic="${x.id}" aria-pressed="${x.id === it.id}">
-            <span class="sg-topic-t">${esc(x.t)}</span>
-            ${cards.length ? `<span class="sg-topic-m"><span class="today-meter"><span style="width:${Math.round((100 * k) / cards.length)}%"></span></span><span>${k}/${cards.length}</span></span>` : ""}</button>`;
-        }).join("")}</nav>
+        <nav class="panel sg-topics" aria-label="Topics">${g.items.map((x) =>
+          `<button type="button" data-topic="${x.id}" aria-pressed="${x.id === it.id}">${esc(x.t)}</button>`).join("")}</nav>
         ${topicPanel(g, it)}
       </div></div>`;
   }

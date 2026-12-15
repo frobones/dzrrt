@@ -17,8 +17,6 @@ Atlas.views = Atlas.views || {};
 (function () {
   const esc = (s) => Atlas.esc(s);
   const INTERVALS = [1, 3, 7, 16, 35];
-  /* A card counts as known once it has been remembered twice in a row. */
-  const KNOWN_BOX = 2;
   const EXAMS = ["Asian Medicine", "Anatomy", "Kata and arts", "Standards and History"];
 
   /* ---------- Dates, as local calendar days ---------- */
@@ -60,7 +58,6 @@ Atlas.views = Atlas.views || {};
       save(p);
       return good ? INTERVALS[p.cards[key].box - 1] : 1;
     },
-    known: (key) => ((load().cards[key] || {}).box || 0) >= KNOWN_BOX,
     /** The latest practice exam result for a written exam (exam.js): { pct, day }, or undefined. */
     exam: (id) => load().exams[id],
     recordExam(id, pct) {
@@ -308,7 +305,7 @@ Atlas.views = Atlas.views || {};
   Atlas.deck = () => deckCache || (deckCache = buildDeck());
   /*
    * The cards Review asks: every deck card but the kata steps, which are learned by
-   * performing the kata (Handbook 2.2), not by recall. Only these can become known.
+   * performing the kata (Handbook 2.2), not by recall.
    */
   Atlas.inReview = (c) => c.kind !== "Kata step";
   const reviewDeck = () => Atlas.deck().filter(Atlas.inReview);
@@ -319,11 +316,6 @@ Atlas.views = Atlas.views || {};
     const c = Atlas.deck().find((x) => x.key === key);
     return Atlas.glance(c.facts.filter(([l]) => l !== skip).map(([l, v]) => [l, esc(v), "", v.length > 40]));
   };
-
-  Atlas.examProgress = () => EXAMS.map((e) => {
-    const cards = reviewDeck().filter((c) => c.exam === e);
-    return { exam: e, total: cards.length, known: cards.filter((c) => Atlas.progress.known(c.key)).length };
-  });
 
   /* ---------- The Review view ---------- */
   /*
@@ -357,7 +349,7 @@ Atlas.views = Atlas.views || {};
   }
   /*
    * Due cards first, then new ones in deck order (most examined first), then the cards ahead of
-   * their schedule, least known and longest unseen first. Once every card has been shown, the
+   * their schedule, least often passed and longest unseen first. Once every card has been shown, the
    * stream starts over.
    */
   function nextCard() {
@@ -438,7 +430,7 @@ Atlas.views = Atlas.views || {};
       <div class="rv-actions">${actionsHtml()}</div>
     </div>`;
   }
-  /* A pass moves a card on only when it is new or due: spacing, not repetition, makes it known. */
+  /* A pass moves a card on only when it is new or due: spacing, not repetition, makes it stick. */
   const moves = (c) => { const r = Atlas.progress.get(c.key); return !r || r.due <= today(); };
   /* Mark the current fact and go on to the next one asked, or grade the card after the last. */
   function markFact(ok) {
@@ -499,8 +491,7 @@ Atlas.views = Atlas.views || {};
   }
 
   function progressPanel() {
-    const ex = Atlas.examProgress(), cards = ex.reduce((n, e) => n + e.known, 0);
-    return `<details class="panel fold rv-progress" data-fold="rv-progress"><summary>Your progress <span class="fold-sum">${cards} cards known</span></summary>
+    return `<details class="panel fold rv-progress" data-fold="rv-progress"><summary>Saved progress</summary>
       <div class="fold-body">
         <p class="muted">Your progress is saved in this browser only; nothing is sent anywhere. To use it on another device, save a copy and open it there. Clearing this site's data in your browser erases it, so save a copy now and then.</p>
         <div class="chips"><button class="btn" type="button" id="rv-export">Save a copy</button>
@@ -522,7 +513,7 @@ Atlas.views = Atlas.views || {};
         <button class="btn ghost" type="button" data-rv="stop">Stop and grade</button>`}</div>
       ${body}
       ${flash
-        ? `<p class="muted rv-why">Each card shows its question on the front. Say the answer, turn it over, and mark whether you got it. Your marks count towards what you know, as Review's do. The kata steps aren't here; they're learned by doing the kata. The cards mix exams on purpose: switching topics feels harder, and is remembered longer. Cards you miss come round again sooner than ones you know. For multiple choice, use <a href="#review">Review</a>.</p>`
+        ? `<p class="muted rv-why">Each card shows its question on the front. Say the answer, turn it over, and mark whether you got it. Your marks decide when a card comes back, as Review's do. The kata steps aren't here; they're learned by doing the kata. The cards mix exams on purpose: switching topics feels harder, and is remembered longer. Cards you miss come round again sooner than ones you know. For multiple choice, use <a href="#review">Review</a>.</p>`
         : `<p class="muted rv-why">Each card is asked one part at a time as multiple choice, and passes when you get every part. To recall cards without choices, use <a href="#flash">Flash cards</a>. The kata steps aren't asked here; they're learned by doing the kata. Keep going for as long as you like. The cards mix exams on purpose: switching topics feels harder, and is remembered longer. Cards you miss come round again sooner than ones you know.</p>
       ${progressPanel()}`}
     </div>`;
