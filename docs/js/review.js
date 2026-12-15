@@ -315,9 +315,9 @@ Atlas.views = Atlas.views || {};
   /** Whether a card key is a review card. */
   Atlas.inDeck = (key) => Atlas.deck().some((c) => c.key === key);
   /** A deck card's facts as tiles, for a page that shows the card the way the review does. */
-  Atlas.deckCard = (key) => {
+  Atlas.deckCard = (key, skip = "") => {
     const c = Atlas.deck().find((x) => x.key === key);
-    return Atlas.glance(c.facts.map(([l, v]) => [l, esc(v), "", v.length > 40]));
+    return Atlas.glance(c.facts.filter(([l]) => l !== skip).map(([l, v]) => [l, esc(v), "", v.length > 40]));
   };
 
   Atlas.examProgress = () => EXAMS.map((e) => {

@@ -480,7 +480,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `tools/video/publish_video.mjs` | Copies a render into `docs/media/<id>/` under a new version, re-encoding the video with ffmpeg to stay under GitHub's file limit, and writes `docs/js/data/video-<id>.js` |
 | `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |
 | `docs/js/lenses.js` | The Two Lenses view |
-| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, and bones and joints (the muscle quiz is a Quizzes mode in `study.js`) |
+| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, and bones and joints: a list that switches between the bones and the palpable landmarks, and a bone card in tabs (landmarks, muscles, joints, book) (the muscle quiz is a Quizzes mode in `study.js`) |
 | `docs/models/` | 3D bones, muscles, joints, attachment surfaces, skin, organs and sinew channel areas (CC BY-SA 4.0, see its README), each muscle's card picture in `thumbs/`, and the muscle-to-model map |
 | `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
 | `tools/site/check.mjs` | The site check the Pages workflow runs before publishing (see [Checking the site](#checking-the-site)) |
@@ -523,6 +523,12 @@ own, such as the Connections card. Review cards are keyed by what they test (`p:
 and `cx:<complaint>`. A new kind of card
 needs a deck entry in `review.js` too. Progress is read and written only through
 `Atlas.progress`, so a later account backend replaces that one object.
+
+On a bone card, look says what a click does: a row with an arrow (`openRow` in `anatomy.js`)
+opens its detail right under it, an underlined name (`linkish`) goes to another page, and
+plain text does nothing. Don't show plain facts as chips there. The colors beside a landmark's
+muscles match their attachment areas on the body (`AREA_COLORS` in `viewer3d.js`); they tell
+muscles apart and avoid the Five Phase hues.
 
 Figure controls are switch rows from `Atlas.switchRow` (`app.js`): a swatch, a name, an
 optional count and an on/off switch, grouped under small headings. The Atlas puts them in

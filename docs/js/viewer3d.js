@@ -16,6 +16,8 @@ const COLORS = {
   bones: 0xe9e1cf, muscles: 0xa9443c, joints: 0x8fb39a, origin: 0xd94b2b, insertion: 0x2f6fd6, focus: 0xff8a3d, helper: 0xf2c39b,
   ligament: 0x3f8f5a, spot: 0x24324d, skin: 0xc4bab0, shorts: 0x1f3550,
 };
+/* Attachment areas on one landmark, a color per muscle. They keep clear of the Five Phase colors, which mean something else here. */
+const AREA_COLORS = [0xe36bb0, 0x27bccb, 0x9266e8, 0xb5d433, 0x9c5f38, 0xf7c9e4, 0x0f6f78, 0x6d1f5c];
 /* Organs take their body system's color (the "system" extra on each node of organs.glb). */
 const ORGAN_COLORS = {
   heart: 0xb3263a, respiratory: 0xe3a2a0, digestive: 0xd29a5c, urinary: 0x9e4a3a, endocrine: 0x8f6bb3,
@@ -41,7 +43,8 @@ export function loadLayer(name) {
 let mapPromise = null;
 function loadMaps() {
   if (!mapPromise) {
-    const json = (f) => fetch(MODELS + f).then((r) => {
+    /* These links carry no version, so the browser checks its copy is current: an old map would not fit this script. */
+    const json = (f) => fetch(MODELS + f, { cache: "no-cache" }).then((r) => {
       if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
       return r.json();
     });
@@ -60,6 +63,18 @@ const systemOf = (o) => o.userData.system ?? o.parent?.userData.system;
 function material(color, opts = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, ...opts });
 }
+
+/* Where to look from when bone hides a muscle from the front and back: the client's left, then oblique, then from below. */
+const OPEN_DIRS = [[1, 0, 0], [1, 0, 1], [1, 0, -1], [0, -0.8, 1], [1, -0.8, 1], [1, -0.8, 0], [0, -0.8, -1]].map((d) => new THREE.Vector3(...d).normalize());
+/* The client's left copy of muscles that come in pairs, plus any that don't. */
+const leftCopies = (meshes) => {
+  const left = meshes.filter((m) => !/\.([oe]\d*)?r$/.test(partName(m)));
+  return left.length ? left : meshes;
+};
+
+/* The subscapularis lies between the ribs and the shoulder blade, hidden from every side until the rib cage is lifted away; then its broad face shows from the front. */
+const BEHIND_RIBS = new Set(["subscapularis"]);
+const RIB_CAGE = /\brib\b|sternum|^Xiphoid/;
 
 export class Viewer3D {
   /**
@@ -80,6 +95,9 @@ export class Viewer3D {
     this.hiddenKeys = new Set();
     this.peel = 0;
     this.lit = new Set();
+    this.areaMeshes = {};
+    this.areaMats = {};
+    this.anatomyRequest = 0;
     this.spots = [];
     this.layerOn = { bones: true, muscles: true, joints: false, skin: false, organs: false };
     this.skinOpacity = 1;
@@ -149,6 +167,7 @@ export class Viewer3D {
   async addLayer(name) {
     if (this.groups[name]) return this.groups[name];
     const gltf = await loadLayer(name);
+    if (this.groups[name]) return this.groups[name]; // another call added it while this one waited
     const group = gltf.scene.clone(true);
     group.traverse((o) => {
       if (!o.isMesh) return;
@@ -228,8 +247,10 @@ export class Viewer3D {
    * Highlight several muscles together, such as a muscle group, with their origins and insertions.
    * help: muscles that assist, drawn in a lighter color and framed with the rest.
    * attach false leaves the origins and insertions off, for a whole region at once.
+   * turn: when bone hides the muscles from that side, look from one that shows them (openDir),
+   * with the rib cage lifted away for a muscle behind it (BEHIND_RIBS) until the next focus.
    */
-  async focusMuscles(ids, { frame = true, side = null, help = [], attach = true, reveal = true } = {}) {
+  async focusMuscles(ids, { frame = true, side = null, help = [], attach = true, reveal = true, turn = false } = {}) {
     await this.ready;
     const ms = ids.map((id) => this.map[id]).filter(Boolean);
     const hs = help.map((id) => this.map[id]).filter(Boolean);
@@ -250,8 +271,12 @@ export class Viewer3D {
     this.clearedParts = new Set();
     this.applyMuscleStyle();
     const lit = this.meshesNamed(this.groups.muscles, new Set([...this.focusParts, ...this.helpParts]));
-    if (ms.length && reveal) this.clearView(lit, this.viewDir(side));
-    if (ms.length && frame) this.frame(lit, side);
+    const behind = turn && ids.some((id) => BEHIND_RIBS.has(id));
+    this.groups.bones.traverse((o) => { if (o.isMesh && RIB_CAGE.test(partName(o))) o.visible = !behind; });
+    const from = behind ? "front" : turn && lit.length ? this.openDir(lit, side ? [side] : ["front", "back"]) : side;
+    if (ms.length && reveal) this.clearView(lit, this.viewDir(from));
+    /* Seen from the client's left, only the left copy matters, so frame that one. */
+    if (ms.length && frame) this.frame(from && from.x ? leftCopies(lit) : lit, from);
     this.render();
     return this.focusParts.size > 0;
   }
@@ -289,14 +314,22 @@ export class Viewer3D {
    * spots: [{p: [x, y, z, nx, ny, nz], label}] on the client's left.
    * side "R" moves everything to the client's right; both lights the pieces on both sides.
    * view ("front" or "back") is where the camera looks from; a single spot is framed close.
+   * areas: [{id, o, i}], muscles whose origin (o) or insertion (i) areas to color on these pieces, which
+   * then keep their natural color. Resolves to each muscle's color, or null where the model has no area
+   * on them; to undefined when a newer call has taken over.
    */
-  async focusAnatomy({ pieces = [], spots = [], side = "L", both = false, view = "front" } = {}) {
-    await this.ready;
+  async focusAnatomy({ pieces = [], spots = [], side = "L", both = false, view = "front", areas = [] } = {}) {
+    const request = ++this.anatomyRequest;
+    await Promise.all([this.ready, areas.length && this.addLayer("attach")]);
+    if (request !== this.anatomyRequest) return undefined;
     const right = side === "R";
     const names = new Set(pieces.map((n) => (right ? toRight(n) : n)));
     if (both) pieces.forEach((n) => { names.add(n); names.add(toRight(n)); });
     if ([...names].some((n) => !this.meshesNamed(this.groups.bones, new Set([n])).length)) await this.addLayer("joints");
-    this.lit = names;
+    if (request !== this.anatomyRequest) return undefined;
+    const colors = this.colorAreas(areas, pieces);
+    const natural = Object.values(colors).some(Boolean);
+    this.lit = natural ? new Set([...names].filter((n) => !this.meshesNamed(this.groups.bones, new Set([n])).length)) : names;
     this.applyLit();
     this.setSpots(spots.map(({ p, label }) => ({ p: right ? [-p[0], p[1], p[2], -p[3], p[4], p[5]] : p, label })));
     /* Frame only the chosen side's copies, so both femurs light but the camera stays on one. */
@@ -305,6 +338,65 @@ export class Viewer3D {
     if (this.spots.length === 1) this.focusSpot(this.spots[0], view);
     else if (meshes.length || this.spots.length) this.frame(meshes, view, this.spots.map((s) => s.mesh.position));
     this.render();
+    return colors;
+  }
+
+  /**
+   * Color each muscle's attachment areas that lie on these pieces (on either side) and hide the rest.
+   * The muscle map lists the bones each area lies on.
+   * Muscles that share an area, as the erector spinae do, share its color. The model calls some
+   * muscles' ends the other way round from Netter (the scalenes, pectoralis minor), so when the
+   * named end isn't on these pieces, the other end is used if it is.
+   */
+  colorAreas(areas, pieces) {
+    this.areaMeshes = {};
+    if (!this.groups.attach) return {};
+    this.groups.attach.traverse((o) => { if (o.isMesh) o.visible = false; });
+    const both = new Set([...pieces, ...pieces.map(toRight)]);
+    const on = (m, names) => this.meshesNamed(this.groups.attach, new Set(names.filter((n) => m.on[n].some((b) => both.has(b)))));
+    const used = new Map(), out = {};
+    for (const { id, o, i } of areas) {
+      const m = this.map[id];
+      out[id] = null;
+      if (!m) continue;
+      const named = on(m, [...(o ? m.o : []), ...(i ? m.i : [])]);
+      const meshes = named.length ? named : on(m, [...m.o, ...m.i]);
+      if (!meshes.length) continue;
+      const k = used.get(meshes.find((x) => used.has(x))) ?? new Set(used.values()).size % AREA_COLORS.length;
+      meshes.forEach((x) => { if (!used.has(x)) used.set(x, k); x.visible = true; x.renderOrder = 0; x.userData.area = used.get(x); x.material = this.areaMat(used.get(x)); });
+      this.areaMeshes[id] = meshes;
+      out[id] = "#" + AREA_COLORS[k].toString(16).padStart(6, "0");
+    }
+    return out;
+  }
+
+  /* Areas lie on the bone, so each is drawn a little in front of it, and in front of the colors before it. */
+  areaMat(k, dim = false) {
+    return this.areaMats[k + (dim ? "d" : "")] ??= material(dim ? 0xb9b2a4 : AREA_COLORS[k],
+      { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 - k / 2, polygonOffsetUnits: -20 });
+  }
+
+  /** Keep one muscle's attachment areas in color and gray the others; null colors them all. */
+  highlightArea(id) {
+    const own = new Set(id ? this.areaMeshes[id] : []);
+    for (const meshes of Object.values(this.areaMeshes)) {
+      for (const x of meshes) {
+        x.material = this.areaMat(x.userData.area, own.size > 0 && !own.has(x));
+        x.renderOrder = own.has(x) ? 1 : 0;
+      }
+    }
+    this.render();
+  }
+
+  /** Turn to a muscle's attachment area when bone hides it from the current view. side: "L" or "R". */
+  faceArea(id, side) {
+    const left = leftCopies(this.areaMeshes[id]), right = side === "R";
+    const flip = (d) => (right ? new THREE.Vector3(-d.x, d.y, d.z) : d);
+    const now = flip(this.viewDir());
+    const dir = this.openDir(left, [now, "front", "back"]);
+    if (dir.distanceTo(now) < 0.001) return;
+    const names = new Set(left.map((m) => (right ? partName(m).replace(/l$/, "r") : partName(m))));
+    this.frame(this.meshesNamed(this.groups.attach, names), flip(dir));
   }
 
   /* Lit bones turn orange; lit ligaments show alone in green, with joint capsules see-through. */
@@ -359,10 +451,40 @@ export class Viewer3D {
     return out;
   }
 
-  /** The direction from the target to the camera: straight in from the front or back, or the current view. */
+  /** The direction from the target to the camera: a vector, straight in from the front or back, or the current view. */
   viewDir(side) {
-    return side ? new THREE.Vector3(0, 0, side === "back" ? -1 : 1)
+    return side && side.isVector3 ? side.clone().normalize() : side ? new THREE.Vector3(0, 0, side === "back" ? -1 : 1)
       : this.camera.position.clone().sub(this.controls.target).normalize();
+  }
+
+  /**
+   * The direction to see lit pieces from: the first of the given sides where at least half of
+   * them shows past the bones, else the first of OPEN_DIRS that does. Other muscles don't
+   * count, since clearView hides the ones in the way.
+   */
+  openDir(lit, sides) {
+    this.scene.updateMatrixWorld();
+    const own = leftCopies(lit), targets = [...own];
+    this.groups.bones.traverse((o) => { if (o.isMesh && o.visible) targets.push(o); });
+    const samples = own.flatMap((m) => {
+      const pos = m.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / Math.max(4, Math.ceil(24 / own.length))));
+      return Array.from({ length: Math.ceil(pos.count / step) }, (_, k) => new THREE.Vector3().fromBufferAttribute(pos, k * step).applyMatrix4(m.matrixWorld));
+    });
+    const ray = new THREE.Raycaster();
+    const seen = (dir) => samples.filter((p) => {
+      ray.set(p.clone().addScaledVector(dir, 2), dir.clone().negate());
+      const hit = ray.intersectObjects(targets, false)[0];
+      return hit && own.includes(hit.object);
+    }).length / samples.length;
+    const usual = sides.map((x) => this.viewDir(x));
+    let best = null;
+    for (const dir of [...usual, ...OPEN_DIRS]) {
+      const share = seen(dir);
+      if (share >= 0.5) return dir;
+      /* An unusual angle has to show a good deal more to be worth turning to. */
+      if (!best || share > best.share + (usual.includes(dir) ? 0 : 0.3)) best = { dir, share };
+    }
+    return best.dir;
   }
 
   /**
