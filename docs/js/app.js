@@ -98,11 +98,13 @@ window.Atlas = window.Atlas || {};
    * the figure and folds its words away, unless figWords shows them beside it (with no words, the
    * figure alone); fold: true groups
    * gather in folds at the end; neighbouring half: true groups share a row. key prefixes each
-   * fold's remembered state; gen is the badge for groups marked as general knowledge.
+   * fold's remembered state; gen is the badge for groups marked as general knowledge, which
+   * show only under Everything.
    */
-  Atlas.groupsHtml = (groups, key, gen = "") => {
+  Atlas.groupsHtml = (all, key, gen = "") => {
+    const groups = all.filter((g) => !g.gen || !Atlas.examOnly());
     const title = (g) => `${esc(g.h || "In words")}${g.gen ? " " + gen : ""}`;
-    const fold = (g, t = title(g)) => Atlas.fold(`${key}-${groups.indexOf(g)}`, t, groupBody(g));
+    const fold = (g, t = title(g)) => Atlas.fold(`${key}-${all.indexOf(g)}`, t, groupBody(g));
     const head = (g) => (g.h ? `<h4 class="card-h">${title(g)}</h4>` : g.gen ? gen : "");
     const one = (g) => (!g.fig ? head(g) + groupBody(g)
       : !g.items.length ? head(g) + Atlas.figure(g.fig)

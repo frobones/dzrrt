@@ -256,7 +256,7 @@ Atlas.ASIAN = {
         see: [["depth", "Depth & Pain"], ["atlas", "Atlas"]],
       },
       {
-        id: "kinds", t: "The five kinds of channel", ref: "3.27-3.33",
+        id: "kinds", t: "The five kinds of channel", ref: "3.27-3.33, 3.58; Meridian part 2 slide 1",
         lead: "Myofascial, cutaneous, Luo, primary and divergent: what each is and what it carries.",
         groups: [
           { h: "Myofascial (sinew), Jing Jin", items: [
@@ -377,7 +377,7 @@ Atlas.ASIAN = {
         see: [["am-topicals", "Topicals (Chuden page)"]],
       },
       {
-        id: "styles", t: "Asian bodywork styles", ref: "3.47, 3.5",
+        id: "styles", t: "Asian bodywork styles", ref: "3.47, 3.5, 2.43, 6.9-6.10",
         lead: "The bodywork forms the study guide names, and where each comes from.",
         groups: [
           { show: "tiles", h: "Chinese", items: [
@@ -397,8 +397,10 @@ Atlas.ASIAN = {
           { show: "tiles", h: "Also on the study guide", items: [
             "Lomi Lomi: Hawaiian bodywork.",
           ] },
-          { h: "Hara, Ashi and Tsubo", gen: true, items: [
-            "The handbook lists these with no description. Hara is the belly, the body's center (kata step 37 works the hara points). Ashi is the foot or leg; Ah Shi points are tender spots pressed where they hurt. Tsubo is a pressure point.",
+          { h: "Hara and Tsubo", items: [
+            "Hara is the abdomen, a symbol of vitality in Japanese bodywork (6.9); kata step 37 works the hara points (2.43).",
+            "Tsubo is the Japanese name for points on the body (6.10).",
+            "The 3.5 guide also lists Ashi, which the handbook doesn't describe.",
           ] },
         ],
         cards: [
@@ -409,7 +411,8 @@ Atlas.ASIAN = {
           { id: "styles-generic", q: "What are Amma and Anma, and how do they differ?", a: "Both are generic bodywork: Amma is the Chinese, Anma the Japanese.", x: ["Both are generic bodywork: Anma is the Chinese, Amma the Japanese.","Both are medical bodywork: Amma is the Chinese, Anma the Japanese.","Both are self-treatment: Amma is the Japanese, Anma the Hawaiian."] },
           { id: "styles-jinshin", q: "What is Jin Shin Jitsu?", a: "Japanese energy-balancing bodywork.", x: ["Chinese energy-balancing bodywork.","Japanese bone-setting techniques.","Japanese restorative bodywork."] },
           { id: "styles-lomi", q: "Where does Lomi Lomi come from?", a: "Hawaii: it is Hawaiian bodywork.", x: ["Japan: it is Japanese bodywork.","China: it is Chinese bodywork.","Sweden: it is Swedish bodywork."] },
-          { id: "styles-terms", gen: true, q: "What do Hara, Ashi and Tsubo mean?", a: "Hara: the belly, the body's center. Ashi: the foot or leg; Ah Shi points are tender spots pressed where they hurt. Tsubo: a pressure point.", x: ["Hara: the foot or leg. Ashi: the belly, the body's center; Ah Shi points are the abdominal points of kata step 37. Tsubo: a channel.","Hara: a pressure point. Ashi: the hand or arm; Ah Shi points are the Source points at the wrists. Tsubo: the belly, the body's center.","Hara: the head, the seat of Shen. Ashi: the back; Ah Shi points are the Shu points beside the spine. Tsubo: a sinew channel."] },
+          { id: "styles-ashi", q: "Which term on the 3.5 study guide's list of styles and terms does the handbook not describe?", a: "Ashi.", x: ["Hara.", "Tsubo.", "Kappo."] },
+          { id: "styles-terms", q: "What do Hara and Tsubo mean?", a: "Hara: the abdomen, a symbol of vitality. Tsubo: the Japanese name for points on the body.", x: ["Hara: the points on the body. Tsubo: the abdomen, a symbol of vitality.", "Hara: the head, the seat of the Shen. Tsubo: the channels that join the points.", "Hara: the lower back, home of the Life Gate. Tsubo: the bones of the spine."] },
         ],
         watch: ["v-bodywork~3", "Bodywork: Asian bodywork styles"],
       },

@@ -137,6 +137,8 @@ main { padding-top: 18px; }
 .view { display: none; }
 .view.active { display: block; }
 .view-intro { max-width: 70ch; margin: 0 0 16px; color: var(--muted); }
+.reading-intro { max-width: none; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; justify-content: space-between; }
+.reading-intro p { max-width: 70ch; margin: 0; }
 
 /* ---------- Generic UI ---------- */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }

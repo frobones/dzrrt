@@ -56,7 +56,8 @@ Atlas.views = Atlas.views || {};
   function render(page) {
     const R = Atlas.READING[page], P = R.data, s = P.sections.find((x) => x.id === open[page]);
     document.querySelector("#view-" + page).innerHTML = `<div class="cases">
-      <p class="view-intro">${esc(P.lead)} <span class="src">${esc(P.ref)}</span></p>
+      <div class="view-intro reading-intro"><p>${esc(P.lead)} <span class="src">${esc(P.ref)}</span></p>
+        ${Atlas.scopeSwitch("Exam: the course material only. Everything adds general knowledge, labelled.")}</div>
       ${P.note ? `<p class="muted am-note">${esc(P.note)}</p>` : ""}
       <div class="cases-split">
         <nav class="panel cases-list" aria-label="Sections"><ol>${P.sections.map((x) =>
@@ -65,6 +66,9 @@ Atlas.views = Atlas.views || {};
       </div></div>`;
   }
 
+  document.addEventListener("scopechange", () => PAGES.forEach((page) => {
+    if (document.querySelector("#view-" + page).innerHTML) render(page);
+  }));
   PAGES.forEach((page) => {
     Atlas.views[page] = function () {
       document.querySelector("#view-" + page).addEventListener("click", (e) => {

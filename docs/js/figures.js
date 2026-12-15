@@ -100,11 +100,10 @@ window.Atlas = window.Atlas || {};
         + `<text x="30" y="${y + 28}" class="rf-t rf-big">${name}</text>${lines(30, y + 48, [gloss], "rf-s", "start")}`
         + `<text x="262" y="${y + 28}" class="rf-t">${organ}</text>${lines(262, y + 48, ["organ"], "rf-s", "start")}`
         + `<text x="400" y="${y + 28}" class="rf-t">${realm}</text>${lines(400, y + 48, ["matches"], "rf-s", "start")}`;
-      return svg(256, "The Three Treasures, from finer to denser: Shen, the Heart, Heaven; Qi, the Stomach and Spleen, the person; Jing, the Kidneys, Earth.",
+      return svg(256, "The Three Treasures: Shen, the Heart, Heaven; Qi, the Stomach and Spleen, the person; Jing, the Kidneys, Earth.",
         band(24, "fire", "Shen", "Spirit: mind and emotions", "Heart", "Heaven")
         + band(104, "earth", "Qi", "the Qi you make each day", "Stomach, Spleen", "Person")
-        + band(184, "water", "Jing", "Essence: your constitution", "Kidneys", "Earth")
-        + arrow("M500,236 L500,26") + lines(500, 14, ["finer"]));
+        + band(184, "water", "Jing", "Essence: your constitution", "Kidneys", "Earth"));
     },
 
     channels: () => {
