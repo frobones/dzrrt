@@ -385,11 +385,14 @@ The pages load several script files, so serve the folder over HTTP rather than o
 `index.html` directly:
 
 ```bash
-python3 -m http.server 8765 --directory docs
+python3 tools/site/serve.py
 ```
 
 Then open `http://localhost:8765`. `.claude/launch.json` defines the same server as
-`atlas` for the desktop app's preview pane.
+`atlas` for the desktop app's preview pane. `tools/site/serve.py` is Python's built-in
+file server with byte ranges added, which a video needs to seek; plain
+`python3 -m http.server` always sends the whole file, so a video's chapter links start it
+from the beginning.
 
 ### Checking the site
 
