@@ -12,6 +12,7 @@ writes <models_dir>/muscle-map.json and layers.json (the superficial muscle part
 Names are matched after normalizing ("Gluteus maximus muscle" -> "gluteus maximus").
 Muscles the model splits into heads or parts, or names differently, are listed in
 ALIASES. Unmatched muscles are reported and left out of the map.
+The model calls some origins insertions and the reverse; REVERSED corrects those to Netter.
 """
 
 import json
@@ -147,6 +148,7 @@ ALIASES: dict[str, list[str]] = {
 _QUADS = [("Quadriceps femoris muscle", "insertion"), ("Patellar ligament", "insertion")]
 _FLEXORS = [("Common flexor tendon", "origin")]
 _EXTENSORS = [("Common extensor tendon", "origin")]
+_ILIOPSOAS = [("Iliopsoas muscle", "insertion")]
 GROUP_ATTACH: dict[str, list[tuple[str, str]]] = {
     "Gastrocnemius": [("Triceps surae muscle", "insertion")],
     "Soleus": [("Triceps surae muscle", "insertion")],
@@ -154,6 +156,8 @@ GROUP_ATTACH: dict[str, list[tuple[str, str]]] = {
     "Vastus lateralis": _QUADS,
     "Vastus medialis": _QUADS,
     "Vastus intermedius": _QUADS,
+    "Iliacus": _ILIOPSOAS,
+    "Psoas major": _ILIOPSOAS,
     "Iliocostalis": [("Erector spinae", "origin")],
     "Longissimus": [("Erector spinae", "origin")],
     "Spinalis": [("Erector spinae", "origin")],
@@ -167,6 +171,55 @@ GROUP_ATTACH: dict[str, list[tuple[str, str]]] = {
     "Extensor digiti minimi": _EXTENSORS,
     "Extensor carpi ulnaris": _EXTENSORS,
 }
+
+# Attachment surfaces whose end the model names the other way round from Netter's tables: a whole
+# structure, or one surface ("<structure>.<end>"). Latissimus dorsi's is its slip from the scapula's
+# inferior angle, which Netter's table leaves out.
+REVERSED = {
+    "Adductor pollicis.e",
+    "Anterior belly of digastric muscle",
+    "Ascending part of trapezius muscle",
+    "Descending part of trapezius muscle",
+    "Transverse part of trapezius muscle",
+    "External abdominal oblique muscle.o4",
+    "External abdominal oblique muscle.o5",
+    "Internal abdominal oblique muscle.o",
+    "Internal abdominal oblique muscle.o1",
+    "Internal abdominal oblique muscle.o2",
+    "Internal abdominal oblique muscle.o4",
+    "Latissimus dorsi muscle.e",
+    "Longus capitis muscle",
+    "Obliquus inferior capitis muscle",
+    "Obliquus superior capitis muscle",
+    "Pectoralis minor muscle",
+    "Rectus abdominis muscle.o",
+    "Rectus anterior capitis muscle",
+    "Rectus lateralis capitis muscle",
+    "Rectus posterior major capitis muscle",
+    "Rectus posterior minor capitis muscle",
+    "Scalenus anterior muscle",
+    "Scalenus medius muscle",
+    "Scalenus posterior muscle",
+    "Serratus anterior muscle",
+    "Short head of biceps femoris.e",
+    "Sternocostal head of pectoralis major muscle",
+    "Subclavius muscle",
+    "Thyrohyoid muscle",
+    "Transverse head of adductor hallucis",
+    "Transversus thoracis muscle",
+}
+
+
+def to_netter(attach: list[dict]) -> None:
+    """Swap origin and insertion on the REVERSED surfaces; stop if an entry names none."""
+    unused = set(REVERSED)
+    for a in attach:
+        hit = REVERSED & {stem(a["name"]), a["name"][:-1]}
+        if hit:
+            unused -= hit
+            a["kind"] = "origin" if a["kind"] == "insertion" else "insertion"
+    if unused:
+        raise SystemExit(f"REVERSED names no surface: {sorted(unused)}")
 
 
 def norm(name: str) -> str:
@@ -195,6 +248,7 @@ def main() -> None:
     models = Path(sys.argv[1])
     parts = [r["name"] for r in json.loads((models / "muscles.json").read_text())]
     attach = json.loads((models / "attach.json").read_text())
+    to_netter(attach)
     by_stem: dict[str, list[str]] = {}
     for p in parts:
         by_stem.setdefault(norm(stem(p)), []).append(p)
