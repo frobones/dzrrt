@@ -111,8 +111,9 @@ and one choice applies across the site.
   player.
 - **Atlas.** Flat front and back figures with every course point plus the classical
   points that link the channels. A 3D toggle shows a body you can turn, with the
-  points on the muscle surface. Atlas and Kata start in 2D and Anatomy in 3D; each tab
-  remembers your choice.
+  points on the skin; a layer bar turns the skin, its opacity, the muscles and the bones
+  on and off. Atlas and Kata start in 2D, and each tab remembers your choice; Anatomy
+  shows only the 3D body, where the skin (off at first) and the organs are layers too.
   - Filter the points by text ("headache" shows every headache point), with quick
     **Long Life point** and **In the kata** filters beside it; channel, layer and point
     type filters fold under **More filters**, which shows how many are on.
@@ -213,8 +214,8 @@ and one choice applies across the site.
     is in plain view. A **Peel** slider removes the
     muscles layer by layer, from the surface to the deepest, and **Hide on click** lets
     you remove single muscles that are in the way. Otherwise, click any muscle on
-    the model to open it. A 2D toggle shows its line of pull on
-    the flat figure instead
+    the model to open it. Where the 3D body can't load, the card shows the muscle's
+    picture instead
   - bones and joints on the 3D skeleton: pick a bone, or click one on the model, to
     light it and mark its landmarks; all 18 palpable landmarks from Handbook 4.64 are
     marked too, including the calcaneal spur (an abnormality, marked where one forms)

@@ -1,6 +1,6 @@
 /*
- * 3D anatomy viewer: the Z-Anatomy bones, muscles, joints and attachment surfaces
- * (docs/models, CC BY-SA 4.0) rendered with three.js.
+ * 3D anatomy viewer: the Z-Anatomy bones, muscles, joints and attachment surfaces, Acu361's skin
+ * and the organs (docs/models, CC BY-SA 4.0) rendered with three.js.
  *
  * This is an ES module, loaded on demand with import() so the rest of the site stays
  * classic scripts. It exposes Atlas.Viewer3D. Model layers load lazily: bones and
@@ -14,8 +14,15 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 const MODELS = "models/";
 const COLORS = {
   bones: 0xe9e1cf, muscles: 0xa9443c, joints: 0x8fb39a, origin: 0xd94b2b, insertion: 0x2f6fd6, focus: 0xff8a3d, helper: 0xf2c39b,
-  ligament: 0x3f8f5a, spot: 0x24324d, kataLine: 0xffc266,
+  ligament: 0x3f8f5a, spot: 0x24324d, kataLine: 0xffc266, skin: 0xc4bab0, shorts: 0x1f3550,
 };
+/* Organs take their body system's color (the "system" extra on each node of organs.glb). */
+const ORGAN_COLORS = {
+  heart: 0xb3263a, respiratory: 0xe3a2a0, digestive: 0xd29a5c, urinary: 0x9e4a3a, endocrine: 0x8f6bb3,
+  lymphoid: 0x7a3d6b, genital: 0xd98aa0,
+};
+/* Below this skin opacity a click reaches the muscles under the skin. */
+const SKIN_BLOCKS = 0.5;
 /* Flow arrows sit FLOW_GAP metres apart along each channel and travel FLOW_SPEED metres a second. */
 const FLOW_GAP = 0.06, FLOW_SPEED = 0.035;
 /* Point labels appear once the camera is this close to what it looks at, as the 2D figure shows them when zoomed. */
@@ -47,6 +54,8 @@ function loadMaps() {
 const partName = (o) => o.userData.name ?? o.name;
 /* Paired pieces are named for the client's left (".l", +x); this swaps one to the right. */
 const toRight = (n) => n.replace(/\.l$/, ".r");
+/* The body system a node of the skin or organ file carries, set on it or on its parent node. */
+const systemOf = (o) => o.userData.system ?? o.parent?.userData.system;
 
 function material(color, opts = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0, ...opts });
@@ -72,7 +81,8 @@ export class Viewer3D {
     this.peel = 0;
     this.lit = new Set();
     this.spots = [];
-    this.layerOn = { bones: true, muscles: true, joints: false };
+    this.layerOn = { bones: true, muscles: true, joints: false, skin: false, organs: false };
+    this.skinOpacity = 1;
     host.classList.add("v3d");
     host.innerHTML = `<canvas aria-label="3D model of the body. Drag to rotate, scroll or pinch to zoom."></canvas>
       <div class="v3d-labels" aria-hidden="true"></div>
@@ -108,7 +118,9 @@ export class Viewer3D {
       ligament: material(COLORS.ligament, { emissive: 0x0b2a14 }),
       capsule: material(COLORS.ligament, { transparent: true, opacity: 0.3, depthWrite: false }),
       spot: material(COLORS.spot, { emissive: 0x0a1020, roughness: 0.4 }),
+      skin: material(COLORS.skin, { roughness: 0.8 }), shorts: material(COLORS.shorts, { roughness: 0.9 }),
     };
+    for (const k in ORGAN_COLORS) this.mats["organ:" + k] = material(ORGAN_COLORS[k], { roughness: 0.5 });
     new ResizeObserver(() => this.resize()).observe(host);
     this.bindPick(canvas);
     this.ready = this.init();
@@ -137,7 +149,9 @@ export class Viewer3D {
     group.traverse((o) => {
       if (!o.isMesh) return;
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
-      o.material = name === "attach" ? this.mats.origin : this.mats[name];
+      o.material = name === "attach" ? this.mats.origin
+        : name === "skin" ? this.mats[systemOf(o) === "shorts" ? "shorts" : "skin"]
+        : name === "organs" ? this.mats["organ:" + systemOf(o)] : this.mats[name];
       o.userData.layer = name;
     });
     this.scene.add(group);
@@ -146,11 +160,22 @@ export class Viewer3D {
     return group;
   }
 
-  /** Show or hide a whole layer (bones, muscles, joints). */
+  /** Show or hide a whole layer (bones, muscles, joints, skin, organs). */
   async setLayer(name, on) {
     this.layerOn[name] = on;
     if (on) await this.addLayer(name);
     if (this.groups[name]) this.groups[name].visible = on || (name === "joints" && this.litJoints);
+    this.render();
+  }
+
+  /** How solid the skin is, 0 (gone) to 1; the shorts stay solid. */
+  setSkinOpacity(a) {
+    this.skinOpacity = a;
+    const m = this.mats.skin;
+    m.opacity = a;
+    m.transparent = a < 1;
+    m.depthWrite = a >= 1;
+    m.needsUpdate = true;
     this.render();
   }
 
@@ -426,8 +451,12 @@ export class Viewer3D {
         const p = ray.intersectObjects([this.groups.points], true).find((x) => x.object.visible);
         if (p) return { point: p.object.userData.point, mesh: p.object };
       }
-      const targets = [this.groups.muscles, this.opts.onBone && this.groups.bones].filter((g) => g && g.visible);
+      /* A solid skin, and the organs, cover what lies under them. */
+      const skin = this.skinOpacity >= SKIN_BLOCKS && this.groups.skin;
+      const targets = [skin, this.groups.organs, this.groups.muscles, this.opts.onBone && this.groups.bones].filter((g) => g && g.visible);
       const h = ray.intersectObjects(targets, true).find((x) => x.object.visible && x.object.material !== this.mats.faded);
+      if (h && h.object.userData.layer === "skin") return null;
+      if (h && h.object.userData.layer === "organs") return { organ: partName(h.object) };
       if (h && h.object.userData.layer === "bones") return { bone: partName(h.object) };
       const part = h && partName(h.object), id = part && this.partToMuscle[part];
       /* Hiding works on any piece; opening needs a site muscle. */
@@ -470,8 +499,9 @@ export class Viewer3D {
       const p = h && h.point && Atlas.POINTS[h.point];
       const m = h && h.muscle && Atlas.MUSCLES.find((x) => x.id === h.muscle);
       const b = h && h.bone && h.bone.replace(/\.[lr]$/, "");
+      const organ = h && h.organ && h.organ.replace(/\.[lrj]$/, "");
       const piece = h && h.part && !m && h.part.replace(/\.[lr]$/, "");
-      const name = p ? `${p.code || p.id} ${p.en}` : m ? m.n : piece || b || "";
+      const name = p ? `${p.code || p.id} ${p.en}` : m ? m.n : piece || b || organ || "";
       const pickable = (p && this.opts.onPoint) || (m && this.opts.onPick) || (h && h.part && this.clickHides) || b;
       this.hover.textContent = h && h.part && this.clickHides ? `Hide ${name}` : name;
       this.hover.hidden = !name;
@@ -483,7 +513,7 @@ export class Viewer3D {
   /** Glide the view so the first visible surface along the ray sits at the center; the distance stays. */
   centerOn(ray) {
     const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
-    const groups = [this.groups.points, this.groups.muscles, this.groups.bones, this.groups.joints].filter(Boolean);
+    const groups = [this.groups.points, this.groups.skin, this.groups.organs, this.groups.muscles, this.groups.bones, this.groups.joints].filter(Boolean);
     const h = ray.intersectObjects(groups, true).find((x) => shown(x.object) && x.object.material !== this.mats.faded);
     if (!h) return;
     const shift = h.point.clone().sub(this.controls.target);
@@ -785,7 +815,7 @@ export class Viewer3D {
     console.error("3D viewer failed", err);
     this.status.hidden = false;
     this.status.classList.add("v3d-error");
-    this.status.textContent = "The 3D model couldn't load. Check your connection and reload, or switch to the 2D view.";
+    this.status.textContent = `The 3D model couldn't load. Check your connection and reload${this.opts.only3d ? "" : ", or switch to the 2D view"}.`;
   }
 }
 

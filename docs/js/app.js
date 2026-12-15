@@ -250,7 +250,8 @@ window.Atlas = window.Atlas || {};
     if (view === "cases") Atlas.casesGo(arg);
     if (Atlas.READING[view]) Atlas.readingGo(view, arg);
     if (view === "intro" && arg !== undefined && arg !== null) Atlas.introGo(arg);
-    if (view === "atlas" && arg && arg.ch) showChannel(arg.ch);
+    if (view === "atlas" && !arg) clearPoint();
+    else if (view === "atlas" && arg.ch) showChannel(arg.ch);
     else if (view === "atlas" && arg && Atlas.POINTS[arg]) {
       /* A classical point only shows under Everything; a search or channel filter hiding it is cleared. */
       if (!Atlas.isCourse(Atlas.POINTS[arg])) Atlas.setExam(false);
@@ -314,17 +315,20 @@ window.Atlas = window.Atlas || {};
   const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["intro~", "intro"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
   const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
+  /* Tabs whose bare address shows a card of its own, so a pick from it is a step of its own. */
+  const OWN_BARE = new Set(["atlas"]);
 
   /**
    * Record where the page is in the address, as a new step for the browser's Back button.
    * replace overwrites the current step instead: for automatic moves such as kata Play. The
    * first pick on a bare tab address (#kata) also replaces it, so a tab click and a pick are
-   * one step back, not two.
+   * one step back, not two; except on a tab whose bare address shows a card of its own (the
+   * Atlas's Start here card), which Back returns to.
    */
   Atlas.setHash = function (hash, replace = false) {
     if (location.hash === "#" + hash) return;
     const cur = location.hash.slice(1) || "today";
-    if (replace || (VIEWS.includes(cur) && viewOf(hash) === cur)) history.replaceState(null, "", "#" + hash);
+    if (replace || (VIEWS.includes(cur) && !OWN_BARE.has(cur) && viewOf(hash) === cur)) history.replaceState(null, "", "#" + hash);
     else {
       history.replaceState({ y: window.scrollY }, "");
       history.pushState(null, "", "#" + hash);
@@ -454,7 +458,7 @@ window.Atlas = window.Atlas || {};
       const moves = Atlas.coarse
         ? (dim === "3d" ? "Use two fingers to turn the body and pinch to zoom, and double-tap a spot to center on it; one finger scrolls the page. " : "Use two fingers to pan and pinch to zoom; one finger scrolls the page. ")
         : dim === "3d" ? "Drag to turn the body, scroll or pinch to zoom, right-drag to move. " : "Scroll or pinch to zoom, drag to pan. ";
-      $("#atlas-help").textContent = moves + (dim === "3d" ? "Points sit on the muscle surface. " : "") + "Positions are approximate study guides; always locate points by palpation.";
+      $("#atlas-help").textContent = moves + (dim === "3d" ? "Points sit on the skin; turn it off or fade it to see the muscles under them. " : "") + "Positions are approximate study guides; always locate points by palpation.";
       if (dim === "3d" && !A.fig3d) {
         A.fig3d = new Atlas.Figure3D($("#atlas-3d"), { onPoint });
         A.fig3d.setFlow($("#flow").checked);
@@ -584,6 +588,13 @@ window.Atlas = window.Atlas || {};
     A.figs.forEach((f) => { f.highlight([code], []); f.zoomTo(Atlas.REGIONS.full); });
   }
   Atlas.selectPoint = selectPoint;
+  /* The Atlas with no point picked (#atlas, or Back from a point): nothing selected, and the Start here card. */
+  function clearPoint() {
+    if (!A.sel) return;
+    A.sel = null;
+    A.figs.forEach((f) => { f.select(null); f.highlight([], []); });
+    renderDetail(null);
+  }
 
   /* Categories offered beside the search, before More filters. */
   const QUICK = ["longlife", "kata"];
@@ -625,6 +636,7 @@ window.Atlas = window.Atlas || {};
     const fn = Atlas.footnotes();
     box.innerHTML = `
       ${Atlas.sheetBar("Close the point details")}
+      <button class="chip back-chip" type="button" data-view="atlas">← Start here: the Long Life points</button>
       ${part.head}
       ${Atlas.pointGlance(p, fn, { pic: false })}
       <div class="linked" style="margin-top:12px">

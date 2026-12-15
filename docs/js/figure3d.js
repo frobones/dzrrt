@@ -4,7 +4,8 @@
  * Atlas.load3D(host, opts) loads the module on first use and builds a viewer in host,
  * showing a message in place when it can't. Atlas.Figure3D wraps that viewer in the
  * same methods as the 2D Atlas.Figure (showChannels, filterPoints, highlight, select,
- * zoomTo...), so a view can swap one for the other. Calls made while the model is
+ * zoomTo...), so a view can swap one for the other, and adds a bar of body layers (skin and
+ * its opacity, muscles, bones) whose choice every 3D body figure shares. Calls made while the model is
  * still loading are remembered and applied once it is ready.
  * Atlas.dim(tab) is that tab's 2D/3D choice; Atlas.setDim(tab, d) saves it and fires "dimchange".
  */
@@ -15,9 +16,9 @@ window.Atlas = window.Atlas || {};
 
   /*
    * Each tab remembers its own figure type. Atlas and Kata start flat: the 2D figures show front
-   * and back at once, with flow dashes, labels and kata lines that 3D lacks. Anatomy starts in 3D.
+   * and back at once, with flow dashes, labels and kata lines that 3D lacks.
    */
-  const DEFAULT_DIM = { atlas: "2d", kata: "2d", anatomy: "3d" };
+  const DEFAULT_DIM = { atlas: "2d", kata: "2d" };
   Atlas.dim = (tab) => Atlas.store.get("dim:" + tab, DEFAULT_DIM[tab]);
   /** Save a tab's choice; "dimchange" on document carries {tab, dim}. */
   Atlas.setDim = (tab, d) => {
@@ -28,19 +29,31 @@ window.Atlas = window.Atlas || {};
 
   /** Resolves to a viewer, or to null after showing why it couldn't load. viewer.loaded resolves true or false. */
   Atlas.load3D = async function (host, opts = {}) {
+    const failed = (what, err) => {
+      console.error(what, err);
+      host.innerHTML = `<p class="v3d-status v3d-error">The 3D viewer couldn't load. Reload the page${opts.only3d ? "" : ", or switch to the 2D view"}.</p>`;
+      return null;
+    };
     let Viewer3D;
     try {
       ({ Viewer3D } = await import(VIEWER_URL));
     } catch (err) {
-      console.error("3D viewer module failed to load", err);
-      host.innerHTML = `<p class="v3d-status v3d-error">The 3D viewer couldn't load. Reload the page, or switch to the 2D view.</p>`;
-      return null;
+      return failed("3D viewer module failed to load", err);
     }
     if (!host.isConnected) return null;
-    const v = new Viewer3D(host, opts);
+    let v;
+    try {
+      v = new Viewer3D(host, opts);
+    } catch (err) {
+      /* three.js throws here when the browser has no WebGL. */
+      return failed("3D viewer could not start", err);
+    }
     v.loaded = v.ready.then(() => true, (err) => { v.fail(err); return false; });
     return v;
   };
+
+  /* The layers a 3D body figure starts with: the skin the points sit on, solid, over the muscles and bones. */
+  const BODY_LAYERS = { skin: true, opacity: 100, muscles: true, bones: true };
 
   /* Region keys that are seen from behind; the rest frame the front of the body. */
   const BACK_REGIONS = new Set(["back", "upperBack"]);
@@ -57,16 +70,46 @@ window.Atlas = window.Atlas || {};
         flow: true, labels: false, kataLines: false,
       };
       this.v = null;
-      this.ready = Atlas.load3D(host, { onPoint: opts.onPoint, hlLabels: opts.hlLabels }).then((v) => {
+      const L = (this.layers = { ...BODY_LAYERS, ...Atlas.store.get("body3d", {}) });
+      host.innerHTML = `<div class="v3d-tools body-layers" role="group" aria-label="Body layers">
+          <label><input type="checkbox" data-body="skin" ${L.skin ? "checked" : ""}> Skin</label>
+          <label class="v3d-range">Skin opacity <input type="range" min="0" max="100" step="5" value="${L.opacity}" data-body="opacity" ${L.skin ? "" : "disabled"}><output>${L.opacity}%</output></label>
+          <label><input type="checkbox" data-body="muscles" ${L.muscles ? "checked" : ""}> Muscles</label>
+          <label><input type="checkbox" data-body="bones" ${L.bones ? "checked" : ""}> Bones</label>
+        </div><div class="body3d-view"></div>`;
+      host.querySelector(".body-layers").addEventListener("input", (e) => this.layerInput(e.target));
+      this.ready = Atlas.load3D(host.querySelector(".body3d-view"), { onPoint: opts.onPoint, hlLabels: opts.hlLabels }).then((v) => {
         if (!v) return false;
         return v.loaded.then((ok) => {
           if (!ok) return false;
           this.v = v;
           v.showBody();
+          this.applyLayers();
           this.flush();
           return true;
         });
       });
+    }
+
+    /** A change in the layer bar: saved for every 3D body figure, then shown. */
+    layerInput(t) {
+      const L = this.layers, k = t.dataset.body;
+      if (k === "opacity") {
+        L.opacity = Number(t.value);
+        t.nextElementSibling.textContent = `${L.opacity}%`;
+      } else L[k] = t.checked;
+      if (k === "skin") this.host.querySelector("[data-body='opacity']").disabled = !t.checked;
+      Atlas.store.set("body3d", L);
+      this.applyLayers();
+    }
+
+    applyLayers() {
+      const v = this.v, L = this.layers;
+      if (!v) return;
+      v.setSkinOpacity(L.opacity / 100);
+      v.setLayer("skin", L.skin);
+      v.setLayer("muscles", L.muscles);
+      v.setLayer("bones", L.bones);
     }
 
     flush() {

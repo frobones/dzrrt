@@ -322,7 +322,9 @@ one exception, because the site is a free, personal study tool that is never sol
     are published.
   - Never sell the site or its models.
 - **Still excluded:** the parts of Z-Anatomy under non-commercial licenses: the inner
-  ear (CC BY-NC-SA) and the kidney (CC BY-NC). Do not export them.
+  ear (CC BY-NC-SA) and the kidney (CC BY-NC). Do not export them. The organ layer takes
+  its kidneys, and the organs Z-Anatomy lacks (ureters, urethra, oesophagus, jejunum,
+  ileum, cecum, rectum), from BodyParts3D (CC BY 4.0), which shares Z-Anatomy's body.
 - **Scope:** this exception covers anatomy model data only. Code dependencies still need
   permissive licenses.
 - **Also allowed: Acu361 point data.** The owner extended this exception to
@@ -465,11 +467,11 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |
 | `docs/js/lenses.js` | The Two Lenses view |
 | `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, bones and joints, and muscle quiz |
-| `docs/models/` | 3D bones, muscles, joints and attachment surfaces (CC BY-SA 4.0, see its README), each muscle's card picture in `thumbs/`, and the muscle-to-model map |
+| `docs/models/` | 3D bones, muscles, joints, attachment surfaces, skin and organs (CC BY-SA 4.0, see its README), each muscle's card picture in `thumbs/`, and the muscle-to-model map |
 | `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
 | `tools/site/check.mjs` | The site check the Pages workflow runs before publishing (see [Checking the site](#checking-the-site)) |
 | `tools/site/exam-terms.mjs` | Every study guide term and worksheet answer, each with the pattern a review card must match |
-| `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`; `body_frame.py` holds the 2D figure's frame on the body; `render_2d.py` makes the 2D figures and `body-2d.js`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js`; `muscle_thumbs.mjs` renders `docs/models/thumbs/` and `docs/js/data/muscle-thumbs.js` with the site's 3D viewer in headless Chrome |
+| `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`, and `export_body.py` its skin and organs; `body_frame.py` holds the 2D figure's frame on the body; `render_2d.py` makes the 2D figures and `body-2d.js`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js`; `muscle_thumbs.mjs` renders `docs/models/thumbs/` and `docs/js/data/muscle-thumbs.js` with the site's 3D viewer in headless Chrome |
 | `docs/js/viewer3d.js` | The 3D viewer (an ES module, loaded on demand): muscles, bones, joints, attachments, points and channels |
 | `docs/js/figure3d.js` | Loads the viewer, wraps it in the 2D figure's methods (`Atlas.Figure3D`), and holds the shared 2D/3D choice |
 | `docs/js/data/body-3d.js` | Generated 3D positions for the points, channel paths, kata regions and kata back lines |
@@ -560,9 +562,10 @@ that slides up from the bottom on a phone: give it the `sheet` class, start its 
 with `Atlas.sheetBar()`, and use `Atlas.bindSheet()` and `Atlas.openSheet()`, as the
 Atlas point panel and the Connections card do.
 
-The Atlas, Kata and Anatomy views offer a 3D/2D toggle, and each tab remembers its own
-choice (`Atlas.dim(tab)`). Atlas and Kata start in 2D, Anatomy in 3D. Other figures
-(Body Clock, Five Phases, Study, Body Terms) stay 2D.
+The Atlas and Kata views offer a 3D/2D toggle, and each tab remembers its own choice
+(`Atlas.dim(tab)`); both start in 2D. Anatomy shows only the 3D body, with the muscle's
+card picture in its place where WebGL fails. Other figures (Body Clock, Five Phases,
+Study, Body Terms) stay 2D.
 
 The 2D figures are orthographic renders of the same Z-Anatomy body the 3D viewer shows,
 framed on the 300 × 640 figure (`tools/anatomy/body_frame.py`), so a 2D position and a
@@ -586,8 +589,12 @@ blender -b --disable-autoexec temp/zanatomy/x/Z-Anatomy/Startup.blend \
 ```
 
 The optional last argument writes front and back check renders; look at them before
-committing. WHO points and channel lines take Acu361's positions, moved onto the
-nearest muscle or bone; the hand-placed extras convert through the figure's frame.
+committing. WHO points and channel lines take Acu361's positions on its skin, which the
+3D viewer shows as its skin layer; the hand-placed extras convert through the figure's
+frame onto the same skin.
+
+**When Acu361's skin or the organ list changes, re-export the skin and organ layers** with
+the two commands in `tools/anatomy/export_body.py`.
 
 **When the anatomy landmarks, bones or joints change, regenerate their 3D data:**
 

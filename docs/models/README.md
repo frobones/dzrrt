@@ -9,6 +9,8 @@ site's 3D views.
 | `muscles.glb` | Skeletal muscles, one node per muscle, part or head |
 | `joints.glb` | Ligaments, joint capsules, menisci and intervertebral discs |
 | `attach.glb` | Origin and insertion surfaces on the bones |
+| `skin.glb` | Acu361's skin of the body, in fitted shorts, which the 3D points sit on |
+| `organs.glb` | The organs, one node per organ, each with its body system (`skin.json` and `organs.json` list the parts) |
 | `muscle-map.json` | Maps each muscle on the site to its model nodes and attachment surfaces |
 | `thumbs/<muscle id>.webp` | A small picture of each mapped muscle, lit and framed on the 3D body, for the muscle cards |
 
@@ -33,6 +35,13 @@ the originals by selecting the musculoskeletal parts, simplifying the meshes and
 converting them to glTF; the pictures in `thumbs/` are renders of those
 models. The rest of the site is not covered by this license.
 
+`organs.glb` is made by `tools/anatomy/export_body.py`. Z-Anatomy's own kidney model
+is under a non-commercial license (CC BY-NC 4.0), so it is left out. The kidneys,
+ureters, urethra, oesophagus, jejunum, ileum, cecum and rectum come from BodyParts3D
+instead, placed on the Z-Anatomy body by a part both share (the right suprarenal
+gland). To re-export the organs, download BodyParts3D 4.0's "partof" OBJ files and
+element list from the source above into `temp/bp3d/` (see the script's docstring).
+
 ## The 2D figures, points and channel lines
 
 The front and back figures in `docs/img/` are renders of the Z-Anatomy body, made by
@@ -48,8 +57,9 @@ adapted from **Acu361**:
   (`site/display/garment.glb`), under Acu361's MIT code license.
 
 They were changed by projecting the points and lines onto the front and back figures,
-keeping the parts each figure sees, and moving the 3D ones onto the nearest muscle or
-bone. These files are licensed under
+keeping the parts each figure sees, and placing the 3D ones on Acu361's skin, which
+`skin.glb` (made by `tools/anatomy/export_body.py`) is, without the faces under the
+shorts. These files are licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 To re-render them, download Acu361's `data/points.json`, `data/meridians.json` and

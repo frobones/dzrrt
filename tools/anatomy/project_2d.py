@@ -7,12 +7,12 @@ Run inside Blender (5.x) on the Z-Anatomy file, scripts in the .blend disabled:
     blender -b --disable-autoexec temp/zanatomy/x/Z-Anatomy/Startup.blend \
         --python tools/anatomy/project_2d.py -- temp/proj/input.json docs/js/data/body-3d.js temp/acu361 [render_prefix]
 
-How it works: the WHO points and the channel lines are Acu361's positions on the skin
-(temp/acu361 holds its points.json and meridians.json), moved to the nearest muscle or
-bone surface, which is what the 3D viewer shows. Everything else on the 2D figure (the
-extra points, the kata regions and back lines) converts exactly to the body through the
-figure's frame (body_frame.py), and a ray cast from in front of (or behind) the body
-finds the muscle or bone surface there.
+How it works: the WHO points and the channel lines are Acu361's positions on its skin of
+the Z-Anatomy body (temp/acu361 holds its points.json, meridians.json and skin.glb), which
+the 3D viewer shows as its skin layer; each takes the skin's outward normal there.
+Everything else on the 2D figure (the extra points, the kata regions and back lines)
+converts exactly to the body through the figure's frame (body_frame.py), and a ray cast
+from in front of (or behind) the body finds the skin there.
 
 Output coordinates are glTF's (y up, metres), matching docs/models: Blender's
 (x, y, z) becomes (x, z, -y).
@@ -35,23 +35,17 @@ from body_frame import (
     from_fig,
     who_point,
 )  # importable once the line above puts this folder on the path
-from export_models import select
+from render_2d import load
 
 STEP = 3  # 2D units between kata line samples (about 8 mm on the body)
 LIFT = 0.002  # metres a channel line floats above the surface so it isn't hidden in it
-GAP = 0.04  # metres: a channel sample farther than this from any muscle or bone breaks the line
+GAP = 0.04  # metres: a channel sample farther than this from the skin breaks the line
 
 
-def build_bvh() -> BVHTree:
-    """One ray-cast tree over the bones and muscles the web models show."""
-    co, faces = [], []
-    for layer in ("bones", "muscles"):
-        for o, _ in select(layer):
-            base = len(co)
-            m = o.matrix_world
-            co.extend(m @ v.co for v in o.data.vertices)
-            faces.extend([base + i for i in p.vertices] for p in o.data.polygons)
-    return BVHTree.FromPolygons(co, faces)
+def build_bvh(skin: bpy.types.Object) -> BVHTree:
+    """A ray-cast tree over Acu361's skin, the surface the 3D viewer's skin layer shows."""
+    m = skin.matrix_world
+    return BVHTree.FromPolygons([m @ v.co for v in skin.data.vertices], [list(p.vertices) for p in skin.data.polygons])
 
 
 def cast(bvh: BVHTree, view: str, xz: tuple[float, float]) -> tuple[Vector, Vector] | None:
@@ -97,7 +91,7 @@ def acu(p: list[float]) -> Vector:
 
 
 def surface(bvh: BVHTree, p: Vector) -> tuple[Vector, Vector, float]:
-    """The nearest muscle or bone surface to a skin position, its outward normal, and how far it is."""
+    """The nearest skin surface to a position, its outward normal, and how far it is."""
     loc, normal, _, dist = bvh.find_nearest(p)
     if (p - loc).dot(normal) < 0:
         normal = -normal
@@ -115,7 +109,8 @@ def main() -> None:
     data = json.loads(Path(args[0]).read_text())
     src = Path(args[2])
     who = {p["id"]: p for p in json.loads((src / "points.json").read_text())["points"]}
-    bvh = build_bvh()
+    (skin,) = load(src / "skin.glb")
+    bvh = build_bvh(skin)
     misses = []
 
     def lift(view: str, x2d: float, y: float) -> tuple[Vector, Vector] | None:
@@ -147,7 +142,7 @@ def main() -> None:
         lines = []
         for segs in m["lines"].values():
             for seg in segs:
-                # A sample far from the muscles and bones breaks the line, so it never cuts across a gap.
+                # A sample far from the skin breaks the line, so it never cuts across a gap.
                 line = []
                 for q in seg["points"][::2]:
                     loc, normal, dist = surface(bvh, acu(q))
@@ -192,7 +187,7 @@ def main() -> None:
         " * tools/anatomy/project_2d.py. Coordinates are glTF (y up, metres), matching docs/models.\n"
         " * P3D: point id -> [[x, y, z, nx, ny, nz], ...] (one entry per side; n is the outward normal).\n"
         " * CH3D: channel code -> list of polylines, in the direction of primary flow. The WHO points and\n"
-        " * the channels are Acu361's (CC BY-SA 4.0), moved onto the muscles and bones.\n"
+        " * the channels are Acu361's (CC BY-SA 4.0), on its skin of the Z-Anatomy body.\n"
         " * REG3D: region key -> {front, back: [x, y, z, radius]} for framing the camera.\n"
         " * KATA3D: the kata back lines, [{n, lines: [polyline per side]}], top to bottom.\n */\n"
         "window.Atlas = window.Atlas || {};\n"
@@ -206,22 +201,15 @@ def main() -> None:
         f"{sum(len(v) for v in channels.values())} channel lines, {len(regions)} regions; misses: {misses}"
     )
     if len(args) > 3:
-        render(args[3], points, channels)
+        render(args[3], skin, points, channels)
 
 
-def render(prefix: str, points: dict, channels: dict) -> None:
-    """Check renders: muscles and bones, with points as dots and channels as lines."""
-    keep = {o.name for layer in ("bones", "muscles") for o, _ in select(layer)}
+def render(prefix: str, skin: bpy.types.Object, points: dict, channels: dict) -> None:
+    """Check renders: the skin, with points as dots and channels as lines."""
     scn = bpy.data.scenes.new("check")
-    for name in keep:
-        o = bpy.data.objects[name]
-        o.color = (
-            (0.93, 0.89, 0.8, 1)
-            if "1: Skeletal system" in {c.name for c in o.users_collection}
-            else (0.72, 0.3, 0.27, 1)
-        )
-        o.hide_render = False
-        scn.collection.objects.link(o)
+    skin.color = (0.85, 0.72, 0.62, 1)
+    skin.hide_render = False
+    scn.collection.objects.link(skin)
     mesh = bpy.data.meshes.new("pts")
     co = [Vector((p[0], -p[2], p[1])) for entries in points.values() for p in entries]
     mesh.from_pydata(co, [], [])
