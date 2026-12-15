@@ -235,7 +235,8 @@ the study guides and the practice exams always use course material.
     by touch, where the course works it, and what you may notice when it's tight or
     weak (marked as general anatomy, not course material)
   - a 3D body you can rotate, which highlights the chosen muscle with its origin and
-    insertion on the bones, and shows the ligaments. A muscle opens with the body peeled
+    insertion on the bones, or on the iliotibial tract, linea alba or inguinal ligament
+    where it ends there, and shows the ligaments. A muscle opens with the body peeled
     to its own layer, and any muscle still in front of it is hidden until the next pick,
     so even a deep muscle such as the psoas is in plain view. Where bone hides a muscle
     from the front and back, the body turns to a side that shows it, and the rib cage

@@ -6,7 +6,7 @@ site's 3D views.
 | File | Contents |
 | --- | --- |
 | `bones.glb` | The skeleton, one node per bone, with each hip bone cut into its ilium, ischium and pubis |
-| `muscles.glb` | Skeletal muscles, one node per muscle, part or head |
+| `muscles.glb` | Skeletal muscles, one node per muscle, part or head, with the bands some attach to, such as the iliotibial tract |
 | `joints.glb` | Ligaments, joint capsules, menisci and intervertebral discs |
 | `attach.glb` | Origin and insertion surfaces on the bones |
 | `skin.glb` | Acu361's skin of the body, in fitted shorts, which the 3D points sit on |

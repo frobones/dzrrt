@@ -655,7 +655,9 @@ blender -b --disable-autoexec temp/zanatomy/x/Z-Anatomy/Startup.blend \
 ```
 
 Each landmark, bone and joint needs an entry in the script's tables, which map it to
-Z-Anatomy's labeled feature or to model pieces; the script stops on a missing entry or
+Z-Anatomy's labeled feature or to model pieces (soft tissue such as the iliotibial tract names
+its pieces in the muscles layer, which the muscle view colors as the origin or insertion through
+`Atlas.tissueAt`); the script stops on a missing entry or
 an unknown piece name. Landmarks that use a labeled feature sit where the model puts
 it, not where the 2D figure does.
 
