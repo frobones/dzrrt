@@ -44,8 +44,16 @@ of those models, under the same license. The rest of the site is not covered by 
 is under a non-commercial license (CC BY-NC 4.0), so it is left out. The kidneys,
 ureters, urethra, oesophagus, jejunum, ileum, cecum and rectum come from BodyParts3D
 instead, placed on the Z-Anatomy body by a part both share (the right suprarenal
-gland). To re-export the organs, download BodyParts3D 4.0's "partof" OBJ files and
+gland). To re-export the organs or the muscles, download BodyParts3D 4.0's "partof" OBJ files and
 element list from the source above into `temp/bp3d/` (see the script's docstring).
+
+Two pieces are not Z-Anatomy's own (`tools/anatomy/added_pieces.py` makes both):
+
+- The **flexor retinaculum of the wrist** in `muscles.glb` comes from BodyParts3D. Z-Anatomy's
+  wraps the ends of the forearm bones instead of the carpal bones. The right one is lined up on the
+  eight carpal bones both files have, and mirrored for the left.
+- The **insertion of gluteus minimus** in `attach.glb` is our own calculation, because Z-Anatomy has
+  none: the part of the femur's surface within 2 mm of the muscle.
 
 ## The 2D figures, points and channel lines
 

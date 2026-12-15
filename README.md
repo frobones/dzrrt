@@ -179,7 +179,9 @@ the study guides and the practice exams always use course material.
     each emotion, and how to recognize and approach each of the six pain types.
   - Muscles: name a muscle from its origin, insertion and action, or pick what it
     does, beside the 3D body. When you name a muscle, the body stays blank until you
-    ask for it or answer, then shows the muscle with its origin and insertion.
+    ask for it or answer, then shows the muscle with its origin and insertion. The answer
+    adds what the question left out: the muscle you picked by mistake, the book's note, where
+    the exam chart differs, and the nerve.
   - Find it: click where a named structure is on the 3D body: the 19 palpable landmarks
     (Handbook 4.64), the bones, or the major organs. The first click zooms in and the next
     one answers; then the body shows where it is, beside your click if a landmark was missed.
@@ -235,8 +237,8 @@ the study guides and the practice exams always use course material.
     by touch, where the course works it, and what you may notice when it's tight or
     weak (marked as general anatomy, not course material)
   - a 3D body you can rotate, which highlights the chosen muscle with its origin and
-    insertion on the bones, or on the iliotibial tract, linea alba or inguinal ligament
-    where it ends there, and shows the ligaments. A muscle opens with the body peeled
+    insertion on the bones, or on the iliotibial tract, linea alba, inguinal ligament or
+    flexor retinaculum where it ends there, and shows the ligaments. A muscle opens with the body peeled
     to its own layer, and any muscle still in front of it is hidden until the next pick,
     so even a deep muscle such as the psoas is in plain view. Where bone hides a muscle
     from the front and back, the body turns to a side that shows it, and the rib cage

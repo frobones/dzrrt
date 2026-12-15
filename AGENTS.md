@@ -326,7 +326,8 @@ one exception, because the site is a free, personal study tool that is never sol
 - **Still excluded:** the parts of Z-Anatomy under non-commercial licenses: the inner
   ear (CC BY-NC-SA) and the kidney (CC BY-NC). Do not export them. The organ layer takes
   its kidneys, and the organs Z-Anatomy lacks (ureters, urethra, oesophagus, jejunum,
-  ileum, cecum, rectum), from BodyParts3D (CC BY 4.0), which shares Z-Anatomy's body.
+  ileum, cecum, rectum), from BodyParts3D (CC BY 4.0), which shares Z-Anatomy's body. The muscle
+  layer takes the wrist's flexor retinaculum from it too.
 - **Scope:** this exception covers anatomy model data only. Code dependencies still need
   permissive licenses.
 - **Also allowed: Acu361 point data.** The owner extended this exception to
@@ -488,7 +489,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
 | `tools/site/check.mjs` | The site check the Pages workflow runs before publishing (see [Checking the site](#checking-the-site)) |
 | `tools/site/exam-terms.mjs` | Every study guide term and worksheet answer, each with the pattern a review card must match |
-| `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`, and `export_body.py` its skin, organs and sinew channel areas (with their 2D masks); `export_knee.py` makes its left knee; `body_frame.py` holds the 2D figure's frame on the body; `render_2d.py` makes the 2D figures and `body-2d.js`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js`; `muscle_thumbs.mjs` renders `docs/models/thumbs/` and `docs/js/data/muscle-thumbs.js` with the site's 3D viewer in headless Chrome, and `term_stills.mjs` the Body Terms stills; both use `stills.mjs` |
+| `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`, with `added_pieces.py` for the pieces Z-Anatomy lacks or misplaces (the gluteus minimus insertion, the flexor retinaculum); `export_body.py` makes its skin, organs and sinew channel areas (with their 2D masks); `export_knee.py` makes its left knee; `body_frame.py` holds the 2D figure's frame on the body; `render_2d.py` makes the 2D figures and `body-2d.js`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js`; `muscle_thumbs.mjs` renders `docs/models/thumbs/` and `docs/js/data/muscle-thumbs.js` with the site's 3D viewer in headless Chrome, and `term_stills.mjs` the Body Terms stills; both use `stills.mjs` |
 | `docs/js/viewer3d.js` | The 3D viewer (an ES module, loaded on demand): muscles, bones, joints, attachments, points and channels |
 | `docs/js/figure3d.js` | Loads the viewer, wraps it in the 2D figure's methods (`Atlas.Figure3D`), holds the shared 2D/3D choice, and builds the body layer switches and the Front/Back/Left/Right buttons |
 | `docs/js/data/body-3d.js` | Generated 3D positions for the points, channel paths and zoom regions |

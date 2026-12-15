@@ -45,7 +45,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from body_frame import H, W  # on the path from the line above
+from added_pieces import bp3d_files, bp3d_part, centroid  # on the path from the line above
+from body_frame import H, W
 from render_2d import aim, figure_camera, gl, load, uncovered
 
 BUDGET = {"skin": 40_000, "organs": 90_000, "sinew": 40_000}
@@ -122,12 +123,6 @@ def tris(o: bpy.types.Object) -> int:
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
 
 
-def centroid(o: bpy.types.Object) -> Vector:
-    """Mean of a mesh's vertices in world space."""
-    vs = [o.matrix_world @ v.co for v in o.data.vertices]
-    return sum(vs, Vector()) / len(vs)
-
-
 def whole(name: str) -> bool:
     """A whole structure: left, right or joined midline, or a midline part with no suffix."""
     return bool(MAIN.search(name)) or not SUFFIX.search(name)
@@ -147,33 +142,6 @@ def za_organs() -> list[tuple[bpy.types.Object, str, str]]:
             if system:
                 out.append((o, o.name, system))
     return out
-
-
-def bp3d_files(root: Path) -> dict[str, list[Path]]:
-    """BodyParts3D concept name -> its element OBJ files."""
-    files: dict[str, list[Path]] = {}
-    rows = (root / "dl" / "partof_element_parts.txt").read_text().splitlines()[1:]
-    for row in rows:
-        _, name, element = row.split("\t")
-        files.setdefault(name, []).append(root / "obj" / "partof_BP3D_4.0_obj_99" / f"{element}.obj")
-    return files
-
-
-def bp3d_part(paths: list[Path], place: Matrix) -> bpy.types.Object:
-    """Import a BodyParts3D part's OBJ files as one object, placed on the Z-Anatomy body."""
-    before = set(bpy.data.objects)
-    for p in paths:
-        bpy.ops.wm.obj_import(filepath=str(p), forward_axis="Y", up_axis="Z")
-    new = [o for o in bpy.data.objects if o not in before]
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in new:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = new[0]
-    if len(new) > 1:
-        bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active
-    o.matrix_world = place @ o.matrix_world
-    return o
 
 
 def organs(root: Path) -> list[tuple[bpy.types.Object, str, str]]:

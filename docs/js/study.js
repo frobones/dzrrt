@@ -52,7 +52,7 @@ Atlas.views = Atlas.views || {};
   };
   /* #1 and #2 share a technique, so neither is a distractor for the other. */
   const notTwin = (a) => (b) => !([1, 2].includes(a.n) && [1, 2].includes(b.n));
-  const choose = (right, wrong, label) => shuffle([right, ...wrong]).map((x) => ({ ok: x === right, label: label(x) }));
+  const choose = (right, wrong, label) => shuffle([right, ...wrong]).map((x) => ({ ok: x === right, label: label(x), of: x }));
   const artMore = (a) => `${Atlas.artFacts(a)}<div><button class="pt" data-art="${a.n}">Open #${a.n} in Seifukujitsu</button></div>`;
   const emoMore = ([el, e]) => `<div class="d-section"><h4>${esc(e.e)} · ${esc(Atlas.ELEMENTS[el].name)}</h4><p style="margin:0">${esc(e.effect)}</p>
     <div class="course-note"><b>DZRRT approach.</b> ${esc(e.tx)} <b>Zone:</b> ${esc(e.zone)}. <b>Points:</b> ${e.pts.map(Atlas.ptLink).join(", ")}<div class="src">Pathogens and Emotions handout; Handbook 3.55</div></div>
@@ -106,18 +106,26 @@ Atlas.views = Atlas.views || {};
     const used = new Set([m.a]);
     return shuffle(near.length >= 3 ? near : pool).filter((x) => !byAction || (!used.has(x.a) && used.add(x.a))).slice(0, 3);
   }
-  const muscleMore = (m) => `<div class="d-section"><h4>${esc(m.n)}</h4>
-    <p style="margin:0"><b>Origin:</b> ${esc(m.o)}. <b>Insertion:</b> ${esc(m.i)}. <b>Action:</b> ${esc(m.a)}.</p>
-    <div class="src">Netter plate ${esc(m.plate)}</div>
-    <div><button class="pt" data-muscle="${m.id}">Open ${esc(m.n)} in Anatomy</button></div></div>`;
+  /*
+   * After an answer: the muscle picked by mistake, to tell the two apart, then what the question didn't
+   * already say about the right one: Netter's note, the exam chart's difference and its nerve.
+   */
+  const muscleMore = (m, wrong, byAction) => `${wrong ? `<div class="d-section"><h4>You picked ${esc(wrong.n)}${byAction ? "'s action" : ""}</h4>
+      <p style="margin:0"><b>Origin:</b> ${esc(wrong.o)}. <b>Insertion:</b> ${esc(wrong.i)}.${byAction ? "" : ` <b>Action:</b> ${esc(wrong.a)}.`}</p>
+      <div class="src">Netter plate ${esc(wrong.plate)}</div></div>` : ""}
+    <div class="d-section"><h4>More on ${esc(m.n)}</h4>
+      ${[m.note, m.chart].filter(Boolean).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
+      <p style="margin:0"><b>Nerve:</b> ${esc(m.nerve)}.</p>
+      <div class="src">Netter plate ${esc(m.plate)}</div>
+      <div><button class="pt" data-muscle="${m.id}">Open ${esc(m.n)} in Anatomy</button></div></div>`;
   const MUSCLE_NAME = MUSCLES.map((m) => ({ id: `mn-${m.id}`, exam: Boolean(m.exam), miss: m.n, make: () => ({
     prompt: "Which muscle is this?", muscle: m, hidden: true,
     clues: [`Origin: ${m.o}`, `Insertion: ${m.i}`, `Action: ${m.a}`].map((c) => maskMuscle(c, m)),
-    opts: choose(m, muscleOthers(m, false), (x) => x.n), more: muscleMore(m) }) }));
+    opts: choose(m, muscleOthers(m, false), (x) => x.n) }) }));
   const MUSCLE_ACTION = MUSCLES.map((m) => ({ id: `ma-${m.id}`, exam: Boolean(m.exam), miss: `${m.n}: its action`, make: () => ({
     prompt: `What does <b>${esc(m.n)}</b> do?`, muscle: m, hidden: false,
     sub: `Origin: ${esc(m.o)}. Insertion: ${esc(m.i)}.`,
-    opts: choose(m, muscleOthers(m, true), (x) => x.a), more: muscleMore(m) }) }));
+    opts: choose(m, muscleOthers(m, true), (x) => x.a) }) }));
   /* Modes that ask written questions instead of pointing at the 2D body. Treatments and DZRSI are all course material. */
   for (const t of [...TREATMENTS, ...DZRSI]) t.exam = true;
   const DECKS = { treatment: TREATMENTS, dzrsi: DZRSI, "muscles-name": MUSCLE_NAME, "muscles-action": MUSCLE_ACTION,
@@ -364,6 +372,7 @@ Atlas.views = Atlas.views || {};
       S.q.fb = { ok: o.ok, t: o.ok ? "Correct." : `It was ${S.q.opts.find((x) => x.ok).label}.` };
       figs.forEach((f) => f.svg.classList.remove("neutral-pts"));
       if (S.q.muscle) {
+        S.q.more = muscleMore(S.q.muscle, o.ok ? null : o.of, S.mkind === "action");
         showMuscle(S.q);
         if (S.no3d && Atlas.MUSCLE_THUMBS.has(S.q.muscle.id)) {
           S.q.more = `<img class="mq-thumb" src="models/thumbs/${S.q.muscle.id}.webp" alt="${esc(S.q.muscle.n)} highlighted on the 3D body" width="132" height="132">${S.q.more}`;
