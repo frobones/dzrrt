@@ -82,7 +82,7 @@ Atlas.LANDMARKS = {
  "med_mall": {"n": "Medial malleolus", "b": "Tibia", "at": [16.4, 592.1], "palp": true},
  "lat_mall": {"n": "Lateral malleolus", "b": "Fibula", "at": [38.6, 599.5], "palp": true},
  "calcaneus": {"n": "Calcaneus", "b": "Calcaneus", "at": [40, 622.3]},
- "spur": {"n": "Calcaneal spur", "b": "Calcaneus", "at": [23.5, 619.1], "palp": true, "note": "An abnormality, not part of a normal skeleton: a calcified bump on the underside of the heel (Handbook 4.64). The mark shows where one forms, on the inner process of the heel's tuberosity."},
+ "spur": {"n": "Calcaneal spur", "b": "Calcaneus", "at": [23.5, 619.1], "palp": true, "note": "An abnormality, not part of a normal skeleton: a calcified bump on the underside of the heel (Handbook 4.64). The mark shows the underside of the heel."},
  "navicular": {"n": "Navicular tuberosity", "b": "Navicular", "at": [18.8, 603.9]},
  "cuneiform1": {"n": "Medial cuneiform and base of the 1st metatarsal", "b": "Cuneiforms (medial, intermediate, lateral)", "at": [28.3, 612.2]},
  "mt5": {"n": "Base of the 5th metatarsal", "b": "Metatarsals (1–5)", "at": [50, 618.7]},
