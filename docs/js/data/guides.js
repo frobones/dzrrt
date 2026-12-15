@@ -45,10 +45,10 @@ Atlas.GUIDES = [
     note: "The Asian Medicine study guide (3.4-3.7) is carried over from Shoden. These topics are the Chuden Ichi section's own additions.",
     items: [
       { id: "phase-chart", t: "The Five Phases in depth", ref: "3.91-3.92", go: [["am-phase-chart", "Read: The Five Phases in depth"], ["v-five-phases~0", "Video: Phases, not elements"]], cards: ["am:phase-chart-"] },
-      { id: "spirits", t: "The Five Spirits and the fluids", ref: "3.92-3.93", go: [["am-spirits", "Read: The Five Spirits and the fluids"], ["v-five-phases~7", "Video: The Five Spirits"]], cards: ["am:spirits-", "p:UB42", "p:UB44", "p:UB47", "p:UB49", "p:UB52"] },
+      { id: "spirits", t: "The Five Spirits and the fluids", ref: "3.92-3.93", go: [["am-spirits", "Read: The Five Spirits and the fluids"], ["v-five-phases~7", "Video: The Five Spirits"]], cards: ["am:spirits-"] },
       { id: "buxie", t: "Bu and Xie", ref: "3.93", go: [["am-buxie", "Read: Bu and Xie"], ["v-assessment~4", "Video: Bu and Xie"]], cards: ["am:buxie-"] },
       { id: "personality", t: "Personality and the phases", ref: "3.94-3.95", go: [["am-personality", "Read: Personality and the phases"], ["v-five-phases~8", "Video: Five personality types"]], cards: ["am:personality-"] },
-      { id: "lifegate", t: "Life Gate and Premier Fire", ref: "3.96", go: [["am-lifegate", "Read: Life Gate and Premier Fire"], ["v-zang-fu~6", "Video: Life Gate and Premier Fire"]], cards: ["am:lifegate-", "p:UB23", "p:GV4"] },
+      { id: "lifegate", t: "Life Gate and Premier Fire", ref: "3.96", go: [["am-lifegate", "Read: Life Gate and Premier Fire"], ["v-zang-fu~6", "Video: Life Gate and Premier Fire"]], cards: ["am:lifegate-", "p:GV4"] },
       { id: "pain", t: "The six pain types", ref: "3.97", go: [["am-pain", "Read: The six pain types"], ["v-eight-principles~3", "Video: Six types of pain"]], cards: ["am:pain-", "tx:pain-"] },
       { id: "tienqi", t: "Tien Qi, Yuan Qi and Jing", ref: "3.98", go: [["am-tienqi", "Read: Tien Qi, Yuan Qi and Jing"]], cards: ["am:tienqi-"] },
       { id: "jinshang", t: "Jinshang: three stages of injury", ref: "3.99", go: [["am-jinshang", "Read: Jinshang: three stages of injury"], ["v-assessment~5", "Video: Jinshang"]], cards: ["am:jinshang-"] },
@@ -74,7 +74,7 @@ Atlas.GUIDES = [
     note: "Kata and Seifukujitsu are assessed through the course rather than in a written exam; at the end, some arts are demonstrated and graded pass or fail (2.2).",
     items: [
       { id: "perform", t: "Perform the kata in its latest revision", ref: "2.3, 2.35-2.47", go: [["kata", "Kata"]], cards: ["k:"] },
-      { id: "explain", t: "Explain what the kata does in Chinese medicine terms, not Western stand-ins", ref: "2.3", go: [["kt-channels", "Read: The kata in theory"], ["kata", "Kata"], ["lenses", "Two Lenses"]], cards: ["kt:channels-", "kt:lines-", "kt:map-", "p:GB20", "p:GB21", "p:GB29", "p:GB30", "p:LI11", "p:ST35", "p:LU1", "p:LV2", "p:LV3", "p:CV8", "p:HTJJ", "p:UB13", "p:UB14", "p:UB15", "p:UB17", "p:UB18", "p:UB19", "p:UB20", "p:UB21", "p:UB22", "p:UB23", "p:UB25", "p:UB27", "p:UB28", "p:TAIYANG", "p:BITONG", "p:YINTANG"] },
+      { id: "explain", t: "Explain what the kata does in Chinese medicine terms, not Western stand-ins", ref: "2.3", go: [["kt-channels", "Read: The kata in theory"], ["kata", "Kata"], ["lenses", "Two Lenses"]], cards: ["kt:channels-", "kt:lines-", "kt:map-", "p:GB20", "p:GB21", "p:GB29", "p:GB30", "p:LI11", "p:ST35", "p:LU1", "p:LV2", "p:LV3", "p:CV8", "p:HTJJ", "p:SHU", "p:TAIYANG", "p:BITONG", "p:YINTANG"] },
       { id: "history", t: "The history of the DZRSI kata, and why it is kept", ref: "2.3, 6.6-6.7", go: [["dzrsi", "Standards and History: His healing art"]], cards: ["dz:h-kata", "dz:h-dzrrt-name", "dz:h-katsu", "dz:h-seigotsu"] },
       { id: "arts", t: "Seifukujitsu arts #1-22 and #50: the theory and the technique of each", ref: "2.2-2.3, 2.51-2.59", go: [["arts", "Seifukujitsu"]], cards: ["art:"] },
       { id: "contra", t: "Some contraindications for bodywork, pregnancy included", ref: "2.3, 2.7, 2.33", go: [["kt-pregnancy", "Read: Bodywork during pregnancy"], ["kata", "Kata: the reminder under each step"]], cards: ["kt:pregnancy-", "kt:interview-", "p:ST9"] },
