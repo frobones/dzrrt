@@ -273,7 +273,7 @@ export class Viewer3D {
     const lit = this.meshesNamed(this.groups.muscles, new Set([...this.focusParts, ...this.helpParts]));
     const behind = turn && ids.some((id) => BEHIND_RIBS.has(id));
     this.groups.bones.traverse((o) => { if (o.isMesh && RIB_CAGE.test(partName(o))) o.visible = !behind; });
-    const from = behind ? "front" : turn && lit.length ? this.openDir(lit, side ? [side] : ["front", "back"]) : side;
+    const from = behind ? "front" : turn && lit.length ? this.openDir(lit, side ? [side] : ["front", "back"], !side) : side;
     if (ms.length && reveal) this.clearView(lit, this.viewDir(from));
     /* Seen from the client's left, only the left copy matters, so frame that one. */
     if (ms.length && frame) this.frame(from && from.x ? leftCopies(lit) : lit, from);
@@ -344,9 +344,7 @@ export class Viewer3D {
   /**
    * Color each muscle's attachment areas that lie on these pieces (on either side) and hide the rest.
    * The muscle map lists the bones each area lies on.
-   * Muscles that share an area, as the erector spinae do, share its color. The model calls some
-   * muscles' ends the other way round from Netter (the scalenes, pectoralis minor), so when the
-   * named end isn't on these pieces, the other end is used if it is.
+   * Muscles that share an area, as the erector spinae do, share its color.
    */
   colorAreas(areas, pieces) {
     this.areaMeshes = {};
@@ -359,8 +357,7 @@ export class Viewer3D {
       const m = this.map[id];
       out[id] = null;
       if (!m) continue;
-      const named = on(m, [...(o ? m.o : []), ...(i ? m.i : [])]);
-      const meshes = named.length ? named : on(m, [...m.o, ...m.i]);
+      const meshes = on(m, [...(o ? m.o : []), ...(i ? m.i : [])]);
       if (!meshes.length) continue;
       const k = used.get(meshes.find((x) => used.has(x))) ?? new Set(used.values()).size % AREA_COLORS.length;
       meshes.forEach((x) => { if (!used.has(x)) used.set(x, k); x.visible = true; x.renderOrder = 0; x.userData.area = used.get(x); x.material = this.areaMat(used.get(x)); });
@@ -461,8 +458,9 @@ export class Viewer3D {
    * The direction to see lit pieces from: the first of the given sides where at least half of
    * them shows past the bones, else the first of OPEN_DIRS that does. Other muscles don't
    * count, since clearView hides the ones in the way.
+   * rank: try the given sides in order of how much they show, not in the order given.
    */
-  openDir(lit, sides) {
+  openDir(lit, sides, rank = false) {
     this.scene.updateMatrixWorld();
     const own = leftCopies(lit), targets = [...own];
     this.groups.bones.traverse((o) => { if (o.isMesh && o.visible) targets.push(o); });
@@ -477,6 +475,10 @@ export class Viewer3D {
       return hit && own.includes(hit.object);
     }).length / samples.length;
     const usual = sides.map((x) => this.viewDir(x));
+    if (rank) {
+      const shows = new Map(usual.map((d) => [d, seen(d)]));
+      usual.sort((a, b) => shows.get(b) - shows.get(a));
+    }
     let best = null;
     for (const dir of [...usual, ...OPEN_DIRS]) {
       const share = seen(dir);
@@ -515,7 +517,8 @@ export class Viewer3D {
         v.fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld);
         ray.set(v.clone().addScaledVector(dir, reach), back);
         for (const hit of ray.intersectObjects([...near, ...lit], false)) {
-          if (litSet.has(hit.object)) break;
+          /* A ray that grazes the edge of the lit muscle can miss it; nothing past the sampled point is in front. */
+          if (litSet.has(hit.object) || hit.distance > reach) break;
           cleared.add(partName(hit.object));
         }
       }

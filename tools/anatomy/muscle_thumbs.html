@@ -34,8 +34,10 @@
       for (const m of list) {
         v.setPeel(Atlas.MUSCLE_LAYERS[m.id] ?? 0);
         await v.setLayer("bones", !NO_BONES[m.id]);
-        await v.focusMuscle(m.id, { side: NO_BONES[m.id] || m.v });
+        /* A muscle with no side of its own turns to whichever shows it, not the last muscle's view. */
+        await v.focusMuscle(m.id, { side: NO_BONES[m.id] || m.v, turn: !m.v });
         const left = v.meshesNamed(v.groups.muscles, new Set([...v.focusParts].filter((n) => n.endsWith(".l"))));
+        await frames(2); // let the camera arrive, since the closer framing below keeps its direction
         if (left.length) {
           const box = new THREE.Box3();
           left.forEach((o) => box.expandByObject(o));
