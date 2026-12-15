@@ -28,6 +28,6 @@ const points = Object.values(A.POINTS).map((p) => ({
 }));
 const landmarks = Object.entries(A.LANDMARKS).map(([id, l]) => ({ id, dx: l.at[0], y: l.at[1] }));
 process.stdout.write(JSON.stringify({
-  points, regions: A.REGIONS, kataLines: A.KATA_LINES,
+  points, regions: A.REGIONS,
   landmarks, bones: A.BONES.map((b) => b.name), joints: A.JOINTS.map((j) => j.name),
 }));

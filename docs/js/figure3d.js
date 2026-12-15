@@ -4,9 +4,10 @@
  * Atlas.load3D(host, opts) loads the module on first use and builds a viewer in host,
  * showing a message in place when it can't. Atlas.Figure3D wraps that viewer in the
  * same methods as the 2D Atlas.Figure (showChannels, filterPoints, highlight, select,
- * zoomTo...), so a view can swap one for the other, and adds a bar of body layers (skin and
- * its opacity, muscles, bones) whose choice every 3D body figure shares. Calls made while the model is
- * still loading are remembered and applied once it is ready.
+ * zoomTo...), so a view can swap one for the other. It adds switches for the body layers (skin and
+ * its opacity, muscles, bones), whose choice every 3D body figure shares, in the view's own panel,
+ * and Front, Back, Left, Right and reset buttons on the body. Calls made
+ * while the model is still loading are remembered and applied once it is ready.
  * Atlas.dim(tab) is that tab's 2D/3D choice; Atlas.setDim(tab, d) saves it and fires "dimchange".
  */
 window.Atlas = window.Atlas || {};
@@ -15,10 +16,10 @@ window.Atlas = window.Atlas || {};
   const VIEWER_URL = new URL("viewer3d.js", document.currentScript.src).href;
 
   /*
-   * Each tab remembers its own figure type. Atlas and Kata start flat: the 2D figures show front
-   * and back at once, with flow dashes, labels and kata lines that 3D lacks.
+   * Each tab with a figure toggle (the Atlas) remembers its own figure type. It starts flat: the 2D
+   * figures show front and back at once, as the handbook's channel diagrams do.
    */
-  const DEFAULT_DIM = { atlas: "2d", kata: "2d" };
+  const DEFAULT_DIM = { atlas: "2d" };
   Atlas.dim = (tab) => Atlas.store.get("dim:" + tab, DEFAULT_DIM[tab]);
   /** Save a tab's choice; "dimchange" on document carries {tab, dim}. */
   Atlas.setDim = (tab, d) => {
@@ -55,30 +56,47 @@ window.Atlas = window.Atlas || {};
   /* The layers a 3D body figure starts with: the skin the points sit on, solid, over the muscles and bones. */
   const BODY_LAYERS = { skin: true, opacity: 100, muscles: true, bones: true };
 
+  /* Swatches for the layer switches, the colors the viewer draws each layer in. */
+  const SWATCH = { skin: "#c4bab0", muscles: "#a9443c", bones: "#e9e1cf", joints: "#8fb39a", organs: "#d29a5c" };
+  Atlas.LAYER_SWATCH = SWATCH;
+
+  /** The skin switch with its opacity slider under it, each carrying the given attributes. */
+  Atlas.skinRows = (on, opacity, switchAttrs, sliderAttrs) => `${Atlas.switchRow({ name: "Skin", swatch: SWATCH.skin, on, attrs: switchAttrs })}
+    <label class="sw-sub">Opacity <input type="range" min="0" max="100" step="5" value="${opacity}" ${sliderAttrs} ${on ? "" : "disabled"}><output>${opacity}%</output></label>`;
+
+  /* The buttons that turn the body to face a side, and reset it to the whole front. */
+  const TURNS = `<div class="v3d-turns" role="group" aria-label="Turn the body">${["front", "back", "left", "right"]
+    .map((k) => `<button type="button" data-turn="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}<button type="button" data-turn="reset" title="Reset the view" aria-label="Reset the view">↺</button></div>`;
+  Atlas.TURNS = TURNS;
+
   /* Region keys that are seen from behind; the rest frame the front of the body. */
   const BACK_REGIONS = new Set(["back", "upperBack"]);
 
   class Figure3D {
     /**
      * @param {HTMLElement} host
-     * @param {{onPoint?: (id: string) => void, hlLabels?: boolean}} opts  hlLabels: name only highlighted points
+     * @param {{onPoint?: (id: string) => void, panel: HTMLElement}} opts  panel: where the body layer switches go
      */
     constructor(host, opts = {}) {
       this.host = host;
       this.state = {
         layer: "primary", chans: null, pred: null, hlChs: [], hlPts: [], sel: null, focus: null,
-        flow: true, labels: false, kataLines: false,
+        flow: true, labels: false, lines: true,
       };
       this.v = null;
       const L = (this.layers = { ...BODY_LAYERS, ...Atlas.store.get("body3d", {}) });
-      host.innerHTML = `<div class="v3d-tools body-layers" role="group" aria-label="Body layers">
-          <label><input type="checkbox" data-body="skin" ${L.skin ? "checked" : ""}> Skin</label>
-          <label class="v3d-range">Skin opacity <input type="range" min="0" max="100" step="5" value="${L.opacity}" data-body="opacity" ${L.skin ? "" : "disabled"}><output>${L.opacity}%</output></label>
-          <label><input type="checkbox" data-body="muscles" ${L.muscles ? "checked" : ""}> Muscles</label>
-          <label><input type="checkbox" data-body="bones" ${L.bones ? "checked" : ""}> Bones</label>
-        </div><div class="body3d-view"></div>`;
-      host.querySelector(".body-layers").addEventListener("input", (e) => this.layerInput(e.target));
-      this.ready = Atlas.load3D(host.querySelector(".body3d-view"), { onPoint: opts.onPoint, hlLabels: opts.hlLabels }).then((v) => {
+      const rows = `${Atlas.skinRows(L.skin, L.opacity, 'data-body="skin"', 'data-body="opacity"')}
+        ${Atlas.switchRow({ name: "Muscles", swatch: SWATCH.muscles, on: L.muscles, attrs: 'data-body="muscles"' })}
+        ${Atlas.switchRow({ name: "Bones", swatch: SWATCH.bones, on: L.bones, attrs: 'data-body="bones"' })}`;
+      host.innerHTML = `<div class="body3d-view"><div class="body3d-canvas"></div>${TURNS}</div>`;
+      opts.panel.innerHTML = `<h3>Body</h3><div class="sw-list" role="group" aria-label="Body layers">${rows}</div>`;
+      this.box = opts.panel;
+      this.box.addEventListener("input", (e) => { if (e.target.dataset.body) this.layerInput(e.target); });
+      host.querySelector(".v3d-turns").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-turn]");
+        if (b && this.v) this.v.view(b.dataset.turn === "reset" ? "front" : b.dataset.turn);
+      });
+      this.ready = Atlas.load3D(host.querySelector(".body3d-canvas"), { onPoint: opts.onPoint }).then((v) => {
         if (!v) return false;
         return v.loaded.then((ok) => {
           if (!ok) return false;
@@ -91,14 +109,14 @@ window.Atlas = window.Atlas || {};
       });
     }
 
-    /** A change in the layer bar: saved for every 3D body figure, then shown. */
+    /** A change in the layer switches: saved for every 3D body figure, then shown. */
     layerInput(t) {
       const L = this.layers, k = t.dataset.body;
       if (k === "opacity") {
         L.opacity = Number(t.value);
         t.nextElementSibling.textContent = `${L.opacity}%`;
       } else L[k] = t.checked;
-      if (k === "skin") this.host.querySelector("[data-body='opacity']").disabled = !t.checked;
+      if (k === "skin") this.box.querySelector("[data-body='opacity']").disabled = !t.checked;
       Atlas.store.set("body3d", L);
       this.applyLayers();
     }
@@ -118,7 +136,7 @@ window.Atlas = window.Atlas || {};
       v.setBody({ channels: s.chans, pointFilter: s.pred, layer: s.layer, highlightChs: s.hlChs, highlightPts: s.hlPts, selected: s.sel });
       if (v.flowOn !== s.flow) v.setFlow(s.flow);
       v.setPointLabels(s.labels);
-      v.setKataLines(s.kataLines);
+      v.setLines(s.lines);
       const f = s.focus;
       s.focus = null;
       if (!f) return;
@@ -145,24 +163,9 @@ window.Atlas = window.Atlas || {};
       this.flush();
     }
 
-    /**
-     * Frame a kata step's region. Kata regions are drawn for the client's left side and
-     * mirrored for the right (views.js regionFor); in 3D the client's left is +x.
-     */
-    focusKata(key, view, side) {
-      const r = Atlas.REG3D[key];
-      if (!r) return;
-      const [x, y, z, rad] = r[view];
-      const leftX = view === "back" ? x : -x;
-      this.state.focus = { region: [side === "R" ? -leftX : side === "both" ? x : leftX, y, z, rad], view };
-      this.flush();
-    }
-
     setFlow(on) { this.state.flow = on; this.flush(); }
     setLabels(on) { this.state.labels = on; this.flush(); }
-    /* The only overlay the 3D figure draws is the kata back lines. */
-    clearOverlay() { this.state.kataLines = false; this.flush(); }
-    drawKataLines() { this.state.kataLines = true; this.flush(); }
+    setLines(on) { this.state.lines = on; this.flush(); }
 
     dispose() { if (this.v) this.v.dispose(); }
   }

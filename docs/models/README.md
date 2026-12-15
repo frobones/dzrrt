@@ -11,6 +11,7 @@ site's 3D views.
 | `attach.glb` | Origin and insertion surfaces on the bones |
 | `skin.glb` | Acu361's skin of the body, in fitted shorts, which the 3D points sit on |
 | `organs.glb` | The organs, one node per organ, each with its body system (`skin.json` and `organs.json` list the parts) |
+| `sinew.glb` | The four sinew channel groups' areas on the skin, one node per group (`sinew.json` lists them) |
 | `muscle-map.json` | Maps each muscle on the site to its model nodes and attachment surfaces |
 | `thumbs/<muscle id>.webp` | A small picture of each mapped muscle, lit and framed on the 3D body, for the muscle cards |
 
@@ -59,7 +60,9 @@ adapted from **Acu361**:
 They were changed by projecting the points and lines onto the front and back figures,
 keeping the parts each figure sees, and placing the 3D ones on Acu361's skin, which
 `skin.glb` (made by `tools/anatomy/export_body.py`) is, without the faces under the
-shorts. These files are licensed under
+shorts. The sinew channel areas (`sinew.glb`, and the masks `docs/img/sinew-<group>-<view>.png`
+that shade the 2D figures) are the parts of that skin near each group's Acu361 channel lines,
+also made by `tools/anatomy/export_body.py`. These files are licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 To re-render them, download Acu361's `data/points.json`, `data/meridians.json` and

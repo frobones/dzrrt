@@ -15,6 +15,7 @@ window.Atlas = window.Atlas || {};
    */
   /** The credit every view that shows the body figure or its points carries (CC BY-SA 4.0 attribution). */
   Atlas.BODY_CREDIT = `Body: rendered from <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), built on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a>, © The Database Center for Life Science (CC BY 4.0). Point locations and channel lines: <a href="https://github.com/Elwyn921/Acu361">Acu361</a> (CC BY-SA 4.0), adapted. See <a href="models/README.md">models/README.md</a>.`;
+  let sinewIds = 0;
   const bodyImage = (view, parent) => el("image", { href: `img/body-${view}.webp`, width: W, height: H, class: "body-img" }, parent);
 
   function catmull(pts, closed) {
@@ -136,7 +137,6 @@ window.Atlas = window.Atlas || {};
           for (const s of sides) {
             const pts = line.map(([dx, y]) => [CX + s * dx, y]);
             const d = catmull(pts, false);
-            el("path", { d, class: "ch-path ch-sinew", stroke: "currentColor" }, g);
             el("path", { d, class: "ch-path ch-base", stroke: "currentColor" }, g);
             el("path", { d, class: "ch-path ch-flow primary", stroke: "currentColor" }, g);
             el("path", { d, class: "ch-path ch-flow sinew" + (c.sinewReverse ? " rev" : ""), stroke: "currentColor" }, g);
@@ -174,8 +174,40 @@ window.Atlas = window.Atlas || {};
       }
     }
 
-    setLayer(mode) { this.root.setAttribute("class", `layer-${mode}`); }
+    /* primary: the channel lines with their points; sinew: the four sinew groups' areas, with flow dashes clipped to them. */
+    setLayer(mode) {
+      this.root.setAttribute("class", `layer-${mode}`);
+      if (mode === "sinew") this.drawSinew();
+      for (const code in this.chGroups) {
+        const g = Atlas.sinewGroup(code);
+        if (mode === "sinew" && g) this.chGroups[code].setAttribute("mask", `url(#${this.sinewId}-${g.id})`);
+        else this.chGroups[code].removeAttribute("mask");
+      }
+    }
+
+    /* The sinew areas, drawn on first use so figures that never show them don't load the masks. */
+    drawSinew() {
+      if (this.sinewG) return;
+      this.sinewId = `sinew${++sinewIds}`;
+      this.sinewG = el("g", { class: "sinew-g" });
+      this.root.insertBefore(this.sinewG, this.chLayer);
+      this.sinewAreas = {};
+      for (const g of Atlas.SINEW_GROUPS) {
+        const mask = el("mask", { id: `${this.sinewId}-${g.id}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, this.sinewG);
+        el("image", { href: `img/sinew-${g.id}-${this.view}.png`, width: W, height: H, preserveAspectRatio: "none" }, mask);
+        this.sinewAreas[g.id] = el("rect", { width: W, height: H, fill: g.color, mask: `url(#${this.sinewId}-${g.id})`, class: "sinew-area" }, this.sinewG);
+      }
+      this.showSinewGroups();
+    }
+
+    /* A sinew group's area shows while any of its channels does. */
+    showSinewGroups() {
+      if (!this.sinewG) return;
+      for (const g of Atlas.SINEW_GROUPS) this.sinewAreas[g.id].style.display = !this.chSet || g.chs.some((c) => this.chSet.has(c)) ? "" : "none";
+    }
     setFlow(on) { this.svg.classList.toggle("no-flow", !on); }
+    /* Show or hide the channel lines; the points stay. */
+    setLines(on) { this.chLayer.style.display = on ? "" : "none"; }
     setLabels(on) { this.forceLabels = on; this.applyBox(); }
 
     /* Highlight channels/points; empty lists clear the highlight. */
@@ -188,7 +220,9 @@ window.Atlas = window.Atlas || {};
 
     /* Hide channels not in the set (null = all). */
     showChannels(set) {
+      this.chSet = set;
       for (const code in this.chGroups) this.chGroups[code].style.display = !set || set.has(code) ? "" : "none";
+      this.showSinewGroups();
     }
 
     filterPoints(pred) {

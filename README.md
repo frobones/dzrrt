@@ -111,24 +111,32 @@ and one choice applies across the site.
   player.
 - **Atlas.** Flat front and back figures with every course point plus the classical
   points that link the channels. A 3D toggle shows a body you can turn, with the
-  points on the skin; a layer bar turns the skin, its opacity, the muscles and the bones
-  on and off. Atlas and Kata start in 2D, and each tab remembers your choice; Anatomy
-  shows only the 3D body, where the skin (off at first) and the organs are layers too.
+  points on the skin, and **Front**, **Back**, **Left** and **Right** buttons to turn it.
+  The Atlas starts in 2D and remembers your choice; Anatomy shows only
+  the 3D body, where the skin (off at first) and the organs are layers too.
+  - The controls beside the figure are switches in groups: **Channels** (one switch per
+    channel, with how many of the points shown sit on it), **Body** in 3D (the skin, its
+    opacity, the muscles and the bones), and **Overlays** (the points, the channel lines,
+    the flow and the labels). In Anatomy the same switches float over the body in a
+    **Layers** panel that folds away.
   - Filter the points by text ("headache" shows every headache point), with quick
-    **Long Life point** and **In the kata** filters beside it; channel, layer and point
-    type filters fold under **More filters**, which shows how many are on.
-  - Switch between the primary and sinew channel layers, and watch the direction of Qi
-    flow: moving dashes in 2D, arrowheads travelling along the channels in 3D.
-  - Point names appear as you zoom in, or all the time with **Always show labels**.
+    **Long Life point** and **In the kata** filters beside it; the other point
+    categories fold under **Point categories**, which shows how many are on.
+  - Switch between the **Primary** channels, with their points, and the **Sinew** channels,
+    shaded as the four groups' areas on the body (Arm Yin, Arm Yang, Leg Yin, Leg Yang;
+    approximate). Watch the direction of Qi flow: moving dashes in 2D, arrowheads
+    travelling along the channels in 3D.
+  - Point names show all the time; turn off **Always show labels** to see them only as you
+    zoom in.
   - Click a point for:
     - its location and how to find it
     - what the course says, with page references
     - its traditional actions and cautions
     - its classical pairings
     - a web of everything it connects to, in the same shapes and colors as Connections
-- **Kata.** Steps through the 60-step kata. Each step turns the body to the working
-  area, on the correct side, and highlights the channels and points under your hands.
-  The three back lines of steps 1 and 3 are drawn in both 2D and 3D.
+- **Kata.** Steps through the 60-step kata on the flat figure. Each step zooms to the
+  working area, on the correct side, and highlights the channels and points under your
+  hands, and steps 1 and 3 draw the three back lines.
 - **Seifukujitsu.** The Chuden Ichi arts, #1 to 22 and #50 (Handbook 2.49-2.59): each
   art's Japanese name and the condition it addresses, where the work goes, the
   technique in our own words, and the handbook's advice on when to refer a client to a

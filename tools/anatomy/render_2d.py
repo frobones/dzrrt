@@ -94,6 +94,22 @@ def simplify(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return simplify(pts[: i + 2])[:-1] + simplify(pts[i + 1 :])
 
 
+def figure_camera(scene: bpy.types.Scene) -> bpy.types.Object:
+    """The scene's camera: orthographic, framing the whole figure's box."""
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type, cam.data.ortho_scale = "ORTHO", H / K
+    cam.data.clip_start, cam.data.clip_end = 0.1, 10
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    return cam
+
+
+def aim(cam: bpy.types.Object, view: str) -> None:
+    """Point the figure camera at the front or the back of the body."""
+    cam.location = (0, (-1 if view == "front" else 1) * 3.0, (SOLE_Y - H / 2) / K)
+    cam.rotation_euler = (math.radians(90), 0, 0 if view == "front" else math.radians(180))
+
+
 def render(skin: bpy.types.Object, garment: list[bpy.types.Object], out: Path) -> None:
     """Write the front and back figures, framed on the figure's box."""
     scene = bpy.context.scene
@@ -102,11 +118,7 @@ def render(skin: bpy.types.Object, garment: list[bpy.types.Object], out: Path) -
     shown.color = SKIN
     for o in garment:
         o.color = SHORTS
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    cam.data.type, cam.data.ortho_scale = "ORTHO", H / K
-    cam.data.clip_start, cam.data.clip_end = 0.1, 10
-    scene.collection.objects.link(cam)
-    scene.camera = cam
+    cam = figure_camera(scene)
     r = scene.render
     r.engine, r.resolution_x, r.resolution_y, r.film_transparent = "BLENDER_WORKBENCH", W * PX, H * PX, True
     r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.quality = "WEBP", "RGBA", 82
@@ -114,10 +126,8 @@ def render(skin: bpy.types.Object, garment: list[bpy.types.Object], out: Path) -
     sh.light, sh.color_type = "STUDIO", "OBJECT"
     sh.show_object_outline, sh.object_outline_color = True, (0.45, 0.5, 0.56)
     sh.show_cavity, sh.cavity_type = True, "BOTH"
-    z = (SOLE_Y - H / 2) / K
-    for view, sign in (("front", -1), ("back", 1)):
-        cam.location = (0, sign * 3.0, z)
-        cam.rotation_euler = (math.radians(90), 0, 0 if view == "front" else math.radians(180))
+    for view in ("front", "back"):
+        aim(cam, view)
         r.filepath = str(out / "img" / f"body-{view}.webp")
         bpy.ops.render.render(write_still=True)
     shown.hide_set(True)

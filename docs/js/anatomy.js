@@ -97,34 +97,39 @@ Atlas.views = Atlas.views || {};
 
   const CREDIT = `3D model: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), built on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a>, © The Database Center for Life Science (CC BY 4.0). Skin: <a href="https://github.com/Elwyn921/Acu361">Acu361</a> (CC BY-SA 4.0). Simplified for the web; see <a href="models/README.md">models/README.md</a>.`;
   /* The skin starts off here, and see-through when turned on, since these panels are about what lies under it. */
-  const SKIN = `<label><input type="checkbox" data-layer="skin"> Skin</label>
-    <label class="v3d-range">Opacity <input type="range" min="0" max="100" step="5" value="40" data-opt="skin" disabled><output>40%</output></label>`;
+  const SKIN = Atlas.skinRows(false, 40, 'data-layer="skin"', 'data-opt="skin"');
+  const layerRow = (name, layer, on) => Atlas.switchRow({ name, swatch: Atlas.LAYER_SWATCH[layer], on, attrs: `data-layer="${layer}"` });
+  const optRow = (name, opt) => Atlas.switchRow({ name, on: false, attrs: `data-opt="${opt}"` });
   const TURN = `<div class="seg" role="group" aria-label="Turn the body"><button data-side="front">Front</button><button data-side="back">Back</button></div>`;
   /*
    * The 3D toolbar and viewer host, for every panel that shows the body.
-   * both: controls beside the toolbar that aren't about turning the body.
+   * layers: switch rows for a panel that floats over the body and folds away, remembered for every panel.
    */
-  function figColumn(id, tools, both = "") {
-    return `<div class="anat-figcol">
+  function figColumn(id, tools, layers = "") {
+    const open = Atlas.store.get("fold:anat-layers", true);
+    return `<div class="anat-figcol" id="${id}-col">
       <div class="v3d-bar">
         <div class="v3d-tools" id="${id}-tools">${TURN}${tools}</div>
-        ${both}
       </div>
-      <div class="v3d-host" id="${id}-3d"></div>
+      <div class="v3d-stage">
+        <div class="v3d-host" id="${id}-3d"></div>
+        ${layers ? `<details class="layer-float" data-fold="anat-layers"${open ? " open" : ""}><summary>Layers</summary>${layers}</details>` : ""}
+      </div>
       <p class="v3d-credit">${CREDIT}</p>
     </div>`;
   }
   /**
-   * Wire a figure column and build its viewer with start3d. The toolbar turns the body,
-   * toggles layers (data-layer) and sets viewer options (data-opt).
+   * Wire a figure column and build its viewer with start3d. Its controls turn the body,
+   * toggle layers (data-layer) and set viewer options (data-opt).
    */
   function bindFigures(id, start3d) {
-    $(`#${id}-tools`).addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b && viewer) viewer.view(b.dataset.side); });
-    $(`#${id}-tools`).addEventListener("change", (e) => {
+    const col = $(`#${id}-col`);
+    col.addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b && viewer) viewer.view(b.dataset.side); });
+    col.addEventListener("change", (e) => {
       if (!viewer) return;
       const t = e.target;
       if (t.dataset.layer === "skin") {
-        const op = $(`#${id}-tools [data-opt='skin']`);
+        const op = col.querySelector("[data-opt='skin']");
         op.disabled = !t.checked;
         viewer.setSkinOpacity(Number(op.value) / 100);
       }
@@ -132,7 +137,7 @@ Atlas.views = Atlas.views || {};
       else if (t.dataset.opt === "fade") viewer.setFade(t.checked);
       else if (t.dataset.opt === "clickhide") viewer.setClickHides(t.checked);
     });
-    $(`#${id}-tools`).addEventListener("input", (e) => {
+    col.addEventListener("input", (e) => {
       const t = e.target;
       if (t.dataset.opt !== "skin") return;
       t.nextElementSibling.textContent = `${t.value}%`;
@@ -257,10 +262,6 @@ Atlas.views = Atlas.views || {};
           <div id="mus-items" class="anat-list"></div>
         </div>
         ${figColumn("mus", `
-          <label><input type="checkbox" data-layer="bones" checked> Bones</label>
-          <label><input type="checkbox" data-layer="joints"> Ligaments</label>
-          <label><input type="checkbox" data-layer="organs"> Organs</label>
-          ${SKIN}
           <div class="v3d-peel" role="group" aria-label="Peel muscle layers">
             <label for="mus-peel">Peel</label>
             <button class="peel-step" type="button" data-peel="-1" aria-label="Put back one layer" disabled>‹</button>
@@ -268,9 +269,9 @@ Atlas.views = Atlas.views || {};
             <button class="peel-step" type="button" data-peel="1" aria-label="Peel off one more layer">›</button>
             <output id="mus-peel-out" for="mus-peel">${PEEL[0]}</output>
           </div>
-          <label><input type="checkbox" data-opt="clickhide"> Hide on click</label>
-          <button class="chip" id="mus-showall" type="button" hidden>Show all</button>
-          <label><input type="checkbox" data-opt="fade"> Fade others</label>`)}
+          <button class="chip" id="mus-showall" type="button" hidden>Show all</button>`, `
+          <h3>Body</h3><div class="sw-list">${layerRow("Bones", "bones", true)}${layerRow("Ligaments", "joints", false)}${layerRow("Organs", "organs", false)}${SKIN}</div>
+          <h3>Overlays</h3><div class="sw-list">${optRow("Hide on click", "clickhide")}${optRow("Fade others", "fade")}</div>`)}
         <div class="panel anat-card" id="mus-card"></div>
       </div>`;
     const onPick = (id) => (list.some((m) => m.id === id) ? userPick(id) : Atlas.go("anatomy", id));
@@ -292,8 +293,8 @@ Atlas.views = Atlas.views || {};
     /* A new viewer picks up the toolbar as it stands. */
     const start3d = () => makeViewer($("#mus-3d"), { onPick, onHidden })
       .then((v) => whenLoaded(v, () => {
-        v.setFade($("#mus-tools [data-opt='fade']").checked);
-        v.setClickHides($("#mus-tools [data-opt='clickhide']").checked);
+        v.setFade($("#mus-col [data-opt='fade']").checked);
+        v.setClickHides($("#mus-col [data-opt='clickhide']").checked);
         peelTo(v, Number($("#mus-peel").value));
         showCurrent();
       }));
@@ -665,11 +666,9 @@ Atlas.views = Atlas.views || {};
             return bs.length ? `<h4>${label}</h4>${bs.map((b) => `<button data-bone="${esc(b.name)}">${esc(b.name)}</button>`).join("")}` : "";
           }).join("")}</div>
         </div>
-        ${figColumn("bone", `
-          <label><input type="checkbox" data-layer="muscles"> Muscles</label>
-          <label><input type="checkbox" data-layer="joints"> Ligaments</label>
-          ${SKIN}`,
-          `<label class="v3d-opt"><input type="checkbox" id="bone-marks" ${marks ? "checked" : ""}> Landmarks</label>`)}
+        ${figColumn("bone", "", `
+          <h3>Body</h3><div class="sw-list">${layerRow("Muscles", "muscles", false)}${layerRow("Ligaments", "joints", false)}${SKIN}</div>
+          <h3>Overlays</h3><div class="sw-list">${Atlas.switchRow({ name: "Landmarks", on: marks, attrs: 'id="bone-marks"' })}</div>`)}
         <div class="panel anat-card" id="bone-card"></div>
       </div>`;
     /* What is on show: palp, a bone, a landmark or a joint. */

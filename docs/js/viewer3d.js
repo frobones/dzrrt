@@ -14,7 +14,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 const MODELS = "models/";
 const COLORS = {
   bones: 0xe9e1cf, muscles: 0xa9443c, joints: 0x8fb39a, origin: 0xd94b2b, insertion: 0x2f6fd6, focus: 0xff8a3d, helper: 0xf2c39b,
-  ligament: 0x3f8f5a, spot: 0x24324d, kataLine: 0xffc266, skin: 0xc4bab0, shorts: 0x1f3550,
+  ligament: 0x3f8f5a, spot: 0x24324d, skin: 0xc4bab0, shorts: 0x1f3550,
 };
 /* Organs take their body system's color (the "system" extra on each node of organs.glb). */
 const ORGAN_COLORS = {
@@ -65,8 +65,8 @@ export class Viewer3D {
   /**
    * @param {HTMLElement} host  element to render into; it should have a height
    * @param {{onPick?: (muscleId: string) => void, onPoint?: (pointId: string) => void,
-   *   onBone?: (piece: string) => void, quiet?: boolean, hlLabels?: boolean, onHidden?: (count: number) => void}} opts
-   *   quiet: no name on hover. hlLabels: name only the highlighted and selected points.
+   *   onBone?: (piece: string) => void, quiet?: boolean, onHidden?: (count: number) => void}} opts
+   *   quiet: no name on hover.
    *   onHidden: called with how many muscles are hidden by click, after each change.
    */
   constructor(host, opts = {}) {
@@ -121,6 +121,10 @@ export class Viewer3D {
       skin: material(COLORS.skin, { roughness: 0.8 }), shorts: material(COLORS.shorts, { roughness: 0.9 }),
     };
     for (const k in ORGAN_COLORS) this.mats["organ:" + k] = material(ORGAN_COLORS[k], { roughness: 0.5 });
+    /* The sinew groups' areas lie over the skin, see-through so its shape shows. */
+    for (const g of Atlas.SINEW_GROUPS) {
+      this.mats["sinew:" + g.id] = material(g.color, { transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+    }
     new ResizeObserver(() => this.resize()).observe(host);
     this.bindPick(canvas);
     this.ready = this.init();
@@ -151,7 +155,8 @@ export class Viewer3D {
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
       o.material = name === "attach" ? this.mats.origin
         : name === "skin" ? this.mats[systemOf(o) === "shorts" ? "shorts" : "skin"]
-        : name === "organs" ? this.mats["organ:" + systemOf(o)] : this.mats[name];
+        : name === "organs" ? this.mats["organ:" + systemOf(o)]
+        : name === "sinew" ? this.mats["sinew:" + systemOf(o)] : this.mats[name];
       o.userData.layer = name;
     });
     this.scene.add(group);
@@ -411,12 +416,13 @@ export class Viewer3D {
     this.tween(center, center.clone().add(dir.multiplyScalar(dist)));
   }
 
-  /** Front or back of the whole body. */
+  /** The whole body from the front, back, or the client's left or right side (left is +x). */
   view(side, animate = true) {
     if (!this.body) return;
     const { center, size } = this.body;
     const dist = (size.y / (2 * Math.tan((this.camera.fov * Math.PI) / 360))) * 1.08;
-    const pos = center.clone().add(new THREE.Vector3(0, 0, side === "back" ? -dist : dist));
+    const dir = { front: [0, 0, 1], back: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0] }[side];
+    const pos = center.clone().add(new THREE.Vector3(...dir).multiplyScalar(dist));
     if (animate) this.tween(center.clone(), pos);
     else { this.controls.target.copy(center); this.camera.position.copy(pos); this.controls.update(); }
   }
@@ -545,7 +551,7 @@ export class Viewer3D {
    * of a bone, seen edge-on, keeps its label. A tag's want() decides whether it shows at all.
    */
   placeLabels() {
-    const tags = [...this.spots, ...(this.ptTags || []), ...(this.kataTags || [])];
+    const tags = [...this.spots, ...(this.ptTags || [])];
     if (!tags.length) return;
     const { clientWidth: w, clientHeight: h } = this.host, v = new THREE.Vector3();
     const near = this.camera.position.distanceTo(this.controls.target) < LABEL_DIST;
@@ -607,7 +613,7 @@ export class Viewer3D {
     /* Each copy of a point gets a name tag, shown when zoomed in or when labels are forced on. */
     this.ptTags = Object.entries(this.pointMeshes).flatMap(([id, ms]) => ms.map((mesh) => ({
       mesh, normal: mesh.userData.normal, el: this.tag(Atlas.POINTS[id].code || id, "v3d-pt"),
-      want: (near) => mesh.visible && (this.labelsOn || near) && (!this.opts.hlLabels || this.hlPts.has(id) || id === this.selected),
+      want: (near) => mesh.visible && (this.labelsOn || near),
     })));
     /* Arrowheads are wider than the 3.4 mm line and paler than it, so they stand out along it. */
     const arrow = new THREE.ConeGeometry(0.0078, 0.02, 10);
@@ -617,20 +623,16 @@ export class Viewer3D {
     for (const code in Atlas.CH3D) {
       const color = colorOf(code);
       const thin = material(color, { emissive: color.clone().multiplyScalar(0.3) });
-      const band = material(color, { transparent: true, opacity: 0.28, depthWrite: false });
       const flowMat = material(color.clone().lerp(new THREE.Color(0xffffff), 0.55), { emissive: color.clone().multiplyScalar(0.35) });
       this.chMeshes[code] = Atlas.CH3D[code].map((line) => {
         const curve = new THREE.CatmullRomCurve3(line.map((q) => new THREE.Vector3(...q)));
         const segs = Math.max(8, line.length * 2);
         const g = new THREE.Group();
         g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, 0.0034, 6), thin));
-        const sinew = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, 0.011, 8), band);
-        sinew.userData.sinew = true;
-        g.add(sinew);
         /* Arrowheads along the line show which way Qi flows; they travel when flow is on. */
         const length = curve.getLength(), n = Math.max(2, Math.floor(length / FLOW_GAP));
         const flow = new THREE.InstancedMesh(arrow, flowMat, n);
-        flow.userData = { flow: true, curve, length, n, reverse: false };
+        flow.userData = { flow: true, curve, length, n, reverse: false, code };
         flow.raycast = () => {};
         g.add(flow);
         this.flows.push(flow);
@@ -655,7 +657,8 @@ export class Viewer3D {
     const shift = (Math.max(0, t) * FLOW_SPEED) % FLOW_GAP;
     for (const f of this.flows) {
       if (!f.visible) continue;
-      const { curve, length, n, reverse } = f.userData;
+      const { curve, length, n, reverse, code } = f.userData;
+      const cut = this.channelLayer === "sinew" ? this.sinewCuts?.[Atlas.sinewGroup(code)?.id] : null;
       for (let i = 0; i < n; i++) {
         let u = ((i * FLOW_GAP + shift) % length) / length;
         if (reverse) u = 1 - u;
@@ -663,6 +666,9 @@ export class Viewer3D {
         curve.getTangentAt(u, tan);
         if (reverse) tan.negate();
         dummy.quaternion.setFromUnitVectors(up, tan);
+        /* In the sinew layer an arrow outside its group's area (as cut in sinew.glb) shrinks away. */
+        const y = dummy.position.y;
+        dummy.scale.setScalar(cut && ((cut.below && y > cut.below) || (cut.skip && y > cut.skip[0] && y < cut.skip[1])) ? 0 : 1);
         dummy.updateMatrix();
         f.setMatrixAt(i, dummy.matrix);
       }
@@ -694,38 +700,38 @@ export class Viewer3D {
     this.flowLoop = requestAnimationFrame(tick);
   }
 
+  /** The sinew groups' areas in the sinew layer, each while any of its channels shows; loaded on first use. */
+  showSinew() {
+    const on = this.channelLayer === "sinew";
+    if (on && !this.groups.sinew) {
+      if (!this.sinewLoading) this.sinewLoading = this.addLayer("sinew").then(() => this.applyBody());
+      return;
+    }
+    if (!this.groups.sinew) return;
+    if (!this.sinewCuts) {
+      this.sinewCuts = {};
+      this.groups.sinew.traverse((o) => { if (o.isMesh) this.sinewCuts[systemOf(o)] = { below: o.userData.below ?? o.parent?.userData.below, skip: o.userData.skip ?? o.parent?.userData.skip }; });
+    }
+    this.groups.sinew.traverse((o) => {
+      if (!o.isMesh) return;
+      const g = Atlas.SINEW_GROUPS.find((x) => x.id === systemOf(o));
+      o.visible = on && (!this.chSet || g.chs.some((c) => this.chSet.has(c)));
+    });
+  }
+
+  /** Show or hide the channel lines; the points stay. */
+  setLines(on) {
+    if (this.linesOn === on) return;
+    this.linesOn = on;
+    this.applyBody();
+  }
+
   /** Force every visible point's name on, as the 2D "Always show labels" does. */
   setPointLabels(on) {
     this.labelsOn = on;
     this.render();
   }
 
-  /** The three kata back lines (Atlas.KATA3D), dashed down both sides of the spine, numbered on the client's left. */
-  setKataLines(on) {
-    if (on && !this.kataGroup) {
-      const mat = material(COLORS.kataLine, { emissive: 0x6a3a00 });
-      this.kataGroup = new THREE.Group();
-      this.kataTags = [];
-      /* The numbers step down the lines, so the three close-set tops don't overlap. */
-      Atlas.KATA3D.forEach(({ n, lines }, k) => {
-        for (const line of lines) {
-          /* Lines 2 and 3 run on the Bladder channel, so they sit a little further out and wider to show over it. */
-          const curve = new THREE.CatmullRomCurve3(line.map(([x, y, z]) => new THREE.Vector3(x, y, z - 0.004)));
-          this.kataGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, line.length * 2, 0.0045, 8), mat));
-        }
-        const left = lines.reduce((a, b) => (b[0][0] > a[0][0] ? b : a));
-        const mesh = new THREE.Object3D();
-        mesh.position.set(...left[Math.min(left.length - 1, k * 4)]);
-        this.kataGroup.add(mesh);
-        this.kataTags.push({ mesh, normal: new THREE.Vector3(0, 0, -1), el: this.tag(n, "v3d-kata"), want: () => this.kataGroup.visible });
-      });
-      this.scene.add(this.kataGroup);
-    }
-    if (this.kataGroup) this.kataGroup.visible = on;
-    this.render();
-  }
-
-  /** Same contract as the 2D figure: which channels show, which points pass the filter, what is highlighted. */
   setBody({ channels, pointFilter, layer, highlightChs, highlightPts, selected } = {}) {
     if (channels !== undefined) this.chSet = channels;
     if (pointFilter !== undefined) this.ptFilter = pointFilter;
@@ -743,21 +749,23 @@ export class Viewer3D {
       const on = !this.chSet || this.chSet.has(code);
       const dim = hlCh && !hlCh.has(code);
       for (const g of this.chMeshes[code]) {
-        g.visible = on;
+        /* Du and Ren belong to no sinew group, so the sinew layer leaves them out. */
+        g.visible = on && this.linesOn !== false && (this.channelLayer !== "sinew" || Boolean(Atlas.sinewGroup(code)));
         g.children.forEach((m) => {
           if (m.userData.flow) {
-            /* As in 2D: the primary and both layers flow with the primary channel, the sinew layer its own way. */
+            /* As in 2D: the primary layer flows with the primary channel, the sinew layer its own way. */
             m.visible = this.flowOn;
             m.userData.reverse = this.channelLayer === "sinew" && Boolean(Atlas.CHANNELS[code].sinewReverse);
             return;
           }
-          m.visible = m.userData.sinew ? this.channelLayer !== "primary" : this.channelLayer !== "sinew";
-          const transparent = m.userData.sinew || Boolean(dim);
-          m.material.opacity = m.userData.sinew ? (dim ? 0.08 : 0.28) : dim ? 0.25 : 1;
+          m.visible = this.channelLayer !== "sinew";
+          const transparent = Boolean(dim);
+          m.material.opacity = dim ? 0.25 : 1;
           if (m.material.transparent !== transparent) { m.material.transparent = transparent; m.material.needsUpdate = true; }
         });
       }
     }
+    this.showSinew();
     if (this.flowOn) this.placeFlow(this.flowLoop ? (performance.now() - this.flowStart) / 1000 : 0);
     // Points live on the primary channels, so the sinew-only layer hides them, as in 2D.
     const showPts = this.channelLayer !== "sinew";

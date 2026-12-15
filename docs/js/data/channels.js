@@ -17,6 +17,22 @@ Atlas.ELEMENTS = {
   water: { name: "Water", hz: "水", color: "--water" },
 };
 
+/*
+ * The sinew (myofascial) channels in four groups of three, by where they lie on the limbs and
+ * where they end (Meridian Theory pt 2 slides; each channel's start and end, Handbook 3.27-3.28).
+ * The figures shade each group's area: docs/img/sinew-<id>-<view>.png and docs/models/sinew.glb,
+ * made by tools/anatomy/export_body.py from the skin near the group's channels. The areas are
+ * approximate. The colors only tell the groups apart; they are not Five Phase colors.
+ */
+Atlas.SINEW_GROUPS = [
+  { id: "armYin", name: "Arm Yin", chs: ["LU", "HT", "PC"], on: "the front of the arm", end: "the chest", color: "#d06aa8" },
+  { id: "armYang", name: "Arm Yang", chs: ["LI", "SI", "SJ"], on: "the back of the arm", end: "the forehead", color: "#e8893d" },
+  { id: "legYin", name: "Leg Yin", chs: ["SP", "KD", "LV"], on: "the inner leg", end: "the lower abdomen and genitals", color: "#2ea7a0" },
+  { id: "legYang", name: "Leg Yang", chs: ["ST", "UB", "GB"], on: "the outer leg", end: "the cheek and face", color: "#7f86d6" },
+];
+/** The sinew group a channel belongs to; Du and Ren have none. */
+Atlas.sinewGroup = (code) => Atlas.SINEW_GROUPS.find((g) => g.chs.includes(code));
+
 Atlas.CHANNELS = {
   LU: {
     name: "Lung", hz: "肺", yy: "yin", limb: "Arm", div: "Tai Yin", el: "metal",

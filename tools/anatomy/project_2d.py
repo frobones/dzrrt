@@ -1,5 +1,5 @@
 """
-Lift the 2D figure's points, channels, kata regions and kata back lines onto the 3D body.
+Lift the 2D figure's points, channels and regions onto the 3D body.
 
 Run inside Blender (5.x) on the Z-Anatomy file, scripts in the .blend disabled:
 
@@ -10,7 +10,7 @@ Run inside Blender (5.x) on the Z-Anatomy file, scripts in the .blend disabled:
 How it works: the WHO points and the channel lines are Acu361's positions on its skin of
 the Z-Anatomy body (temp/acu361 holds its points.json, meridians.json and skin.glb), which
 the 3D viewer shows as its skin layer; each takes the skin's outward normal there.
-Everything else on the 2D figure (the extra points, the kata regions and back lines)
+Everything else on the 2D figure (the extra points and the regions the camera frames)
 converts exactly to the body through the figure's frame (body_frame.py), and a ray cast
 from in front of (or behind) the body finds the skin there.
 
@@ -37,7 +37,6 @@ from body_frame import (
 )  # importable once the line above puts this folder on the path
 from render_2d import load
 
-STEP = 3  # 2D units between kata line samples (about 8 mm on the body)
 LIFT = 0.002  # metres a channel line floats above the surface so it isn't hidden in it
 GAP = 0.04  # metres: a channel sample farther than this from the skin breaks the line
 
@@ -73,16 +72,6 @@ def cast(bvh: BVHTree, view: str, xz: tuple[float, float]) -> tuple[Vector, Vect
 def gl(v: Vector) -> list[float]:
     """Blender (x, y, z) to glTF (x, z, -y), rounded to a millimetre."""
     return [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
-
-
-def sample(path: list[list[float]]) -> list[tuple[float, float]]:
-    """Points every STEP units along a 2D polyline."""
-    out = []
-    for (x0, y0), (x1, y1) in zip(path, path[1:]):
-        n = max(1, int(math.hypot(x1 - x0, y1 - y0) // STEP))
-        out.extend((x0 + (x1 - x0) * t / n, y0 + (y1 - y0) * t / n) for t in range(n))
-    out.append(tuple(path[-1]))
-    return out
 
 
 def acu(p: list[float]) -> Vector:
@@ -156,17 +145,6 @@ def main() -> None:
                     lines.append(line)
         channels[SITE_CHANNEL.get(code, code)] = lines
 
-    # The kata back lines run down both sides of the spine on the back figure.
-    kata_lines = []
-    for k in data["kataLines"]:
-        lines = []
-        for s in (1, -1):
-            hits = [lift("back", CX + s * dx, y) for dx, y in sample(k["path"])]
-            line = [gl(r[0] + r[1] * LIFT) for r in hits if r is not None]
-            if len(line) > 1:
-                lines.append(line)
-        kata_lines.append({"n": k["n"], "lines": lines})
-
     regions = {}
     for key, (x, y, w, h) in data["regions"].items():
         regions[key] = {}
@@ -183,18 +161,16 @@ def main() -> None:
             ]
 
     Path(args[1]).write_text(
-        "/*\n * 3D positions for the 2D figure's points, channels, kata regions and back lines, made by\n"
+        "/*\n * 3D positions for the 2D figure's points, channels and regions, made by\n"
         " * tools/anatomy/project_2d.py. Coordinates are glTF (y up, metres), matching docs/models.\n"
         " * P3D: point id -> [[x, y, z, nx, ny, nz], ...] (one entry per side; n is the outward normal).\n"
         " * CH3D: channel code -> list of polylines, in the direction of primary flow. The WHO points and\n"
         " * the channels are Acu361's (CC BY-SA 4.0), on its skin of the Z-Anatomy body.\n"
-        " * REG3D: region key -> {front, back: [x, y, z, radius]} for framing the camera.\n"
-        " * KATA3D: the kata back lines, [{n, lines: [polyline per side]}], top to bottom.\n */\n"
+        " * REG3D: region key -> {front, back: [x, y, z, radius]} for framing the camera.\n */\n"
         "window.Atlas = window.Atlas || {};\n"
         f"Atlas.P3D = {json.dumps(points, separators=(',', ':'))};\n"
         f"Atlas.CH3D = {json.dumps(channels, separators=(',', ':'))};\n"
         f"Atlas.REG3D = {json.dumps(regions, separators=(',', ':'))};\n"
-        f"Atlas.KATA3D = {json.dumps(kata_lines, separators=(',', ':'))};\n"
     )
     print(
         f"PROJECTED {sum(len(v) for v in points.values())} point positions, "
