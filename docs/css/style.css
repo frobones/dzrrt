@@ -649,7 +649,11 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .oia p { margin: 2px 0 0; }
+/* Find it's question over the body: only where the card sits below the body. */
+.find-ask { display: none; }
 .study-3d { height: min(72vh, 680px); border-radius: 12px; overflow: hidden; }
+/* In a column at the side, clear of the feet, which Find it asks you to click. */
+#find-3d .v3d-turns { flex-direction: column; left: auto; right: 10px; bottom: 10px; transform: none; }
 .mq-thumb { float: right; margin: 0 0 8px 12px; border-radius: 8px; }
 .note-box { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
 .pull-why { font-size: 13px; margin: 0; }
@@ -729,8 +733,10 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   font-size: 12.5px; white-space: nowrap;
 }
 .touch-hint[hidden] { display: none; }
+#find-3d .touch-hint { top: 8px; bottom: auto; }
 .v3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .v3d-labels span { position: absolute; left: 0; top: 0; margin: -10px 0 0 10px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink); font-size: 12px; white-space: nowrap; }
+.v3d-labels span:empty { display: none !important; } /* a dot with no name, such as those along a ridge */
 .v3d-labels span[hidden] { display: none; }
 .v3d-labels span.v3d-pt { margin: -16px 0 0 6px; padding: 0 4px; font: 600 11px var(--f-mono); }
 .v3d { position: relative; border: 1px solid var(--line); border-radius: var(--r); background: radial-gradient(ellipse at 50% 40%, var(--surface) 0%, var(--surface-2) 100%); overflow: hidden; }
@@ -805,6 +811,8 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 @media (max-width: 800px) {
   .tools { display: contents; }
   .atlas, .kata, .two-col, .study { grid-template-columns: minmax(0, 1fr); }
+  .find-ask:not([hidden]) { display: grid; gap: 6px; font-size: 18px; }
+  .find-ask .feedback { font-size: 14px; padding: 6px 10px; }
   .rail, .kata-list, .quiz-card { position: static; max-height: none; }
   .kata-list { max-height: 260px; }
   .top { position: static; }

@@ -201,7 +201,7 @@ window.Atlas = window.Atlas || {};
     ] },
     { id: "practice", n: "Practice", groups: [
       { items: [["review", "Review", "An endless stream of cards, mixed across exams"], ["flash", "Flash cards", "Question on the front, answer on the back"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics with their cards to learn and test"],
-        ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
+        ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Points, treatments, muscles, Find it and DZRSI"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
       { items: [["atlas", "Atlas", "Points and channels on the body"], ["anatomy", "Anatomy", "Muscles, bones and organs in 3D"], ["connections", "Connections", "How any two things are linked"]] },
