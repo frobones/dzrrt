@@ -117,6 +117,11 @@ nav.tabs { display: flex; gap: 4px; align-items: center; margin-left: auto; }
 .theme-switch[aria-checked="false"] .ts-sun, .theme-switch[aria-checked="true"] .ts-moon { color: var(--accent-ink); }
 .theme-switch:hover { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .ts-knob, .ts-icon { transition: none; } }
+/* The switch, search and theme wrap to a second line together. */
+.tools { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.scope .seg button { white-space: nowrap; }
+.nav-scope { display: none; }
+.scope-note { margin: 0; font-size: 13px; }
 .site-search { position: relative; width: 220px; }
 .site-search .search { width: 100%; margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; }
 .site-results {
@@ -137,8 +142,6 @@ main { padding-top: 18px; }
 .view { display: none; }
 .view.active { display: block; }
 .view-intro { max-width: 70ch; margin: 0 0 16px; color: var(--muted); }
-.reading-intro { max-width: none; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; justify-content: space-between; }
-.reading-intro p { max-width: 70ch; margin: 0; }
 
 /* ---------- Generic UI ---------- */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
@@ -495,6 +498,8 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 
 /* ---------- Study ---------- */
 .study { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.study .stage { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.study .stage-bar .seg { flex-wrap: wrap; max-width: 100%; }
 .quiz-card { display: grid; gap: 12px; position: sticky; top: var(--below-header, 76px); }
 .quiz-q { font-family: var(--f-display); font-size: 22px; }
 .options { display: grid; gap: 6px; }
@@ -574,8 +579,6 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 }
 
 /* ---------- Body Terms ---------- */
-.terms-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-.terms-head .view-intro { margin: 0; }
 .pose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .pose { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
 .pose .demo { aspect-ratio: 3 / 4; }
@@ -754,7 +757,9 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   .kata { grid-template-columns: 260px minmax(0, 1fr); }
   .kata .kata-card { grid-column: 1 / -1; position: static; }
 }
+@media (max-width: 1400px) { .brand p { display: none; } }
 @media (max-width: 800px) {
+  .tools { display: contents; }
   .atlas, .kata, .two-col, .study { grid-template-columns: minmax(0, 1fr); }
   .rail, .kata-list, .quiz-card { position: static; max-height: none; }
   .kata-list { max-height: 260px; }
@@ -765,7 +770,6 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   /* A compact header: title, one row of tabs that swipes sideways, then search beside the theme. */
   .top { gap: 8px 10px; padding-block: 10px 8px; }
   .brand h1 { font-size: 20px; }
-  .brand p { display: none; }
   .brand .seal { font-size: 16px; padding: 4px 5px; }
   /* The five places become a tab bar along the bottom; Learn and Explore open upward above it. */
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
@@ -781,6 +785,11 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     max-height: 70vh; overflow: auto; grid-template-columns: minmax(0, 1fr);
   }
   .nav-group a { min-height: 40px; justify-content: center; }
+  /* The switch moves from the header into the menus, which stay in reach at the bottom. */
+  .scope { display: none; }
+  .nav-scope { display: grid; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .nav-scope .seg button { flex: 1; min-height: 40px; }
+  .nav-scope p { margin: 0; font-size: 12.5px; }
   .brand { flex: 1 1 100%; }
   .site-search { order: 3; flex: 1; width: auto; min-width: 0; }
   .theme-btn { order: 4; }
