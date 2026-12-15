@@ -20,6 +20,10 @@
  *   or shorter than all of them.
  * - No fixed element id is written in two files: every view stays in the page once opened, and
  *   a lookup by id finds the first one, so a second view with the same id writes into the first.
+ * - Every review card cites a course source, and no source on the site cites the class notes.
+ * - No review card asks general knowledge (a point's WHO location, finding tip, actions or
+ *   pairings; the muscle guide's text; a general body term, reading group or pathogen
+ *   approach) unless the card carries a general badge.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -172,6 +176,45 @@ for (const p of Object.values(Atlas.POINTS)) {
   for (const k of ["where", "use"]) if (p[k] && !(p[k].t && p[k].ref)) fail(`Point ${p.id}'s ${k} needs both text and a source.`, `Write ${k}: { t, ref }.`);
 }
 Object.entries(Atlas.PHASES).forEach(([k, ph]) => JSON.stringify(ph, (key, v) => (key === "pts" && Array.isArray(v) ? v.forEach((r) => point(r, `Phase ${k}`)) || v : v)));
+
+/* Course sources: the handbook, the 2026 slides and handouts, and Netter. */
+const COURSE_REF = /Handbook|^\d|Netter|slide|handout|Meridian|Types of Pain|Pathogens/i;
+for (const c of deck) if (!c.ref || !COURSE_REF.test(c.ref)) fail(`The review card ${c.key} cites no course source (${c.ref || "no ref"}).`,
+  "Give it the handbook label, slide, handout or Netter plate it comes from. A fact no course source gives belongs under Everything, not in the review deck.");
+const refsSeen = new Set();
+const refWalk = (x, where) => {
+  if (!x || typeof x !== "object" || refsSeen.has(x)) return;
+  refsSeen.add(x);
+  for (const [k, v] of Object.entries(x)) {
+    if (typeof v === "string" && /^(ref|src|westRef|eastRef)$/.test(k) && /class/i.test(v)) fail(`${where} cites the class notes (${v}).`,
+      "The class notes are not a site source: cite the handbook, a slide, a handout or Netter, or remove the item.");
+    else refWalk(v, where);
+  }
+};
+for (const k of Object.keys(Atlas).filter((k) => k !== "VIDEOS" && /^[A-Z]/.test(k))) refWalk(Atlas[k], `Atlas.${k}`);
+
+/* General knowledge stays out of the review deck unless the card says it is general. */
+const general = [];
+const addGen = (v, from) => [].concat(v || []).forEach((t) => typeof t === "string" ? general.push([t, from]) : t && t.t && general.push([t.t, from]));
+for (const p of Object.values(Atlas.POINTS)) {
+  addGen(p.loc, `${p.id}'s WHO location`); addGen(p.find, `${p.id}'s finding tip`); addGen(p.fx, `${p.id}'s actions`);
+  (p.combos || []).forEach((c) => addGen(c.t, `${p.id}'s pairings`));
+}
+for (const [id, g] of Object.entries(Atlas.MUSCLE_GUIDE)) for (const k of ["does", "find", "tight"]) addGen(g[k], `the ${id} guide's ${k}`);
+const T = Atlas.TERMS;
+T.directions.filter((d) => d.gen).forEach((d) => addGen([d.da, d.db], `the general term ${d.a}`));
+T.moves.filter((m) => m.gen).forEach((m) => addGen([m.a.d, m.b && m.b.d], `the general movement ${m.n || m.a.t}`));
+T.moves.filter((m) => m.musGen).forEach((m) => addGen(m.mus, `the ${m.a.t} muscles`));
+T.glossary.filter((g) => g.gen || g.tcm).forEach((g) => addGen(g.d, `the general term ${g.t}`));
+for (const { s } of sections) (s.groups || []).filter((g) => g.gen).forEach((g) => addGen(g.items, `the general group ${g.h || ""} in ${s.id}`));
+Atlas.PATHOGENS.filter((p) => p.gen).forEach((p) => addGen(p.tx, `the general approach to ${p.n || p.id}`));
+const asked = general.filter(([t]) => t.length >= 25);
+for (const c of deck.filter((d) => !d.gen)) {
+  const text = [...c.facts.map(([, v]) => v), c.context || ""].join(" ");
+  const hit = asked.find(([t]) => text.includes(t));
+  if (hit) fail(`The review card ${c.key} asks general knowledge: ${hit[1]}.`,
+    "Ask only what a course source says; general knowledge shows under Everything. A worksheet question the course leaves unanswered may stay, with gen set so the card is badged general.");
+}
 
 /* Practice exams */
 for (const e of Atlas.WRITTEN_EXAMS) {
