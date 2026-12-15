@@ -90,7 +90,7 @@ Atlas.KATA = [
     note: "Along the Kidney, Bladder and Gall Bladder channels, then the popliteal area." },
   { n: 20, g: "lower", t: "Gastrocnemius", side: "L", r: "legL", ch: ["KD", "UB", "GB"], pts: [], ref: "2.40",
     note: "Kidney, Bladder (lighter pressure) and Gall Bladder channels." },
-  { n: 21, g: "lower", t: "Achilles tendon", side: "L", r: "footL", ch: [], pts: [], ref: "2.40", note: "Work the tendon between the ankle bones." },
+  { n: 21, g: "lower", t: "Achilles tendon", side: "L", r: "footL", ch: [], pts: [], ref: "2.40", note: "Press and knead up both sides of the tendon at once." },
   { n: 22, g: "lower", t: "Calcaneus", side: "L", r: "footL", ch: [], pts: [], ref: "2.40", note: "Work around the heel bone. No pressure on a tender calcaneal spur (2.12)." },
   { n: 23, g: "lower", t: "Plantar surface of foot", side: "L", r: "footL", ch: [], pts: [], ref: "2.40", note: "Work the sole." },
   { n: 24, g: "lower", t: "Foot point", side: "L", r: "footL", ch: ["KD"], pts: ["KD1"], ref: "2.40", note: "Long Life point KD 1, Bubbling Spring." },

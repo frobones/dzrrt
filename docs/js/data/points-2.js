@@ -233,7 +233,7 @@ Atlas.P("GB30", { py: "Huántiào", hz: "环跳", en: "Jumping Circle", ch: "GB"
   where: { t: "The sciatic area of the buttock.", ref: "Handbook 2.39" },
   cats: ["kata"], loc: "Buttock, one third of the way from the greater trochanter to the base of the sacrum.", find: "Lie on the side; it is where the heel touches the buttock when the leg swings back.",
   fx: ["Meeting point with the Bladder channel", "Sciatica, hip pain, leg weakness"],
-  course: [{ t: "Kata step 17 (sciatic area) names Huantiao. Piriformis is felt in the gluteal kata.", ref: "Handbook 2.39, 4.25" },
+  course: [{ t: "Kata step 17 (sciatic area) names Huantiao.", ref: "Handbook 2.39" },
            { t: "Sciatica: avoid areas that increase symptoms.", ref: "Handbook 2.18" }],
   combos: [{ w: "GB34", n: "Leg channel pair", t: "Hip and leg pain along the Gall Bladder line." }, { w: "UB40", n: "Sciatica", t: "Bladder and Gall Bladder lines down the back and side of the leg." }],
   rel: ["GB29", "UB40"] });
@@ -282,8 +282,7 @@ Atlas.P("LV3", { py: "Tàichōng", hz: "太冲", en: "Great Surge", ch: "LV", v:
   use: { t: "Anger (Wood, Liver): a useful point for moving Liver Qi.", ref: "Pathogens and Emotions handout" },
   cats: ["handout", "source"], loc: "Top of the foot, in the hollow where the 1st and 2nd metatarsals meet.", find: "Slide your finger up from the web of the big toe until it stops at the junction of the bones.",
   fx: ["Source point of the Liver", "Smooths Liver Qi: stress, irritability, headache, tension", "Calms internal Wind"],
-  course: [{ t: "Anger affects the Liver. Encourage Liver Qi to move outward as the kata does toward the limbs. A useful point is Liver 3.", ref: "Pathogens and Emotions handout (Anger - Wood - Liver)" },
-           { t: "Kata step 43 works between the metatarsals here.", ref: "Handbook 2.45" }],
+  course: [{ t: "Anger affects the Liver. Encourage Liver Qi to move outward as the kata does toward the limbs. A useful point is Liver 3.", ref: "Pathogens and Emotions handout (Anger - Wood - Liver)" }],
   combos: [{ w: "LI4", n: "Four Gates", t: "Moves Qi and Blood through the whole body; calms and relieves pain." },
            { w: "GB21", n: "Anger and stress", t: "The handout's Wood point and zone." }, { w: "GB34", n: "Smooth the sinews", t: "Wood pair." }],
   rel: ["LV2", "LV14", "UB18", "GB40", "SP6"] });
@@ -370,8 +369,7 @@ Atlas.P("YINTANG", { code: "Yintang", py: "Yìntáng", hz: "印堂", en: "Hall o
   use: { t: "Joy (Fire, Heart): with Kidney 1, settles the Shen.", ref: "Pathogens and Emotions handout" },
   cats: ["extra", "handout"], loc: "Midway between the inner ends of the eyebrows.", find: "The point between the eyebrows.",
   fx: ["Calms the Shen: anxiety, insomnia", "Frontal headache, nasal congestion"],
-  course: [{ t: "Joy (Fire, Heart): settle the Shen by moving the body from an agitated state to a more Yin state. Useful points are Yintang and Kidney 1.", ref: "Pathogens and Emotions handout" },
-           { t: "Kata step 52 starts the forehead strokes near here.", ref: "Handbook 2.46" }],
+  course: [{ t: "Joy (Fire, Heart): settle the Shen by moving the body from an agitated state to a more Yin state. Useful points are Yintang and Kidney 1.", ref: "Pathogens and Emotions handout" }],
   combos: [{ w: "HT7", n: "Settle the Shen", t: "Classical calming pair." }],
   rel: ["UB2", "GV20", "TAIYANG"] });
 
