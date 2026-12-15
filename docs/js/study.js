@@ -110,8 +110,9 @@ Atlas.views = Atlas.views || {};
    * After an answer: the muscle picked by mistake, to tell the two apart, then what the question didn't
    * already say about the right one: Netter's note, the exam chart's difference and its nerve.
    */
-  const muscleMore = (m, wrong, byAction) => `${wrong ? `<div class="d-section"><h4>You picked ${esc(wrong.n)}${byAction ? "'s action" : ""}</h4>
-      <p style="margin:0"><b>Origin:</b> ${esc(wrong.o)}. <b>Insertion:</b> ${esc(wrong.i)}.${byAction ? "" : ` <b>Action:</b> ${esc(wrong.a)}.`}</p>
+  const muscleMore = (m, wrong, byAction) => `${wrong ? `<div class="wrong-pick">
+      <h4><span aria-hidden="true">✕</span> ${byAction ? `Your pick is what ${esc(wrong.n)} does` : `Your pick: ${esc(wrong.n)}`}</h4>
+      <dl>${[["Origin", wrong.o], ["Insertion", wrong.i], ...(byAction ? [] : [["Action", wrong.a]])].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
       <div class="src">Netter plate ${esc(wrong.plate)}</div></div>` : ""}
     <div class="d-section"><h4>More on ${esc(m.n)}</h4>
       ${[m.note, m.chart].filter(Boolean).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
@@ -369,7 +370,7 @@ Atlas.views = Atlas.views || {};
       const o = S.q.opts[i];
       score(o.ok);
       S.q.picked = i;
-      S.q.fb = { ok: o.ok, t: o.ok ? "Correct." : `It was ${S.q.opts.find((x) => x.ok).label}.` };
+      S.q.fb = { ok: o.ok, t: o.ok ? "Correct." : "" }; // on a miss, the marked options already say it
       figs.forEach((f) => f.svg.classList.remove("neutral-pts"));
       if (S.q.muscle) {
         S.q.more = muscleMore(S.q.muscle, o.ok ? null : o.of, S.mkind === "action");
@@ -401,7 +402,7 @@ Atlas.views = Atlas.views || {};
         ${q.muscle && q.hidden && !S.answered && !S.no3d ? `<div><button class="chip" id="q-show" type="button">Show on the body</button></div>` : ""}
         ${q.find && !S.answered ? `<div><button class="chip" id="q-tell" type="button">Show me where</button></div>` : ""}
         ${opts}
-        ${S.answered ? `<div class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</div>
+        ${S.answered ? `${q.fb.t ? `<div class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</div>` : ""}
           ${q.more || `<div class="d-section"><h4>${esc(Atlas.pointLabel(p.id))}</h4>${pointWhere(p).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
           ${p.course && p.course[0] ? `<div class="course-note">${esc(p.course[0].t)}<div class="src">${esc(p.course[0].ref)}</div></div>` : ""}
           <div><button class="pt" data-pt="${p.id}">Open ${esc(Atlas.code(p.id))} in the Atlas</button></div></div>`}` : ""}
