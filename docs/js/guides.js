@@ -64,14 +64,20 @@ Atlas.views = Atlas.views || {};
   }
 
   const genBadge = (c) => (c.gen ? " " + Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : "");
-  const answer = (c) => c.facts.map(([l, v]) => `<span class="sg-fact">${l === "Answer" ? "" : `<b>${esc(l)}</b> `}${esc(v)}</span>`).join("");
+  /* A card's answer: plain text, or its named facts (Origin, Insertion, Action) as rows. */
+  const answer = (c) => (c.facts.length === 1 && c.facts[0][0] === "Answer" ? `<p>${esc(c.facts[0][1])}</p>` : Atlas.glance(c.facts.map(([l, v]) => [esc(l), esc(v)])));
 
-  /** One card: its question, a source line (left out where it repeats the topic's own), and its answer. */
-  function cardRow(c, topicRef) {
+  /**
+   * One card: its question, then its answer set off beneath. The question opens the card's own
+   * page, unless that is the page its group's heading already links (group.go).
+   */
+  function cardRow(c, topicRef, group) {
     const own = c.ref && c.ref.replace(/^Handbook /, "") !== topicRef;
+    const sub = own && c.sub && c.sub !== group.h ? esc(c.sub) : "", gen = genBadge(c);
     return `<li class="sg-card">
-      <div class="sg-q"><b>${esc(c.title)}</b><span class="sg-meta">${own && c.sub ? esc(c.sub) : ""}${genBadge(c)}${own ? ` <span class="src">${esc(c.ref)}</span>` : ""}<a class="sg-open" href="${esc(c.open)}">Its page</a></span></div>
-      <div class="sg-a">${answer(c)}</div></li>`;
+      <div class="sg-q">${c.open === group.go ? `<b>${esc(c.title)}</b>` : `<a href="${esc(c.open)}" title="Open its page"><b>${esc(c.title)}</b><span class="sg-go" aria-hidden="true">›</span></a>`}
+        ${sub || gen ? `<span class="sg-meta">${sub}${gen}</span>` : ""}</div>
+      <div class="sg-a">${answer(c)}${own ? `<span class="src">${esc(c.ref)}</span>` : ""}</div></li>`;
   }
 
   function topicPanel(g, it) {
@@ -79,8 +85,8 @@ Atlas.views = Atlas.views || {};
     const body = `
       ${testedOf(it).length ? "" : '<p class="muted">Learned by performing the kata, so Review doesn\'t ask these.</p>'}
       <div class="sg-cardlist">${gs.map((x) => `<section class="sg-group">
-        ${gs.length > 1 ? `<h4 class="sg-group-h"><span>${esc(x.h)}</span>${x.go ? `<a href="${esc(x.go)}">Read this section</a>` : ""}</h4>` : ""}
-        <ul>${x.cards.map((c) => cardRow(c, it.ref)).join("")}</ul></section>`).join("")}</div>`;
+        ${gs.length > 1 || (x.go && !it.go.some(([h]) => "#" + h === x.go)) ? `<h4 class="sg-group-h"><span>${esc(x.h)}</span>${x.go ? `<a href="${esc(x.go)}">Read this section</a>` : ""}</h4>` : ""}
+        <ul>${x.cards.map((c) => cardRow(c, it.ref, x)).join("")}</ul></section>`).join("")}</div>`;
     return `<section class="panel sg-topic" id="sg-topic" aria-labelledby="sg-topic-h">
       <h3 id="sg-topic-h" tabindex="-1">${esc(it.t)}</h3>
       <div class="sg-meta"><span class="src">Handbook ${esc(it.ref)}</span>${it.go.map(([h, l]) => `<a href="#${esc(h)}">${esc(l)}</a>`).join("")}</div>

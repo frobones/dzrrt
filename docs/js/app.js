@@ -232,7 +232,7 @@ window.Atlas = window.Atlas || {};
       { n: "Standards and History", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
     { id: "practice", n: "Practice", groups: [
-      { items: [["review", "Review", "An endless stream of cards, mixed across exams"], ["flash", "Flash cards", "Question on the front, answer on the back"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics with their cards to learn and test"],
+      { items: [["review", "Review", "Multiple choice, mixed across every exam"], ["flash", "Flash cards", "Question on the front, answer on the back"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics, with questions and answers to learn"],
         ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Find it, name it and more, by subject or study guide"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
