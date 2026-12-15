@@ -2,7 +2,8 @@
  * The Home view, the site's front page (address #today): a card each for the Review and Flash
  * cards with the last graded session, one table row per study guide (Atlas.GUIDES) with
  * its guide and quiz and its pages (from its exam's Learn group in
- * Atlas.NAV), and a Practice exams card with each written exam's last score.
+ * Atlas.NAV), a small card per quiz subject (Atlas.QUIZ_SUBJECTS, study.js) with its page and
+ * quiz, and a Practice exams card with each written exam's last score.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -68,6 +69,14 @@ Atlas.views = Atlas.views || {};
     </tr>`;
   }
 
+  /* One quiz subject: the page to study it on and its quiz, with the ways to be asked underneath. */
+  const subjectCard = (s) => `<li class="panel home-subject">
+      <h4>${esc(s.n)}</h4>
+      <div class="home-acts"><a class="btn home-go" href="${esc(s.open)}" aria-label="Explore ${esc(s.n)}">Explore</a>
+        <a class="btn home-go home-quiz" href="#quiz-${s.id}" aria-label="Quiz ${esc(s.n)}">Quiz</a></div>
+      <p class="muted">${esc(s.ways)}</p>
+    </li>`;
+
   /* The Practice exams card: each written exam's last practice score against the pass marks. */
   function examsCard() {
     const { each, average } = Atlas.PASS_MARKS;
@@ -88,7 +97,7 @@ Atlas.views = Atlas.views || {};
     const learn = Atlas.NAV.find((p) => p.id === "learn");
     root.innerHTML = `<div class="home">
       <div class="today-head"><h2>Home</h2>
-        <p class="muted">A study companion for the Chuden Ichi exams. Review a few cards, then work through a study guide below.</p></div>
+        <p class="muted">A study companion for the Chuden Ichi exams. Review a few cards, then work through a study guide or a subject below.</p></div>
       ${review()}
       <section aria-labelledby="home-exams-h">
         <h3 id="home-exams-h">Study by guide</h3>
@@ -96,6 +105,10 @@ Atlas.views = Atlas.views || {};
           <thead><tr><th scope="col">Guide</th><th scope="col">Study and quiz</th><th scope="col">Study pages</th></tr></thead>
           <tbody>${Atlas.GUIDES.map((g) => guideRow(g, learn.groups.find((x) => x.n === g.exam))).join("")}</tbody>
         </table></div>
+      </section>
+      <section aria-labelledby="home-subjects-h">
+        <h3 id="home-subjects-h">Study by subject</h3>
+        <ul class="home-subjects">${Atlas.QUIZ_SUBJECTS.map(subjectCard).join("")}</ul>
       </section>
       ${examsCard()}
       <p class="muted today-note">Your progress is kept in this browser only, and nothing is sent anywhere. To keep a copy or move it to another device, use <a href="#review">Review</a> → Saved progress.</p>
