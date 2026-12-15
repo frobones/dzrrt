@@ -113,6 +113,8 @@ Atlas.views = Atlas.views || {};
       ref: "Handbook 6.3-6.12",
     },
   ];
+  /** The episodes in order for Home: id, exam and length in whole minutes. */
+  Atlas.VIDEO_SERIES = SERIES.map((e) => ({ id: e.id, exam: e.exam, min: Math.round(Atlas.VIDEOS[e.id].duration / 60) }));
   let view = null, cur = null, player = null;
 
   function pick(id) {
