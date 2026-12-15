@@ -34,7 +34,7 @@ const draco = new DRACOLoader().setDecoderPath("vendor/three-0.186.1/examples/js
 const loader = new GLTFLoader().setDRACOLoader(draco);
 const cache = {};
 /* Each layer file and the two JSON indexes are fetched once per page, shared by every viewer. */
-function loadLayer(name) {
+export function loadLayer(name) {
   if (!cache[name]) cache[name] = loader.loadAsync(MODELS + name + ".glb");
   return cache[name];
 }

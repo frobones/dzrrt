@@ -254,6 +254,11 @@ Atlas.views = Atlas.views || {};
     })));
     /* Body terms from Netter's chapter 1 plates; general entries stay out, except the worksheet's tendon and ligament. */
     const T = Atlas.TERMS;
+    const western = T.positions.find((p) => p.id === "western");
+    deck.push({
+      key: "tm:pose-western", exam: "Anatomy", kind: "Body term", title: western.t, sub: "Starting position",
+      facts: [["The pose", western.d]], context: western.why, ref: western.ref, open: "#tm-pose-western",
+    });
     T.directions.filter((d) => !d.gen).forEach((d) => deck.push({
       key: "tm:dir-" + d.id, exam: "Anatomy", kind: "Body term", title: `${d.a} and ${d.b}`, sub: "Directions",
       facts: [[d.a, d.da + (d.aAlt ? ` Also called ${d.aAlt}.` : "")], [d.b, d.db + (d.bAlt ? ` Also called ${d.bAlt}.` : "")]], context: d.ex, ref: d.ref, open: "#tm-dir-" + d.id,

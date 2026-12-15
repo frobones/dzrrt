@@ -57,6 +57,9 @@ Atlas.EXAM_WRONG = {
   "bn:pelvis": {
     "Bones": ["Coxal (hip) bone, Ilium, Femur, Patella", "Ilium, Ischium, Pubis, Tibia", "Coxal (hip) bone, Scapula, Ischium, Clavicle"]
   },
+  "tm:pose-western": {
+    "The pose": ["Standing upright and facing forward, arms raised above the head with the palms forward, legs together with the feet slightly apart and pointing forward.", "Standing upright and facing forward, arms hanging at the sides with the palms facing back, legs wide apart with the feet turned out to the sides.", "Lying face down with the head turned, arms resting at the sides with the palms up, legs together with the feet pointing inward."]
+  },
   "tm:plane-sag": {
     "How it divides the body": ["A horizontal plane that divides the body into upper and lower parts. The midsagittal plane runs exactly through the navel.", "A vertical plane that divides the body into front and back parts. The midsagittal plane runs exactly through the ears.", "A slanted plane that divides the body into left and right halves at an angle. The midsagittal plane is any diagonal cut."]
   },

@@ -5,8 +5,8 @@
  * new page with an old cached script. GitHub Pages caches every file for ten minutes and
  * its headers can't be changed, so a changed link is the only way to make browsers refetch.
  *
- * The 3D viewer is loaded by figure3d.js with import(), so that link is versioned first and
- * figure3d.js is hashed after the change. Vendor libraries sit in folders named by their
+ * The 3D viewer and the Body Terms figures are loaded by figure3d.js with import(), so those links
+ * are versioned first and figure3d.js is hashed after the change. Vendor libraries sit in folders named by their
  * version and are left alone.
  *
  * Usage: node tools/site/fingerprint.mjs <site dir> <publish dir>
@@ -34,7 +34,9 @@ function rewrite(rel, from, to) {
   writeFileSync(path, text.replace(from, to));
 }
 
-rewrite("js/figure3d.js", 'new URL("viewer3d.js"', `new URL("viewer3d.js?v=${version("js/viewer3d.js")}"`);
+for (const module of ["viewer3d.js", "terms3d.js"]) {
+  rewrite("js/figure3d.js", `new URL("${module}"`, `new URL("${module}?v=${version("js/" + module)}"`);
+}
 
 const page = join(out, "index.html");
 let html = readFileSync(page, "utf8");
@@ -45,4 +47,4 @@ html = html.replace(/(<script src="|<link rel="stylesheet" href=")((?:js|css)\/[
 });
 if (stamped === 0) throw new Error("index.html: no local scripts or stylesheets found to version");
 writeFileSync(page, html);
-console.log(`Versioned ${stamped} links in index.html and the 3D viewer import.`);
+console.log(`Versioned ${stamped} links in index.html and the 3D module imports.`);
