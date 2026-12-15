@@ -158,7 +158,7 @@ and one choice applies across the site.
     and informed consent, personal safety and client records
   - History: the AJJF and DZRSI, Lomi Lomi, Professor Okazaki's life and his martial
     and healing arts, and bodywork history in China, Japan, Europe and America
-- **Study.** Six quiz modes:
+- **Study.** Seven quiz modes:
   - Locate: click where a point is on the body.
   - Name: identify a highlighted point.
   - Function: pick the point that matches a description.
@@ -166,6 +166,9 @@ and one choice applies across the site.
   - Treatment: match conditions to treatments: which Seifukujitsu art addresses a
     condition and which areas it works, the handout's zone, points and approach for
     each emotion, and how to recognize and approach each of the six pain types.
+  - Muscles: name a muscle from its origin, insertion and action, or pick what it
+    does, beside the 3D body. When you name a muscle, the body stays blank until you
+    ask for it or answer, then shows the muscle with its origin and insertion.
   - Standards & History: 90 questions on Standards of Practice and History.
 
   Questions are random by default. Turn on **Every question once** to go through the
@@ -233,9 +236,6 @@ and one choice applies across the site.
     attach to it. A 2D toggle marks the landmarks on the flat figure instead
   - the book's summary of each plate, and its clinical notes, on the muscle and bone
     cards
-  - a quiz that names the muscle from its attachments, or picks its action, beside the
-    3D body. When you name a muscle, the body stays blank until you ask for a hint or
-    answer, then shows the muscle with its origin and insertion
   - the Atlas point panel lists the muscles under each point
 - **Connections.** Everything the site links together, as one web: points, channels,
   the Five Phases, emotions, kata steps and the muscles under the points. Line style

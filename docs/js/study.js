@@ -1,11 +1,13 @@
 /*
- * Study view: four quiz modes built from the point data, one on treatments, and one for the
- * DZRSI written exam.
+ * Study view: four quiz modes built from the point data, one on treatments, one on the
+ * muscles, and one for the DZRSI written exam.
  *   locate    - click where the point is on the body
  *   name      - name the highlighted point
  *   function  - which point matches this description
  *   channel   - which channel a point belongs to
  *   treatment - which Seifukujitsu art, handout zone or approach goes with a condition
+ *   muscles   - name the muscle from its origin, insertion and action, or pick its action
+ *               (Netter chapter 3), on the 3D body
  *   dzrsi     - Standards of Practice and AJJF and DZRSI History (Atlas.DZRSI.questions)
  *
  * Questions are random by default. Deck mode instead deals every point in the pool
@@ -83,8 +85,35 @@ Atlas.views = Atlas.views || {};
     prompt: esc(d.q), opts: choose(d.a, shuffle(d.x.slice()), (x) => x),
     more: `<div class="course-note">${esc(d.a)}<div class="src">${d.part === "history" ? "History" : "Standards of Practice"} · Handbook ${esc(d.ref)}</div></div>
       <div><button class="pt" data-view="dzrsi">Open the Standards and History page</button></div>` }) }));
-  /* Modes that ask written questions instead of pointing at the body. */
-  const DECKS = { treatment: TREATMENTS, dzrsi: DZRSI };
+  /*
+   * Muscle questions (Netter's chapter 3, the muscles with an origin, insertion and action).
+   * Wrong answers come from the same body region where it has enough, and from the muscles
+   * in scope; in action questions no two choices share an action.
+   */
+  const MUSCLES = Atlas.MUSCLES.filter((m) => m.o && m.i && m.a);
+  /* Hide the muscle's own name inside its clues, such as "psoas major tendon" in iliacus. */
+  const maskMuscle = (text, m) => text.replace(new RegExp(m.n.split(/[ ,()]+/).filter((w) => w.length > 3).join("|") || "^$", "gi"), "____");
+  function muscleOthers(m, byAction) {
+    const pool = MUSCLES.filter((x) => x !== m && (!Atlas.examOnly() || x.exam) && (!byAction || x.a !== m.a));
+    const near = pool.filter((x) => x.region === m.region);
+    const used = new Set([m.a]);
+    return shuffle(near.length >= 3 ? near : pool).filter((x) => !byAction || (!used.has(x.a) && used.add(x.a))).slice(0, 3);
+  }
+  const muscleMore = (m) => `<div class="d-section"><h4>${esc(m.n)}</h4>
+    <p style="margin:0"><b>Origin:</b> ${esc(m.o)}. <b>Insertion:</b> ${esc(m.i)}. <b>Action:</b> ${esc(m.a)}.</p>
+    <div class="src">Netter plate ${esc(m.plate)}</div>
+    <div><button class="pt" data-muscle="${m.id}">Open ${esc(m.n)} in Anatomy</button></div></div>`;
+  const MUSCLE_NAME = MUSCLES.map((m) => ({ id: `mn-${m.id}`, exam: Boolean(m.exam), miss: m.n, make: () => ({
+    prompt: "Which muscle is this?", muscle: m, hidden: true,
+    clues: [`Origin: ${m.o}`, `Insertion: ${m.i}`, `Action: ${m.a}`].map((c) => maskMuscle(c, m)),
+    opts: choose(m, muscleOthers(m, false), (x) => x.n), more: muscleMore(m) }) }));
+  const MUSCLE_ACTION = MUSCLES.map((m) => ({ id: `ma-${m.id}`, exam: Boolean(m.exam), miss: `${m.n}: its action`, make: () => ({
+    prompt: `What does <b>${esc(m.n)}</b> do?`, muscle: m, hidden: false,
+    sub: `Origin: ${esc(m.o)}. Insertion: ${esc(m.i)}.`,
+    opts: choose(m, muscleOthers(m, true), (x) => x.a), more: muscleMore(m) }) }));
+  /* Modes that ask written questions instead of pointing at the 2D body. Treatments and DZRSI are all course material. */
+  for (const t of [...TREATMENTS, ...DZRSI]) t.exam = true;
+  const DECKS = { treatment: TREATMENTS, dzrsi: DZRSI, "muscles-name": MUSCLE_NAME, "muscles-action": MUSCLE_ACTION };
   const deckById = Object.fromEntries(Object.entries(DECKS).map(([m, items]) => [m, Object.fromEntries(items.map((t) => [t.id, t]))]));
   Atlas.TREATMENT_QUESTIONS = TREATMENTS.length;
   /* Open the Study view in a given mode; the view sets the real hook once it has been built. */
@@ -103,26 +132,31 @@ Atlas.views = Atlas.views || {};
   Atlas.views.study = function () {
     const root = $("#view-study");
     const S = {
-      mode: "locate", course: Atlas.examOnly(), q: null, right: 0, total: 0, streak: 0, best: Atlas.store.get("best", 0), answered: false,
+      mode: "locate", mkind: "name", course: Atlas.examOnly(), no3d: false, q: null, right: 0, total: 0, streak: 0, best: Atlas.store.get("best", 0), answered: false,
       deckMode: Atlas.store.get("deck", false), deck: [], deckSize: 0, round: { right: 0, missed: [] }, done: false,
     };
     root.innerHTML = `
-      <p class="view-intro">Practice until the points feel obvious. Locate builds the map in your hands, Name and Channel build recall, and Function connects each point to what it does. Treatment asks which Seifukujitsu art, handout zone or approach goes with a condition, and Standards &amp; History asks about Standards of Practice and the AJJF and DZRSI history. Turn on <b>Every question once</b> to work through the whole pool without repeats. Your best streak is saved in this browser.</p>
+      <p class="view-intro">Practice until the points feel obvious. Locate builds the map in your hands, Name and Channel build recall, and Function connects each point to what it does. Treatment asks which Seifukujitsu art, handout zone or approach goes with a condition. Muscles names a muscle from its origin, insertion and action, or asks what it does, on the 3D body. Standards &amp; History asks about Standards of Practice and the AJJF and DZRSI history. Turn on <b>Every question once</b> to work through the whole pool without repeats. Your best streak is saved in this browser.</p>
       <div class="study">
         <div class="stage">
           <div class="stage-bar">
             <div class="seg" id="mode">
               <button data-m="locate" aria-pressed="true">Locate</button><button data-m="name" aria-pressed="false">Name</button>
               <button data-m="function" aria-pressed="false">Function</button><button data-m="channel" aria-pressed="false">Channel</button>
-              <button data-m="treatment" aria-pressed="false">Treatment</button><button data-m="dzrsi" aria-pressed="false">Standards &amp; History</button>
+              <button data-m="treatment" aria-pressed="false">Treatment</button><button data-m="muscles" aria-pressed="false">Muscles</button>
+              <button data-m="dzrsi" aria-pressed="false">Standards &amp; History</button>
+            </div>
+            <div class="seg" id="mq-kind" role="group" aria-label="Muscle question" hidden>
+              <button data-k="name" aria-pressed="true">Name the muscle</button><button data-k="action" aria-pressed="false">Pick the action</button>
             </div>
             <div class="chips" style="align-items:center;gap:14px">
-              ${Atlas.scopeSwitch("Exam: quiz on the points the course names. Everything adds the classical points.")}
+              ${Atlas.scopeSwitch("Exam: quiz on the points the course names and the exam muscles. Everything adds the classical points and the rest of Netter's muscles.")}
               <label class="toggle"><input type="checkbox" id="study-deck"> Every question once</label>
               <button class="btn ghost" id="study-reset" type="button">Reset score</button>
             </div>
           </div>
           <div class="figures" id="study-figs"><div id="sf-front"></div><div id="sf-back"></div></div>
+          <div class="body3d-view study-3d" id="study-3d" hidden><div class="body3d-canvas" id="study-3d-canvas"></div>${Atlas.TURNS}</div>
         </div>
         <aside class="panel quiz-card" id="quiz"></aside>
       </div>`;
@@ -130,10 +164,37 @@ Atlas.views = Atlas.views || {};
     const figs = [new Atlas.Figure($("#sf-front"), "front", { onBackground: onBg, onPoint: (id) => answerPoint(id) }),
       new Atlas.Figure($("#sf-back"), "back", { onBackground: onBg, onPoint: (id) => answerPoint(id) })];
 
-    /* Channel questions need a channel, so extra points sit that mode out. Treatment questions are all course material. */
-    const pool = () => DECKS[S.mode]
-      || Object.values(Atlas.POINTS).filter((p) => (!S.course || Atlas.isCourse(p)) && (S.mode !== "channel" || p.ch));
-    const itemById = (id) => (DECKS[S.mode] ? deckById[S.mode][id] : Atlas.POINTS[id]);
+    /* The written deck the mode asks from, if any: muscles has one per question kind. */
+    const deckKey = () => (S.mode === "muscles" ? `muscles-${S.mkind}` : S.mode);
+    /* Channel questions need a channel, so extra points sit that mode out. */
+    const pool = () => (DECKS[deckKey()] ? DECKS[deckKey()].filter((t) => !S.course || t.exam)
+      : Object.values(Atlas.POINTS).filter((p) => (!S.course || Atlas.isCourse(p)) && (S.mode !== "channel" || p.ch)));
+    const itemById = (id) => (DECKS[deckKey()] ? deckById[deckKey()][id] : Atlas.POINTS[id]);
+
+    /* The muscle questions' 3D body, made on first use; without WebGL the answer shows the muscle's picture. */
+    let viewer = null;
+    function body3d() {
+      if (!viewer) {
+        viewer = Atlas.load3D($("#study-3d-canvas"), { quiet: true, only3d: true }).then((v) => {
+          if (!v) { S.no3d = true; return null; }
+          return v.loaded.then((ok) => { if (!ok) { S.no3d = true; return null; } v.setFade(true); return v; });
+        });
+        $("#study-3d").addEventListener("click", (e) => {
+          const t = e.target.closest("[data-turn]");
+          if (t) viewer.then((v) => v && v.view(t.dataset.turn === "reset" ? "front" : t.dataset.turn));
+        });
+      }
+      return viewer;
+    }
+    /* The muscle asked about, lit with its attachments once it may be seen; a blank body before. */
+    function showMuscle(q) {
+      body3d().then((v) => {
+        if (!v || S.q !== q) return;
+        const m = q.hidden && !S.answered ? null : q.muscle;
+        v.focusMuscle(m ? m.id : null, { side: m && m.v });
+        if (!m) v.view("front");
+      });
+    }
     /* The id of the asked item: a point, or a treatment question. */
     const qid = (q) => (q.p ? q.p.id : q.item.id);
 
@@ -168,13 +229,16 @@ Atlas.views = Atlas.views || {};
       const p = pick();
       if (!p) return renderSummary();
       S.answered = false;
-      if (DECKS[S.mode]) {
+      if (DECKS[deckKey()]) {
         $("#study-figs").hidden = true;
         S.q = { item: p, ...p.make() };
         S.q.shown = S.q.clues ? S.q.clues.length : 0;
+        $("#study-3d").hidden = !S.q.muscle || S.no3d;
+        if (S.q.muscle) showMuscle(S.q);
         renderCard();
         return;
       }
+      $("#study-3d").hidden = true;
       const q = { p };
       figs.forEach((f) => f.svg.querySelectorAll(".pt-label").forEach((t) => (t.style.display = "")));
       figs.forEach((f) => { f.clearOverlay(); f.select(null); f.highlight([], []); f.zoomTo(Atlas.REGIONS.full, false); });
@@ -270,6 +334,12 @@ Atlas.views = Atlas.views || {};
       S.q.picked = i;
       S.q.fb = { ok: o.ok, t: o.ok ? "Correct." : `It was ${S.q.opts.find((x) => x.ok).label}.` };
       figs.forEach((f) => f.svg.classList.remove("neutral-pts"));
+      if (S.q.muscle) {
+        showMuscle(S.q);
+        if (S.no3d && Atlas.MUSCLE_THUMBS.has(S.q.muscle.id)) {
+          S.q.more = `<img class="mq-thumb" src="models/thumbs/${S.q.muscle.id}.webp" alt="${esc(S.q.muscle.n)} highlighted on the 3D body" width="132" height="132">${S.q.more}`;
+        }
+      }
       if (S.mode === "function" || S.mode === "channel") figs.forEach((f) => { f.select(S.q.p.id); f.highlight(S.q.p.ch ? [S.q.p.ch] : [], [S.q.p.id]); });
       if (S.mode === "name" || S.mode === "channel") figs.forEach((f) => f.ptGroups && f.ptGroups[S.q.p.id] && f.ptGroups[S.q.p.id].querySelectorAll(".pt-label").forEach((t) => t.style.display = ""));
       renderCard();
@@ -284,12 +354,13 @@ Atlas.views = Atlas.views || {};
       const seen = S.deckSize - S.deck.length;
       $("#quiz").innerHTML = `
         ${scoreHTML()}
-        ${S.deckMode ? `<div class="d-section"><span class="eyebrow">${DECKS[S.mode] ? "Question" : "Point"} ${seen} of ${S.deckSize}</span>
+        ${S.deckMode ? `<div class="d-section"><span class="eyebrow">${DECKS[deckKey()] ? "Question" : "Point"} ${seen} of ${S.deckSize}</span>
           <div class="progress"><span style="width:${(seen / S.deckSize) * 100}%"></span></div></div>` : ""}
         <div class="quiz-q">${q.prompt}</div>
         ${q.clues ? `<ol class="clues">${q.clues.slice(0, S.answered ? q.clues.length : q.shown).map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
           ${!S.answered && q.shown < q.clues.length ? `<div><button class="btn ghost" id="q-clue" type="button">Show another clue</button></div>` : ""}` : ""}
         ${q.sub ? `<p style="margin:0"${q.clues ? ' class="muted"' : ""}>${q.sub}</p>` : ""}
+        ${q.muscle && q.hidden && !S.answered && !S.no3d ? `<div><button class="chip" id="q-show" type="button">Show on the body</button></div>` : ""}
         ${opts}
         ${S.answered ? `<div class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</div>
           ${q.more || `<div class="d-section"><h4>${esc(Atlas.code(p.id))} ${esc(p.py)} · ${esc(p.en)}</h4><p style="margin:0">${esc(p.loc)}</p>
@@ -306,6 +377,8 @@ Atlas.views = Atlas.views || {};
         b.addEventListener("focus", on);
         b.addEventListener("mouseleave", () => figs.forEach((f) => f.highlight([], [])));
       });
+      const show = $("#q-show");
+      if (show) show.addEventListener("click", () => { q.hidden = false; show.remove(); showMuscle(q); });
       const clue = $("#q-clue");
       if (clue) clue.addEventListener("click", () => { q.shown++; renderCard(); });
       $("#q-next").addEventListener("click", next);
@@ -327,8 +400,8 @@ Atlas.views = Atlas.views || {};
         <div class="eyebrow">Round complete</div>
         <div class="quiz-q">${S.round.right} of ${S.deckSize} right (${pct}%)</div>
         ${missed.length
-          ? `<div class="d-section"><h4>Missed (${missed.length})</h4><div class="chips">${missed.map((id) => DECKS[S.mode]
-            ? `<span class="chip">${esc(deckById[S.mode][id].miss)}</span>`
+          ? `<div class="d-section"><h4>Missed (${missed.length})</h4><div class="chips">${missed.map((id) => DECKS[deckKey()]
+            ? `<span class="chip">${esc(deckById[deckKey()][id].miss)}</span>`
             : `<button class="chip" data-pt="${id}">${esc(Atlas.code(id))} ${esc(Atlas.POINTS[id].en)}</button>`).join("")}</div></div>`
           : `<div class="feedback ok">A clean round. Every question right.</div>`}
         <div class="kata-nav">
@@ -352,11 +425,20 @@ Atlas.views = Atlas.views || {};
     const setMode = (m) => {
       S.mode = m;
       $("#mode").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === m)));
+      $("#mq-kind").hidden = m !== "muscles";
       if (S.deckMode) newRound();
       next();
     };
     $("#mode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
     modeHook = setMode;
+    $("#mq-kind").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-k]");
+      if (!b || b.dataset.k === S.mkind) return;
+      S.mkind = b.dataset.k;
+      $("#mq-kind").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      if (S.deckMode) newRound();
+      next();
+    });
     document.addEventListener("scopechange", (e) => { S.course = e.detail; if (S.deckMode) newRound(); next(); });
     $("#study-deck").checked = S.deckMode;
     $("#study-deck").addEventListener("change", (e) => {

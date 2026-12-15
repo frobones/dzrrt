@@ -1,10 +1,10 @@
 /*
  * Anatomy view: bones and muscles from Netter's Anatomy Coloring Book, the course's
  * anatomy text (Handbook 4.54), tied to the channels, points and kata.
- * Panels: a muscle explorer, bones and joints with their landmarks, and a quiz, each
- * showing the body in 3D (docs/js/viewer3d.js, loaded on demand) or on the 2D figure.
+ * Panels: a muscle explorer, and bones and joints with their landmarks, each showing the
+ * body in 3D (docs/js/viewer3d.js, loaded on demand). The muscle quiz is a Quizzes mode (study.js).
  * Muscle and bone cards carry the book's plate summaries and clinical notes.
- * The site-wide Exam | Everything switch (Atlas.examOnly) scopes the muscles, quiz and bones
+ * The site-wide Exam | Everything switch (Atlas.examOnly) scopes the muscles and bones
  * to what the anatomy study guide covers (Handbook 4.54); Exam is the default.
  */
 window.Atlas = window.Atlas || {};
@@ -189,7 +189,6 @@ Atlas.views = Atlas.views || {};
       <div class="anat-bar">
         <div class="seg" id="anat-panels" role="group" aria-label="Section">
           <button data-p="muscles" aria-pressed="true">Muscles</button><button data-p="bones" aria-pressed="false">Bones and joints</button>
-          <button data-p="quiz" aria-pressed="false">Quiz</button>
         </div>
         ${Atlas.scopeSwitch("Exam: the anatomy study guide's muscles and bones (Handbook 4.54). Everything: all 188 muscles and 55 bones.")}
       </div>
@@ -247,7 +246,7 @@ Atlas.views = Atlas.views || {};
     $("#anat-panels").querySelectorAll("[data-p]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
     viewerRequest++;
     dropViewer();
-    ({ muscles, bones, quiz })[p]();
+    ({ muscles, bones })[p]();
   }
 
   /* ---------- Muscles ---------- */
@@ -801,102 +800,6 @@ Atlas.views = Atlas.views || {};
       ${j.notes ? `<p class="muted" style="margin:8px 0 0">${esc(j.notes)}</p>` : ""}
       <div style="margin-top:8px"><button class="chip" data-joint="${esc(j.name)}">Show on the 3D body</button></div>
     </div>`;
-  }
-
-  /* ---------- Quiz ---------- */
-  const Q = { mode: "name", right: 0, total: 0, q: null };
-  function quiz() {
-    S.redraw = showQ;
-    $("#anat-body").innerHTML = `
-      <div class="anat-quiz-grid">
-      <div class="panel anat-quiz">
-        <div class="card-top">
-          <div class="seg" id="aq-mode" role="group" aria-label="Quiz type">
-            <button data-q="name" aria-pressed="${Q.mode === "name"}">Name the muscle</button><button data-q="action" aria-pressed="${Q.mode === "action"}">Pick the action</button>
-          </div>
-          <span class="muted" id="aq-score">${Q.right} of ${Q.total}</span>
-        </div>
-        <div id="aq"></div>
-      </div>
-      ${figColumn("aq", "")}
-      </div>`;
-    /* quiet: hovering must not name the muscle the question is about. */
-    bindFigures("aq", () => makeViewer($("#aq-3d"), { quiet: true })
-      .then((v) => whenLoaded(v, () => { v.setFade(true); showQ(); })));
-    $("#aq-mode").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-q]"); if (!b) return;
-      Q.mode = b.dataset.q; Q.right = Q.total = 0;
-      $("#aq-mode").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      next();
-    });
-    $("#aq").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-opt]");
-      if (b && !Q.q.done) answer(Number(b.dataset.opt));
-      if (e.target.closest("#aq-next")) next();
-      if (e.target.closest("#aq-hint")) { Q.q.shown = true; showQ(); }
-    });
-    next();
-  }
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  /* Hide the muscle's own name inside its clues, such as "psoas major tendon" in iliacus. */
-  const mask = (text, m) => esc(text).replace(new RegExp(m.n.split(/[ ,()]+/).filter((w) => w.length > 3).join("|") || "^$", "gi"), "▢▢▢");
-  function next() {
-    const pool = Atlas.MUSCLES.filter((m) => inPool(m) && m.o && m.i && m.a);
-    const m = pool[Math.floor(Math.random() * pool.length)];
-    const same = pool.filter((x) => x !== m && x.region === m.region && (Q.mode === "name" || x.a !== m.a));
-    /* In action mode, muscles that share an action (infraspinatus, teres minor) would give duplicate choices. */
-    const used = new Set([m.a]);
-    const others = shuffle(same.length >= 3 ? same : pool.filter((x) => x !== m))
-      .filter((x) => Q.mode === "name" || (!used.has(x.a) && used.add(x.a))).slice(0, 3);
-    const opts = shuffle([m, ...others]);
-    /* Naming the muscle from its picture would be too easy, so that mode keeps it hidden until asked. */
-    Q.q = { m, opts, done: false, shown: Q.mode === "action" };
-    $("#aq").innerHTML = Q.mode === "name"
-      ? `<p class="aq-prompt">Which muscle is this?</p>
-         <div class="oia"><span class="eyebrow">Origin</span><p>${mask(m.o, m)}</p></div>
-         <div class="oia"><span class="eyebrow">Insertion</span><p>${mask(m.i, m)}</p></div>
-         <div class="oia"><span class="eyebrow">Action</span><p>${mask(m.a, m)}</p></div>
-         <div class="aq-opts">${opts.map((o, k) => `<button class="btn ghost" data-opt="${k}">${esc(o.n)}</button>`).join("")}</div>
-         <div><button class="chip" id="aq-hint" type="button">Show on the body</button></div>`
-      : `<p class="aq-prompt">What does <b>${esc(m.n)}</b> do?</p>
-         <p class="muted" style="margin:0">Origin: ${esc(m.o)}. Insertion: ${esc(m.i)}.</p>
-         <div class="aq-opts">${opts.map((o, k) => `<button class="btn ghost" data-opt="${k}">${esc(o.a)}</button>`).join("")}</div>`;
-    $("#aq").insertAdjacentHTML("beforeend", `<p class="muted aq-where" id="aq-where"></p>`);
-    showQ();
-  }
-  /* The figure beside the question: blank until the muscle is shown, then the muscle and its attachments. */
-  function showQ() {
-    const q = Q.q;
-    if (!q) return;
-    const m = q.shown ? q.m : null, hint = $("#aq-hint"), where = $("#aq-where");
-    if (hint) hint.hidden = q.shown;
-    if (S.no3d) {
-      where.innerHTML = m && Atlas.MUSCLE_THUMBS.has(m.id)
-        ? `<img src="models/thumbs/${m.id}.webp" alt="${esc(m.n)} highlighted on the 3D body" width="132" height="132">` : "";
-      return;
-    }
-    const v = viewer;
-    if (!v) return;
-    v.loaded.then((ok) => {
-      if (!ok || Q.q !== q) return;
-      v.focusMuscle(m ? m.id : null, { side: m && m.v });
-      if (!m) v.view("front");
-      where.textContent = m && !v.map[m.id] ? "This muscle isn't in the 3D model." : m ? "Orange: the muscle. Red: origin. Blue: insertion." : "";
-    });
-  }
-  function answer(k) {
-    const { m, opts } = Q.q, ok = opts[k] === m;
-    Q.q.done = true; Q.total++; if (ok) Q.right++;
-    Q.q.shown = true;
-    showQ();
-    $("#aq-score").textContent = `${Q.right} of ${Q.total}`;
-    $("#aq").querySelectorAll("[data-opt]").forEach((b) => {
-      const o = opts[Number(b.dataset.opt)];
-      b.classList.toggle("ok", o === m); b.classList.toggle("no", Number(b.dataset.opt) === k && !ok); b.disabled = true;
-    });
-    $("#aq").insertAdjacentHTML("beforeend", `
-      <p class="aq-result ${ok ? "good" : "bad"}">${ok ? "Correct." : `Not quite. It's ${esc(m.n)}.`} <span class="muted">Netter plate ${esc(m.plate)}</span></p>
-      <div class="chips">${muscleChip(m)}<button class="btn" id="aq-next" type="button">Next question</button></div>`);
   }
 
   /* Muscle chips anywhere open the explorer; movement chips open Body Terms at that card. */
