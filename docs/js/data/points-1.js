@@ -218,7 +218,6 @@ Atlas.P("ST40", { py: "Fēnglóng", hz: "丰隆", en: "Abundant Bulge", ch: "ST"
   cats: ["luo"], loc: "Midway between the knee and the ankle, two finger-widths outside the tibia crest.",
   find: "Halfway down the shin, a little further out than ST 36.",
   fx: ["Luo point: connects to the Spleen channel", "The classical point for resolving Phlegm and Damp"],
-  course: [{ t: "Damp pain is heavy and sluggish and is the most likely to become chronic (Types of Pain handout). This is the classical Damp point.", ref: "Types of Pain handout; Handbook 3.53" }],
   rel: ["SP3", "SP9"] });
 
 Atlas.P("ST41", { py: "Jiěxī", hz: "解溪", en: "Stream Divide", ch: "ST", v: "front", z: "d",

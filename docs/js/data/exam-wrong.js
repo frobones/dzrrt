@@ -38,6 +38,12 @@ Atlas.EXAM_WRONG = {
   "p:HTJJ": {
     "Where": ["A column of points 1.5 cun either side of the spine, level with each spinous process from T1 to L5 (shown here at T8).", "A column of points 3 cun either side of the spine, along the medial border of the scapula (shown here at T8).", "A column of points on the midline of the back, below each spinous process from C7 to the sacrum (shown here at T8)."]
   },
+  "p:SHU": {
+    "Where": ["A column of points 0.5 cun either side of the spine, beside each spinous process from T1 to L5 (shown here at T9).", "A column of points on the outer Bladder line, 3 cun either side of the spine, along the scapula's inner border (shown here at T9).", "A column of points on the midline of the back, in the hollow below each spinous process from C7 to the sacrum (shown here at T9)."]
+  },
+  "k:3": {
+    "Points pressed": ["GB20 Wind Pool, SI11 Heavenly Gathering", "HTJJ Hua Tuo's Paravertebral Points, GB21 Shoulder Well", "GB21 Shoulder Well, SI11 Heavenly Gathering"]
+  },
   "tx:pain-damp": {
     "How it feels": ["Sharp, stabbing, fixed; bruising", "Hot, red, burning; inflammation", "Wandering, shifting, comes and goes; tingling"],
     "Worse with": ["Cold weather and cold drinks", "Hot weather and spicy food", "Rest and keeping still"]

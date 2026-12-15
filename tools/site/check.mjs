@@ -13,6 +13,8 @@
  * - Every review card counts towards at least one study guide checklist item.
  * - Every link in the guides and reading pages, and every review card's own link, opens something that exists.
  * - Every point a point, kata step or emotion names exists.
+ * - Every point a kata step names is one the course names (a course category), so a step never
+ *   shows a point the course doesn't teach.
  * - Each written exam can make a full 50-question practice exam, and can ask every one of its cards.
  * - Every question card has three different wrong answers, and its right answer isn't far longer
  *   or shorter than all of them.
@@ -157,6 +159,9 @@ for (const p of Object.values(Atlas.POINTS)) {
   (p.combos || []).forEach((c) => point(c.w, `Point ${p.id}'s combos`));
 }
 Atlas.KATA.forEach((s) => (s.pts || []).forEach((r) => point(r, `Kata step ${s.n}`)));
+Atlas.KATA.forEach((s) => (s.pts || []).filter((r) => Atlas.POINTS[r] && !Atlas.isCourse(Atlas.POINTS[r])).forEach((r) =>
+  fail(`Kata step ${s.n} names ${r}, which the course doesn't name.`,
+    "List only points the handbook, a class handout or the slides name for that step, and give the point a course category (kata, handout or handbook) with a course note that cites it.")));
 Object.entries(Atlas.PHASES).forEach(([k, ph]) => JSON.stringify(ph, (key, v) => (key === "pts" && Array.isArray(v) ? v.forEach((r) => point(r, `Phase ${k}`)) || v : v)));
 
 /* Practice exams */

@@ -409,6 +409,7 @@ It loads the site's scripts in Node and fails, saying what to fix, when:
 - a review card counts towards no study guide item
 - a guide or reading page link, or a review card's own link, opens nothing
 - a point, kata step or emotion names a point that doesn't exist
+- a kata step names a point the course doesn't name (one without a course category)
 - a written exam can't make a 50-question practice exam
 - two cards share a key, or a card has an empty answer
 - a question card lacks three different wrong answers (`x`), or its right
@@ -665,6 +666,11 @@ The site will be public, so these rules apply to everything added to it:
   (the third number in its `Atlas.PT2D` entry is 1). A point outside the WHO set gives
   `dx` from the midline plus `y` on the 300 × 640 figure; check it against its
   neighbours in the browser.
+- **Which points are course points.** Give a point a course category (`kata`, `handout`,
+  `handbook`, `longlife`) and a `course` note only when a course source names that point. Where
+  the course names points only as a set, as with the back Shu points, one marker point stands for
+  the set (`SHU`, like `HTJJ`) and the individual points stay general TCM. A kata step lists only
+  course points; don't map a kata area onto classical points the handbook doesn't name.
 - **Channel lines.** They are Acu361's, in the order of the point numbers, which is the
   direction of primary Qi flow. Set `sinewReverse` when the sinew flow runs the other way.
 - **Validate references.** After a data change, run `node tools/site/check.mjs docs`. It

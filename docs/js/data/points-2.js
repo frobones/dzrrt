@@ -27,43 +27,38 @@ Atlas.P("UB11", { py: "Dàzhù", hz: "大杼", en: "Great Shuttle", ch: "UB", v:
 Atlas.P("UB12", { py: "Fēngmén", hz: "风门", en: "Wind Gate", ch: "UB", v: "back", z: "t",
   cats: [], loc: "1.5 cun lateral to the lower border of T2.", find: "Two finger-widths out from the spine, at the level of T2.",
   fx: ["Gate where Wind enters: early colds, stiff upper back"],
-  course: [{ t: "Wind is the leading cause of disease and enters through the space between skin and muscle when Wei Qi is weak.", ref: "Handbook 3.50-3.51; Pathogens handout" }], rel: ["GB20", "UB13", "GV14"] });
+  rel: ["GB20", "UB13", "GV14"] });
 
 const shu = (id, py, hz, en, organ, vert, mu, extra) => Atlas.P(id, Object.assign({
-  py, hz, en, ch: "UB", v: "back", z: "t", cats: ["shu", "kata"],
+  py, hz, en, ch: "UB", v: "back", z: "t", cats: ["shu"],
   loc: `1.5 cun lateral to the lower border of ${vert}, on the inner Bladder line.`,
   find: `Two finger-widths out from the spine at ${vert}, on the ridge of the erector spinae.`,
   fx: [`Back-Shu point of the ${organ}`, `Regulates and tonifies the ${organ}; tenderness here reflects the ${organ}`],
-  course: [{ t: "Kata Line 2 traces the inner Bladder line and its Shu points, from eyebrow to sacrum.", ref: "Handbook 2.35-2.36; Meridian part 2 slide 2" },
-           { t: "Shu points on the back are palpated to read the Zang-Fu organs.", ref: "Handbook 3.61" }],
   combos: mu ? [{ w: mu, n: "Shu-Mu pair", t: `The ${organ}'s back-Shu with its front-Mu: reaches the organ from both the Yang (back) and Yin (front) sides.` }] : [],
 }, extra || {}));
 
-shu("UB13", "Fèishū", "肺俞", "Lung Shu", "Lung", "T3", "LU1", { rel: ["UB42", "UB12"] });
-shu("UB14", "Juéyīnshū", "厥阴俞", "Jue Yin Shu", "Pericardium", "T4", "CV17", { rel: ["UB43"] });
-shu("UB15", "Xīnshū", "心俞", "Heart Shu", "Heart", "T5", "CV14", { rel: ["UB44", "HT7"] });
+shu("UB13", "Fèishū", "肺俞", "Lung Shu", "Lung", "T3", "LU1", { rel: ["SHU", "UB42", "UB12"] });
+shu("UB14", "Juéyīnshū", "厥阴俞", "Jue Yin Shu", "Pericardium", "T4", "CV17", { rel: ["SHU", "UB43"] });
+shu("UB15", "Xīnshū", "心俞", "Heart Shu", "Heart", "T5", "CV14", { rel: ["SHU", "UB44", "HT7"] });
 shu("UB17", "Géshū", "膈俞", "Diaphragm Shu", "Diaphragm", "T7", null, {
-  cats: ["shu", "influential", "kata"], fx: ["Influential point of Blood", "Moves and nourishes the Blood; hiccups"],
-  combos: [{ w: "SP10", n: "Blood points", t: "Both act on the Blood." }], rel: ["UB18", "UB20"] });
-shu("UB18", "Gānshū", "肝俞", "Liver Shu", "Liver", "T9", "LV14", { rel: ["UB47", "LV3"] });
-shu("UB19", "Dǎnshū", "胆俞", "Gall Bladder Shu", "Gall Bladder", "T10", "GB24", { rel: ["UB18"] });
-shu("UB20", "Píshū", "脾俞", "Spleen Shu", "Spleen", "T11", "LV13", { rel: ["UB49", "ST36"] });
-shu("UB21", "Wèishū", "胃俞", "Stomach Shu", "Stomach", "T12", "CV12", { rel: ["UB20", "ST36"] });
-shu("UB22", "Sānjiāoshū", "三焦俞", "San Jiao Shu", "San Jiao", "L1", null, { rel: ["SJ5"] });
+  cats: ["shu", "influential"], fx: ["Influential point of Blood", "Moves and nourishes the Blood; hiccups"],
+  combos: [{ w: "SP10", n: "Blood points", t: "Both act on the Blood." }], rel: ["SHU", "UB18", "UB20"] });
+shu("UB18", "Gānshū", "肝俞", "Liver Shu", "Liver", "T9", "LV14", { rel: ["SHU", "UB47", "LV3"] });
+shu("UB19", "Dǎnshū", "胆俞", "Gall Bladder Shu", "Gall Bladder", "T10", "GB24", { rel: ["SHU", "UB18"] });
+shu("UB20", "Píshū", "脾俞", "Spleen Shu", "Spleen", "T11", "LV13", { rel: ["SHU", "UB49", "ST36"] });
+shu("UB21", "Wèishū", "胃俞", "Stomach Shu", "Stomach", "T12", "CV12", { rel: ["SHU", "UB20", "ST36"] });
+shu("UB22", "Sānjiāoshū", "三焦俞", "San Jiao Shu", "San Jiao", "L1", null, { rel: ["SHU", "SJ5"] });
 shu("UB23", "Shènshū", "肾俞", "Kidney Shu", "Kidney", "L2", "GB25", {
-  course: [{ t: "Kata Line 2 passes here. Deficient Premier Fire shows as a cold low back; the handbook suggests Tiger Balm or heat on the lumbar area.", ref: "Handbook 2.35-2.36, 3.96" }],
-  rel: ["GV4", "UB52", "KD3"] });
-shu("UB25", "Dàchángshū", "大肠俞", "Large Intestine Shu", "Large Intestine", "L4", "ST25", { rel: ["UB23"] });
-shu("UB27", "Xiǎochángshū", "小肠俞", "Small Intestine Shu", "Small Intestine", "S1", "CV4", { rel: ["UB28"] });
-shu("UB28", "Pángguāngshū", "膀胱俞", "Bladder Shu", "Bladder", "S2", "CV3", { rel: ["UB27"] });
+  rel: ["SHU", "GV4", "UB52", "KD3"] });
+shu("UB25", "Dàchángshū", "大肠俞", "Large Intestine Shu", "Large Intestine", "L4", "ST25", { rel: ["SHU", "UB23"] });
+shu("UB27", "Xiǎochángshū", "小肠俞", "Small Intestine Shu", "Small Intestine", "S1", "CV4", { rel: ["SHU", "UB28"] });
+shu("UB28", "Pángguāngshū", "膀胱俞", "Bladder Shu", "Bladder", "S2", "CV3", { rel: ["SHU", "UB27"] });
 
 const spirit = (id, py, hz, en, spiritName, organ, vert, shuId) => Atlas.P(id, {
-  py, hz, en, ch: "UB", v: "back", z: "t", cats: ["spirit", "kata"],
+  py, hz, en, ch: "UB", v: "back", z: "t", cats: ["spirit"],
   loc: `3 cun lateral to the lower border of ${vert}, on the outer Bladder line, level with ${shuId}.`,
   find: `Four finger-widths out from the spine at ${vert}, near the inner edge of the scapula or the lateral erectors.`,
   fx: [`Named for the ${spiritName}, the spirit housed by the ${organ}`, `Treats the emotional side of ${organ} imbalance`],
-  course: [{ t: `The ${organ} houses the ${spiritName} (Five Spirits).`, ref: "Handbook 3.93, 3.41-3.43" },
-           { t: "Kata Line 3 traces the outer Bladder line from eyebrow to sacrum.", ref: "Handbook 2.35" }],
   combos: [{ w: shuId, n: "Body and spirit", t: `The inner-line Shu point treats the ${organ} itself; this outer-line point treats its spirit.` }],
   rel: ["UB42", "UB44", "UB47", "UB49", "UB52"].filter((x) => x !== id),
 });
@@ -76,7 +71,7 @@ spirit("UB52", "Zhìshì", "志室", "Zhi Chamber", "Zhi (will)", "Kidney", "L2"
 Atlas.P("UB43", { py: "Gāohuāngshū", hz: "膏肓俞", en: "Vital Region Shu", ch: "UB", v: "back", z: "t",
   cats: [], loc: "3 cun lateral to the lower border of T4, at the inner edge of the scapula.", find: "Let the arm hang forward so the scapula moves out; the point is at its inner border at T4.",
   fx: ["Deep, chronic deficiency of Qi, Blood, Yin and Yang", "Exhaustion, chronic cough"],
-  course: [{ t: "The rhomboids lie here (kata steps 3-5 on the thoracic area).", ref: "Handbook 2.36-2.37, 4.55" }], rel: ["UB14", "ST36"] });
+  rel: ["UB14", "ST36"] });
 
 Atlas.P("UB40", { py: "Wěizhōng", hz: "委中", en: "Bend Middle", ch: "UB", v: "back", z: "j",
   cats: ["sea", "command"], loc: "Center of the crease behind the knee.", find: "Midpoint of the popliteal crease, between the tendons.",
@@ -357,6 +352,17 @@ du("GV26", "Shuǐgōu", "水沟", "Water Trough", ["handbook"], "Upper lip, one 
   { v: "front", z: "h", alt: "Renzhong", course: [{ t: "Kappo, the Japanese resuscitation arts that Okazaki studied, used revival techniques. He revived a lightning-strike victim with Kappo.", ref: "Handbook 3.47, 6.6" }], rel: ["CV24", "KD1"] });
 
 /* ---------- Extra points ---------- */
+/* The course names the back Shu points as a set along Kata Line 2, not one by one; the individual
+ * points (UB13-UB28) are general TCM and show only under Everything. */
+Atlas.P("SHU", { code: "Shu", py: "Bèishū", hz: "背俞", en: "Back Shu Points", ch: "UB", v: "back", dx: 11.3, y: 199.8, z: "t",
+  cats: ["shu", "kata", "handout", "handbook"], loc: "A column of points on the inner Bladder line, 1.5 cun either side of the spine, one level with each organ from T3 down to the sacrum (shown here at T9).",
+  find: "Two finger-widths out from the spinous processes, on the ridge of the erector spinae.",
+  fx: ["Each Shu point is linked to one organ: Lung at T3, Heart at T5, Liver at T9, Spleen at T11, Kidney at L2", "Tenderness at a Shu point reflects its organ"],
+  course: [{ t: "Kata Line 2 traces the inner Bladder line and its Shu points, from eyebrow to sacrum.", ref: "Handbook 2.35-2.36; Meridian part 2 slide 2" },
+           { t: "Kata Line 3 traces the outer Bladder line beside it.", ref: "Handbook 2.35" },
+           { t: "Shu points on the back are palpated to read the Zang-Fu organs.", ref: "Handbook 3.61" }],
+  rel: ["HTJJ", "UB13", "UB15", "UB18", "UB20", "UB23"] });
+
 Atlas.P("YINTANG", { code: "Yintang", py: "Yìntáng", hz: "印堂", en: "Hall of Impression", ch: null, v: "front", dx: 0, y: 44.3, z: "h",
   cats: ["extra", "handout"], loc: "Midway between the inner ends of the eyebrows.", find: "The point between the eyebrows.",
   fx: ["Calms the Shen: anxiety, insomnia", "Frontal headache, nasal congestion"],
