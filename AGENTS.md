@@ -410,6 +410,8 @@ It loads the site's scripts in Node and fails, saying what to fix, when:
 - a guide or reading page link, or a review card's own link, opens nothing
 - a point, kata step or emotion names a point that doesn't exist
 - a kata step names a point the course doesn't name (one without a course category)
+- a point without a course category has course notes, or a course point lacks a course `name`
+  or both `where` and `use`
 - a written exam can't make a 50-question practice exam
 - two cards share a key, or a card has an empty answer
 - a question card lacks three different wrong answers (`x`), or its right
@@ -670,7 +672,13 @@ The site will be public, so these rules apply to everything added to it:
   `handbook`, `longlife`) and a `course` note only when a course source names that point. Where
   the course names points only as a set, as with the back Shu points, one marker point stands for
   the set (`SHU`, like `HTJJ`) and the individual points stay general TCM. A kata step lists only
-  course points; don't map a kata area onto classical points the handbook doesn't name.
+  the points and channels its handbook page names (a named point's channel counts); don't map a
+  kata area onto classical points or channels the handbook doesn't name there.
+- **What a course point shows.** Its `name` is the one a course source prints, and its `where`
+  is where the course puts it, in the course's terms; a point the course doesn't locate gives
+  `use` instead. Review asks only these. The pinyin, characters and English name, the WHO
+  location (`loc`), finding tips, traditional actions (`fx`) and classical pairings (`combos`)
+  are general TCM: the point card shows them only under Everything, labelled.
 - **Channel lines.** They are Acu361's, in the order of the point numbers, which is the
   direction of primary Qi flow. Set `sinewReverse` when the sinew flow runs the other way.
 - **Validate references.** After a data change, run `node tools/site/check.mjs docs`. It

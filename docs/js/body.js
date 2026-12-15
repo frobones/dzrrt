@@ -52,6 +52,13 @@ window.Atlas = window.Atlas || {};
 
   function isCourse(p) { return p.cats.some((c) => Atlas.CATEGORIES[c] && Atlas.CATEGORIES[c].course); }
   Atlas.isCourse = isCourse;
+  /** The name the course gives a point, or for a point the course doesn't name, its usual English name. */
+  Atlas.pointName = (p) => (p.name ? p.name.t : p.en);
+  /** A point's code with its name, such as "LI4 Joining Valley, Hoku". */
+  Atlas.pointLabel = function (id) {
+    const p = Atlas.POINTS[id], code = Atlas.code(id), name = Atlas.pointName(p);
+    return name.toLowerCase().includes(code.toLowerCase()) ? name : `${code} ${name}`;
+  };
 
   /* All [x, y] positions where a point is drawn in a given view. */
   function positions(p, view) {
@@ -384,7 +391,7 @@ window.Atlas = window.Atlas || {};
     show(e, p) {
       if (!this.node) { this.node = document.createElement("div"); this.node.className = "tooltip"; document.body.appendChild(this.node); }
       const ch = p.ch ? Atlas.CHANNELS[p.ch].name : "Extra point";
-      this.node.innerHTML = `<b>${p.code || p.id}</b> ${p.py} · ${p.en}<br><span style="opacity:.75">${ch}</span>`;
+      this.node.innerHTML = `<b>${p.code || p.id}</b> ${Atlas.pointName(p)}<br><span style="opacity:.75">${ch}</span>`;
       this.node.hidden = false;
       this.move(e);
     },

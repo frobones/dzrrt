@@ -26,7 +26,7 @@ Atlas.views = Atlas.views || {};
     const s = Atlas.KATA[i], grp = Atlas.KATA_GROUPS.find((g) => g.id === s.g), fn = Atlas.footnotes();
     const side = { L: "client's left side", R: "client's right side", both: "both sides or the midline" }[s.side];
     const pts = s.pts.filter((id) => Atlas.POINTS[id]);
-    const tiles = pts.length ? Atlas.glance(pts.map((id) => ["Point", Atlas.ptLink(id), esc(Atlas.POINTS[id].en)]), pic ? Atlas.pointPic(Atlas.POINTS[pts[0]]) : "") : "";
+    const tiles = pts.length ? Atlas.glance(pts.map((id) => ["Point", Atlas.ptLink(id), esc(Atlas.pointName(Atlas.POINTS[id]))]), pic ? Atlas.pointPic(Atlas.POINTS[pts[0]]) : "") : "";
     return `<div class="eyebrow">${esc(grp.name)}</div>
         <div style="display:flex;gap:14px;align-items:end"><div class="kata-num">${esc(s.n)}</div><h2 style="font-size:22px">${esc(s.t)}</h2></div>
         <p class="card-sub">${grp.pos === "prone" ? "Prone" : "Supine"}, ${side}</p>
@@ -43,7 +43,7 @@ Atlas.views = Atlas.views || {};
     const groups = Atlas.KATA_GROUPS.map((g) => `<h4>${esc(g.name)}</h4>` + Atlas.KATA.map((s, i) => s.g === g.id
       ? `<button data-i="${i}"><span class="n">${esc(s.n)}</span><span>${esc(s.t)}</span></button>` : "").join("")).join("");
     root.innerHTML = `
-      <p class="view-intro">Walk through the 60-step kata in order. Each step zooms to where your hands are and lights up the channels and points underneath them. Use the arrow keys or the Play button. Step names follow the handbook (2.35-2.47); notes are summaries.</p>
+      <p class="view-intro">Walk through the 60-step kata in order. Each step zooms to where your hands are and lights up the channels and points the handbook names for it. Use the arrow keys or the Play button. Step names follow the handbook (2.35-2.47); notes are summaries.</p>
       <div class="kata">
         <nav class="panel kata-list" id="kata-list" aria-label="Kata steps">${groups}</nav>
         <div class="kata-figure">
@@ -62,7 +62,7 @@ Atlas.views = Atlas.views || {};
       fig.clearOverlay();
       if (s.lines) fig.drawKataLines();
       fig.highlight(s.ch, s.pts);
-      fig.filterPoints((p) => s.pts.includes(p.id) || s.ch.includes(p.ch));
+      fig.filterPoints((p) => s.pts.includes(p.id));
       fig.zoomTo(regionFor(s, view));
       root.querySelectorAll("#kata-list button").forEach((b) => b.setAttribute("aria-current", Number(b.dataset.i) === i ? "true" : "false"));
       const cur = root.querySelector(`#kata-list button[data-i="${i}"]`);

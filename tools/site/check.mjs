@@ -162,6 +162,15 @@ Atlas.KATA.forEach((s) => (s.pts || []).forEach((r) => point(r, `Kata step ${s.n
 Atlas.KATA.forEach((s) => (s.pts || []).filter((r) => Atlas.POINTS[r] && !Atlas.isCourse(Atlas.POINTS[r])).forEach((r) =>
   fail(`Kata step ${s.n} names ${r}, which the course doesn't name.`,
     "List only points the handbook, a class handout or the slides name for that step, and give the point a course category (kata, handout or handbook) with a course note that cites it.")));
+for (const p of Object.values(Atlas.POINTS)) {
+  if (!Atlas.isCourse(p) && (p.course || []).length) fail(`Point ${p.id} has course notes, but no course source names it.`,
+    "Remove its course notes: tying a point to a kata area or topic the course gives without naming the point is our reading, not the course's. If a course source does name it, give it a course category and a name.");
+  if (Atlas.isCourse(p) && !(p.name && p.name.t && p.name.ref)) fail(`Course point ${p.id} has no name from the course.`,
+    "Give it name: { t, ref }, the name a course source prints for it, with that source.");
+  if (Atlas.isCourse(p) && !(p.where || p.use)) fail(`Course point ${p.id} says neither where the course puts it nor what the course uses it for.`,
+    "Give it where: { t, ref } in the course's own terms, or use: { t, ref } when no course source locates it; review cards ask only these.");
+  for (const k of ["where", "use"]) if (p[k] && !(p[k].t && p[k].ref)) fail(`Point ${p.id}'s ${k} needs both text and a source.`, `Write ${k}: { t, ref }.`);
+}
 Object.entries(Atlas.PHASES).forEach(([k, ph]) => JSON.stringify(ph, (key, v) => (key === "pts" && Array.isArray(v) ? v.forEach((r) => point(r, `Phase ${k}`)) || v : v)));
 
 /* Practice exams */

@@ -507,7 +507,7 @@ export class Viewer3D {
       const b = h && h.bone && h.bone.replace(/\.[lr]$/, "");
       const organ = h && h.organ && h.organ.replace(/\.[lrj]$/, "");
       const piece = h && h.part && !m && h.part.replace(/\.[lr]$/, "");
-      const name = p ? `${p.code || p.id} ${p.en}` : m ? m.n : piece || b || organ || "";
+      const name = p ? `${p.code || p.id} ${Atlas.pointName(p)}` : m ? m.n : piece || b || organ || "";
       const pickable = (p && this.opts.onPoint) || (m && this.opts.onPick) || (h && h.part && this.clickHides) || b;
       this.hover.textContent = h && h.part && this.clickHides ? `Hide ${name}` : name;
       this.hover.hidden = !name;

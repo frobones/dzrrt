@@ -507,7 +507,7 @@ window.Atlas = window.Atlas || {};
     });
     $("#ch-all").addEventListener("click", () => { A.chans = new Set(Object.keys(Atlas.CHANNELS)); refresh(); });
     $("#ch-none").addEventListener("click", () => { A.chans = new Set(); refresh(); });
-    document.addEventListener("scopechange", (e) => { A.course = e.detail; refresh(); });
+    document.addEventListener("scopechange", (e) => { A.course = e.detail; refresh(); if (A.sel) renderDetail(A.sel); });
     const toggleCat = (e) => {
       const b = e.target.closest("[data-cat]"); if (!b) return;
       const k = b.dataset.cat;
@@ -640,7 +640,7 @@ window.Atlas = window.Atlas || {};
       box.innerHTML = `<div class="d-section"><span class="eyebrow">Start here</span>
         <h2 style="font-size:24px">The Long Life points</h2>
         <p>The five points the kata marks as Long Life points. Click one to explore it, or pick any dot on the body.</p>
-        <div class="chips">${ll.map((p) => `<button class="chip" data-pt="${p.id}"><span class="dot" style="color:${Atlas.pointColor(p)}"></span>${esc(code(p.id))} ${esc(p.en)}</button>`).join("")}</div></div>
+        <div class="chips">${ll.map((p) => `<button class="chip" data-pt="${p.id}"><span class="dot" style="color:${Atlas.pointColor(p)}"></span>${esc(Atlas.pointLabel(p.id))}</button>`).join("")}</div></div>
         <div class="d-section"><h4>How to read the map</h4>
         <ul><li>Colors are the Five Phases: <span class="el-wood">Wood</span>, <span class="el-fire">Fire</span>, <span class="el-earth">Earth</span>, <span class="el-metal">Metal</span>, <span class="el-water">Water</span>, and <span class="el-none">extra points</span>.</li>
         <li>Filled dots are named in the course; hollow dots are classical points included to show how the channels connect.</li>
@@ -649,7 +649,6 @@ window.Atlas = window.Atlas || {};
     }
     const p = Atlas.POINTS[id];
     const ch = p.ch ? Atlas.CHANNELS[p.ch] : null;
-    const depth = Atlas.ZONES[p.z].depth;
     const part = Atlas.pointParts(p);
     const steps = kataSteps(id);
     const near = Atlas.musclesNear ? Atlas.musclesNear(id) : [];
@@ -661,6 +660,8 @@ window.Atlas = window.Atlas || {};
         ${Atlas.shapeKey(["point", "channel", "phase", "emotion", "kata"])}
         <button class="chip" id="cx-open" style="margin-top:8px">Explore its connections →</button>`;
     const fn = Atlas.footnotes();
+    /* General TCM (names, the WHO location, tips, actions, pairings) shows only under Everything. */
+    const general = !Atlas.examOnly();
     box.innerHTML = `
       ${Atlas.sheetBar("Close the point details")}
       <button class="chip back-chip" type="button" data-view="atlas">← Start here: the Long Life points</button>
@@ -671,14 +672,12 @@ window.Atlas = window.Atlas || {};
         ${steps.map((st) => `<button class="chip" data-kata="${Atlas.KATA.indexOf(st)}">Kata step ${esc(st.n)} · ${esc(st.t)}</button>`).join("")}
       </div>
       <div class="folds">
-        ${Atlas.fold("pt-find", "Finding it by touch", `<p>${esc(p.find)}</p>`)}
-        ${Atlas.fold("pt-fx", `Traditional actions <span class="tag-outside">general TCM</span>`, part.fx)}
-        ${Atlas.fold("pt-depth", "Depth on the channel", `<div class="depth-meter" title="Shallow at the hands and feet, deep at the trunk">${[1, 2, 3, 4, 5].map((i) => `<span class="${depth >= i - 0.3 ? "on" : ""}"></span>`).join("")}</div>
-          <p class="muted">${esc(Atlas.ZONES[p.z].name)}: ${depth < 2 ? "in the shallows, where a ripple travels easily along the channel" : depth < 3.5 ? "where the channel starts to dive" : "in the depths, where it reaches toward the organs"} (Meridian Theory part 1).</p>`)}
+        ${general ? Atlas.fold("pt-find", `Finding it by touch ${GENERAL}`, `<p>${esc(p.find)}</p>`) : ""}
+        ${general ? Atlas.fold("pt-fx", `Traditional actions ${GENERAL}`, part.fx) : ""}
         ${near.length ? Atlas.fold("pt-muscles", `Muscles near it <span class="fold-sum">${esc(shown.map((m) => m.n).join(", "))}${more.length ? ` +${more.length}` : ""}</span>`,
           `<p class="muted">Closest first, from the muscles' drawn lines of pull, so treat it as approximate.</p><div class="chips">${muscleChips(shown)}</div>
           ${more.length ? `<details class="fold-more"><summary>${more.length} more nearby</summary><div class="chips">${muscleChips(more)}</div></details>` : ""}`) : ""}
-        ${p.combos && p.combos.length ? Atlas.fold("pt-combos", `Works with <span class="fold-sum">${esc(p.combos.map((c) => code(c.w)).join(", "))}</span>`,
+        ${general && p.combos && p.combos.length ? Atlas.fold("pt-combos", `Classical pairings ${GENERAL} <span class="fold-sum">${esc(p.combos.map((c) => code(c.w)).join(", "))}</span>`,
           p.combos.map((c) => `<div class="combo"><div>${ptLink(c.w)} <b>${esc(c.n)}</b></div><div class="muted" style="font-size:13.5px">${esc(c.t)}</div></div>`).join("")) : ""}
         ${Atlas.fold("pt-web", "Connection web", web)}
         ${ch ? Atlas.fold("pt-channel", `${esc(ch.name)} channel`, Atlas.channelFacts(p.ch)) : ""}
@@ -698,33 +697,42 @@ window.Atlas = window.Atlas || {};
   }
 
   /** A point's facts in pieces, shared by the Atlas panel and the Connections card. */
+  const GENERAL = Atlas.badge("general", "general TCM", "From standard Chinese medicine, not the course material. Shown under Everything only.");
+  /**
+   * A point's facts in pieces, shared by the Atlas panel and the Connections card. The head names
+   * the point as the course does; its pinyin, characters and English name are general TCM and
+   * show under Everything, beside the general categories and traditional actions.
+   */
   Atlas.pointParts = function (p) {
-    /* The head names what the course calls the point; the general TCM categories sit with its traditional actions. */
     const badges = (course) => p.cats.filter((c) => Boolean(Atlas.CATEGORIES[c].course) === course)
       .map((c) => Atlas.badge(course ? "course" : "general", Atlas.CATEGORIES[c].label, Atlas.CATEGORIES[c].tip)).join("");
-    const general = badges(false);
+    const general = !Atlas.examOnly(), cats = badges(false);
     return {
       head: `<div class="d-head">
-        <div class="d-hz" style="color:${Atlas.pointColor(p)}">${esc(p.hz)}</div>
+        ${general ? `<div class="d-hz" style="color:${Atlas.pointColor(p)}">${esc(p.hz)}</div>` : ""}
         <div class="d-code">${esc(code(p.id))}</div>
-        <div class="d-names"><b>${esc(p.py)}</b> · ${esc(p.en)}${p.alt ? ` <span class="muted">(${esc(p.alt)})</span>` : ""}</div>
+        ${p.name ? `<div class="d-names"><b>${esc(p.name.t)}</b></div>` : ""}
+        ${general ? `<div class="d-names muted">${esc(p.py)} · ${esc(p.en)} ${GENERAL}</div>` : ""}
       </div>
       <div class="chips">${badges(true)}</div>`,
-      fx: `${general ? `<div class="chips" style="margin-bottom:8px">${general}</div>` : ""}<ul>${p.fx.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`,
+      fx: `${cats ? `<div class="chips" style="margin-bottom:8px">${cats}</div>` : ""}<ul>${p.fx.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`,
     };
   };
   /**
    * A point's tested facts at a glance: caution, where, channel and what the course says.
-   * fn collects the sources. pic adds the window on the body,
+   * Where is the course's own wording; the WHO location joins it under Everything, labelled
+   * general. fn collects the sources. pic adds the window on the body,
    * for a card that sits away from the body figures.
    */
   Atlas.pointGlance = function (p, fn, { pic = true } = {}) {
     const ch = p.ch ? Atlas.CHANNELS[p.ch] : null;
+    const tiles = [];
+    if (p.where) tiles.push(["Where", `${esc(p.where.t)}${fn.cite(p.where.ref)}`, "", true]);
+    if (p.use) tiles.push(["Used for", `${esc(p.use.t)}${fn.cite(p.use.ref)}`, "", true]);
+    if (!Atlas.examOnly()) tiles.push(["Standard location", esc(p.loc), GENERAL, true]);
+    tiles.push(["Channel", ch ? esc(ch.name) : "Extra point", ch ? Atlas.channelMeta(p.ch) : "Not on one of the 14 channels"]);
     const html = `${p.caut ? `<div class="caution"><b>Caution.</b> ${esc(p.caut)}</div>` : ""}
-      ${Atlas.glance([
-        ["Where", esc(p.loc), "", true],
-        ["Channel", ch ? esc(ch.name) : "Extra point", ch ? Atlas.channelMeta(p.ch) : "Not on one of the 14 channels"],
-      ], pic ? Atlas.pointPic(p) : "")}
+      ${Atlas.glance(tiles, pic ? Atlas.pointPic(p) : "")}
       ${p.course && p.course.length ? `<h4 class="card-h">In the course</h4>
         <ul class="card-list">${p.course.map((c) => `<li>${esc(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul>` : ""}`;
     return html;
