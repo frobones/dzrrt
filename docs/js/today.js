@@ -66,7 +66,7 @@ Atlas.views = Atlas.views || {};
       <td class="home-known"><div><b>${p}%</b> <span class="muted">${prog.known} of ${prog.cards} cards</span></div>
         <div class="today-meter" title="${prog.known} of ${prog.cards} review cards known"><span style="width:${p}%"></span></div></td>
       <td><div class="home-acts"><a class="btn home-go" href="#sg-${g.id}">Study guide <span class="home-count">${prog.done}/${prog.total}</span></a>
-        <button class="btn home-go home-quiz" type="button" data-home-quiz="${g.id}">Quiz</button></div></td>
+        <a class="btn home-go home-quiz" href="#quiz-${g.id}">Quiz</a></div></td>
       <td><ul class="home-pages">${pagesOf(g, group).map(([h, n, d]) => `<li><a href="${esc(h)}"><b>${esc(n)} <span aria-hidden="true">›</span></b><span class="muted">${esc(d)}</span></a></li>`).join("")}</ul></td>
     </tr>`;
   }
@@ -105,12 +105,6 @@ Atlas.views = Atlas.views || {};
     </div>`;
   }
 
-  Atlas.views.today = function () {
-    render();
-    document.querySelector("#view-today").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-home-quiz]");
-      if (b) Atlas.guideQuiz(b.dataset.homeQuiz);
-    });
-  };
+  Atlas.views.today = render;
   Atlas.todayRefresh = render;
 })();

@@ -201,7 +201,7 @@ window.Atlas = window.Atlas || {};
     ] },
     { id: "practice", n: "Practice", groups: [
       { items: [["review", "Review", "An endless stream of cards, mixed across exams"], ["flash", "Flash cards", "Question on the front, answer on the back"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics with their cards to learn and test"],
-        ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Points, treatments, muscles, Find it and DZRSI"]] },
+        ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Find it, name it and more, by subject or study guide"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
       { items: [["atlas", "Atlas", "Points and channels on the body"], ["anatomy", "Anatomy", "Muscles, bones and organs in 3D"], ["connections", "Connections", "How any two things are linked"]] },
@@ -271,6 +271,7 @@ window.Atlas = window.Atlas || {};
     if (view === "exam") Atlas.examRefresh();
     if (view === "guides") Atlas.guidesGo(arg);
     if (view === "cases") Atlas.casesGo(arg);
+    if (view === "study") Atlas.studyGo(arg);
     if (Atlas.READING[view]) Atlas.readingGo(view, arg);
     if (view === "atlas" && !arg) clearPoint();
     else if (view === "atlas" && arg.ch) showChannel(arg.ch);
@@ -299,7 +300,7 @@ window.Atlas = window.Atlas || {};
   /*
    * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #organ-<organ>, #knee-<part>, #lm-<landmark>,
    * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video> (or #v-<video>~<chapter>), #sg-<study guide>,
-   * #case-<client case>, #ph-<phase>, #dz-<DZRSI section>, #tm-<body term card id>, #cx-<complaint>, #r-<region>~<movement>~<muscle picked in its tour>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
+   * #case-<client case>, #quiz-<subject>~<way> or #quiz-<study guide>~<topic>, #ph-<phase>, #dz-<DZRSI section>, #tm-<body term card id>, #cx-<complaint>, #r-<region>~<movement>~<muscle picked in its tour>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
  * #kt-<kata theory section>. The Atlas takes a point id or {ch}; Anatomy a muscle
    * id, {group}, {region} (with an optional move and muscle), {organ}, {knee}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
@@ -311,6 +312,7 @@ window.Atlas = window.Atlas || {};
     if (view === "videos") return "v-" + arg;
     if (view === "guides") return "sg-" + arg;
     if (view === "cases") return "case-" + arg;
+    if (view === "study") return "quiz-" + arg;
     if (view === "phases") return "ph-" + arg;
     if (view === "dzrsi") return "dz-" + arg;
     if (view === "terms") return "tm-" + encodeURIComponent(arg);
@@ -335,7 +337,7 @@ window.Atlas = window.Atlas || {};
     foundations: "#view-foundations .am-card", chuden: "#view-chuden .am-card",
     organs: "#view-organs .am-card", katatheory: "#view-katatheory .am-card", dzrsi: "#view-dzrsi .dz-card" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["organ-", "anatomy"], ["knee-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["organ-", "anatomy"], ["knee-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["quiz-", "study"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
   const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
   /* Tabs whose bare address shows a card of its own, so a pick from it is a step of its own. */
@@ -390,6 +392,7 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("v-")) return show("videos", h.slice(2));
     if (h.startsWith("sg-")) return show("guides", h.slice(3));
     if (h.startsWith("case-")) return show("cases", h.slice(5));
+    if (h.startsWith("quiz-")) return show("study", h.slice(5));
     const reading = Atlas.readingPageOf(h);
     if (reading) return show(reading, h.slice(Atlas.READING[reading].pre.length + 1));
     /* The intro was its own tab; its old links open it in Videos. */

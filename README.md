@@ -27,7 +27,7 @@ The header has five places:
   its sources in our own words, links its video chapter, and ends with a link to the
   study guide topics where you test yourself on it. Each body region tour links its
   questions there too.
-- **Practice** holds the **Review**, **Flash cards** and the Study quizzes. The review is an
+- **Practice** holds the **Review**, **Flash cards** and the Quizzes. The review is an
   endless, shuffled stack of flash cards, mixed across the four exams, for as long as you
   like. It shows no due dates or schedule; behind the scenes, cards you miss come round
   again sooner than ones you know. Each card asks only what its exam asks: a
@@ -69,8 +69,7 @@ The header has five places:
   Practice also has the **Study guides**: each exam's handbook study guide as a list of
   topics. Pick a topic to see its handbook pages, the pages and video chapters that teach
   it, and every review card that counts towards it with its answers, grouped by section
-  or body region. **Quiz on the whole guide** asks 25 multiple-choice questions from all
-  its topics, marked like a practice exam. A topic is known
+  or body region. A link opens the guide's quiz on the Quizzes page. A topic is known
   when all its cards are known. **Client
   cases** are made-up clients whose sessions you work out step by step: read a case
   worked, then with some steps blank, then with all of them blank. Each case always
@@ -78,8 +77,8 @@ The header has five places:
 - **Explore** opens the Atlas, Anatomy and Connections, the tools for browsing the body.
 - **Videos** is the narrated exam series.
 
-The pages are for reading; quiz yourself in Review, Flash cards, the study guides'
-quizzes and the practice exams. The site starts in your device's light or dark
+The pages are for reading; quiz yourself in Review, Flash cards, the Quizzes
+and the practice exams. The site starts in your device's light or dark
 setting; the sun/moon switch in the header flips it, and remembers your choice. Cards fold their other sections, and each fold remembers whether you left it open.
 Labels come in three looks: a filled **Exam** badge for what a written exam covers, an
 outlined badge for course facts such as "Long Life point", and a muted dashed badge for
@@ -169,29 +168,33 @@ the study guides and the practice exams always use course material.
     and informed consent, personal safety and client records
   - History: the AJJF and DZRSI, Lomi Lomi, Professor Okazaki's life and his martial
     and healing arts, and bodywork history in China, Japan, Europe and America
-- **Study.** Eight quiz modes:
-  - Locate: click where a point is on the body.
-  - Name: identify a highlighted point.
-  - Function: pick the point that matches a description.
-  - Channel: pick the channel a point belongs to.
-  - Treatment: match conditions to treatments: which Seifukujitsu art addresses a
+- **Quizzes.** Pick what to study, by subject or by study guide, then how to be asked.
+  The answer shows after each question.
+  - **By subject**: Points, Muscles, Bones, Landmarks (the 19 palpable ones, Handbook
+    4.64), Organs and Treatment. All but Treatment can be asked more than one way:
+    - Find it: you get the name and click where it is on the body. On the 3D body the
+      first click zooms in and the next one answers.
+    - Name it: it is lit on the body, and you pick its name.
+    - From clues (points and muscles): you get a description, such as a muscle's origin,
+      insertion and action.
+    - Channel (points): pick the channel the marked point is on.
+    - Action (muscles): pick what the muscle does.
+    - Mixed: all of the subject's ways, shuffled.
+  - A muscle is asked with the body peeled to its own layer and turned to the side that shows
+    it, with the muscles over it taken off where they still cover it. A line under the body
+    says what was taken off. Muscles the body can't show clearly, and bones deep inside
+    the skull, are left out of Find it and Name it.
+  - Treatment matches conditions to treatments: which Seifukujitsu art addresses a
     condition and which areas it works, the handout's zone, points and approach for
     each emotion, and how to recognize and approach each of the six pain types.
-  - Muscles: name a muscle from its origin, insertion and action, or pick what it
-    does, beside the 3D body. When you name a muscle, the body stays blank until you
-    ask for it or answer, then shows the muscle with its origin and insertion. The answer
-    adds what the question left out: the muscle you picked by mistake, the book's note, where
-    the exam chart differs, and the nerve.
-  - Find it: click where a named structure is on the 3D body: the 19 palpable landmarks
-    (Handbook 4.64), the bones, or the major organs. The first click zooms in and the next
-    one answers; then the body shows where it is, beside your click if a landmark was missed.
-    Anywhere along the iliac crest or the spine of the scapula counts. Bones deep inside the
-    skull are left out, since they can't be clicked.
-  - Standards & History: 90 questions on Standards of Practice and History.
+  - **By study guide**: multiple-choice questions from the review cards of one of the six
+    study guides, on the whole guide or one topic, under a bar showing how much of the
+    guide you know. Only the Review and Flash cards move that bar.
 
   Questions are random by default. Turn on **Every question once** to go through the
   whole pool in shuffled order, then see your score and practice the ones you
-  missed. **Reset score** clears the counts and the saved best streak.
+  missed, or for a study guide send them to the Review. **Reset score** clears the counts
+  and the saved best streak.
 
 - **Two Lenses.** A bridge for people trained in Western medicine:
   - ground rules on what the system does and doesn't claim

@@ -23,6 +23,7 @@
  *   a lookup by id finds the first one, so a second view with the same id writes into the first.
  * - Every review card cites a course source, and no source on the site cites the class notes,
  *   except the glossary terms the owner approved (FROM_CLASS).
+ * - Every muscle view the quizzes use names real muscles, and every exam muscle can be shown.
  * - No review card asks general knowledge (a point's WHO location, finding tip, actions or
  *   pairings; the muscle guide's text; a general body term, reading group or pathogen
  *   approach) unless the card carries a general badge.
@@ -117,6 +118,7 @@ const RESOLVERS = [
   [/^lm-(.+)$/, (m) => Boolean(Atlas.LANDMARKS[m[1]])],
   [/^sg-([^~]+)(?:~(.+))?$/, (m) => Atlas.GUIDES.some((g) => g.id === m[1] && (!m[2] || g.items.some((it) => it.id === m[2])))],
   [/^case-(.+)$/, (m) => Atlas.CASES.some((x) => x.id === m[1])],
+  [/^quiz-([^~]+)(?:~(.+))?$/, (m) => Atlas.GUIDES.some((g) => g.id === m[1] && (!m[2] || Atlas.guideTopics(g).some((t) => t.id === m[2])))],
 ];
 function opens(hash) {
   if (Atlas.readingPageOf(hash)) return sections.some(({ R, s }) => `${R.pre}-${s.id}` === hash);
@@ -278,6 +280,21 @@ for (const c of deck) for (const [label, list] of written(c)) {
   const stands = (right.length > SHORT && right.length > SHAPE_RATIO * most) || (least > SHORT && right.length * SHAPE_RATIO < least);
   if (stands) fail(`The right answer of ${c.key} ("${label}") is far ${right.length > most ? "longer" : "shorter"} than all its wrong answers.`, "Rewrite the wrong answers to about the right answer's length and detail, so length doesn't give it away.");
 }
+
+/* The quizzes' muscle views (data/anatomy-views.js) */
+const muscleIds = new Set(Atlas.MUSCLES.map((m) => m.id));
+const modelMap = JSON.parse(fs.readFileSync(path.join(root, "models", "muscle-map.json"), "utf8"));
+for (const id of [...Object.keys(Atlas.MUSCLE_VIEWS), ...Atlas.MUSCLES_UNSEEN]) {
+  if (!muscleIds.has(id)) fail(`data/anatomy-views.js lists ${id}, which is no muscle.`, "Use the muscle's id from data/anatomy-muscles.js.");
+}
+for (const [id, view] of Object.entries(Atlas.MUSCLE_VIEWS)) {
+  for (const h of (view.hide || []).filter((x) => !modelMap[x])) fail(`The view of ${id} in data/anatomy-views.js hides ${h}, which has no 3D pieces.`, "Use the id of a muscle in docs/models/muscle-map.json.");
+  if (Boolean(view.off) !== Boolean(view.hide || view.also || view.ribs)) fail(`The view of ${id} in data/anatomy-views.js takes muscles off without saying so, or the other way round.`, "Set off to what the caption should name, along with hide, also or ribs.");
+}
+for (const { id } of Atlas.FIND.muscle.items) {
+  if (!modelMap[id] || Atlas.MUSCLE_LAYERS[id] === undefined) fail(`The quizzes ask ${id} on the 3D body, but it has no 3D pieces or no layer.`, "Add it to Atlas.MUSCLES_UNSEEN in data/anatomy-views.js, or give it a layer in data/anatomy-layers.js.");
+}
+for (const m of Atlas.MUSCLES.filter((x) => x.exam && Atlas.MUSCLES_UNSEEN.has(x.id))) fail(`The exam muscle ${m.id} is left out of the Find it quiz.`, "Give it a view in data/anatomy-views.js instead.");
 
 /* Element ids */
 const idFiles = {};

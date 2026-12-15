@@ -2,9 +2,8 @@
  * The Study guide view: each exam's handbook study guide (data/guides.js) as a list of topics
  * beside a panel for the picked topic. The panel shows the topic's handbook pages, the pages and
  * videos that teach it, and every review card that counts towards it, grouped by the section or
- * body region the card comes from, with its answers. A quiz asks multiple-choice questions
- * from the whole guide (Atlas.Quiz, exam.js). A topic counts as known when all its cards are
- * known in your review (Atlas.progress).
+ * body region the card comes from, with its answers. A topic counts as known when all its cards
+ * are known in your review (Atlas.progress). Each guide's quiz is on the Quizzes page (study.js).
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -13,8 +12,6 @@ Atlas.views = Atlas.views || {};
   const esc = (s) => Atlas.esc(s);
   let cur = Atlas.GUIDES[0].id;
   const picked = {};
-  let quiz = null;
-  const QUIZ_LENGTH = 25;
 
   /* The review cards a topic counts: every deck card whose key starts with one of its prefixes. */
   const cardsOf = (it) => Atlas.deck().filter((c) => it.cards.some((pre) => c.key.startsWith(pre)));
@@ -33,10 +30,17 @@ Atlas.views = Atlas.views || {};
     return `<p class="study-link">Test yourself on this in the study guide: ${hits.map(([g, it]) => `<a href="#sg-${esc(g.id)}~${esc(it.id)}">${esc(it.t)}</a>`).join(" · ")}</p>`;
   };
 
-  /** How many of a guide's topics are known (every card known), for this view and Home. */
-  /** A guide's progress: its topics known of those the review tests, and its review cards known. */
+  /* The topics the review tests; performing the kata is learned by doing it. */
+  const testedTopics = (g) => g.items.filter((it) => testedOf(it).length);
+  /** The review cards a guide's quiz asks from: all of them, or one topic's. */
+  Atlas.guideCards = (g, topic) => [...new Set(g.items.filter((it) => !topic || it.id === topic).flatMap(cardsOf))];
+  /** The topics a guide's quiz can ask on their own, each with its cards and how many are known. */
+  Atlas.guideTopics = (g) => testedTopics(g).map((it) => { const cards = testedOf(it); return { id: it.id, t: it.t, cards: cards.length, known: knownOf(cards) }; });
+  /** The guide's topic that a review card counts towards. */
+  Atlas.guideTopicOf = (g, card) => g.items.find((it) => it.cards.some((pre) => card.key.startsWith(pre)));
+  /** A guide's progress, for Home and the Quizzes: its topics known of those the review tests, and its review cards known. */
   Atlas.guideProgress = (g) => {
-    const items = g.items.filter((it) => testedOf(it).length), cards = [...new Set(items.flatMap(testedOf))];
+    const items = testedTopics(g), cards = [...new Set(items.flatMap(testedOf))];
     return { done: items.filter(topicKnown).length, total: items.length, known: knownOf(cards), cards: cards.length };
   };
 
@@ -95,22 +99,16 @@ Atlas.views = Atlas.views || {};
 
   function render() {
     const root = document.querySelector("#view-guides");
-    if (quiz) { quiz.render(); return; }
-    const g = Atlas.GUIDES.find((x) => x.id === cur), p = Atlas.guideProgress(g);
-    const allCards = [...new Set(g.items.flatMap(testedOf))];
+    const g = Atlas.GUIDES.find((x) => x.id === cur);
     if (!picked[cur]) picked[cur] = (g.items.find((it) => testedOf(it).length && !topicKnown(it)) || g.items[0]).id;
     const it = g.items.find((x) => x.id === picked[cur]);
     root.innerHTML = `<div class="guides">
       <p class="view-intro">Each exam's study guide from the handbook, topic by topic. Pick a topic to see where to
-        learn it and every review card that counts towards it, with the answers. Quiz yourself on the
-        whole guide when you're ready. A topic is known when all its cards are known, and the
+        learn it and every review card that counts towards it, with the answers. A topic is known when all its cards are known, and the
         <a href="#review">Review</a> keeps bringing them back.</p>
       <div class="seg sg-tabs" role="group" aria-label="Study guide">${Atlas.GUIDES.map((x) =>
         `<button type="button" data-guide="${x.id}" aria-pressed="${x.id === cur}">${esc(x.n)}</button>`).join("")}</div>
-      <div class="sg-head"><h2 id="sg-h">${esc(g.n)}</h2><span class="src">Study guide: ${esc(g.ref)}</span>
-        <button class="btn sg-quiz" type="button" data-sg="quiz">Quiz on the whole guide</button></div>
-      <div class="sg-total"><div class="today-meter"><span style="width:${Math.round((p.done / p.total) * 100)}%"></span></div>
-        <b>${p.done} of ${p.total}</b> <span class="muted">topics known · ${knownOf(allCards)} of ${allCards.length} cards</span></div>
+      <div class="sg-head"><h2 id="sg-h">${esc(g.n)}</h2><span class="src">Study guide: ${esc(g.ref)}</span><a class="sg-quiz" href="#quiz-${g.id}">Quiz yourself on this guide</a></div>
       ${g.note ? `<p class="note-box">${esc(g.note)}</p>` : ""}
       <div class="sg-layout">
         <nav class="panel sg-topics" aria-label="Topics">${g.items.map((x) => {
@@ -141,39 +139,15 @@ Atlas.views = Atlas.views || {};
       focusAfter("#sg-topic-h");
       return;
     }
-    const b = e.target.closest('[data-sg="quiz"]');
-    if (b) startQuiz(Atlas.GUIDES.find((x) => x.id === cur));
-  }
-
-  /* Multiple-choice questions on every topic of guide g, run in place of the guide. */
-  function startQuiz(g) {
-    const root = () => document.querySelector("#view-guides");
-    quiz = Atlas.Quiz({
-      el: root, title: `${g.n} study guide`, qs: Atlas.quizQuestions([...new Set(g.items.flatMap(cardsOf))], QUIZ_LENGTH), again: "Back to the guide",
-      onFinish: () => {},
-      onQuit: () => { quiz = null; render(); focusAfter('[data-sg="quiz"]'); },
-    });
-    render();
-    root().scrollIntoView({ block: "start" });
-    focusAfter(".quiz-q");
   }
 
   Atlas.views.guides = function () {
-    const root = document.querySelector("#view-guides");
-    root.addEventListener("click", (e) => { if (!(quiz && quiz.click(e))) onClick(e); });
-  };
-  /** Open the first study guide of exam `exam` (an Atlas.NAV Learn group's name) with a quiz on all of its guides. */
-  /** Open study guide `id` with its whole-guide quiz under way, as Home's Quiz buttons do. */
-  Atlas.guideQuiz = (id) => {
-    const g = Atlas.GUIDES.find((x) => x.id === id);
-    Atlas.go("guides", id);
-    startQuiz(g);
+    document.querySelector("#view-guides").addEventListener("click", onClick);
   };
   /** Open guide `arg` ("history", or "history~okazaki" for one topic), or the one last open. */
   Atlas.guidesGo = (arg) => {
     const [id, topic] = String(arg || "").split("~");
     const g = Atlas.GUIDES.find((x) => x.id === id);
-    quiz = null;
     if (g) {
       cur = id;
       if (topic && g.items.some((x) => x.id === topic)) picked[cur] = topic;

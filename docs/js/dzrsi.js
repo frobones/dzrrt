@@ -44,7 +44,7 @@ Atlas.views = Atlas.views || {};
 
   Atlas.views.dzrsi = function () {
     $("#view-dzrsi").innerHTML = `
-      <p class="view-intro">The DZRSI written exam covers two subjects: Standards of Practice (ethics, hygiene, legal guidelines and boundaries) and the history of the AJJF, the DZRSI, Professor Okazaki and bodywork. Like each written exam, it needs at least 70%, with an average across the exams of at least 75% (Handbook 1.10-1.11). Everything here is a summary in our own words of the handbook sections the study guides name; drill it in <a href="#study" data-dz-quiz>Study, DZRSI mode</a>.</p>
+      <p class="view-intro">The DZRSI written exam covers two subjects: Standards of Practice (ethics, hygiene, legal guidelines and boundaries) and the history of the AJJF, the DZRSI, Professor Okazaki and bodywork. Like each written exam, it needs at least 70%, with an average across the exams of at least 75% (Handbook 1.10-1.11). Everything here is a summary in our own words of the handbook sections the study guides name; drill it in Quizzes: <a href="#quiz-standards">Standards of Practice</a> or <a href="#quiz-history">History</a>.</p>
       <div class="seg" id="dz-mode" role="group" aria-label="Exam part" style="margin-bottom:14px">
         <button data-part="standards">Standards of Practice</button><button data-part="history">History</button>
       </div>
@@ -56,7 +56,6 @@ Atlas.views = Atlas.views || {};
     $("#view-dzrsi").addEventListener("click", (e) => {
       const d = e.target.closest("[data-dz]");
       if (d && d.dataset.dz !== open[part]) Atlas.go("dzrsi", d.dataset.dz);
-      if (e.target.closest("[data-dz-quiz]")) { e.preventDefault(); Atlas.go("study"); Atlas.setStudyMode("dzrsi"); }
     });
     render();
   };
