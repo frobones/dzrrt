@@ -515,8 +515,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .qz-how .seg button { padding: 8px 14px; font-size: 14px; }
 .qz-how .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .qz-how select { font: inherit; font-size: 14px; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 700px; max-width: 100%; text-overflow: ellipsis; }
-.qz-known { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; max-width: 860px; }
-.qz-known .today-meter { flex: 1 1 200px; margin: 0; }
+.qz-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; max-width: 860px; }
 .qz-tag { justify-self: start; font-size: 12.5px; padding: 2px 9px; border-radius: 6px; background: var(--surface-2); }
 .qz-caption { margin: 0; font-size: 13px; }
 .qz-nav [hidden] { display: none; }
@@ -968,18 +967,12 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
 .home-guides tbody tr + tr > * { border-top: 1px solid var(--line); }
 .home-guides tbody th { width: 170px; font-weight: normal; }
 .home-guide { display: block; font-size: 17px; font-weight: 600; }
-.home-known { width: 150px; }
-.home-known b { font-size: 24px; }
-.home-known .muted { display: block; font-size: 12.5px; }
-.home-known .today-meter { margin: 6px 0 0; height: 8px; border-radius: 4px; }
-.home-guides td:nth-child(3) { width: 290px; }
+.home-guides td:nth-child(2) { width: 290px; }
 .home-acts .btn { white-space: nowrap; }
 .home-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .home-acts .btn { min-height: 44px; }
-.home-count { font: 500 12px var(--f-mono); color: var(--muted); }
 .home-go { white-space: nowrap; background: transparent; color: var(--accent); border: 1px solid var(--accent); font-weight: 600; }
 .home-go::after { content: "›"; font-size: 18px; line-height: 1; margin-left: 2px; }
-.home-go .home-count { color: inherit; opacity: 0.8; }
 .home-go:hover { background: var(--accent); color: var(--accent-ink); }
 .home-quiz { background: var(--accent); color: var(--accent-ink); }
 .home-quiz:hover { filter: brightness(1.1); }
@@ -1108,8 +1101,6 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 .rv-reset { color: var(--bad); }
 .rv-io-msg { font-size: 13px; margin: 8px 0 0; min-height: 1em; }
 .chip.static { cursor: default; font-size: 12px; }
-.today-meter { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
-.today-meter span { display: block; height: 100%; background: var(--good); }
 .essentials dd ul { margin: 0; padding-left: 18px; }
 
 /* ---------- Study guide checklists ---------- */
@@ -1122,28 +1113,19 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 .sg-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; align-items: baseline; }
 .sg-layout { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 12px; }
 .sg-topics { display: flex; flex-direction: column; padding: 0; overflow: hidden; position: sticky; top: var(--below-header, 150px); }
-.sg-topics button { text-align: left; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; padding: 10px 14px; display: grid; gap: 6px; min-height: 44px; font-size: 13.5px; }
+.sg-topics button { text-align: left; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; padding: 10px 14px; min-height: 44px; font-size: 13.5px; font-weight: 500; line-height: 1.35; }
 .sg-topics button:last-child { border-bottom: 0; }
 .sg-topics button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.sg-topics button[aria-pressed="true"] .today-meter { background: color-mix(in srgb, var(--paper) 30%, transparent); }
-.sg-topic-t { font-weight: 500; line-height: 1.35; }
-.sg-topic-m { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12px; }
-.sg-topic-m .today-meter { margin: 0; }
 .sg-topic { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: var(--below-header, 150px); }
 .sg-topic h3 { margin: 0; font-size: 22px; }
-.sg-done { color: var(--good); font-weight: 600; }
 .sg-group-h { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 2px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sg-group-h a { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .sg-group ul { list-style: none; margin: 0; padding: 0; }
 /* Question and its link on one line, the answer full width beneath: the panel is too narrow for columns. */
-.sg-card { display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-areas: "mark q" "a a"; gap: 6px 8px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.sg-card > .sg-mark { grid-area: mark; }
-.sg-card > .sg-q { grid-area: q; display: flex; flex-direction: column; gap: 2px; }
-.sg-card > .sg-a { grid-area: a; }
+.sg-card { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sg-card > .sg-q { display: flex; flex-direction: column; gap: 2px; }
 .sg-q b { font-weight: 600; }
 .sg-meta { font-size: 12.5px; color: var(--muted); }
-.sg-mark { color: var(--muted); font-weight: 600; }
-.sg-mark.on { color: var(--good); }
 .sg-a { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); line-height: 1.5; }
 .sg-fact b { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
 .sg-open { white-space: nowrap; }

@@ -9,9 +9,8 @@ each one to the kata, the Five Phases, and the course's pain and emotion materia
 The header has five places:
 
 - **Home** is the front page. It has a card each for the Review and Flash cards, with
-  your last graded session; a table row for each of the six study guides: how much of
-  it you know, the guide with its topics known, a **Quiz** on the whole guide, and its
-  study pages; and a Practice exams card with each written exam's last practice score. Your progress is
+  your last graded session; a table row for each of the six study guides: links
+  to the guide, a **Quiz** on the whole guide, and its study pages; and a Practice exams card with each written exam's last practice score. Your progress is
   remembered in this browser only.
 - **Learn** opens a menu of the study pages, grouped by exam: Asian Medicine, Anatomy,
   Kata and arts, and Standards and History. Asian Medicine starts with two reading pages:
@@ -54,7 +53,7 @@ The header has five places:
   guide topics, then the points the kata names and the channels; for anatomy the body
   terms, landmarks and bones, then the organs, the muscles in the order of the handbook's
   exam chart and the knee, then the movements, region questions and complaints. Every item
-  in the study guides has cards that count towards it. Under **Your progress** you can save
+  in the study guides has cards that count towards it. Under **Saved progress** you can save
   a copy of your progress as a file, open one on another device, or reset it.
 
   **Practice exams** mock each of the three written exams (DZRSI, Asian Medicine,
@@ -69,8 +68,8 @@ The header has five places:
   Practice also has the **Study guides**: each exam's handbook study guide as a list of
   topics. Pick a topic to see its handbook pages, the pages and video chapters that teach
   it, and every review card that counts towards it with its answers, grouped by section
-  or body region. A link opens the guide's quiz on the Quizzes page. A topic is known
-  when all its cards are known. **Client
+  or body region. A link opens the guide's quiz on the Quizzes page.
+  **Client
   cases** are made-up clients whose sessions you work out step by step: read a case
   worked, then with some steps blank, then with all of them blank. Each case always
   shows its referral and contraindication notes.
@@ -188,8 +187,7 @@ the study guides and the practice exams always use course material.
     condition and which areas it works, the handout's zone, points and approach for
     each emotion, and how to recognize and approach each of the six pain types.
   - **By study guide**: multiple-choice questions from the review cards of one of the six
-    study guides, on the whole guide or one topic, under a bar showing how much of the
-    guide you know. Only the Review and Flash cards move that bar.
+    study guides, on the whole guide or one topic.
 
   Questions are random by default. Turn on **Every question once** to go through the
   whole pool in shuffled order, then see your score and practice the ones you
