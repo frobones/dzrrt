@@ -92,6 +92,7 @@ export class Viewer3D {
     this.helpParts = new Set();
     this.hiddenParts = new Set();
     this.clearedParts = new Set();
+    this.overParts = new Set();
     this.hiddenKeys = new Set();
     this.peel = 0;
     this.lit = new Set();
@@ -130,6 +131,7 @@ export class Viewer3D {
       faded: material(COLORS.muscles, { transparent: true, opacity: 0.12, depthWrite: false }),
       focus: material(COLORS.focus, { emissive: 0x5a1e00 }),
       helper: material(COLORS.helper, { emissive: 0x2a1404 }),
+      over: material(COLORS.focus, { transparent: true, opacity: 0.42, depthWrite: false }),
       origin: material(COLORS.origin, { emissive: 0x3a0a00, polygonOffset: true, polygonOffsetFactor: -2 }),
       insertion: material(COLORS.insertion, { emissive: 0x001a3a, polygonOffset: true, polygonOffsetFactor: -2 }),
       litBone: material(COLORS.focus, { emissive: 0x5a1e00 }),
@@ -188,7 +190,7 @@ export class Viewer3D {
   async setLayer(name, on) {
     this.layerOn[name] = on;
     if (on) await this.addLayer(name);
-    if (this.groups[name]) this.groups[name].visible = on || (name === "joints" && this.litJoints);
+    if (this.groups[name]) this.groups[name].visible = on || (name === "joints" && this.litJoints) || (name === "muscles" && this.overParts.size > 0);
     this.render();
   }
 
@@ -272,7 +274,7 @@ export class Viewer3D {
     this.applyMuscleStyle();
     const lit = this.meshesNamed(this.groups.muscles, new Set([...this.focusParts, ...this.helpParts]));
     const behind = turn && ids.some((id) => BEHIND_RIBS.has(id));
-    this.groups.bones.traverse((o) => { if (o.isMesh && RIB_CAGE.test(partName(o))) o.visible = !behind; });
+    this.liftRibs(behind);
     const from = behind ? "front" : turn && lit.length ? this.openDir(lit, side ? [side] : ["front", "back"], !side) : side;
     if (ms.length && reveal) this.clearView(lit, this.viewDir(from));
     /* Seen from the client's left, only the left copy matters, so frame that one. */
@@ -281,16 +283,47 @@ export class Viewer3D {
     return this.focusParts.size > 0;
   }
 
+  liftRibs(on) {
+    this.groups.bones.traverse((o) => { if (o.isMesh && RIB_CAGE.test(partName(o))) o.visible = !on; });
+  }
+
+  /**
+   * Until the next focusAnatomy, draw one muscle see-through over the bones, even with the muscles layer
+   * off, on one side ("L" or "R"): its whole origin red, its insertion blue.
+   * view: "front" or "back", the side it is seen from.
+   */
+  async showOverBones(id, side, view) {
+    const request = ++this.anatomyRequest;
+    await Promise.all([this.ready, this.addLayer("attach")]);
+    if (request !== this.anatomyRequest) return;
+    const m = this.map[id], right = side === "R", far = new RegExp(`\\.([oe]\\d*)?${right ? "l" : "r"}$`);
+    const near = (names) => new Set(names.filter((n) => !far.test(n)));
+    this.colorAreas([], []);
+    for (const [names, mat] of [[m.o, this.mats.origin], [m.i, this.mats.insertion]]) {
+      this.meshesNamed(this.groups.attach, near(names)).forEach((x) => { x.visible = true; x.material = mat; x.renderOrder = 0; });
+    }
+    this.lit = new Set();
+    this.applyLit();
+    this.setSpots([]);
+    this.overParts = near(m.parts);
+    this.applyMuscleStyle();
+    this.liftRibs(BEHIND_RIBS.has(id));
+    this.frame(this.meshesNamed(this.groups.muscles, this.overParts), BEHIND_RIBS.has(id) ? "front" : view);
+    this.render();
+  }
+
   applyMuscleStyle() {
     const g = this.groups.muscles;
     if (!g) return;
+    const over = this.overParts, on = this.layerOn.muscles;
+    g.visible = on || over.size > 0;
     const fadeRest = this.ghost || (this.focusParts.size > 0 && this.fade);
     g.traverse((o) => {
       if (!o.isMesh) return;
       const n = partName(o), isFocus = this.focusParts.has(n), isHelp = this.helpParts.has(n);
       const layer = this.partLayer[n] ?? (this.superficial.has(n) ? 0 : 2);
-      o.visible = !this.hiddenParts.has(n) && !this.clearedParts.has(n) && (isFocus || isHelp || layer >= this.peel);
-      o.material = isFocus ? this.mats.focus : isHelp ? this.mats.helper : fadeRest ? this.mats.faded : this.mats.muscles;
+      o.visible = over.has(n) || (on && !this.hiddenParts.has(n) && !this.clearedParts.has(n) && (isFocus || isHelp || layer >= this.peel));
+      o.material = over.has(n) ? this.mats.over : isFocus ? this.mats.focus : isHelp ? this.mats.helper : fadeRest ? this.mats.faded : this.mats.muscles;
       o.renderOrder = isFocus || isHelp ? 1 : 0;
     });
     this.render();
@@ -315,7 +348,7 @@ export class Viewer3D {
    * side "R" moves everything to the client's right; both lights the pieces on both sides.
    * view ("front" or "back") is where the camera looks from; a single spot is framed close.
    * areas: [{id, o, i}], muscles whose origin (o) or insertion (i) areas to color on these pieces, which
-   * then keep their natural color. Resolves to each muscle's color, or null where the model has no area
+   * then keep their natural color; ends colors them red and blue instead of one color a muscle. Resolves to each muscle's color, or null where the model has no area
    * on them; to undefined when a newer call has taken over.
    */
   async focusAnatomy({ pieces = [], spots = [], side = "L", both = false, view = "front", areas = [] } = {}) {
@@ -327,6 +360,11 @@ export class Viewer3D {
     if (both) pieces.forEach((n) => { names.add(n); names.add(toRight(n)); });
     if ([...names].some((n) => !this.meshesNamed(this.groups.bones, new Set([n])).length)) await this.addLayer("joints");
     if (request !== this.anatomyRequest) return undefined;
+    if (this.overParts.size) {
+      this.overParts = new Set();
+      this.applyMuscleStyle();
+      this.liftRibs(false);
+    }
     const colors = this.colorAreas(areas, pieces);
     const natural = Object.values(colors).some(Boolean);
     this.lit = natural ? new Set([...names].filter((n) => !this.meshesNamed(this.groups.bones, new Set([n])).length)) : names;
@@ -353,14 +391,14 @@ export class Viewer3D {
     const both = new Set([...pieces, ...pieces.map(toRight)]);
     const on = (m, names) => this.meshesNamed(this.groups.attach, new Set(names.filter((n) => m.on[n].some((b) => both.has(b)))));
     const used = new Map(), out = {};
-    for (const { id, o, i } of areas) {
+    for (const { id, o, i, ends } of areas) {
       const m = this.map[id];
       out[id] = null;
       if (!m) continue;
       const meshes = on(m, [...(o ? m.o : []), ...(i ? m.i : [])]);
       if (!meshes.length) continue;
       const k = used.get(meshes.find((x) => used.has(x))) ?? new Set(used.values()).size % AREA_COLORS.length;
-      meshes.forEach((x) => { if (!used.has(x)) used.set(x, k); x.visible = true; x.renderOrder = 0; x.userData.area = used.get(x); x.material = this.areaMat(used.get(x)); });
+      meshes.forEach((x) => { if (!used.has(x)) used.set(x, k); x.visible = true; x.renderOrder = 0; x.userData.area = used.get(x); x.material = !ends ? this.areaMat(used.get(x)) : m.o.includes(partName(x)) ? this.mats.origin : this.mats.insertion; });
       this.areaMeshes[id] = meshes;
       out[id] = "#" + AREA_COLORS[k].toString(16).padStart(6, "0");
     }
@@ -585,7 +623,7 @@ export class Viewer3D {
       /* A solid skin, and the organs, cover what lies under them. */
       const skin = this.skinOpacity >= SKIN_BLOCKS && this.groups.skin;
       const targets = [skin, this.groups.organs, this.groups.muscles, this.opts.onBone && this.groups.bones].filter((g) => g && g.visible);
-      const h = ray.intersectObjects(targets, true).find((x) => x.object.visible && x.object.material !== this.mats.faded);
+      const h = ray.intersectObjects(targets, true).find((x) => x.object.visible && ![this.mats.faded, this.mats.over].includes(x.object.material));
       if (h && h.object.userData.layer === "skin") return null;
       if (h && h.object.userData.layer === "organs") return { organ: partName(h.object) };
       if (h && h.object.userData.layer === "bones") return { bone: partName(h.object) };
@@ -645,7 +683,7 @@ export class Viewer3D {
   centerOn(ray) {
     const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
     const groups = [this.groups.points, this.groups.skin, this.groups.organs, this.groups.muscles, this.groups.bones, this.groups.joints].filter(Boolean);
-    const h = ray.intersectObjects(groups, true).find((x) => shown(x.object) && x.object.material !== this.mats.faded);
+    const h = ray.intersectObjects(groups, true).find((x) => shown(x.object) && ![this.mats.faded, this.mats.over].includes(x.object.material));
     if (!h) return;
     const shift = h.point.clone().sub(this.controls.target);
     this.tween(this.controls.target.clone().add(shift), this.camera.position.clone().add(shift));

@@ -242,6 +242,9 @@ the study guides and the practice exams always use course material.
     color beside the muscle's name. Pointing at a name, or pressing its color, shows that
     area alone, and a press turns the body if bone hides it. A dashed box means the model
     has no area for that muscle there
+  - picking a muscle's name on a bone's card draws the muscle see-through over the bones,
+    with its origin in red and its insertion in blue, and a link to its own card. On the
+    Muscles tab, picking a place turns the body to it and shows that muscle's area there
   - bones and joints on the 3D skeleton: pick a bone, or click one on the model, to
     light it and mark its landmarks. The list beside the body switches between Bones
     and Palpable, all the palpable landmarks from Handbook 4.64, including the

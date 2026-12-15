@@ -449,7 +449,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
 | `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles by area and layer (surface first), its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs and how to find it (all general anatomy, shown only under Everything), and course links; and `Atlas.REGION_CHECKS`, each region tour's worksheet-style questions (review cards, tested in the study guide) |
-| `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
+| `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints (with the bones the exam leaves out, and the joints a bone card lists beyond those naming it), and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: the rendered body, channels, points, zoom and pan, and `Atlas.BODY_CREDIT`, the credit every view showing the figure carries |
 | `docs/js/app.js` | Routing, the header navigation (`Atlas.NAV`: Home, Learn, Practice, Explore, Videos), the Atlas view, and the point detail panel |
@@ -525,8 +525,12 @@ needs a deck entry in `review.js` too. Progress is read and written only through
 `Atlas.progress`, so a later account backend replaces that one object.
 
 On a bone card, look says what a click does: a row with an arrow (`openRow` in `anatomy.js`)
-opens its detail right under it, an underlined name (`linkish`) goes to another page, and
-plain text does nothing. Don't show plain facts as chips there. The colors beside a landmark's
+opens its detail right under it, a name with a dotted underline (`inplace`) shows something on
+the body without leaving the card, an underlined name (`linkish`) goes to another page, and
+plain text does nothing. A muscle's name draws it see-through over the bones
+(`showOverBones` in `viewer3d.js`) with its origin red and insertion blue, from the side in its
+`v`; a place on the Muscles tab turns to that landmark and shows that muscle's area there.
+Neither is a step for the Back button, and the next pick clears it. Don't show plain facts as chips there. The colors beside a landmark's
 muscles match their attachment areas on the body (`AREA_COLORS` in `viewer3d.js`); they tell
 muscles apart and avoid the Five Phase hues.
 

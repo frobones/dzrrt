@@ -73,8 +73,9 @@ Atlas.views = Atlas.views || {};
     const request = ++viewerRequest;
     dropViewer();
     const v = await Atlas.load3D(host, { ...opts, only3d: true });
+    /* Checked first: a load whose panel was replaced also comes back empty, which says nothing about WebGL. */
+    if (request !== viewerRequest) { if (v) v.dispose(); return null; }
     if (!v) { noViewer(); return null; }
-    if (request !== viewerRequest) { v.dispose(); return null; }
     viewer = v;
     Atlas.viewer3d = v;
     v.loaded.then((ok) => { if (!ok && v === viewer) noViewer(); });
@@ -89,6 +90,11 @@ Atlas.views = Atlas.views || {};
   /* Browsers allow only a few WebGL contexts, so a panel's viewer goes when the panel does. */
   function dropViewer() {
     if (viewer) { viewer.dispose(); viewer = Atlas.viewer3d = null; }
+  }
+  /* On a narrow screen the card sits under the body: bring the body back into view when a pick changes it. */
+  function revealFigure() {
+    const fig = $("#anat-body .anat-figcol");
+    if (fig.getBoundingClientRect().bottom < 120) fig.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   /* Runs fn once v has loaded, unless a panel change dropped v (and its panel) while the model loaded. */
   function whenLoaded(v, fn) {
@@ -392,9 +398,7 @@ Atlas.views = Atlas.views || {};
       Atlas.setHash(Atlas.hashFor("anatomy", { region: S.region, move: S.move }));
       S.rmus = null;
       showRegion(regionById[S.region]);
-      /* On a narrow screen the card sits under the body: bring the lit muscles back into view. */
-      const fig = $("#anat-body .anat-figcol");
-      if (fig.getBoundingClientRect().bottom < 120) fig.scrollIntoView({ behavior: "smooth", block: "start" });
+      revealFigure();
     });
     S.reselect = (arg) => {
       if (arg.region) { pickRegion(arg.region, arg.move || null, arg.muscle || null); return true; }
@@ -604,23 +608,11 @@ Atlas.views = Atlas.views || {};
   }
 
   /* ---------- Bones and joints ---------- */
-  /* The study guide leaves out the individual bones of the hands and feet (Handbook 4.54). */
-  Atlas.boneOnExam = (name) => !NOT_ON_EXAM.has(name);
-  /* Joints whose bones are described generally ("adjacent carpals", "rib"), listed on the cards they belong to. */
-  const CARPAL_JOINTS = ["Intercarpal joints", "Midcarpal joint"];
-  const SPINE_JOINTS = ["Intervertebral joints (vertebral bodies)"];
-  const MORE_JOINTS = {
-    "Cervical vertebrae (C3–C7)": SPINE_JOINTS, "Thoracic vertebrae (T1–T12)": SPINE_JOINTS, "Lumbar vertebrae (L1–L5)": SPINE_JOINTS,
-    "Sternum": ["First sternocostal joint"], "Ribs (12 pairs)": ["First sternocostal joint", "Costochondral joints", "Interchondral joints"],
-    ...Object.fromEntries(["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate"].map((b) => [b, CARPAL_JOINTS])),
-    "Metacarpals (1–5)": ["Metacarpophalangeal (MCP) joints"], "Phalanges of the hand": ["Metacarpophalangeal (MCP) joints"],
-    "Metatarsals (1–5)": ["Tarsometatarsal joints", "Intermetatarsal joints"],
-    "Cuneiforms (medial, intermediate, lateral)": ["Tarsometatarsal joints"], "Cuboid": ["Tarsometatarsal joints"],
-  };
-  /* The joints a bone card lists: those naming the bone's first word among their bones, plus MORE_JOINTS. */
+  Atlas.boneOnExam = (name) => !Atlas.BONES_OFF_EXAM.has(name);
+  /* The joints a bone card lists: those naming the bone's first word among their bones, plus Atlas.MORE_JOINTS. */
   const jointsOf = (name) => {
     const key = name.split(/[ (]/)[0].toLowerCase();
-    const more = MORE_JOINTS[name] || [];
+    const more = Atlas.MORE_JOINTS[name] || [];
     return Atlas.JOINTS.filter((j) => more.includes(j.name) || (j.bones || []).some((x) => x.toLowerCase().includes(key)));
   };
   /* The bone card a joint opens on: the first on the exam that lists it, else the first that does. */
@@ -628,9 +620,6 @@ Atlas.views = Atlas.views || {};
     const homes = Atlas.BONES.filter((b) => jointsOf(b.name).some((j) => j.name === joint));
     return (homes.find((b) => Atlas.boneOnExam(b.name)) || homes[0]).name;
   };
-  const NOT_ON_EXAM = new Set(["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate",
-    "Sesamoid bones of the hand", "Talus", "Calcaneus", "Navicular", "Cuboid", "Cuneiforms (medial, intermediate, lateral)",
-    "Sesamoid bones of the foot"]);
   /* Joints seen from behind; the rest are framed from the front. */
   const BACK_JOINTS = /sacro-iliac|zygapophysial|costovertebral|lumbosacral|sacrococcygeal|atlanto/i;
   /**
@@ -669,10 +658,10 @@ Atlas.views = Atlas.views || {};
           </div>
           <div data-list="bones">
           <p class="muted anat-count">${Atlas.examOnly()
-            ? `${Atlas.BONES.length - NOT_ON_EXAM.size} bones. The exam leaves out the individual carpals, tarsals and sesamoids (Handbook 4.54).`
+            ? `${Atlas.BONES.length - Atlas.BONES_OFF_EXAM.size} bones. The exam leaves out the individual carpals, tarsals and sesamoids (Handbook 4.54).`
             : `All ${Atlas.BONES.length} bones, including the carpals, tarsals and sesamoids the exam leaves out (Handbook 4.54).`}</p>
           <div id="bone-items" class="anat-list">${BONE_REGIONS.map(([label, regs]) => {
-            const bs = Atlas.BONES.filter((b) => regs.includes(b.region) && !(Atlas.examOnly() && NOT_ON_EXAM.has(b.name)));
+            const bs = Atlas.BONES.filter((b) => regs.includes(b.region) && !(Atlas.examOnly() && Atlas.BONES_OFF_EXAM.has(b.name)));
             return bs.length ? `<h4>${label}</h4>${bs.map((b) => `<button data-bone="${esc(b.name)}">${esc(b.name)}</button>`).join("")}` : "";
           }).join("")}</div>
           </div>
@@ -682,16 +671,24 @@ Atlas.views = Atlas.views || {};
           <h3>Overlays</h3><div class="sw-list">${Atlas.switchRow({ name: "Landmarks", on: marks, attrs: 'id="bone-marks"' })}</div>`)}
         <div class="panel anat-card" id="bone-card"></div>
       </div>`;
-    /* What is on show: palp, a bone, a landmark or a joint. */
+    /*
+     * What is on show: palp, a bone, a landmark or a joint. A muscle picked from its card adds show
+     * (the muscle, drawn over the bones) or spot (one muscle's place: {id, m}) until the next pick.
+     */
     let sel = { kind: "palp" };
     const boneIds = (name) => Object.keys(Atlas.LANDMARKS).filter((k) => Atlas.LANDMARKS[k].b === name);
     function draw() {
       const side = sel.side || "L";
       const shown = (ids) => (marks || sel.kind === "lm" ? ids : []);
       const v = viewer;
-      if (!v) return;
+      if (!v) return Promise.resolve();
+      if (sel.show) return v.loaded.then((ok) => ok && v.showOverBones(sel.show, side, Atlas.MUSCLES.find((m) => m.id === sel.show).v));
       let spec;
-      if (sel.kind === "palp") spec = { spots: shown(landmarks3d(palpIds).spots) };
+      if (sel.spot) {
+        const { spots, pieces, view } = landmarks3d([sel.spot.id]), m = Atlas.MUSCLES.find((x) => x.id === sel.spot.m);
+        spec = { pieces: pieces.length ? pieces : Atlas.BONE3D[sel.name], spots, side, view,
+          areas: [{ id: m.id, o: m.ol.includes(sel.spot.id), i: m.il.includes(sel.spot.id), ends: true }] };
+      } else if (sel.kind === "palp") spec = { spots: shown(landmarks3d(palpIds).spots) };
       else if (sel.kind === "bone") {
         const { spots, view } = landmarks3d(boneIds(sel.name));
         spec = { pieces: Atlas.BONE3D[sel.name], spots: shown(spots), both: true, side, view };
@@ -705,10 +702,11 @@ Atlas.views = Atlas.views || {};
         /* A joint shows its ligaments; the cranial sutures and others with none in the model light their bones. */
         spec = { pieces: j.parts.length ? j.parts : j.bones, side, view };
       }
-      v.loaded.then((ok) => {
-        if (!ok) return;
-        v.focusAnatomy(spec).then((colors) => { if (colors && v === viewer) showKeys(colors); });
+      return v.loaded.then((ok) => {
+        if (!ok) return undefined;
+        const done = v.focusAnatomy(spec).then((colors) => { if (colors && v === viewer) showKeys(colors); });
         if (sel.kind === "palp") v.view("front");
+        return done;
       });
     }
     /* The open landmark's color keys. Pointing at a muscle's line, or pressing its key, grays the other areas. */
@@ -730,7 +728,7 @@ Atlas.views = Atlas.views || {};
       if (hint) hint.hidden = !Object.values(colors).some(Boolean);
     }
     const lightArea = (id) => { if (viewer) viewer.highlightArea(id); };
-    const areaOf = (t) => { const k = t && t.closest(".attach-line")?.querySelector(".area-key:not(:disabled)"); return k ? k.dataset.area : null; };
+    const areaOf = (t) => { const k = !sel.show && t && t.closest(".attach-line")?.querySelector(".area-key:not(:disabled)"); return k ? k.dataset.area : null; };
     const start3d = () => makeViewer($("#bone-3d"), { onBone: pickPiece })
       .then((v) => whenLoaded(v, () => { v.setGhost(true); v.setLayer("muscles", false); draw(); }));
     bindFigures("bone", start3d);
@@ -753,6 +751,39 @@ Atlas.views = Atlas.views || {};
         b.setAttribute("aria-expanded", String(on));
         b.nextElementSibling.hidden = !on;
       });
+      card.classList.toggle("muscle-on", Boolean(sel.show));
+      card.querySelectorAll("[data-show]").forEach((b) => {
+        const on = b.dataset.show === sel.show;
+        b.setAttribute("aria-pressed", String(on));
+        b.nextElementSibling.hidden = !on;
+        b.closest(".attach-row, .attach-line").classList.toggle("picked", on);
+      });
+      card.querySelectorAll("[data-spot]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(Boolean(sel.spot) && b.dataset.spot === sel.spot.id && b.dataset.of === sel.spot.m)));
+    }
+    /* A muscle or place picked on the card shows on the bones without leaving it; picking it again takes it away. */
+    function overlay(extra) {
+      const { show, spot, ...base } = sel;
+      /* From the Muscles tab the view goes back to the whole bone, not to a landmark or joint open in another tab. */
+      sel = { ...(S.boneTab === "muscles" ? { kind: "bone", name: shown, side: base.side } : base), ...extra };
+      mark();
+      if (extra.show || extra.spot) revealFigure();
+      return draw();
+    }
+    function showMuscle(id) {
+      /* Nothing to draw it on, or not in the model: its card is the next best. */
+      if (S.no3d || (viewer && viewer.map && !viewer.map[id])) { Atlas.go("anatomy", id); return; }
+      overlay(sel.show === id ? {} : { show: id });
+    }
+    function showSpot(id, m) {
+      if (S.no3d) { selectLandmark(id); return; }
+      overlay(sel.spot && sel.spot.id === id && sel.spot.m === m ? {} : { spot: { id, m } });
+    }
+    function pinArea(id) {
+      pinned = pinned === id ? null : id;
+      card.querySelectorAll(".area-key").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.area === pinned)));
+      lightArea(pinned);
+      if (pinned) viewer.faceArea(pinned, sel.side || "L");
     }
     function showRail(id) {
       S.rail = id;
@@ -792,8 +823,9 @@ Atlas.views = Atlas.views || {};
           ${ids.length ? `<p class="muted tab-hint">Pick one to find it on the body and see what attaches there.</p>` : ""}
           ${ids.map((id) => landmarkRow(id)).join("")}
           ${also.length ? `<p class="muted also-named"><b>${ids.length ? "Also named" : "Named"} in Netter:</b> ${also.map(esc).join("; ")}</p>` : ""}` : ""],
-        ["muscles", "Muscles", ms.length, ms.length ? `<p class="muted tab-hint">${Atlas.examOnly() ? "The exam muscles" : "The muscles"} that attach to this bone, and where.</p>${ms.map(({ m, spots }) =>
-          `<div class="attach-row">${muscleLink(m)}<span>${spots.map((id) => `${esc(Atlas.LANDMARKS[id].n)} <span class="muted">${endOf(m, id)}</span>`).join("<br>")}</span></div>`).join("")}` : ""],
+        ["muscles", "Muscles", ms.length, ms.length ? `<p class="muted tab-hint">${Atlas.examOnly() ? "The exam muscles" : "The muscles"} that attach to this bone, and where. Pick a muscle to see it on the bones, or a place to turn to it.</p>${ms.map(({ m, spots }) =>
+          `<div class="attach-row">${muscleCell(m)}<span class="attach-spots">${spots.map((id) =>
+            `<span><button type="button" class="inplace" data-spot="${id}" data-of="${m.id}" aria-pressed="false">${esc(Atlas.LANDMARKS[id].n)}</button> ${endHtml(m, id)}</span>`).join("")}</span></div>`).join("")}` : ""],
         ["joints", "Joints", joints.length, joints.map(jointRow).join("")],
         ["book", "Book", 0, book],
       ].filter(([, , , body]) => body);
@@ -857,10 +889,14 @@ Atlas.views = Atlas.views || {};
     card.addEventListener("click", (e) => {
       const key = e.target.closest(".area-key");
       if (key) {
-        pinned = pinned === key.dataset.area ? null : key.dataset.area;
-        card.querySelectorAll(".area-key").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.area === pinned)));
-        lightArea(pinned);
-        if (pinned) viewer.faceArea(pinned, sel.side || "L");
+        if (sel.show) overlay({}).then(() => pinArea(key.dataset.area));
+        else pinArea(key.dataset.area);
+        return;
+      }
+      const pick = e.target.closest("[data-show], [data-spot]");
+      if (pick) {
+        if (pick.dataset.show) showMuscle(pick.dataset.show);
+        else showSpot(pick.dataset.spot, pick.dataset.of);
         return;
       }
       const t = e.target.closest("[role='tab']");
@@ -897,8 +933,11 @@ Atlas.views = Atlas.views || {};
   }
 
   /* ---------- The bone card's rows ---------- */
-  const muscleLink = (m) => `<button type="button" class="linkish" data-muscle="${m.id}">${esc(m.n)}</button>`;
+  /* A muscle's name shows it on the bones; picked, it offers the way to its own card. */
+  const muscleCell = (m) => `<span class="attach-name"><button type="button" class="inplace" data-show="${m.id}" aria-pressed="false">${esc(m.n)}</button><button type="button" class="linkish" data-muscle="${m.id}" aria-label="Open the ${esc(m.n)} card" hidden>Open muscle card</button></span>`;
   const endOf = (m, id) => [m.ol.includes(id) ? "origin" : "", m.il.includes(id) ? "insertion" : ""].filter(Boolean).join(" and ");
+  /* The same words, which take the body's origin and insertion colors while the muscle is shown. */
+  const endHtml = (m, id) => `<span class="muted">${endOf(m, id).replace(/origin|insertion/g, (w) => `<span class="end-${w[0]}">${w}</span>`)}</span>`;
   /** The muscles on any of these landmarks, by name, each with the landmarks it attaches to. */
   const attached = (ids) => Atlas.MUSCLES.filter((m) => m.v && inPool(m))
     .map((m) => ({ m, spots: ids.filter((id) => endOf(m, id)) })).filter((x) => x.spots.length)
@@ -918,8 +957,8 @@ Atlas.views = Atlas.views || {};
     const facts = Atlas.inDeck("lm:" + id) ? Atlas.deckCard("lm:" + id, "Bone") : l.note ? `<div class="note-box">${esc(l.note)}</div>` : "";
     return openRow(`data-lm="${id}"`, esc(l.n),
       `${l.palp ? `<span class="palp-tag" title="You find it by touch (Handbook 4.64)">Palpable</span>` : ""}${ms.length ? `<span class="open-n">${ms.length} muscle${ms.length > 1 ? "s" : ""}</span>` : ""}`,
-      `${facts}${ms.map(({ m }) => `<div class="attach-line"><button type="button" class="area-key" data-area="${m.id}" aria-label="Show only the ${esc(m.n)} area" hidden></button>${muscleLink(m)}<span class="muted">${endOf(m, id)}</span></div>`).join("")
-        + (ms.length ? `<p class="muted area-hint" hidden>Each color is that muscle's whole area on this bone, which can reach past the landmark. Press a color to see it alone; a dashed box has no area in the 3D model.</p>` : "")
+      `${facts}${ms.map(({ m }) => `<div class="attach-line"><button type="button" class="area-key" data-area="${m.id}" aria-label="Show only the ${esc(m.n)} area" hidden></button>${muscleCell(m)}${endHtml(m, id)}</div>`).join("")
+        + (ms.length ? `<p class="muted area-hint" hidden>Each color is that muscle's whole area on this bone, which can reach past the landmark. Press a color to see it alone, or a name to see the whole muscle; a dashed box has no area in the 3D model.</p>` : "")
         || `<p class="muted">${Atlas.examOnly() ? "No muscle on the exam list attaches here." : "No muscle in this atlas is placed on it."}</p>`}`);
   }
 
