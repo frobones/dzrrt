@@ -461,7 +461,8 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/cases.js` | The Client cases view: worked, partly blank and blank |
 | `docs/js/data/asian.js` | The Asian Medicine reading pages: Foundations (the 3.4-3.7 study guide topics over 3.9-3.61) and Chuden Ichi additions (3.89-3.101, with the 3.46 topicals). Each section has our-own-words summaries, its handbook label, its video chapter and its questions (review cards `am:<id>`, prefixed by the section id, tested in the study guide). A section can name a figure (`fig`) and a one-line reason to remember it (`why`); a group can show its items as tiles (`show: "tiles"`, the words before the first colon as the heading), as dated rows (`show: "timeline"`, items that start with a year and a colon), as numbered steps (`"steps"`), as a rule or referral callout (`"rule"`, `"refer"`), as a table (`"table"`, with `cols` and rows of cells), side by side with its neighbours (`half: true`), beside its figure (`figWords: true`) or fold away (`fold: true`). Every question card, here and in `organs.js`, `kata-theory.js`, `anatomy-regions.js` and `dzrsi.js`, carries `x`: three wrong answers for the practice exams, clearly wrong by the course and about as long as the right answer |
 | `docs/js/data/organs.js` | The Organs and systems reading page (Anatomy): the body systems, the three kinds of muscle, regions, long bones, and the organs the 4.62-4.71 worksheets ask for, in the same shape as `asian.js` (review cards `or:<id>`). Also `Atlas.ORGAN_LIST`, the organs to find on the 3D body: each one's system, its place with the plate or page that gives it, the reading page section that covers it (which links back to it), and its pieces in `organs.glb`; and `Atlas.ORGAN_SYSTEMS`, the name and 3D color of each body system |
-| `docs/js/organs3d.js` | `Atlas.organPanel`, the Anatomy view's Organs tab: the major organs on the 3D body, the picked organ's name, system and place, and the hide-the-names self-test, which saves no progress and never puts the answer in the address. It uses the figure column and viewer `anatomy.js` hands it |
+| `docs/js/parts3d.js` | `Atlas.partsPanel`, the Anatomy view's Organs and Knee tabs: a list of parts beside the 3D body, the picked part's card, and the hide-the-names self-test, which saves no progress and never puts the answer in the address. `KINDS` says what each tab lists, what its card shows and how its body is drawn; the Knee's stages peel it from the outside in. It uses the figure column and viewer `anatomy.js` hands it |
+| `docs/js/data/anatomy-knee.js` | The knee's structures (Handbook 4.54, from Netter plates 2-17 and 2-18): `Atlas.KNEE_PARTS`, each one's attachments, action, pieces in `knee.glb`, the stages it shows in and its best view; `Atlas.KNEE_STAGES`; and `Atlas.KNEE_GROUPS`. The figure is a left knee, and has no posterior meniscofemoral ligament, which the panel says |
 | `docs/js/data/kata-theory.js` | The kata in theory reading page (Kata and arts): what the kata works in channel terms, the three back lines, the channels under the kata, pregnancy and the pre-session questions (review cards `kt:<id>`) |
 | `docs/js/reading.js` | The four reading page views (`Atlas.READING`: Foundations, Chuden Ichi additions, Organs and systems, The kata in theory), with `Atlas.readingGo`, `Atlas.readingPageOf` and `Atlas.readingSections`. A new reading page needs a data file, an entry in `Atlas.READING`, a view section and a place in `Atlas.NAV` |
 | `docs/js/figures.js` | `Atlas.FIGURES`: the labeled diagrams that reading page and DZRSI sections (and their groups) name with `fig`, in Five Phase colors, with labels in the content's own words. `Atlas.groupsHtml` (`app.js`) draws a card's groups: tiles, lists, figures and folds |
@@ -481,12 +482,12 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `tools/video/publish_video.mjs` | Copies a render into `docs/media/<id>/` under a new version, re-encoding the video with ffmpeg to stay under GitHub's file limit, and writes `docs/js/data/video-<id>.js` |
 | `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |
 | `docs/js/lenses.js` | The Two Lenses view |
-| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, and bones and joints: a list that switches between the bones and the palpable landmarks, and a bone card in tabs (landmarks, muscles, joints, book); its Organs tab is `organs3d.js` (the muscle quiz is a Quizzes mode in `study.js`) |
-| `docs/models/` | 3D bones, muscles, joints, attachment surfaces, skin, organs and sinew channel areas (CC BY-SA 4.0, see its README), each muscle's card picture in `thumbs/`, and the muscle-to-model map |
+| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, and bones and joints: a list that switches between the bones and the palpable landmarks, and a bone card in tabs (landmarks, muscles, joints, book); its Organs and Knee tabs are `parts3d.js` (the muscle quiz is a Quizzes mode in `study.js`) |
+| `docs/models/` | 3D bones, muscles, joints, attachment surfaces, skin, organs, sinew channel areas and a detailed left knee (CC BY-SA 4.0, see its README), each muscle's card picture in `thumbs/`, and the muscle-to-model map |
 | `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
 | `tools/site/check.mjs` | The site check the Pages workflow runs before publishing (see [Checking the site](#checking-the-site)) |
 | `tools/site/exam-terms.mjs` | Every study guide term and worksheet answer, each with the pattern a review card must match |
-| `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`, and `export_body.py` its skin, organs and sinew channel areas (with their 2D masks); `body_frame.py` holds the 2D figure's frame on the body; `render_2d.py` makes the 2D figures and `body-2d.js`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js`; `muscle_thumbs.mjs` renders `docs/models/thumbs/` and `docs/js/data/muscle-thumbs.js` with the site's 3D viewer in headless Chrome, and `term_stills.mjs` the Body Terms stills; both use `stills.mjs` |
+| `tools/anatomy/` | Scripts that build the 3D data from the Z-Anatomy file: `export_models.py` and `map_muscles.py` make `docs/models/`, and `export_body.py` its skin, organs and sinew channel areas (with their 2D masks); `export_knee.py` makes its left knee; `body_frame.py` holds the 2D figure's frame on the body; `render_2d.py` makes the 2D figures and `body-2d.js`; `dump_2d.mjs` and `project_2d.py` make `body-3d.js`; `anatomy_3d.py` makes `anatomy-3d.js`; `muscle_thumbs.mjs` renders `docs/models/thumbs/` and `docs/js/data/muscle-thumbs.js` with the site's 3D viewer in headless Chrome, and `term_stills.mjs` the Body Terms stills; both use `stills.mjs` |
 | `docs/js/viewer3d.js` | The 3D viewer (an ES module, loaded on demand): muscles, bones, joints, attachments, points and channels |
 | `docs/js/figure3d.js` | Loads the viewer, wraps it in the 2D figure's methods (`Atlas.Figure3D`), holds the shared 2D/3D choice, and builds the body layer switches and the Front/Back/Left/Right buttons |
 | `docs/js/data/body-3d.js` | Generated 3D positions for the points, channel paths and zoom regions |
@@ -494,7 +495,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/data/anatomy-layers.js` | Hand-written: each muscle's layer (0 surface to 3 deepest) for the Peel slider; the book's order where its groups name layers, general anatomy elsewhere |
 | `docs/js/data/muscle-thumbs.js` | Generated by `tools/anatomy/muscle_thumbs.mjs`: `Atlas.MUSCLE_THUMBS`, the muscles that have a card picture |
 | `docs/vendor/three-0.186.1/` | three.js 0.186.1 (MIT) with its glTF and Draco loaders, orbit controls, and the Draco decoder (Apache-2.0) |
-| `docs/js/search.js` | The header search: builds an index of the pages, points, channels, kata steps, arts, body regions, muscle groups, muscles, bones, organs, landmarks, joints, the reading page and DZRSI sections, the Five Phases, body terms, video chapters, study guides, the Two Lenses complaints and client cases, and opens a result through `Atlas.go` |
+| `docs/js/search.js` | The header search: builds an index of the pages, points, channels, kata steps, arts, body regions, muscle groups, muscles, bones, organs, the knee's parts, landmarks, joints, the reading page and DZRSI sections, the Five Phases, body terms, video chapters, study guides, the Two Lenses complaints and client cases, and opens a result through `Atlas.go` |
 | `docs/vendor/fuse-7.5.0/` | Fuse.js 7.5.0 (Apache-2.0), the basic build, for typo-tolerant name matching in search |
 | `docs/js/terms.js` | The Body Terms view: its position, direction, plane and movement cards, and the glossary |
 | `docs/js/terms3d.js` | The Body Terms figures (an ES module, loaded on demand by `Atlas.loadTermFigures` in `figure3d.js`). `MOTIONS` poses the skeleton at one joint per movement (moving bones, joint center, range, camera); `BODIES` draws the two starting positions on the skeleton, and each direction pair and plane on the skin model (arrows, labels, glass sheet). Both are keyed by the ids in `data/terms.js`; one WebGL renderer draws every card |
@@ -563,7 +564,7 @@ thing and color is the Five Phase, explained by `Atlas.shapeKey`.
 
 Deep links open one thing in its tab: `#p-<point>`, `#ch-<channel>`, `#kata-<step>`,
 `#art-<number>`, `#m-<muscle>`, `#g-<muscle group>`, `#bone-<name>`, `#organ-<organ>`
-(`#organ-all` for the Organs tab with none picked), `#lm-<landmark>`,
+(`#organ-all` for the Organs tab with none picked), `#knee-<knee part>` (`#knee-all` likewise), `#lm-<landmark>`,
 `#joint-<name>`, `#r-<body region>` (`#r-<body region>~<movement>` opens a
 movement, and `#r-<body region>~<movement>~<muscle>` a muscle picked in its
 tour, with the movement left empty when none is picked),
@@ -640,6 +641,9 @@ browser (press its term) before committing.
 the two commands in `tools/anatomy/export_body.py`. **When Acu361's skin or lines, or the
 sinew groups, change, re-export the sinew areas** with its third command, and look at both
 figures in the Sinew layer: the 2D masks and the 3D areas come from the same run.
+
+**When the knee's parts or cuts change, re-export the knee** with the command in
+`tools/anatomy/export_knee.py`.
 
 **When the anatomy landmarks, bones or joints change, regenerate their 3D data:**
 

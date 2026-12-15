@@ -1,7 +1,7 @@
 /*
  * Anatomy view: bones and muscles from Netter's Anatomy Coloring Book, the course's
  * anatomy text (Handbook 4.54), tied to the channels, points and kata.
- * Panels: a muscle explorer, bones and joints with their landmarks, and the organs (organs3d.js), each showing the
+ * Panels: a muscle explorer, bones and joints with their landmarks, the organs, and the knee (parts3d.js), each showing the
  * body in 3D (docs/js/viewer3d.js, loaded on demand). The muscle quiz is a Quizzes mode (study.js).
  * Muscle and bone cards carry the book's plate summaries and clinical notes.
  * The site-wide Exam | Everything switch (Atlas.examOnly) scopes the muscles and bones
@@ -193,7 +193,7 @@ Atlas.views = Atlas.views || {};
       <p class="view-intro">Muscles, bones and organs from <i>Netter's Anatomy Coloring Book</i>, the course's anatomy text (Handbook 4.54), in our own words with the book's plate numbers. The exam covers the skull, spine and limbs, the palpable landmarks, the knee, and each listed muscle's origin, insertion and action, and the major organs (Handbook 4.54, muscle list 4.55-4.61). <b>Exam</b> shows just that; <b>Everything</b> adds the rest of the book's chapters 2 and 3.</p>
       <div class="anat-bar">
         <div class="seg" id="anat-panels" role="group" aria-label="Section">
-          <button data-p="muscles" aria-pressed="true">Muscles</button><button data-p="bones" aria-pressed="false">Bones and joints</button><button data-p="organs" aria-pressed="false">Organs</button>
+          <button data-p="muscles" aria-pressed="true">Muscles</button><button data-p="bones" aria-pressed="false">Bones and joints</button><button data-p="organs" aria-pressed="false">Organs</button><button data-p="knee" aria-pressed="false">Knee</button>
         </div>
       </div>
       <div id="anat-body"></div>`;
@@ -203,7 +203,7 @@ Atlas.views = Atlas.views || {};
   };
 
   /**
-   * Open the Anatomy tab on one thing: a muscle id, {organ} (an organ id, or "all"), or {bone}, {lm} (a landmark id) or
+   * Open the Anatomy tab on one thing: a muscle id, {organ} or {knee} (a part's id, or "all"), or {bone}, {lm} (a landmark id) or
    * {joint}, which open in Bones and joints. Anything the exam leaves out switches the site to Everything.
    */
   Atlas.anatomyGo = (arg) => {
@@ -226,10 +226,11 @@ Atlas.views = Atlas.views || {};
       panel("muscles");
       return;
     }
-    if (arg.organ) {
-      if (S.panel === "organs") { S.reselect(arg); return; }
+    if (arg.organ || arg.knee) {
+      const p = arg.organ ? "organs" : "knee";
+      if (S.panel === p) { S.reselect(arg); return; }
       S.pending = arg;
-      panel("organs");
+      panel(p);
       return;
     }
     if (typeof arg === "string") {
@@ -258,14 +259,14 @@ Atlas.views = Atlas.views || {};
     $("#anat-panels").querySelectorAll("[data-p]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
     viewerRequest++;
     dropViewer();
-    ({ muscles, bones, organs })[p]();
+    ({ muscles, bones, organs: () => parts("organ"), knee: () => parts("knee") })[p]();
   }
-  /* The Organs panel (organs3d.js). Its card stands on its own without the 3D body. */
-  function organs() {
+  /* The Organs and Knee panels (parts3d.js). Their cards stand on their own without the 3D body. */
+  function parts(kind) {
     const go = S.pending;
     S.pending = S.redraw = null;
-    const open = Atlas.organPanel({ body: $("#anat-body"), figColumn, bindFigures, makeViewer, whenLoaded, revealFigure }, go && go.organ);
-    S.reselect = (arg) => open(arg.organ);
+    const open = Atlas.partsPanel(kind, { body: $("#anat-body"), figColumn, bindFigures, makeViewer, whenLoaded, revealFigure }, go && go[kind]);
+    S.reselect = (arg) => open(arg[kind]);
   }
 
   /* ---------- Muscles ---------- */
@@ -983,7 +984,7 @@ Atlas.views = Atlas.views || {};
     ];
     return openRow(`data-joint="${esc(j.name)}"`, esc(j.name), exam ? `<span class="exam-tag" title="Handbook 4.54">Exam: knee structure</span>` : "",
       `<p class="card-sub">${esc(j.type || "")} · plate ${esc(j.plate)}</p>
-      ${tiles.length ? Atlas.glance(tiles) : ""}
+      ${tiles.length ? Atlas.glance(tiles) : ""}${exam ? `<p><a class="chip" href="#knee-all">Take the knee apart in 3D</a></p>` : ""}
       ${j.notes ? `<p class="muted">${esc(j.notes)}</p>` : ""}`);
   }
 })();

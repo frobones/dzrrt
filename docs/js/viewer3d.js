@@ -75,8 +75,8 @@ export class Viewer3D {
   /**
    * @param {HTMLElement} host  element to render into; it should have a height
    * @param {{onPick?: (muscleId: string) => void, onPoint?: (pointId: string) => void,
-   *   onBone?: (piece: string) => void, onOrgan?: (piece: string) => void, organName?: (piece: string) => string, layers?: string[], quiet?: boolean, onHidden?: (count: number) => void}} opts
-   *   quiet: no name on hover. organName: what to call an organ piece on hover. layers: loaded first (bones and muscles).
+   *   onBone?: (piece: string) => void, onPiece?: (piece: string) => void, pieceName?: (piece: string) => string, layers?: string[], quiet?: boolean, onHidden?: (count: number) => void}} opts
+   *   quiet: no name on hover. pieceName: what to call an organ or knee piece on hover. layers: loaded first (bones and muscles).
    *   onHidden: called with how many muscles are hidden by click, after each change.
    */
   constructor(host, opts = {}) {
@@ -155,7 +155,7 @@ export class Viewer3D {
     this.partLayer = {};
     for (const id in map) for (const p of map[id].parts) this.partLayer[p] = Math.min(this.partLayer[p] ?? 3, Atlas.MUSCLE_LAYERS[id]);
     await Promise.all((this.opts.layers || ["bones", "muscles"]).map((l) => this.addLayer(l)));
-    const box = new THREE.Box3().setFromObject(this.groups.bones);
+    const box = new THREE.Box3().setFromObject(this.groups.bones || this.groups.knee);
     this.body = { center: box.getCenter(new THREE.Vector3()), size: box.getSize(new THREE.Vector3()) };
     this.view("front", false);
     this.status.hidden = true;
@@ -172,7 +172,7 @@ export class Viewer3D {
       o.material = name === "attach" ? this.mats.origin
         : name === "skin" ? this.mats[systemOf(o) === "shorts" ? "shorts" : "skin"]
         : name === "organs" ? this.mats["organ:" + systemOf(o)]
-        : name === "sinew" ? this.mats["sinew:" + systemOf(o)] : this.mats[name];
+        : name === "sinew" ? this.mats["sinew:" + systemOf(o)] : this.mats[name] || this.mats.bones;
       o.userData.layer = name;
     });
     this.scene.add(group);
@@ -483,6 +483,7 @@ export class Viewer3D {
 
   /** The direction from the target to the camera: a vector, straight in from the front or back, or the current view. */
   viewDir(side) {
+    if (Array.isArray(side)) return new THREE.Vector3(...side).normalize();
     return side && side.isVector3 ? side.clone().normalize() : side ? new THREE.Vector3(0, 0, side === "back" ? -1 : 1)
       : this.camera.position.clone().sub(this.controls.target).normalize();
   }
@@ -562,7 +563,7 @@ export class Viewer3D {
   }
 
   /** Point the camera at a set of meshes (and extra points), from the given side or the current direction. */
-  frame(meshes, side = null, points = []) {
+  frame(meshes, side = null, points = [], least = 0.25) {
     if (!meshes.length && !points.length) return;
     const box = new THREE.Box3();
     meshes.forEach((m) => box.expandByObject(m));
@@ -570,7 +571,7 @@ export class Viewer3D {
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
     const dir = this.viewDir(side);
-    const dist = Math.max(size, 0.25) / (2 * Math.tan((this.camera.fov * Math.PI) / 360)) * 1.15;
+    const dist = Math.max(size, least) / (2 * Math.tan((this.camera.fov * Math.PI) / 360)) * 1.15;
     this.tween(center, center.clone().add(dir.multiplyScalar(dist)));
   }
 
@@ -617,10 +618,10 @@ export class Viewer3D {
       }
       /* A solid skin, and the organs, cover what lies under them. */
       const skin = this.skinOpacity >= SKIN_BLOCKS && this.groups.skin;
-      const targets = [skin, this.groups.organs, this.groups.muscles, this.opts.onBone && this.groups.bones].filter((g) => g && g.visible);
+      const targets = [skin, this.groups.organs, this.groups.knee, this.groups.muscles, this.opts.onBone && this.groups.bones].filter((g) => g && g.visible);
       const h = ray.intersectObjects(targets, true).find((x) => x.object.visible && ![this.mats.faded, this.mats.over].includes(x.object.material));
       if (h && h.object.userData.layer === "skin") return null;
-      if (h && h.object.userData.layer === "organs") return { organ: partName(h.object) };
+      if (h && ["organs", "knee"].includes(h.object.userData.layer)) return { organ: partName(h.object) };
       if (h && h.object.userData.layer === "bones") return { bone: partName(h.object) };
       const part = h && partName(h.object), id = part && this.partToMuscle[part];
       /* Hiding works on any piece; opening needs a site muscle. */
@@ -634,7 +635,7 @@ export class Viewer3D {
       else if (h && h.part && this.clickHides) this.hideHit(h);
       else if (h && h.muscle && this.opts.onPick) this.opts.onPick(h.muscle);
       else if (h && h.bone) this.opts.onBone(h.bone);
-      else if (h && h.organ && this.opts.onOrgan) this.opts.onOrgan(h.organ);
+      else if (h && h.organ && this.opts.onPiece) this.opts.onPiece(h.organ);
     };
     /*
      * On a touch screen a double tap centers the view on the spot tapped: the phone's way to
@@ -664,10 +665,10 @@ export class Viewer3D {
       const p = h && h.point && Atlas.POINTS[h.point];
       const m = h && h.muscle && Atlas.MUSCLES.find((x) => x.id === h.muscle);
       const b = h && h.bone && h.bone.replace(/\.[lr]$/, "");
-      const organ = h && h.organ && (this.opts.organName || ((n) => n.replace(/\.[lrj]$/, "")))(h.organ);
+      const organ = h && h.organ && (this.opts.pieceName || ((n) => n.replace(/\.[lrj]$/, "")))(h.organ);
       const piece = h && h.part && !m && h.part.replace(/\.[lr]$/, "");
       const name = p ? `${p.code || p.id} ${Atlas.pointName(p)}` : m ? m.n : piece || b || organ || "";
-      const pickable = (p && this.opts.onPoint) || (m && this.opts.onPick) || (h && h.part && this.clickHides) || b || (h && h.organ && this.opts.onOrgan);
+      const pickable = (p && this.opts.onPoint) || (m && this.opts.onPick) || (h && h.part && this.clickHides) || b || (h && h.organ && this.opts.onPiece);
       this.hover.textContent = h && h.part && this.clickHides ? `Hide ${name}` : name;
       this.hover.hidden = !name;
       canvas.style.cursor = pickable ? "pointer" : "grab";
@@ -678,7 +679,7 @@ export class Viewer3D {
   /** Glide the view so the first visible surface along the ray sits at the center; the distance stays. */
   centerOn(ray) {
     const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
-    const groups = [this.groups.points, this.groups.skin, this.groups.organs, this.groups.muscles, this.groups.bones, this.groups.joints].filter(Boolean);
+    const groups = [this.groups.points, this.groups.skin, this.groups.organs, this.groups.knee, this.groups.muscles, this.groups.bones, this.groups.joints].filter(Boolean);
     const h = ray.intersectObjects(groups, true).find((x) => shown(x.object) && ![this.mats.faded, this.mats.over].includes(x.object.material));
     if (!h) return;
     const shift = h.point.clone().sub(this.controls.target);
