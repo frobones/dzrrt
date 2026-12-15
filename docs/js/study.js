@@ -152,14 +152,17 @@ Atlas.views = Atlas.views || {};
     channel: ["Channel", "Pick the channel the marked point is on."],
     action: ["Action", "You get the muscle. Pick what it does."],
   };
+  /* open: the page where the subject is studied, for Home's Explore buttons. */
   const SUBJECTS = {
-    points: { n: "Points", decks: { find: pointDeck(), name: pointDeck(), clues: pointDeck(), channel: pointDeck((p) => p.ch) } },
-    muscles: { n: "Muscles", decks: { find: findDeck("muscle"), name: nameDeck("muscle"), clues: MUSCLE_CLUES, action: MUSCLE_ACTION } },
-    bones: { n: "Bones", decks: { find: findDeck("bone"), name: nameDeck("bone") } },
-    landmarks: { n: "Landmarks", decks: { find: findDeck("landmark"), name: nameDeck("landmark") } },
-    organs: { n: "Organs", decks: { find: findDeck("organ"), name: nameDeck("organ") } },
-    treatment: { n: "Treatment", decks: { treatment: TREATMENTS }, help: "Which Seifukujitsu art, zone or approach goes with a condition." },
+    points: { n: "Points", open: "#atlas", decks: { find: pointDeck(), name: pointDeck(), clues: pointDeck(), channel: pointDeck((p) => p.ch) } },
+    muscles: { n: "Muscles", open: "#anatomy", decks: { find: findDeck("muscle"), name: nameDeck("muscle"), clues: MUSCLE_CLUES, action: MUSCLE_ACTION } },
+    bones: { n: "Bones", open: "#bone-Femur", decks: { find: findDeck("bone"), name: nameDeck("bone") } },
+    landmarks: { n: "Landmarks", open: "#lm-acromion", decks: { find: findDeck("landmark"), name: nameDeck("landmark") } },
+    organs: { n: "Organs", open: "#organ-all", decks: { find: findDeck("organ"), name: nameDeck("organ") } },
+    treatment: { n: "Treatment", open: "#arts", short: "Which art, zone or approach fits a condition", decks: { treatment: TREATMENTS }, help: "Which Seifukujitsu art, zone or approach goes with a condition." },
   };
+  /** The quiz subjects for Home: id, name, the page to study it on, and the ways to be asked. */
+  Atlas.QUIZ_SUBJECTS = Object.entries(SUBJECTS).map(([id, s]) => ({ id, n: s.n, open: s.open, ways: s.short || Object.keys(s.decks).map((w) => WAYS[w][0]).join(", ") }));
   /* An item's id is unique across its subject's ways. */
   for (const { decks } of Object.values(SUBJECTS)) {
     for (const [way, items] of Object.entries(decks)) items.forEach((t) => { t.about = t.id; t.id = `${way}:${t.id}`; t.way = way; });

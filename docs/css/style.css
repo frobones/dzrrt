@@ -973,6 +973,10 @@ button, a, input, select, label, [role="button"] { touch-action: manipulation; }
 .home-go:hover { background: var(--accent); color: var(--accent-ink); }
 .home-quiz { background: var(--accent); color: var(--accent-ink); }
 .home-quiz:hover { filter: brightness(1.1); }
+.home-subjects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.home-subject { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 12px 14px 12px 18px; }
+.home-subject h4 { margin: 0; font: 600 17px/1.4 var(--f-body); }
+.home-subject p { grid-column: 1 / -1; margin: 0; font-size: 13.5px; }
 .home-exams { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px 32px; align-items: center; padding: 22px 26px; }
 .home-exams-text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .home-exams h3, .home-exams p { margin: 0; }
