@@ -725,11 +725,9 @@ Atlas.views = Atlas.views || {};
       const ids = boneIds(name);
       const joints = jointsOf(name);
       const attach = Atlas.MUSCLES.filter((m) => m.v && [...m.ol, ...m.il].some((id) => Atlas.LANDMARKS[id].b === name) && inPool(m));
-      const shared = Atlas.BONE3D[name].includes("Hip bone.l") && name !== "Coxal (hip) bone";
       $("#bone-card").innerHTML = `
         <span class="eyebrow">${esc(b.region)}</span><h3 class="lens-muscle">${esc(b.name)}</h3><p class="card-sub">Netter plate ${esc(b.plate)}</p>
         ${b.notes ? `<div class="card-prose" style="margin-top:10px"><p>${esc(b.notes)}</p></div>` : ""}
-        ${shared ? `<p class="muted" style="margin:0">The 3D model's hip bone is one piece, so the whole hip bone lights; the dots mark this part.</p>` : ""}
         ${!Atlas.BONE3D[name].length ? `<p class="muted" style="margin:0">Not in the 3D model.</p>` : ""}
         ${(b.landmarks || []).length ? `<h4 class="card-h">Its landmarks</h4><div class="linked">${b.landmarks.map((l) => `<span class="chip">${esc(l)}</span>`).join("")}</div>` : ""}
         ${ids.length ? `<h4 class="card-h">Find on the body</h4><div class="linked">${ids.map((k) => `<button class="chip" data-lm="${k}">${esc(Atlas.LANDMARKS[k].n)}</button>`).join("")}</div><div id="lm-out"></div>` : ""}
@@ -740,7 +738,9 @@ Atlas.views = Atlas.views || {};
     /* A click on the 3D skeleton picks that bone, on the side clicked. Teeth and cartilages have no entry. */
     function pickPiece(piece) {
       const left = piece.replace(/\.r$/, ".l");
-      const name = Object.keys(Atlas.BONE3D).find((k) => Atlas.BONE3D[k].includes(left));
+      /* The ilium is also part of the hip bone's entry, so the entry with the fewest pieces is the one clicked. */
+      const name = Object.keys(Atlas.BONE3D).filter((k) => Atlas.BONE3D[k].includes(left))
+        .sort((a, b) => Atlas.BONE3D[a].length - Atlas.BONE3D[b].length)[0];
       if (!name) return;
       showBone(name, piece.endsWith(".r") ? "R" : "L");
       Atlas.setHash("bone-" + encodeURIComponent(name));

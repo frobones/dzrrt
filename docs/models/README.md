@@ -5,7 +5,7 @@ site's 3D views.
 
 | File | Contents |
 | --- | --- |
-| `bones.glb` | The skeleton, one node per bone |
+| `bones.glb` | The skeleton, one node per bone, with each hip bone cut into its ilium, ischium and pubis |
 | `muscles.glb` | Skeletal muscles, one node per muscle, part or head |
 | `joints.glb` | Ligaments, joint capsules, menisci and intervertebral discs |
 | `attach.glb` | Origin and insertion surfaces on the bones |
@@ -34,8 +34,8 @@ These models are derived from **Z-Anatomy**, which is built on **BodyParts3D**.
 
 As a derivative of Z-Anatomy, the files in this folder are licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They were changed from
-the originals by selecting the musculoskeletal parts, simplifying the meshes and
-converting them to glTF; the pictures in `thumbs/` and `docs/img/terms/` are renders
+the originals by selecting the musculoskeletal parts, cutting the hip bones into their
+three parts, simplifying the meshes and converting them to glTF; the pictures in `thumbs/` and `docs/img/terms/` are renders
 of those models, under the same license. The rest of the site is not covered by this license.
 
 `organs.glb` is made by `tools/anatomy/export_body.py`. Z-Anatomy's own kidney model

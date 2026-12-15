@@ -34,7 +34,7 @@ const TOE = "Distal phalanx of second finger of foot.r";
 
 /* Side bending is shared between the joints under T11 down to L5 (their heights); each turns everything above it. */
 const BENDS = [["T11", 1.15], ["T12", 1.12], ["L1", 1.085], ["L2", 1.06], ["L3", 1.03], ["L4", 1], ["L5", 0.965]];
-const TRUNK_FIXED = `Sacrum|Coccyx|Hip bone|Femur|Patella|Tibia|Fibula|Talus|${FOOT}`;
+const TRUNK_FIXED = `Sacrum|Coccyx|Ilium|Ischium|Pubis|Femur|Patella|Tibia|Fibula|Talus|${FOOT}`;
 const bendParts = BENDS.map(([, y], i) => {
   const below = BENDS.slice(i + 1).map(([v]) => `Vertebra ${v}$`);
   return { on: new RegExp(`^(?!.*(?:${[TRUNK_FIXED, ...below].join("|")}))`), pivot: [0, y, -0.03], axis: Z, n: 0, a: 4, b: -4 };
@@ -102,7 +102,7 @@ const MOTIONS = {
     near: THORAX, fit: /Scapula|Clavicle/, tips: { a: [[-0.2, 1.36, -0.07]], b: [[-0.075, 1.3, -0.125]] }, from: [0, 0.9, -1],
   },
   lat: {
-    parts: bendParts, near: /^(Sacrum|Hip bone)/, tips: ["Frontal bone"], from: [0, 0.05, 1], labels: ["Right", "Left"],
+    parts: bendParts, near: /^(Sacrum|Ilium|Ischium|Pubis)/, tips: ["Frontal bone"], from: [0, 0.05, 1], labels: ["Right", "Left"],
   },
   circ: {
     spin: true,

@@ -12,12 +12,16 @@ Run inside Blender (5.x), with scripts in the .blend disabled:
 Z-Anatomy is CC BY-SA 4.0 and built on BodyParts3D (CC BY 4.0); see the license
 exception in AGENTS.md. Its non-commercial parts (inner ear, kidney) are never in
 these collections, and the nervous-system collection is excluded outright.
+
+Z-Anatomy models each hip bone as one mesh but paints the ilium, ischium and pubis
+in three bone materials. split_hip() cuts it into those three pieces.
 """
 
 import json
 import re
 import sys
 
+import bmesh
 import bpy
 
 SKELETAL = "1: Skeletal system"
@@ -37,6 +41,10 @@ MUSCLE_KEEP_NAMES = ("iliotibial tract",)
 BUDGET = {"bones": 160_000, "muscles": 320_000, "joints": 40_000, "attach": 30_000}
 MIN_TRIS = 240
 
+# The hip bone's materials -> the bone each one paints. Its joint surfaces are painted "Cartilage" instead.
+HIP_PARTS = {"Bone-6": "Ilium", "Bone-7": "Ischium", "Bone-1": "Pubis"}
+HIP_CARTILAGE = "Cartilage"
+
 MAIN = re.compile(r"\.(l|r|j)$")  # whole structures: left, right, or midline (joined)
 ATTACH = re.compile(r"\.([oe])\d*([lr])$")  # origin (o) and insertion/end (e) surfaces
 SUFFIX = re.compile(r"\.\w+$")  # any other suffix marks labels and helper meshes
@@ -50,6 +58,37 @@ def cols(o: "bpy.types.Object") -> set[str]:
 def tris(o: "bpy.types.Object") -> int:
     """Triangle count of a mesh object."""
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def split_hip() -> None:
+    """Replace each "Hip bone" mesh with an ilium, an ischium and a pubis, cut along its painted borders."""
+    for side in "lr":
+        hip = bpy.data.objects[f"Hip bone.{side}"]
+        paint = [m.name for m in hip.data.materials]
+        if set(paint) != {*HIP_PARTS, HIP_CARTILAGE}:
+            raise SystemExit(f"{hip.name}: expected materials {[*HIP_PARTS, HIP_CARTILAGE]}, found {paint}")
+        polys = hip.data.polygons
+        owner = {p.index: HIP_PARTS[paint[p.material_index]] for p in polys if paint[p.material_index] in HIP_PARTS}
+        bone_faces = [(polys[i].center.copy(), part) for i, part in owner.items()]
+        # Cartilage goes to the nearest bone, which shares the hip socket's between all three.
+        for p in polys:
+            if p.index not in owner:
+                owner[p.index] = min(bone_faces, key=lambda f: (f[0] - p.center).length_squared)[1]
+        for part in HIP_PARTS.values():
+            piece = hip.copy()
+            piece.data = hip.data.copy()
+            piece.name = f"{part}.{side}"
+            if piece.name != f"{part}.{side}":
+                raise SystemExit(f"The model already has an object named {part}.{side}")
+            bm = bmesh.new()
+            bm.from_mesh(piece.data)
+            bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i, o in owner.items() if o != part], context="FACES")
+            bm.to_mesh(piece.data)
+            bm.free()
+            for c in hip.users_collection:
+                c.objects.link(piece)
+        bpy.data.objects.remove(hip, do_unlink=True)
 
 
 def select(layer: str) -> list[tuple["bpy.types.Object", dict]]:
@@ -93,6 +132,8 @@ def main() -> None:
     layer, out_dir = sys.argv[-2], sys.argv[-1]
     if layer not in BUDGET:
         raise SystemExit(f"unknown layer {layer!r}; expected one of {sorted(BUDGET)}")
+    if layer == "bones":
+        split_hip()
     picked = select(layer)
     keep = {o.name for o, _ in picked}
     # Remove everything else so the exporter sees only this layer.
@@ -104,7 +145,9 @@ def main() -> None:
     records = []
     for o, rec in picked:
         t = tris(o)
-        r = 1.0 if t <= MIN_TRIS else max(ratio, MIN_TRIS / t)
+        # Simplifying the hip's pieces one by one would open gaps along their shared borders.
+        whole = o.name.split(".")[0] in HIP_PARTS.values()
+        r = 1.0 if whole or t <= MIN_TRIS else max(ratio, MIN_TRIS / t)
         if r < 1.0:
             o.modifiers.new("simplify", "DECIMATE").ratio = r
         o.hide_set(False)
