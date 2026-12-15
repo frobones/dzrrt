@@ -1,7 +1,7 @@
 /*
  * Anatomy view: bones and muscles from Netter's Anatomy Coloring Book, the course's
  * anatomy text (Handbook 4.54), tied to the channels, points and kata.
- * Panels: a muscle explorer, and bones and joints with their landmarks, each showing the
+ * Panels: a muscle explorer, bones and joints with their landmarks, and the organs (organs3d.js), each showing the
  * body in 3D (docs/js/viewer3d.js, loaded on demand). The muscle quiz is a Quizzes mode (study.js).
  * Muscle and bone cards carry the book's plate summaries and clinical notes.
  * The site-wide Exam | Everything switch (Atlas.examOnly) scopes the muscles and bones
@@ -128,9 +128,9 @@ Atlas.views = Atlas.views || {};
    * Wire a figure column and build its viewer with start3d. Its controls turn the body,
    * toggle layers (data-layer) and set viewer options (data-opt).
    */
-  function bindFigures(id, start3d) {
+  function bindFigures(id, start3d, turn = (side) => viewer.view(side)) {
     const col = $(`#${id}-col`);
-    col.addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b && viewer) viewer.view(b.dataset.side); });
+    col.addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b && viewer) turn(b.dataset.side); });
     col.addEventListener("change", (e) => {
       if (!viewer) return;
       const t = e.target;
@@ -190,10 +190,10 @@ Atlas.views = Atlas.views || {};
   Atlas.views.anatomy = function () {
     const root = $("#view-anatomy");
     root.innerHTML = `
-      <p class="view-intro">Bones and muscles from <i>Netter's Anatomy Coloring Book</i>, the course's anatomy text (Handbook 4.54), in our own words with the book's plate numbers. The exam covers the skull, spine and limbs, the palpable landmarks, the knee, and each listed muscle's origin, insertion and action (Handbook 4.54, muscle list 4.55-4.61). <b>Exam</b> shows just that; <b>Everything</b> adds the rest of the book's chapters 2 and 3.</p>
+      <p class="view-intro">Muscles, bones and organs from <i>Netter's Anatomy Coloring Book</i>, the course's anatomy text (Handbook 4.54), in our own words with the book's plate numbers. The exam covers the skull, spine and limbs, the palpable landmarks, the knee, and each listed muscle's origin, insertion and action, and the major organs (Handbook 4.54, muscle list 4.55-4.61). <b>Exam</b> shows just that; <b>Everything</b> adds the rest of the book's chapters 2 and 3.</p>
       <div class="anat-bar">
         <div class="seg" id="anat-panels" role="group" aria-label="Section">
-          <button data-p="muscles" aria-pressed="true">Muscles</button><button data-p="bones" aria-pressed="false">Bones and joints</button>
+          <button data-p="muscles" aria-pressed="true">Muscles</button><button data-p="bones" aria-pressed="false">Bones and joints</button><button data-p="organs" aria-pressed="false">Organs</button>
         </div>
       </div>
       <div id="anat-body"></div>`;
@@ -203,8 +203,8 @@ Atlas.views = Atlas.views || {};
   };
 
   /**
-   * Open the Anatomy tab on one thing: a muscle id, or {bone}, {lm} (a landmark id) or {joint},
-   * which open in Bones and joints. Anything the exam leaves out switches the site to Everything.
+   * Open the Anatomy tab on one thing: a muscle id, {organ} (an organ id, or "all"), or {bone}, {lm} (a landmark id) or
+   * {joint}, which open in Bones and joints. Anything the exam leaves out switches the site to Everything.
    */
   Atlas.anatomyGo = (arg) => {
     if (arg.region) {
@@ -224,6 +224,12 @@ Atlas.views = Atlas.views || {};
       S.region = null;
       if (S.panel === "muscles" && S.reselect && S.reselect(arg)) return;
       panel("muscles");
+      return;
+    }
+    if (arg.organ) {
+      if (S.panel === "organs") { S.reselect(arg); return; }
+      S.pending = arg;
+      panel("organs");
       return;
     }
     if (typeof arg === "string") {
@@ -252,7 +258,14 @@ Atlas.views = Atlas.views || {};
     $("#anat-panels").querySelectorAll("[data-p]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
     viewerRequest++;
     dropViewer();
-    ({ muscles, bones })[p]();
+    ({ muscles, bones, organs })[p]();
+  }
+  /* The Organs panel (organs3d.js). Its card stands on its own without the 3D body. */
+  function organs() {
+    const go = S.pending;
+    S.pending = S.redraw = null;
+    const open = Atlas.organPanel({ body: $("#anat-body"), figColumn, bindFigures, makeViewer, whenLoaded, revealFigure }, go && go.organ);
+    S.reselect = (arg) => open(arg.organ);
   }
 
   /* ---------- Muscles ---------- */
@@ -973,18 +986,4 @@ Atlas.views = Atlas.views || {};
       ${tiles.length ? Atlas.glance(tiles) : ""}
       ${j.notes ? `<p class="muted">${esc(j.notes)}</p>` : ""}`);
   }
-
-  /* Muscle chips anywhere open the explorer; movement chips open Body Terms at that card. */
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-muscle]");
-    if (b) { e.preventDefault(); Atlas.go("anatomy", b.dataset.muscle); return; }
-    const rg = e.target.closest("[data-region]");
-    if (rg) { e.preventDefault(); Atlas.go("anatomy", { region: rg.dataset.region }); return; }
-    const mv = e.target.closest("[data-move]");
-    if (mv) {
-      Atlas.go("terms");
-      const card = document.querySelector(`.move[data-m="${mv.dataset.move}"]`);
-      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  });
 })();

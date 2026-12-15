@@ -111,6 +111,7 @@ const RESOLVERS = [
   [/^tm-move-(.+)$/, (m) => Atlas.TERMS.moves.some((x) => x.id === m[1])],
   [/^tm-g-(.+)$/, (m) => Atlas.TERMS.glossary.some((x) => x.t.toLowerCase() === decodeURIComponent(m[1]))],
   [/^bone-(.+)$/, (m) => Atlas.BONES.some((x) => x.name === decodeURIComponent(m[1]))],
+  [/^organ-(.+)$/, (m) => m[1] === "all" || Atlas.ORGAN_LIST.some((o) => o.id === m[1])],
   [/^joint-(.+)$/, (m) => Atlas.JOINTS.some((x) => x.name === decodeURIComponent(m[1]))],
   [/^lm-(.+)$/, (m) => Boolean(Atlas.LANDMARKS[m[1]])],
   [/^sg-([^~]+)(?:~(.+))?$/, (m) => Atlas.GUIDES.some((g) => g.id === m[1] && (!m[2] || g.items.some((it) => it.id === m[2])))],
@@ -132,6 +133,7 @@ const walk = (x, where) => {
   } else if (x && typeof x === "object") Object.entries(x).forEach(([k, v]) => (k === "go" || k === "watch" || k === "see" || Array.isArray(v) || typeof v === "object") && walk(v, where));
 };
 for (const g of Atlas.GUIDES) for (const item of g.items) walk(item.go || [], `study guide ${g.id}, item ${item.id}`);
+for (const o of Atlas.ORGAN_LIST) links.push([`or-${o.sec}`, `organ ${o.id}`]);
 for (const c of Atlas.CASES) c.steps.forEach((st, i) => walk(st.go || [], `client case ${c.id}, step ${i + 1}`));
 for (const x of Atlas.LENSES.complaints) links.push(["case-" + x.case, `the Two Lenses complaint ${x.id}`]);
 for (const { R, s } of sections) {

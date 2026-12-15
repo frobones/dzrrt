@@ -18,11 +18,6 @@ const COLORS = {
 };
 /* Attachment areas on one landmark, a color per muscle. They keep clear of the Five Phase colors, which mean something else here. */
 const AREA_COLORS = [0xe36bb0, 0x27bccb, 0x9266e8, 0xb5d433, 0x9c5f38, 0xf7c9e4, 0x0f6f78, 0x6d1f5c];
-/* Organs take their body system's color (the "system" extra on each node of organs.glb). */
-const ORGAN_COLORS = {
-  heart: 0xb3263a, respiratory: 0xe3a2a0, digestive: 0xd29a5c, urinary: 0x9e4a3a, endocrine: 0x8f6bb3,
-  lymphoid: 0x7a3d6b, genital: 0xd98aa0,
-};
 /* Below this skin opacity a click reaches the muscles under the skin. */
 const SKIN_BLOCKS = 0.5;
 /* Flow arrows sit FLOW_GAP metres apart along each channel and travel FLOW_SPEED metres a second. */
@@ -80,8 +75,8 @@ export class Viewer3D {
   /**
    * @param {HTMLElement} host  element to render into; it should have a height
    * @param {{onPick?: (muscleId: string) => void, onPoint?: (pointId: string) => void,
-   *   onBone?: (piece: string) => void, quiet?: boolean, onHidden?: (count: number) => void}} opts
-   *   quiet: no name on hover.
+   *   onBone?: (piece: string) => void, onOrgan?: (piece: string) => void, organName?: (piece: string) => string, layers?: string[], quiet?: boolean, onHidden?: (count: number) => void}} opts
+   *   quiet: no name on hover. organName: what to call an organ piece on hover. layers: loaded first (bones and muscles).
    *   onHidden: called with how many muscles are hidden by click, after each change.
    */
   constructor(host, opts = {}) {
@@ -140,7 +135,7 @@ export class Viewer3D {
       spot: material(COLORS.spot, { emissive: 0x0a1020, roughness: 0.4 }),
       skin: material(COLORS.skin, { roughness: 0.8 }), shorts: material(COLORS.shorts, { roughness: 0.9 }),
     };
-    for (const k in ORGAN_COLORS) this.mats["organ:" + k] = material(ORGAN_COLORS[k], { roughness: 0.5 });
+    for (const k in Atlas.ORGAN_SYSTEMS) this.mats["organ:" + k] = material(Atlas.ORGAN_SYSTEMS[k].color, { roughness: 0.5 });
     /* The sinew groups' areas lie over the skin, see-through so its shape shows. */
     for (const g of Atlas.SINEW_GROUPS) {
       this.mats["sinew:" + g.id] = material(g.color, { transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
@@ -159,7 +154,7 @@ export class Viewer3D {
     /* A model piece takes the outermost layer of the muscles it belongs to (Atlas.MUSCLE_LAYERS). */
     this.partLayer = {};
     for (const id in map) for (const p of map[id].parts) this.partLayer[p] = Math.min(this.partLayer[p] ?? 3, Atlas.MUSCLE_LAYERS[id]);
-    await Promise.all(["bones", "muscles"].map((l) => this.addLayer(l)));
+    await Promise.all((this.opts.layers || ["bones", "muscles"]).map((l) => this.addLayer(l)));
     const box = new THREE.Box3().setFromObject(this.groups.bones);
     this.body = { center: box.getCenter(new THREE.Vector3()), size: box.getSize(new THREE.Vector3()) };
     this.view("front", false);
@@ -639,6 +634,7 @@ export class Viewer3D {
       else if (h && h.part && this.clickHides) this.hideHit(h);
       else if (h && h.muscle && this.opts.onPick) this.opts.onPick(h.muscle);
       else if (h && h.bone) this.opts.onBone(h.bone);
+      else if (h && h.organ && this.opts.onOrgan) this.opts.onOrgan(h.organ);
     };
     /*
      * On a touch screen a double tap centers the view on the spot tapped: the phone's way to
@@ -668,10 +664,10 @@ export class Viewer3D {
       const p = h && h.point && Atlas.POINTS[h.point];
       const m = h && h.muscle && Atlas.MUSCLES.find((x) => x.id === h.muscle);
       const b = h && h.bone && h.bone.replace(/\.[lr]$/, "");
-      const organ = h && h.organ && h.organ.replace(/\.[lrj]$/, "");
+      const organ = h && h.organ && (this.opts.organName || ((n) => n.replace(/\.[lrj]$/, "")))(h.organ);
       const piece = h && h.part && !m && h.part.replace(/\.[lr]$/, "");
       const name = p ? `${p.code || p.id} ${Atlas.pointName(p)}` : m ? m.n : piece || b || organ || "";
-      const pickable = (p && this.opts.onPoint) || (m && this.opts.onPick) || (h && h.part && this.clickHides) || b;
+      const pickable = (p && this.opts.onPoint) || (m && this.opts.onPick) || (h && h.part && this.clickHides) || b || (h && h.organ && this.opts.onOrgan);
       this.hover.textContent = h && h.part && this.clickHides ? `Hide ${name}` : name;
       this.hover.hidden = !name;
       canvas.style.cursor = pickable ? "pointer" : "grab";
