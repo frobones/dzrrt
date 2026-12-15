@@ -290,3 +290,21 @@ Atlas.PLATES = [
  {"id": "3-31", "t": "Intrinsic Foot Muscles", "d": "The intrinsic sole muscles lie in four layers beneath the plantar aponeurosis and work alongside the long flexor tendons from the leg. They mirror the hand's pattern, including plantar interossei that adduct (PAD) and dorsal interossei that abduct (DAB) the toes. Plantar fasciitis is the clinical note.", "clin": [{"t": "Plantar fasciitis", "d": "Inflammation of the plantar aponeurosis where it attaches to the calcaneus is a frequent cause of heel pain, especially in joggers, with pain that can spread toward the toes."}]},
  {"id": "3-32", "t": "Summary of Lower Limb Muscles", "d": "A review plate grouping lower limb muscles by joint and action, from hip to intertarsal joints. Gluteal muscles extend, abduct and rotate the hip; anterior thigh extends the knee; medial thigh adducts; posterior thigh extends the hip and flexes the knee. In the leg, the lateral group everts, the anterior group dorsiflexes and the posterior group plantarflexes."}
 ];
+
+(() => {
+  /* Joints whose bones are described generally ("adjacent carpals", "rib"), listed on the cards they belong to. */
+  const CARPAL_JOINTS = ["Intercarpal joints", "Midcarpal joint"];
+  const SPINE_JOINTS = ["Intervertebral joints (vertebral bodies)"];
+  Atlas.MORE_JOINTS = {
+    "Cervical vertebrae (C3–C7)": SPINE_JOINTS, "Thoracic vertebrae (T1–T12)": SPINE_JOINTS, "Lumbar vertebrae (L1–L5)": SPINE_JOINTS,
+    "Sternum": ["First sternocostal joint"], "Ribs (12 pairs)": ["First sternocostal joint", "Costochondral joints", "Interchondral joints"],
+    ...Object.fromEntries(["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate"].map((b) => [b, CARPAL_JOINTS])),
+    "Metacarpals (1–5)": ["Metacarpophalangeal (MCP) joints"], "Phalanges of the hand": ["Metacarpophalangeal (MCP) joints"],
+    "Metatarsals (1–5)": ["Tarsometatarsal joints", "Intermetatarsal joints"],
+    "Cuneiforms (medial, intermediate, lateral)": ["Tarsometatarsal joints"], "Cuboid": ["Tarsometatarsal joints"],
+  };
+  /* The study guide leaves out the individual bones of the hands and feet (Handbook 4.54). */
+  Atlas.BONES_OFF_EXAM = new Set(["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate",
+    "Sesamoid bones of the hand", "Talus", "Calcaneus", "Navicular", "Cuboid", "Cuneiforms (medial, intermediate, lateral)",
+    "Sesamoid bones of the foot"]);
+})();

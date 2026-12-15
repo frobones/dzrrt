@@ -678,7 +678,16 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .area-key:disabled { border-style: dashed; cursor: default; }
 .area-key[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .open-body .area-hint { margin-top: 4px; font-size: 13px; }
-.attach-line .linkish, .attach-row .linkish { text-align: left; }
+.attach-name, .attach-spots { display: grid; gap: 4px; align-content: start; justify-items: start; }
+.attach-name .linkish { font-size: 13px; }
+.attach-name .linkish[hidden] { display: none; }
+/* A name that shows something on the body, in place: dotted, where a link to another page is underlined. */
+.inplace { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.inplace[aria-pressed="true"] { font-weight: 600; text-decoration-style: solid; text-decoration-thickness: 2px; }
+.picked .end-o, [data-spot][aria-pressed="true"] + .muted .end-o { color: #d94b2b; font-weight: 600; }
+.picked .end-i, [data-spot][aria-pressed="true"] + .muted .end-i { color: #2f6fd6; font-weight: 600; }
+/* While a whole muscle shows, the body isn't using the landmark's color key. */
+.muscle-on .area-key { opacity: 0.35; }
 .attach-row { display: grid; grid-template-columns: 1fr 1.1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .also-named { margin: 10px 0 0; font-size: 13.5px; }
 .also-named b { color: var(--ink); font-weight: 600; }
