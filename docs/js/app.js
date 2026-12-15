@@ -173,11 +173,11 @@ window.Atlas = window.Atlas || {};
   /* ---------- Navigation ---------- */
   /*
    * The five places in the header. Learn groups the study pages by the exam they serve, each
-   * with its handbook study guide; Explore holds the tools for browsing. Today's exam cards
+   * with its handbook study guide; Explore holds the tools for browsing. Home's exam cards
    * are built from the same list, so the two never disagree.
    */
   Atlas.NAV = [
-    { id: "today", n: "Today", view: "today" },
+    { id: "today", n: "Home", view: "today" },
     { id: "learn", n: "Learn", groups: [
       { n: "Asian Medicine", ref: "Handbook 3.4-3.7", items: [["foundations", "Foundations"], ["chuden", "Chuden Ichi additions"], ["phases", "Five Phases"], ["clock", "Body Clock"], ["depth", "Depth & Pain"], ["lenses", "Two Lenses"]] },
       { n: "Anatomy", ref: "Handbook 4.54", items: [["anatomy", "Muscles, regions and bones"], ["organs", "Organs and systems"], ["terms", "Body Terms"]] },
@@ -185,7 +185,7 @@ window.Atlas = window.Atlas || {};
       { n: "Standards and History", ref: "Handbook 5.4, 6.3", items: [["dzrsi", "Standards of Practice and History"]] },
     ] },
     { id: "practice", n: "Practice", groups: [
-      { items: [["review", "Daily review", "The cards due today, mixed across exams"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics with their cards to learn and test"],
+      { items: [["review", "Review", "An endless stream of cards, mixed across exams"], ["flash", "Flash cards", "Question on the front, answer on the back"], ["exam", "Practice exams", "A mock of each written exam, scored like the real one"], ["guides", "Study guides", "Each exam's topics with their cards to learn and test"],
         ["cases", "Client cases", "Work out a session for a made-up client"], ["study", "Quizzes", "Locate, name, function, channel, treatment and DZRSI"]] },
     ] },
     { id: "explore", n: "Explore", groups: [
@@ -242,32 +242,16 @@ window.Atlas = window.Atlas || {};
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.querySelector('button[aria-expanded="true"]')) close(true); });
   }
 
-  /* Where you have been, for Today: the places you opened (newest first) and the pages you visited. */
-  const RECENT_MAX = 6;
-  function remember(view, hash) {
-    const seen = store.get("seen", {});
-    if (!seen[view] || (hash !== view && !seen[hash])) {
-      seen[view] = true;
-      if (hash !== view) seen[hash] = true;
-      store.set("seen", seen);
-    }
-    if (hash === view || view === "today") return;
-    store.set("recent", [hash, ...store.get("recent", []).filter((h) => h !== hash)].slice(0, RECENT_MAX));
-  }
-  Atlas.seen = (key) => Boolean(store.get("seen", {})[key]);
-  Atlas.recent = () => store.get("recent", []);
-
   /* ---------- Routing ---------- */
-  const VIEWS = ["today", "review", "exam", "guides", "cases", "foundations", "chuden", "organs", "katatheory", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
+  const VIEWS = ["today", "review", "flash", "exam", "guides", "cases", "foundations", "chuden", "organs", "katatheory", "videos", "atlas", "kata", "arts", "clock", "phases", "depth", "study", "lenses", "terms", "anatomy", "dzrsi", "connections"];
   const inited = {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "today";
     VIEWS.forEach((v) => { $("#view-" + v).classList.toggle("active", v === view); });
     markNav(view);
-    remember(view, hashFor(view, arg));
     if (!inited[view]) { inited[view] = true; (view === "atlas" ? initAtlas : Atlas.views[view])(); }
     if (view === "today") Atlas.todayRefresh();
-    if (view === "review") Atlas.reviewRefresh();
+    if (view === "review" || view === "flash") Atlas.reviewRefresh(view);
     if (view === "exam") Atlas.examRefresh();
     if (view === "guides") Atlas.guidesGo(arg);
     if (view === "cases") Atlas.casesGo(arg);
@@ -355,7 +339,6 @@ window.Atlas = window.Atlas || {};
       history.pushState(null, "", "#" + hash);
     }
     shownHash = location.hash;
-    remember(viewOf(hash), hash);
   };
   Atlas.go = function (view, arg) {
     Atlas.setHash(hashFor(view, arg));

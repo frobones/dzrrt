@@ -2,7 +2,7 @@
  * Practice exams: a mock of each of the three written exams (Handbook 1.10-1.11), built from
  * the review deck as multiple-choice questions. Answers stay hidden until you finish; then the
  * page scores you against the pass marks (each exam at least 70%, the three averaging 75%) and
- * lists what you missed, which you can send to the Daily review.
+ * lists what you missed, which you can send to Review.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -16,7 +16,7 @@ Atlas.views = Atlas.views || {};
     { id: "anatomy", n: "Anatomy and Physiology", what: "Bones, muscles, joints, organs and body terms", decks: ["Anatomy"] },
   ];
   const PASS_EACH = 70, PASS_AVERAGE = 75, LENGTHS = [10, 25, 50], LONGEST = 200;
-  /** The written exams' pass marks (Handbook 1.10-1.11), which Daily review grades a session against too. */
+  /** The written exams' pass marks (Handbook 1.10-1.11), which Review grades a session against too. */
   Atlas.PASS_MARKS = { each: PASS_EACH, average: PASS_AVERAGE };
 
   /* An answer too long to read as an option is skipped. */
@@ -92,7 +92,7 @@ Atlas.views = Atlas.views || {};
 
   /**
    * One fact of a deck card as a multiple-choice question ({ label, right, wrong, opts, ask,
-   * note, asked }), or null; Daily review asks new cards this way.
+   * note, asked }), or null; Review asks new cards this way.
    */
   Atlas.factQuestion = (c, label, rand = Math.random) => {
     const cards = examCards(c), v = c.facts.find(([k]) => k === label)[1];
@@ -131,7 +131,7 @@ Atlas.views = Atlas.views || {};
   /**
    * A multiple-choice quiz drawn into el(): one question at a time with Back and Next, nothing
    * marked until you finish, then the score against the 70% mark and what you missed, which you
-   * can send to the Daily review. The Practice exams and the study guides' quizzes both run on
+   * can send to Review. The Practice exams and the study guides' quizzes both run on
    * it. title names it; onFinish(pct) records the score; extra() adds html under the result;
    * again is the label of the button that, like Quit, calls onQuit().
    */
