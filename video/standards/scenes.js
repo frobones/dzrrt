@@ -20,7 +20,7 @@ export default {
     card(s, 'Code of Ethics', [['represent your training honestly', '#train'], ['do only what you are trained to do', '#train'], ['keep records; refer when needed', '#records'], ['keep everything confidential', '#private'], ['a clean, safe, private setting', '#safe'], ['bodywork and sex: completely separate', '#sex', 'red']], { markAt: '#pledge', sub: 'every student signs it' });
   },
   legal(s) {
-    card(s, 'Legal guidelines', [['know the local regulations', '#know'], ['family and friends, unless the state forbids', '#family'], ['the training is not a license', '#family', 'red'], ['never diagnose, prescribe, or exceed training', '#never', 'red'], ['keep what clients say private', '#conf'], ['exception: disclosed abuse may be reported', '#abuse']], { markAt: '#know' });
+    card(s, 'Legal guidelines', [['know the local regulations', '#know'], ['family and friends, unless the state forbids', '#family'], ['never diagnose, prescribe, or exceed training', '#never', 'red'], ['keep what clients say private', '#conf'], ['exception: disclosed abuse may be reported', '#abuse']], { markAt: '#know' });
   },
   bodyworker(s) {
     card(s, 'The bodyworker', [['short, smooth nails', '#hands'], ['nitrile, not latex, over a wound', '#hands'], ['no work when contagious', '#sick', 'red'], ['no work after alcohol', '#sick'], ['never touch broken skin', '#skin', 'red']], { markAt: '#hands' });
@@ -59,6 +59,6 @@ export default {
     heading(s, 'Recap', -1);
     RECAP.forEach(([str, , c], i) => s.text(str, { y: s.safe.top + u * (28 + i * 11), size: u * 4.4, color: c || 'ink', at: -1 }));
     s.text('When in doubt, check it out.', { y: s.safe.top + u * 76, size: u * 5, font: 'display', color: 'red', at: -1 });
-    s.text('Study site: the DZRSI Exam tab, with quiz questions', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
+    s.text('Study site: Standards and History, with quizzes', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
   },
 };

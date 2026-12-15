@@ -2,7 +2,7 @@
 // Helpers come from ../_shared (ink.js, trace.js), copied into lib/ by
 // tools/video/sync_shared.mjs.
 import { TAU, INK, CINNABAR, brush, bloom, unit, heading } from './lib/ink.js';
-import { figure, drawFigure, traceChannel, sidePanel, HEX, chText } from './lib/trace.js';
+import { figure, figurePair, drawFigure, traceChannel, sidePanel, HEX, chText } from './lib/trace.js';
 
 const BLUE = '#3c5f8f';
 
@@ -64,9 +64,9 @@ export default {
     s.camera([]);
     const F = figure(s, s.cx - s.safe.w * 0.26);
     drawFigure(s, F, 0);
-    const words = [['superior', 150, -10], ['inferior', 150, 655], ['medial', 150, 300], ['lateral', 275, 300], ['proximal', 250, 210], ['distal', 262, 400]];
+    const words = [['superior', 150, -10], ['inferior', 150, 655], ['medial', 150, 300], ['lateral', 275, 300], ['proximal', 250, 210], ['distal', 272, 360]];
     words.forEach(([w, gx, gy], i) => { const [x, y] = F.at(gx, gy); s.text(w, { x: x + (gx > 200 ? u * 4 : 0), y, size: u * 3.4, color: i % 2 ? 'blue' : 'red', align: gx > 200 ? 'left' : 'center', at: '#lang' }); });
-    sidePanel(s, 'Body Terms', [['anatomy’s language for place and movement', '#lang'], ['on the anatomy exam', '#exam', 'red'], ['the worksheets ask you to define it', '#exam'], ['every word starts from one pose', '#start']], { x: s.cx + s.safe.w * 0.02, width: 0.46 });
+    sidePanel(s, 'Body Terms', [['words for place and movement', '#lang'], ['on the anatomy exam', '#exam', 'red'], ['the worksheets ask you to define it', '#exam'], ['every word starts from one pose', '#start']], { x: s.cx + s.safe.w * 0.02, width: 0.46 });
   },
 
   // ---------- Anatomical position ----------
@@ -75,7 +75,7 @@ export default {
     s.camera([]);
     const F = figure(s, s.cx - s.safe.w * 0.26);
     drawFigure(s, F, 0);
-    for (const sd of [-1, 1]) { const [x, y] = F.at(150 + sd * 112, 395); s.draw({ x, y, at: '#arms', dur: 0.8 }, (ctx, life) => bloom(ctx, 0, 0, u * 2.2, life.p, CINNABAR, { alpha: 0.5, rings: 3 })); }
+    for (const sd of [-1, 1]) { const [x, y] = F.at(150 + sd * 98, 345); s.draw({ x, y, at: '#arms', dur: 0.8 }, (ctx, life) => bloom(ctx, 0, 0, u * 2.2, life.p, CINNABAR, { alpha: 0.5, rings: 3 })); }
     const [rx, ry] = F.at(15, 120), [lx] = F.at(285, 120);
     s.text('client’s right', { x: rx, y: ry, size: u * 3.6, color: 'red', align: 'right', at: '#right' });
     s.text('client’s left', { x: lx, y: ry, size: u * 3.6, color: 'blue', align: 'left', at: '#right' });
@@ -134,7 +134,7 @@ export default {
     const [mx, my] = F.at(150, 250), [lx2] = F.at(330, 250);
     arrow(s, [(mx + lx2) / 2, my], [mx + u * 2, my], { at: '#med', color: CINNABAR, seed: 5 });
     arrow(s, [(mx + lx2) / 2, my], [lx2, my], { at: '#med', color: BLUE, seed: 7 });
-    s.text('medial', { x: mx + u * 3, y: my - u * 7, size: u * 3.6, color: 'red', at: '#med' });
+    s.text('medial', { x: mx - u * 2, y: my - u * 5, size: u * 3.6, color: 'red', at: '#med' });
     s.text('lateral', { x: lx2, y: my - u * 4, size: u * 3.6, color: 'blue', at: '#med' });
     sidePanel(s, 'Directions', [['superior: toward the head', '#sup', 'red'], ['inferior: toward the feet', '#sup', 'blue'], ['anterior: the front', '#ant', 'red'], ['posterior: the back', '#ant', 'blue'], ['medial: toward the midline', '#med', 'red'], ['lateral: away from it', '#med', 'blue']], { x: s.cx + s.safe.w * 0.04, width: 0.44 });
   },
@@ -144,7 +144,7 @@ export default {
     s.camera([]);
     const F = figure(s, s.cx - s.safe.w * 0.32);
     drawFigure(s, F, 0);
-    const [px, py] = F.at(218, 175), [dx, dy] = F.at(262, 400);
+    const [px, py] = F.at(236, 165), [dx, dy] = F.at(272, 345);
     arrow(s, [(px + dx) / 2 + u * 6, (py + dy) / 2], [px + u * 6, py], { at: '#prox', color: CINNABAR, seed: 1 });
     arrow(s, [(px + dx) / 2 + u * 6, (py + dy) / 2], [dx + u * 6, dy], { at: '#prox', color: BLUE, seed: 3 });
     s.text('proximal', { x: px + u * 9, y: py, size: u * 3.6, color: 'red', align: 'left', at: '#prox' });
@@ -162,12 +162,11 @@ export default {
 
   'directions-3'(s) {
     s.camera([]);
-    const F = figure(s, s.cx - s.safe.w * 0.26);
-    drawFigure(s, F, 0);
-    const figs = { front: F };
-    for (const k of ['SP', 'LV']) traceChannel(s, figs, k, { at: '#yin', dur: 3, w: 0.7 });
-    for (const k of ['ST', 'GB']) traceChannel(s, figs, k, { at: '#yang', dur: 3, w: 0.7 });
-    sidePanel(s, 'Words on the channels', [['Yin channels: medial side of the limbs', '#yin', 'blue'], ['Yang channels: lateral and back', '#yang', 'red'], ['Spleen, Liver: medial lower leg', '#ex', chText('SP')], ['Stomach, Gall Bladder: lateral', '#ex', chText('GB')]], { sub: 'general TCM, outside the course material', at: '#channels', x: s.cx + s.safe.w * 0.02, width: 0.46 });
+    const F = figurePair(s, 0);
+    for (const k of ['LU', 'PC', 'HT', 'SP', 'LV', 'KD']) traceChannel(s, F, k, { at: '#yin', dur: 3, w: 0.6, head: false });
+    for (const k of ['LI', 'SJ', 'SI', 'GB', 'UB']) traceChannel(s, F, k, { at: '#yang', dur: 3, w: 0.6, head: false });
+    for (const k of ['SP', 'LV', 'GB']) traceChannel(s, F, k, { at: '#ex', dur: 2.5, w: 1.1 });
+    sidePanel(s, 'Words on the channels', [['Yin: anterior and medial limbs', '#yin', 'blue'], ['Yang: posterior and lateral limbs', '#yang', 'red'], ['Spleen, Liver: medial lower leg', '#ex', chText('SP')], ['Gall Bladder: lateral lower leg', '#ex', chText('GB')]], { at: '#channels' });
   },
 
   // ---------- Movements ----------
@@ -258,5 +257,5 @@ function recapScene(s, closing) {
   heading(s, 'Recap', closing ? -1 : '#recap');
   const rows = [['start from the anatomical position', '#pose'], ['the client’s right and left', '#pose'], ['planes: sagittal · frontal · transverse', '#planes'], ['directions in pairs', '#pairs'], ['movements in opposite pairs', '#moves']];
   rows.forEach(([str, cue], i) => s.text(str, { y: s.safe.top + u * (24 + i * 10), size: u * 4.8, at: closing ? -1 : cue }));
-  if (closing) s.text('Study site: the Body Terms tab animates every movement', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
+  if (closing) s.text('Study site: the Body Terms page animates every movement', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', color: 'red', at: '#site' });
 }

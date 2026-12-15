@@ -1,8 +1,10 @@
 // Channel-tracing helpers for the videos: the site's body figure with its channels and points.
 // Edit here, never in a project's lib/ copy; tools/video/sync_shared.mjs copies this file and
-// writes lib/channels.js (the site's channel and point data) beside it.
+// writes lib/channels.js (the site's channel and point data) beside it. The channels' lines are
+// figure.js's, which tools/anatomy/video_figure.py generates.
 import { CINNABAR, brush, enso, bloom, unit, inkBody } from './ink.js';
 import { CHANNELS, POINTS } from './channels.js';
+import { CHANNEL_LINES } from './figure.js';
 
 /** Phase ink colors, and text colors where the ink is too light for words. */
 export const HEX = { wood: '#3f6e4f', fire: '#a8322a', earth: '#b08a2e', metal: '#8a8478', water: '#2f4f6b' };
@@ -27,29 +29,46 @@ export function drawFigure(s, F, at = -1) {
   s.draw({ x: F.x, y: F.y, at, ...(at === -1 ? {} : { dur: 1.6 }) }, (ctx, life) => inkBody(ctx, F.K * 640, life.p, { wash: 0.06 }));
 }
 
-/** Which figure shows a path piece: 'front', 'front2' and so on go on the front figure. */
-const viewOf = (name) => (name.startsWith('back') ? 'back' : 'front');
-
 /**
  * A channel's pieces in flow order, each as { view, sides: [[x, y]...][] } in grid units.
  * Bilateral pieces have both sides; Du and Ren have one.
  */
 export function pieces(k) {
-  return Object.entries(CHANNELS[k].paths).map(([name, pts]) => {
+  return CHANNEL_LINES[k].map(([view, pts]) => {
     const mid = pts.every(([dx]) => dx === 0);
-    return { view: viewOf(name), sides: (mid ? [1] : [-1, 1]).map((side) => pts.map(([dx, y]) => [150 + side * dx, y])) };
+    return { view, sides: (mid ? [1] : [-1, 1]).map((side) => pts.map(([dx, y]) => [150 + side * dx, y])) };
   });
+}
+
+/** The leg Yin channels, and the grid height where their myofascial channels end: the pubic crest. */
+const LEG_YIN = ['SP', 'KD', 'LV'];
+const GENITALS = 322;
+
+/** The pieces of a channel that climbs from the foot, cut where they rise past grid height `top`. */
+function upTo(ps, top) {
+  const out = [];
+  for (const p of ps) {
+    const end = p.sides[0].findIndex(([, y]) => y < top);
+    out.push(end < 0 ? p : { ...p, sides: p.sides.map((l) => l.slice(0, end)) });
+    if (end >= 0) break;
+  }
+  return out.filter((p) => p.sides[0].length > 1);
 }
 
 /**
  * Trace channel `k` over the figures (one per view, keyed by view), piece after piece over
- * `dur` seconds from `at`, with a red head moving along it. `side` limits it to one side;
- * `reverse` runs it against the primary flow, as a sinew channel may.
+ * `dur` seconds from `at`, with a red head moving along it. `side` limits it to one side of the
+ * client: 1 is the viewer's right on the front figure, so the viewer's left on the back one.
+ * `sinew` traces the myofascial channel along it instead: from the digits toward the trunk, the
+ * leg Yin channels only as far as the genitals (Handbook 3.28-3.29).
  */
-export function traceChannel(s, figs, k, { at = -1, dur = 4, w = 0.6, side = null, alpha = 0.9, head = true, reverse = false } = {}) {
+export function traceChannel(s, figs, k, { at = -1, dur = 4, w = 0.6, side = null, alpha = 0.9, head = true, sinew = false } = {}) {
   const u = unit(s);
+  // A late cue shortens the trace, so it always finishes inside its scene.
+  if (at !== -1) dur = Math.max(1, Math.min(dur, s.dur - s.time(at) - 0.7));
   let ps = pieces(k).filter((p) => figs[p.view]);
-  if (reverse) ps = ps.reverse().map((p) => ({ ...p, sides: p.sides.map((l) => l.slice().reverse()) }));
+  if (sinew && CHANNELS[k].sinewReverse) ps = ps.reverse().map((p) => ({ ...p, sides: p.sides.map((l) => l.slice().reverse()) }));
+  if (sinew && LEG_YIN.includes(k)) ps = upTo(ps, GENITALS);
   const lens = ps.map((p) => p.sides[0].reduce((n, pt, i, a) => (i ? n + Math.hypot(pt[0] - a[i - 1][0], pt[1] - a[i - 1][1]) : 0), 0));
   const total = lens.reduce((a, b) => a + b, 0) || 1;
   let start = 0;
@@ -57,14 +76,15 @@ export function traceChannel(s, figs, k, { at = -1, dur = 4, w = 0.6, side = nul
     const F = figs[p.view];
     const from = start / total, span = lens[i] / total;
     start += lens[i];
+    const only = side === null || p.sides.length === 1 ? null : (side > 0) === (p.view === 'front') ? 1 : 0;
     p.sides.forEach((line, j) => {
-      if (side !== null && p.sides.length > 1 && j !== (side < 0 ? 0 : 1)) return;
+      if (only !== null && j !== only) return;
       const pts = line.map(([gx, gy]) => F.at(gx, gy));
       s.draw({ at, ...(at === -1 ? {} : { dur }) }, (ctx, life) => {
         const q = at === -1 ? 1 : Math.min(1, Math.max(0, (life.p - from) / span));
         if (q <= 0) return;
         brush(ctx, pts, { p: q, w: u * w, color: chColor(k), alpha, dry: 0.08, seed: 7 + i * 5 + j });
-        if (head && q > 0 && q < 1) {
+        if (head && q < 0.98) {
           const idx = Math.min(pts.length - 1, Math.floor(q * (pts.length - 1)));
           const [a, b] = [pts[idx], pts[Math.min(pts.length - 1, idx + 1)]];
           const f = q * (pts.length - 1) - idx;
@@ -75,8 +95,11 @@ export function traceChannel(s, figs, k, { at = -1, dur = 4, w = 0.6, side = nul
   });
 }
 
+/** The x just outside the body on the viewer's right at grid height `gy`, where a label clears it. */
+const clearOf = (F, gy) => F.at(gy < 95 ? 180 : gy < 300 ? 236 : gy < 400 ? 150 : 210, gy)[0];
+
 /** Mark a point from the site's data on the matching figure, with an optional label. */
-export function markPoint(s, figs, id, { at = -1, label = null, side = 1, r = 1.6, ring = false, dx = 4 } = {}) {
+export function markPoint(s, figs, id, { at = -1, label = null, side = 1, r = 1.6, ring = false, dx = ring ? 5.4 : 4 } = {}) {
   const u = unit(s);
   const p = POINTS[id];
   const F = figs[p.v];
@@ -88,7 +111,7 @@ export function markPoint(s, figs, id, { at = -1, label = null, side = 1, r = 1.
       bloom(ctx, 0, 0, u * r, life.p, CINNABAR, { alpha: 0.95, rings: 2 });
       if (ring) enso(ctx, u * r * 2.6, life.p, { w: u * 0.35, color: CINNABAR });
     });
-    if (label) s.text(label, { x: x + sd * u * dx, y, size: u * 3.4, color: 'red', align: sd > 0 ? 'left' : 'right', at });
+    if (label) s.text(label, { x: sd > 0 ? Math.max(x + u * dx, clearOf(F, p.y)) : x - u * dx, y, size: u * 3.4, color: 'red', align: sd > 0 ? 'left' : 'right', at });
   }
 }
 
@@ -103,8 +126,10 @@ export function markEnd(s, figs, k, which, { at = -1, label = null, side = 1 } =
   const [x, y] = F.at(gx, gy);
   s.draw({ x, y, at, ...(at === -1 ? {} : { dur: 0.8 }) }, (ctx, life) => enso(ctx, u * 2.8, life.p, { w: u * 0.45, color: which === 'start' ? '#2a2622' : CINNABAR }));
   if (label) {
-    const right = gx >= 150;
-    s.text(label, { x: x + (right ? 1 : -1) * u * 5, y, size: u * 3.4, align: right ? 'left' : 'right', color: which === 'start' ? 'ink' : 'red', at });
+    // Under the fingers for a hand, otherwise beside the body.
+    const onHand = gy > 300 && gy < 400;
+    const lx = onHand ? x - u : Math.max(x + u * 4.2, clearOf(F, gy));
+    s.text(label, { x: lx, y: onHand ? y + u * 5.4 : y, size: u * 3.4, align: 'left', color: which === 'start' ? 'ink' : 'red', at });
   }
 }
 
@@ -122,8 +147,10 @@ export function sidePanel(s, title, lines, { sub = null, at = 0, x = null, color
 /** The front and back figures side by side on the left, each labelled, for tracing. */
 export function figurePair(s, at = -1) {
   const u = unit(s);
-  const front = figure(s, s.cx - s.safe.w * 0.41, { view: 'front' });
-  const back = figure(s, s.cx - s.safe.w * 0.11, { view: 'back' });
+  // explainroo's automatic camera zooms in on the panel's newest lines, which cuts the figures off.
+  s.camera([]);
+  const front = figure(s, s.cx - s.safe.w * 0.395, { view: 'front' });
+  const back = figure(s, s.cx - s.safe.w * 0.105, { view: 'back' });
   drawFigure(s, front, at);
   drawFigure(s, back, at);
   s.text('front', { x: front.x - u * 7, y: front.at(150, 30)[1], size: u * 3.2, color: 'muted', align: 'right', at });

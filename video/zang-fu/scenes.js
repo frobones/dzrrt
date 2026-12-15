@@ -15,22 +15,22 @@ const PH = {
 };
 
 /**
- * Each organ on the study site's 300 x 640 front figure: where it sits (schematic, the
- * client's right on the viewer's left), its size, its phase, and whether it is Zang (solid)
+ * Each organ on the study site's 300 x 640 front figure: where it sits (simplified from the site's
+ * 3D organs; the client's right on the viewer's left), its size, its phase, and whether it is Zang (solid)
  * or Fu (hollow). Handbook 3.38 and 3.41-3.45.
  */
 const ORG = {
-  lu: { name: 'Lung', ph: 'metal', zang: true, pts: [[127, 186], [173, 186]], r: 17 },
-  ht: { name: 'Heart', ph: 'fire', zang: true, pts: [[156, 204]], r: 10 },
-  pc: { name: 'Pericardium', ph: 'fire', zang: true, pts: [[156, 204]], r: 16, halo: true },
-  lv: { name: 'Liver', ph: 'wood', zang: true, pts: [[131, 240]], r: 16 },
-  sp: { name: 'Spleen', ph: 'earth', zang: true, pts: [[185, 236]], r: 8 },
-  kd: { name: 'Kidney', ph: 'water', zang: true, pts: [[134, 266], [166, 266]], r: 8 },
-  gb: { name: 'Gall Bladder', ph: 'wood', zang: false, pts: [[142, 255]], r: 6 },
-  st: { name: 'Stomach', ph: 'earth', zang: false, pts: [[166, 241]], r: 12 },
-  li: { name: 'Large Intestine', ph: 'metal', zang: false, pts: [[150, 298]], r: 28 },
-  si: { name: 'Small Intestine', ph: 'fire', zang: false, pts: [[150, 296]], r: 13 },
-  ub: { name: 'Urinary Bladder', ph: 'water', zang: false, pts: [[150, 341]], r: 8 },
+  lu: { name: 'Lung', ph: 'metal', zang: true, pts: [[127, 162], [173, 162]], r: 17 },
+  ht: { name: 'Heart', ph: 'fire', zang: true, pts: [[156, 167]], r: 10 },
+  pc: { name: 'Pericardium', ph: 'fire', zang: true, pts: [[156, 167]], r: 16, halo: true },
+  lv: { name: 'Liver', ph: 'wood', zang: true, pts: [[133, 203]], r: 16 },
+  sp: { name: 'Spleen', ph: 'earth', zang: true, pts: [[183, 211]], r: 8 },
+  kd: { name: 'Kidney', ph: 'water', zang: true, pts: [[130, 234], [171, 229]], r: 8 },
+  gb: { name: 'Gall Bladder', ph: 'wood', zang: false, pts: [[140, 220]], r: 6 },
+  st: { name: 'Stomach', ph: 'earth', zang: false, pts: [[163, 206]], r: 12 },
+  li: { name: 'Large Intestine', ph: 'metal', zang: false, pts: [[150, 270]], r: 28 },
+  si: { name: 'Small Intestine', ph: 'fire', zang: false, pts: [[150, 270]], r: 13 },
+  ub: { name: 'Urinary Bladder', ph: 'water', zang: false, pts: [[150, 320]], r: 8 },
 };
 const ZANG = ['ht', 'pc', 'sp', 'lu', 'kd', 'lv'];
 const FU = ['si', 'sj', 'st', 'li', 'ub', 'gb'];
@@ -243,22 +243,7 @@ export default {
     const [gx, gy] = [xs[2], s.cy + u * 12];
     s.draw({ at: '#both', dur: 1 }, (ctx, life) => brush(ctx, [[gx - u * 13, gy + u * 5], [gx + u * 13, gy + u * 4.4]], { p: life.p, w: u * 0.7, color: CINNABAR, seed: 60 }));
     s.text('also a Fu organ', { x: gx, y: gy + u * 11, size: u * 4, color: 'red', at: '#both' });
-  },
-
-  'extra-2'(s) {
-    const u = unit(s);
-    s.camera([]);
-    heading(s, 'Why the Gall Bladder is on both lists');
-    const x = s.cx - s.safe.w * 0.2, y = s.cy;
-    s.draw({ x, y, at: '#why', dur: 1.6, box: { x: 0, y: 0, w: u * 30, h: u * 30, round: true } }, (ctx, life) => {
-      enso(ctx, u * 13, life.p, { w: u * 1.6, color: PH.wood.hex });
-      bloom(ctx, 0, 0, u * 7, life.p, PH.wood.hex, { alpha: 0.45, rings: 3 });
-    });
-    const px = s.cx + s.safe.w * 0.02;
-    [['hollow, like a Fu organ', '#why'], ['stores a clean fluid, bile,', 'bile'], ['as a Zang organ stores', 'bile'], ['exam: a Fu organ, paired with the Liver', '#exam', 'red']].forEach(([str, at, color], i) => {
-      s.text(str, { x: px, y: s.cy - u * 16 + i * u * 10, size: u * 4.6, align: 'left', color: color || 'ink', at });
-    });
-    s.text('general TCM, outside the course material', { x: px, y: s.safe.bottom - u * 3, size: u * 3.2, color: 'muted', align: 'left', at: '#why' });
+    s.text('paired with the Liver', { x: gx, y: gy + u * 17, size: u * 4, color: 'green', at: '#exam' });
   },
 
   // ---------- 7. Life Gate and Premier Fire ----------
@@ -283,7 +268,7 @@ export default {
     s.camera([]);
     const F = fig(s, s.cx - s.safe.w * 0.26);
     torso(s, F, { show: [], at: 0 });
-    const MU = [[122, 168], [178, 168], [150, 206], [150, 222], [133, 230], [167, 230], [150, 248], [150, 268], [131, 284], [169, 284], [150, 306], [150, 324]];
+    const MU = [[122, 151], [178, 151], [150, 186], [150, 201], [133, 209], [167, 209], [150, 226], [150, 244], [131, 259], [169, 259], [150, 280], [150, 297]];
     MU.forEach(([gx, gy], i) => {
       const [x, y] = F.at(gx, gy);
       s.draw({ x, y, at: '#points', dur: 0.4 + i * 0.08 }, (ctx, life) => bloom(ctx, 0, 0, u * 1.6, life.p, CINNABAR, { alpha: 0.8, rings: 2 }));
@@ -301,10 +286,10 @@ export default {
     torso(s, F, { back: true, at: 0 });
     for (const side of [-1, 1]) {
       const pts = [];
-      for (let gy = 140; gy <= 360; gy += 4) pts.push(F.at(150 + side * 13, gy));
+      for (let gy = 120; gy <= 300; gy += 4) pts.push(F.at(150 + side * 11, gy));
       s.draw({ at: '#kata', dur: 2.6 }, (ctx, life) => brush(ctx, pts, { p: life.p, w: u * 0.7, color: PH.water.hex, seed: side + 50 }));
-      for (let gy = 172, i = 0; gy <= 332; gy += 20, i++) {
-        const [x, y] = F.at(150 + side * 13, gy);
+      for (let gy = 133, i = 0; gy <= 298; gy += 20, i++) {
+        const [x, y] = F.at(150 + side * 11, gy);
         s.draw({ x, y, at: '#reach', dur: 0.4 + i * 0.1 }, (ctx, life) => bloom(ctx, 0, 0, u * 1.5, life.p, CINNABAR, { alpha: 0.85, rings: 2 }));
       }
     }
@@ -373,9 +358,9 @@ function burnerScene(s, step) {
   const F = fig(s, s.cx - s.safe.w * 0.26);
   torso(s, F, { show: [] });
   const bands = [
-    { y0: 150, y1: 214, name: 'Upper', fluid: 'mist · head and chest · sweat', cue: '#upper', flow: 'receives, does not excrete', fcue: '#receive' },
-    { y0: 214, y1: 276, name: 'Middle', fluid: 'foam · above the navel · rots and ripens', cue: '#middle', flow: 'transforms', fcue: '#transform' },
-    { y0: 276, y1: 356, name: 'Lower', fluid: 'ditch · below the navel · urine', cue: '#lower', flow: 'excretes, does not receive', fcue: '#excrete' },
+    { y0: 118, y1: 189, name: 'Upper', fluid: 'mist · head and chest · sweat', cue: '#upper', flow: 'receives, does not excrete', fcue: '#receive' },
+    { y0: 189, y1: 261, name: 'Middle', fluid: 'foam · above the navel · rots and ripens', cue: '#middle', flow: 'transforms', fcue: '#transform' },
+    { y0: 261, y1: 336, name: 'Lower', fluid: 'ditch · below the navel · urine', cue: '#lower', flow: 'excretes, does not receive', fcue: '#excrete' },
   ];
   bands.forEach((b, i) => {
     const [x0, y0] = F.at(106, b.y0), [x1, y1] = F.at(194, b.y1);
@@ -388,8 +373,8 @@ function burnerScene(s, step) {
       ctx.restore();
       brush(ctx, [[x0 - u * 2, y1], [x1 + u * 2, y1]], { p: life.p, w: u * 0.35, color: PH.fire.hex, alpha: 0.6, seed: 80 + i });
     });
-    const [lx, ly] = F.at(222, (b.y0 + b.y1) / 2);
-    s.text(b.name, { x: lx + u * 3, y: ly, size: u * 3.8, font: 'display', color: 'red', align: 'left', at: step === 0 ? '#cavities' : -1 });
+    const [lx, ly] = F.at(110, b.y0 + 12);
+    s.text(b.name, { x: lx, y: ly, size: u * 3.8, font: 'display', color: 'red', align: 'left', at: step === 0 ? '#cavities' : -1 });
   });
   organPanel(s, 'sj', step === 0
     ? [['a system of the body’s cavities', '#cavities'], ['in three divisions', '#cavities'], ['moves the Original Qi, Yuan Qi', '#yuan'], ['the official in charge of irrigation', '#yuan']]
@@ -398,7 +383,7 @@ function burnerScene(s, step) {
       : bands.map((b) => [`${b.name}: ${b.flow}`, b.fcue]),
   { kind: 'San Jiao · Fu · Yang', at: step === 0 ? 0 : -1 });
   if (step === 2) {
-    const [ax, ay0] = F.at(150, 152), [, ay1] = F.at(150, 352);
+    const [ax, ay0] = F.at(150, 122), [, ay1] = F.at(150, 332);
     s.draw({ at: '#flow', dur: 2 }, (ctx, life) => {
       brush(ctx, [[ax, ay0], [ax, ay1]], { p: life.p, w: u * 1, color: INK, seed: 90 });
       if (life.p > 0.97) {
@@ -412,7 +397,7 @@ function burnerScene(s, step) {
 /** The Life Gate's fire between the kidneys. */
 function flame(s, F, at) {
   const u = unit(s);
-  const [x, y] = F.at(150, 262);
+  const [x, y] = F.at(150, 232);
   s.draw({ x, y, at, ...(at === -1 ? {} : { dur: 1.6 }) }, (ctx, life) => {
     bloom(ctx, 0, 0, u * 7, life.p, CINNABAR, { alpha: 0.35, rings: 4 });
     [-0.3, 0, 0.3].forEach((dx, i) => {

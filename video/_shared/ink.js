@@ -1,6 +1,8 @@
 // Shared ink-wash drawing helpers for the explainroo videos in video/.
 // explainroo only serves files inside a project folder, so tools/video/sync_shared.mjs copies
 // this file into each project's lib/ before a render; edit it here, never in a lib/ copy.
+import { BODY_HALF } from './figure.js';
+
 export const TAU = Math.PI * 2;
 export const INK = '#1c1a17';
 export const CINNABAR = '#a8322a';
@@ -101,19 +103,6 @@ export function taiji(ctx, r, p, { fill = 1 } = {}) {
 
 /** A text size unit: a hundredth of the short side of the content area. */
 export const unit = (s) => Math.min(s.safe.w, s.safe.h) / 100;
-
-/**
- * Left half of the body outline from the study site's figure (docs/js/body.js, HALF), on its
- * 300 x 640 grid. The video can't load the site's classic scripts, so the points are copied.
- */
-export const BODY_HALF = [
-  [150, 16], [134, 20], [123, 34], [119, 56], [120, 78], [126, 94], [136, 104], [141, 116], [139, 125], [118, 131],
-  [99, 137], [89, 149], [84, 175], [80, 215], [76, 255], [72, 292], [68, 330], [64, 354], [60, 372], [58, 395],
-  [62, 412], [70, 411], [74, 393], [77, 372], [80, 356], [86, 320], [92, 280], [96, 240], [100, 207], [104, 192],
-  [106, 216], [108, 256], [110, 290], [106, 326], [104, 362], [106, 402], [110, 442], [114, 482], [116, 522],
-  [118, 562], [121, 591], [114, 609], [116, 622], [140, 624], [142, 610], [138, 592], [136, 560], [134, 520],
-  [136, 482], [140, 442], [144, 402], [148, 380], [150, 378],
-];
 
 /** The closed outline as points centred on 0, 0 and `h` pixels tall. */
 export function bodyOutline(h) {

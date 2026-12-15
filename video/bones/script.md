@@ -56,5 +56,5 @@
 [#recap] To recap. [#spine] The spine: seven cervical, twelve thoracic, five lumbar, the sacrum and coccyx. [#limbs] The limbs hang from the shoulder and hip girdles. [#land] Know where to feel each landmark. [#knee] And the knee: two collaterals, two cruciates, two menisci.
 
 ## closing
-[#site] The Anatomy tab on the study site places every bone, joint and landmark on the body, in 2D and 3D.
+[#site] The Anatomy page on the study site places every bone, joint and landmark on the body, in 3D.
 > Handbook 4.54, 4.64

@@ -48,5 +48,5 @@
 [#recap] To recap. [#shoulder] At the shoulder: the rotator cuff, {teres|tair-eez} major, deltoid, and the chest wall muscles. [#arm] In the arm: biceps, brachialis and coracobrachialis in front, triceps behind, then the forearm flexors and extensors. [#hip] At the hip: the gluteals, piriformis, iliopsoas and tensor fasciae latae. [#leg] And below: the quadriceps, hamstrings and adductors, then the shin and calf.
 
 ## closing
-[#site] The Anatomy tab on the study site shows every one of these muscles in 3D, and quizzes you on their attachments.
+[#site] The Anatomy page on the study site shows every one of these muscles in 3D, and the quizzes test you on their attachments.
 > Handbook 4.57-4.61

@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["bones"] = {
   "title": "Bones and Landmarks",
-  "video": "media/bones/bones-v1.mp4",
-  "captions": "media/bones/bones-v1.vtt",
-  "poster": "media/bones/bones-v1.jpg",
-  "duration": 255,
+  "video": "media/bones/bones-v2.mp4",
+  "captions": "media/bones/bones-v2.vtt",
+  "poster": "media/bones/bones-v2.jpg",
+  "duration": 254,
   "chapters": [
     {
       "t": 0,
@@ -79,7 +79,7 @@ Atlas.VIDEOS["bones"] = {
       ],
       "text": [
         "To recap. The spine: seven cervical, twelve thoracic, five lumbar, the sacrum and coccyx. The limbs hang from the shoulder and hip girdles. Know where to feel each landmark. And the knee: two collaterals, two cruciates, two menisci.",
-        "The Anatomy tab on the study site places every bone, joint and landmark on the body, in 2D and 3D."
+        "The Anatomy page on the study site places every bone, joint and landmark on the body, in 3D."
       ]
     }
   ]

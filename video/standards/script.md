@@ -13,7 +13,7 @@
 > Handbook 5.6-5.7
 
 ## legal {chapter="Legal guidelines"}
-[#know] Know the bodywork regulations where you work; they differ from place to place. [#family] A graduate may work on family and friends, unless the state forbids it. The training is not a license. [#never] Never diagnose disease, never prescribe medication, and never work beyond your training. [#conf] Keep what clients tell you private, even family and friends. [#abuse] The one exception: a client who discloses abuse may need to be reported to the right agency.
+[#know] Know the bodywork regulations where you work; they differ from place to place. [#family] A graduate may work on family and friends, unless the state forbids it. [#never] Never diagnose disease, never prescribe medication, and never work beyond your training. [#conf] Keep what clients tell you private, even family and friends. [#abuse] The one exception: a client who discloses abuse may need to be reported to the right agency.
 > Handbook 5.8, 1.6-1.7
 
 ## bodyworker {chapter="Hygiene"}
@@ -52,5 +52,5 @@
 [#recap] To recap. [#allowed] You may give restorative bodywork within your training, keep records, and refer. [#not] You may not diagnose, prescribe, or share a client's information. [#same] Clean the same way for everyone. [#bounds] And the bodyworker always keeps the boundaries. When in doubt, check it out.
 
 ## closing
-[#site] The study site's {DZRSI|D Z R S I} Exam tab covers every Standards of Practice topic, with quiz questions.
+[#site] The study site's Standards and History page covers every Standards of Practice topic, and its quizzes test you on them.
 > Handbook 5.4

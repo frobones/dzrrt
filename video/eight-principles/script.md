@@ -65,4 +65,4 @@
 > Handbook 2.9, 3.48, 3.97
 
 ## closing
-[#site] The Study tab on the study site has pain questions for practice, and the Two Lenses tab compares this view with Western anatomy.
+[#site] The quizzes on the study site have pain questions for practice, and the Two Lenses page compares this view with Western anatomy.

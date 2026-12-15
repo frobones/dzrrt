@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["history"] = {
   "title": "AJJF and DZRSI History",
-  "video": "media/history/history-v1.mp4",
-  "captions": "media/history/history-v1.vtt",
-  "poster": "media/history/history-v1.jpg",
-  "duration": 308,
+  "video": "media/history/history-v2.mp4",
+  "captions": "media/history/history-v2.vtt",
+  "poster": "media/history/history-v2.jpg",
+  "duration": 319,
   "chapters": [
     {
       "t": 0,
@@ -70,21 +70,27 @@ Atlas.VIDEOS["history"] = {
       "title": "Europe and America",
       "refs": [
         "6.11",
-        "6.12"
+        "6.12",
+        "2.50"
       ],
       "text": [
-        "In Sweden, Henrik Ling, a fencing master and gymnastics teacher, cured his own rheumatism with massage. He created the Ling System, Swedish Movement Treatment. In eighteen thirteen, his institute in Stockholm became the first European college to teach bodywork. In America, Doctor John Kellogg wrote The Art of Massage, and opened the Battle Creek Sanatorium in Michigan in eighteen seventy-six."
+        "In Sweden, Henrik Ling, a fencing master and gymnastics teacher, cured his own rheumatism with massage. He created the Ling System, Swedish Movement Treatment. In eighteen thirteen, his institute in Stockholm became the first European college to teach bodywork. In America, Doctor John Kellogg wrote The Art of Massage, which the handbook also calls The Art of Bodywork, and opened the Battle Creek Sanatorium in Michigan in eighteen seventy-six."
       ]
     },
     {
-      "t": 274.8,
+      "t": 278.2,
       "title": "Recap",
       "refs": [
+        "6.4",
+        "6.5",
+        "6.8",
+        "6.9",
+        "6.12",
         "6.3"
       ],
       "text": [
-        "To recap. The AJJF: nineteen fifty-eight, Loyalty, Friendship and Service. The DZRSI: nineteen eighty-three. Professor Okazaki joined jujitsu, Lomi Lomi and the Japanese healing arts in Hawaii. China's four texts and Japan's medical arts lie behind it, and Ling and Kellogg brought bodywork to the West.",
-        "The study site's DZRSI Exam tab covers every history topic, with quiz questions."
+        "To recap. The AJJF: nineteen fifty-eight, Loyalty, Friendship and Service. The DZRSI: nineteen eighty-three. Professor Okazaki joined jujitsu, Lomi Lomi and the Japanese healing arts in Hawaii. China's four texts and Japan's medical arts lie behind it. In Sweden, Ling created the Swedish Movement Treatment and the first European college to teach bodywork. And in America, Kellogg advanced therapeutic bodywork.",
+        "The study site's Standards and History page covers every history topic, and its quizzes test you on them."
       ]
     }
   ]

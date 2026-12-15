@@ -50,7 +50,7 @@ function columns(s, left, right) {
 /** Arrows along an arm and leg of the figure: toward the heart (`toward`) or away from it. */
 function flowArrows(s, F, toward, at, color) {
   const u = unit(s);
-  const limbs = [[[225, 390], [205, 190]], [[178, 600], [168, 360]], [[75, 390], [95, 190]], [[122, 600], [132, 360]]];
+  const limbs = [[[249, 345], [216, 160]], [[182, 600], [178, 350]], [[51, 345], [84, 160]], [[118, 600], [122, 350]]];
   limbs.forEach(([a, b], i) => {
     const [from, to] = toward ? [a, b] : [b, a];
     const p0 = F.at(...from), p1 = F.at(...to);
@@ -63,7 +63,7 @@ function flowArrows(s, F, toward, at, color) {
       }
     });
   });
-  const [hx, hy] = F.at(158, 175);
+  const [hx, hy] = F.at(157, 165);
   s.draw({ x: hx, y: hy, at, dur: 0.8 }, (ctx, life) => bloom(ctx, 0, 0, u * 2.2, life.p, CINNABAR, { alpha: 0.8, rings: 2 }));
 }
 
@@ -94,11 +94,9 @@ export default {
     topicalRows(s, [['Dit Da Jiao', 'clears stuck Qi and Blood; clears heat', '#ditda', HEX.wood], ['Zheng Gu Shui', 'clears stagnation, soothes pain; acute bone, ligament, tendon injury', '#zheng', HEX.earth], ['Po Sum On', 'Blood pain', '#posum', CINNABAR]]);
   },
   'topicals-2'(s) {
-    const u = unit(s);
     s.camera([]);
     heading(s, 'Topicals', -1);
     topicalRows(s, [['Tiger Balm', 'handbook: white for warm conditions, red for cold', '#tiger', '#c9a24a'], ['Okazaki oil', 'massage oil', '#oil', '#b38b5a']]);
-    s.text('in class: Dit Da Jiao for swelling and bruising, Zheng Gu Shui for the bones', { y: s.safe.bottom - u * 8, size: u * 4, color: 'muted', at: '#class' });
   },
 
   // ---------- Acupuncture and other treatments ----------
@@ -133,13 +131,8 @@ export default {
     const u = unit(s);
     s.camera([]);
     heading(s, 'Three more words');
-    s.text('not defined in the handbook · general usage, outside the course material', { y: s.safe.top + u * 15, size: u * 3.8, color: 'muted', at: '#words' });
-    const rows = [['hara', 'the belly, the body’s center', '#hara'], ['Ashi points', 'tender spots, not on a channel', '#ashi'], ['tsubo', 'Japanese for a point', '#tsubo']];
-    rows.forEach(([w, what, cue], i) => {
-      const y = s.safe.top + u * (34 + i * 14);
-      s.text(w, { x: s.cx - s.safe.w * 0.06, y, size: u * 5.6, font: 'display', align: 'right', at: cue });
-      s.text(what, { x: s.cx + s.safe.w * 0.0, y, size: u * 4.6, align: 'left', at: cue });
-    });
+    s.text('in the study guide · not defined in the handbook', { y: s.safe.top + u * 15, size: u * 3.8, color: 'muted', at: '#words' });
+    [['hara', '#hara'], ['Ashi points', '#ashi'], ['tsubo', '#tsubo']].forEach(([w, cue], i) => s.text(w, { y: s.safe.top + u * (36 + i * 14), size: u * 7, font: 'display', at: cue }));
   },
 
   // ---------- Two views of bodywork ----------
@@ -199,17 +192,18 @@ export default {
     s.camera([]);
     heading(s, 'Recap', -1);
     pillars(s, { at: -1 });
-    s.text('Study site: the Two Lenses tab sets the two views side by side', { y: s.safe.bottom - u * 2, size: u * 4.2, font: 'display', at: '#site' });
+    s.text('Study site: the Two Lenses page sets the two views side by side', { y: s.safe.bottom - u * 2, size: u * 4.2, font: 'display', at: '#site' });
   },
 };
 
 /** The figure with myofascial channels flowing, and DZRRT's properties or benefits. */
 function dzrrtScene(s, second) {
+  s.camera([]);
   const F = figure(s, s.cx - s.safe.w * 0.28);
   drawFigure(s, F);
   const figs = { front: F };
   const at = second ? -1 : '#props';
-  for (const k of ['LU', 'PC', 'HT', 'ST', 'SP', 'LV', 'KD', 'GB']) traceChannel(s, figs, k, { at, dur: 3, w: 0.6, alpha: 0.7, head: !second });
+  for (const k of ['LU', 'PC', 'HT', 'ST', 'SP', 'LV', 'KD', 'GB']) traceChannel(s, figs, k, { at, dur: 3, w: 0.6, alpha: 0.7, head: !second, sinew: true });
   const lines = second
     ? [['moves the Qi', '#benefits'], ['lengthens life', '#benefits'], ['improves circulation', '#benefits'], ['moves the bones', '#benefits'], ['relieves pain, restores balance', '#benefits', 'red'], ['works the myofascial channels most', '#channels', 'red']]
     : [['Okazaki: Lomi Lomi + Seifukujitsu', '#okazaki'], ['regulates and balances Qi', '#props'], ['increases circulation', '#props'], ['works the myofascial channels', '#props', 'red'], ['with the channels: head to toe,', '#moves'], ['medial to lateral, deep, forearm rock', '#moves']];

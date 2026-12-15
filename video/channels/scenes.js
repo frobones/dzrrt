@@ -1,13 +1,10 @@
 // Scenes for "The Channel System": one function per scene in script.md.
-// The look is ink-wash (../_shared/look.json); the helpers come from ../_shared/ink.js and the
-// channel paths from the study site (docs/js/data/channels.js), both copied into lib/ by
-// tools/video/sync_shared.mjs.
-import { TAU, INK, CINNABAR, brush, enso, bloom, unit, inkBody, heading } from './lib/ink.js';
+// The look is ink-wash (../_shared/look.json); the helpers come from ../_shared (ink.js, trace.js)
+// and the channel data from the study site, all copied into lib/ by tools/video/sync_shared.mjs.
+import { TAU, INK, CINNABAR, brush, enso, bloom, unit, heading } from './lib/ink.js';
+import { figure, drawFigure, traceChannel, HEX, TEXT } from './lib/trace.js';
 import { CHANNELS } from './lib/channels.js';
 
-/** Phase ink colors, and text colors where the ink is too light for words. */
-const HEX = { wood: '#3f6e4f', fire: '#a8322a', earth: '#b08a2e', metal: '#8a8478', water: '#2f4f6b' };
-const TEXT = { wood: 'green', fire: 'red', earth: '#866923', metal: 'gray', water: 'blue' };
 const PRIMARY = ['LU', 'LI', 'ST', 'SP', 'HT', 'SI', 'UB', 'KD', 'PC', 'SJ', 'GB', 'LV'];
 
 /** The six layers, surface to depth, with their Qi level (Handbook 3.26, Figure 6). */
@@ -22,51 +19,33 @@ const LAYERS = [
 
 // ---------- The body figure ----------
 
-/** The whole site figure (300 x 640), head to feet in the safe area, with its midline at `x`. */
-function fig(s, x) {
-  const K = (s.safe.h * 0.97) / 640;
-  const fy = s.safe.top + 320 * K;
-  return { K, x, y: fy, at: (gx, gy) => [x + (gx - 150) * K, fy + (gy - 320) * K] };
-}
-
-function body(s, F, at = -1) {
-  s.draw({ x: F.x, y: F.y, at, ...(at === -1 ? {} : { dur: 1.6 }) }, (ctx, life) => inkBody(ctx, F.K * 640, life.p, { wash: 0.06 }));
-}
-
-/** A channel's path in one view as figure points, one list per side (Du and Ren have one). */
-function channelLines(F, key, view = 'front', reverse = false) {
-  const pts = CHANNELS[key].paths[view];
-  if (!pts) return [];
-  const mid = pts.every(([dx]) => dx === 0);
-  const sides = mid ? [1] : [-1, 1];
-  return sides.map((side) => {
-    const line = pts.map(([dx, y]) => F.at(150 + side * dx, y));
-    return reverse ? line.reverse() : line;
-  });
-}
-
-/** Draw channels on a figure, each flowing in along its path. */
-function drawChannels(s, F, keys, { view = 'front', at = -1, dur = 2, alpha = 0.85, w = 0.45, sinew = false } = {}) {
+/** The front and back figures side by side on the left, labelled; their panel starts at `PAIR_X`. */
+function pair(s, at = -1) {
   const u = unit(s);
-  keys.forEach((k, i) => {
-    const c = CHANNELS[k];
-    const reverse = sinew && c.sinewReverse;
-    for (const [j, line] of channelLines(F, k, view, reverse).entries()) {
-      s.draw({ at, ...(at === -1 ? {} : { dur }) }, (ctx, life) => {
-        brush(ctx, line, { p: life.p, w: u * w * (sinew ? 2.6 : 1), color: HEX[c.el], alpha: sinew ? alpha * 0.45 : alpha, dry: 0.1, seed: 10 + i * 3 + j });
-      });
-    }
-  });
+  const F = { front: figure(s, s.cx - s.safe.w * 0.36), back: figure(s, s.cx - s.safe.w * 0.1, { view: 'back' }) };
+  for (const [view, f] of Object.entries(F)) {
+    drawFigure(s, f, at);
+    s.text(view, { x: f.at(194, 40)[0], y: f.at(194, 40)[1], size: u * 3.6, color: 'muted', align: 'left', at });
+  }
+  return F;
+}
+const PAIR_X = (s) => ({ x: s.cx + s.safe.w * 0.08, width: 0.4 });
+
+/** Channels on the figures (keyed by view), each flowing in along its path; `sinew` draws them broad. */
+function drawChannels(s, figs, keys, { at = -1, dur = 2, alpha = 0.85, w = 0.45, sinew = false } = {}) {
+  for (const k of keys) {
+    traceChannel(s, figs, k, { at, dur, head: false, sinew, w: sinew ? w * 2.6 : w, alpha: sinew ? alpha * 0.45 : alpha });
+  }
 }
 
 /** Left-aligned lines of text in the right half, each on its cue. */
-function panel(s, title, lines, { sub = null, at = 0, x = null } = {}) {
+function panel(s, title, lines, { sub = null, at = 0, x = null, width = 0.56 } = {}) {
   const u = unit(s);
   const px = x ?? s.cx - s.safe.w * 0.02;
   if (title) s.text(title, { x: px, y: s.safe.top + u * 8, size: u * 8, font: 'display', align: 'left', at });
   if (sub) s.text(sub, { x: px, y: s.safe.top + u * 17, size: u * 3.8, color: 'muted', align: 'left', at });
   lines.forEach(([str, cue, color], i) => {
-    s.text(str, { x: px, y: s.safe.top + u * (31 + i * 10), size: u * 4.4, align: 'left', color: color || 'ink', at: cue, maxWidth: s.safe.w * 0.56 });
+    s.text(str, { x: px, y: s.safe.top + u * (31 + i * 10), size: u * 4.4, align: 'left', color: color || 'ink', at: cue, maxWidth: s.safe.w * width });
   });
 }
 
@@ -104,20 +83,19 @@ export default {
   // ---------- What channels do ----------
   opening(s) {
     s.camera([]);
-    const F = fig(s, s.cx - s.safe.w * 0.26);
-    body(s, F, 0);
-    drawChannels(s, F, ['LU', 'PC', 'HT', 'ST', 'SP', 'LV', 'KD', 'REN'], { at: '#net', dur: 3 });
-    drawChannels(s, F, ['LI', 'SJ', 'GB'], { at: '#weave', dur: 2.4 });
-    panel(s, 'The channels', [['carry Qi and Blood', '#net'], ['one woven network', '#weave'], ['move Qi and nourishment', '#jobs'], ['link inside and outside, connect the organs', '#jobs'], ['take in signals from the world', '#jobs']]);
+    const F = pair(s, 0);
+    drawChannels(s, F, ['LU', 'PC', 'HT', 'ST', 'SP', 'LV', 'KD', 'REN', 'DU'], { at: '#net', dur: 3 });
+    drawChannels(s, F, ['LI', 'SJ', 'SI', 'GB', 'UB'], { at: '#weave', dur: 2.4 });
+    panel(s, 'The channels', [['carry Qi and Blood', '#net'], ['one woven network', '#weave'], ['move Qi and nourishment', '#jobs'], ['link inside, outside and organs', '#jobs'], ['take in signals from the world', '#jobs']], PAIR_X(s));
   },
 
   'opening-2'(s) {
     const u = unit(s);
     s.camera([]);
-    const F = fig(s, s.cx - s.safe.w * 0.26);
-    body(s, F);
-    drawChannels(s, F, ['LU', 'PC', 'HT', 'ST', 'SP', 'LV', 'KD', 'REN', 'LI', 'SJ', 'GB'], { alpha: 0.35 });
-    const [ox, oy] = F.at(150, 250);
+    const F = figure(s, s.cx - s.safe.w * 0.26);
+    drawFigure(s, F);
+    drawChannels(s, { front: F }, ['LU', 'PC', 'HT', 'ST', 'SP', 'LV', 'KD', 'REN'], { alpha: 0.35 });
+    const [ox, oy] = F.at(150, 225);
     s.draw({ x: ox, y: oy, at: '#surface', dur: 1.4 }, (ctx, life) => bloom(ctx, 0, 0, u * 9, life.p, INK, { alpha: 0.35, rings: 4 }));
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * TAU + 0.3;
@@ -166,16 +144,15 @@ export default {
   sinew(s) {
     const u = unit(s);
     s.camera([]);
-    const F = fig(s, s.cx - s.safe.w * 0.26);
-    body(s, F);
+    const F = pair(s);
     drawChannels(s, F, ['LU', 'ST', 'SP', 'UB'], { at: '#digits', dur: 3, sinew: true, alpha: 1 });
-    for (const [gx, gy] of [[61, 398], [79, 270], [104, 150], [118, 438], [122, 590]]) {
+    for (const [gx, gy] of [[51, 319], [73, 231], [90, 130], [120, 466], [122, 594]]) {
       for (const side of [-1, 1]) {
-        const [x, y] = F.at(150 + side * (150 - gx), gy);
+        const [x, y] = F.front.at(150 + side * (150 - gx), gy);
         s.draw({ x, y, at: '#joints', dur: 0.8 }, (ctx, life) => enso(ctx, u * 2.6, life.p, { w: u * 0.35, color: CINNABAR }));
       }
     }
-    panel(s, 'Myofascial channels', [['start at a finger or toe', '#digits'], ['run toward the trunk', '#digits'], ['bind to the joints', '#joints', 'red'], ['end on the trunk or head', '#joints'], ['no points · no organ link', '#nopoints']]);
+    panel(s, 'Myofascial channels', [['start at a finger or toe', '#digits'], ['run toward the trunk', '#digits'], ['bind to the joints', '#joints', 'red'], ['end on the trunk or head', '#joints'], ['no points · no organ link', '#nopoints']], PAIR_X(s));
   },
 
   'sinew-2'(s) {
@@ -196,13 +173,12 @@ export default {
   'sinew-3'(s) {
     const u = unit(s);
     s.camera([]);
-    const F = fig(s, s.cx - s.safe.w * 0.26);
-    body(s, F);
+    const F = pair(s);
     drawChannels(s, F, ['ST', 'UB', 'GB'], { at: '#footyang', dur: 2.2, sinew: true, alpha: 1 });
     drawChannels(s, F, ['SP', 'KD', 'LV'], { at: '#footyin', dur: 2.2, sinew: true, alpha: 1 });
     drawChannels(s, F, ['LI', 'SI', 'SJ'], { at: '#handyang', dur: 2.2, sinew: true, alpha: 1 });
     drawChannels(s, F, ['LU', 'HT', 'PC'], { at: '#handyin', dur: 2.2, sinew: true, alpha: 1 });
-    panel(s, 'Where they end', [['foot Yang: up to the cheek', '#footyang'], ['foot Yin: up to the genitals', '#footyin'], ['hand Yang: to the forehead', '#handyang'], ['hand Yin: into the chest', '#handyin']], { sub: 'twelve channels, four groups of three' });
+    panel(s, 'Where they end', [['foot Yang: up to the cheek', '#footyang'], ['foot Yin: up to the genitals', '#footyin'], ['hand Yang: to the forehead', '#handyang'], ['hand Yin: into the chest', '#handyin']], { sub: 'twelve channels, four groups of three', ...PAIR_X(s) });
   },
 
   // ---------- Luo ----------
@@ -245,10 +221,9 @@ export default {
   // ---------- Primary ----------
   primary(s) {
     s.camera([]);
-    const F = fig(s, s.cx - s.safe.w * 0.26);
-    body(s, F);
-    drawChannels(s, F, ['LU', 'LI', 'ST', 'SP', 'HT', 'PC', 'KD', 'LV', 'GB', 'SJ'], { at: '#twelve', dur: 3 });
-    panel(s, 'Primary channels', [['twelve, each named for an organ', '#twelve'], ['six Yin–Yang pairs, like the organs', '#pairs'], ['mirrored on both sides', '#pairs'], ['cannot be seen', '#hidden'], ['carry Qi, Blood and Ying Qi', '#carry']]);
+    const F = pair(s);
+    drawChannels(s, F, PRIMARY, { at: '#twelve', dur: 3 });
+    panel(s, 'Primary channels', [['twelve, each named for an organ', '#twelve'], ['six Yin–Yang pairs, like the organs', '#pairs'], ['mirrored on both sides', '#pairs'], ['cannot be seen', '#hidden'], ['carry Qi, Blood and Ying Qi', '#carry']], PAIR_X(s));
   },
 
   'primary-2'(s) {
@@ -339,23 +314,20 @@ export default {
   'extra-2'(s) {
     const u = unit(s);
     s.camera([]);
-    const Ff = fig(s, s.cx - s.safe.w * 0.36), Fb = fig(s, s.cx - s.safe.w * 0.1);
-    body(s, Ff, 0); body(s, Fb, 0);
-    drawChannels(s, Ff, ['REN'], { at: '#ren', dur: 2, w: 0.8 });
-    drawChannels(s, Fb, ['DU'], { view: 'back', at: '#du', dur: 2, w: 0.8 });
-    s.text('front', { x: Ff.at(222, 40)[0], y: Ff.at(222, 40)[1], size: u * 3.6, color: 'muted', at: 0 });
-    s.text('back', { x: Fb.at(222, 40)[0], y: Fb.at(222, 40)[1], size: u * 3.6, color: 'muted', at: 0 });
-    panel(s, 'Ren and Du', [['only these two have their own points', '#points'], ['Ren: sea of Yin, up the front', '#ren', 'blue'], ['Du: sea of Yang, up the back', '#du', 'red'], ['the other six share primary points', '#others'], ['used for chronic disease', '#chronic']], { x: s.cx + s.safe.w * 0.06 });
+    const F = pair(s, 0);
+    drawChannels(s, F, ['REN'], { at: '#ren', dur: 2, w: 0.8 });
+    drawChannels(s, F, ['DU'], { at: '#du', dur: 2, w: 0.8 });
+    panel(s, 'Ren and Du', [['only these two have their own points', '#points'], ['Ren: sea of Yin, up the front', '#ren', 'blue'], ['Du: sea of Yang, up the back', '#du', 'red'], ['the other six share primary points', '#others'], ['used for chronic disease', '#chronic']], PAIR_X(s));
   },
 
   'extra-3'(s) {
     const u = unit(s);
     s.camera([]);
     heading(s, 'The other six');
-    const rows = [['Chong', 'penetrating · sea of Blood, sea of the channels', '#names'], ['Dai', 'belt · circles the waist', '#dai'], ['Yin and Yang Wei', 'linking vessels', '#wei'], ['Yin and Yang Qiao', 'stepping, or bridge, vessels', '#qiao']];
+    const rows = [['Chong', 'penetrating · sea of Blood and channels', '#names'], ['Dai', 'belt · circles the waist', '#dai'], ['Yin and Yang Wei', 'linking vessels', '#wei'], ['Yin and Yang Qiao', 'stepping, or bridge, vessels', '#qiao']];
     rows.forEach(([n, d, cue], i) => {
       const y = s.safe.top + u * (28 + i * 15);
-      s.text(n, { x: s.cx - s.safe.w * 0.3, y, size: u * 5.4, font: 'display', align: 'left', at: cue });
+      s.text(n, { x: s.cx - s.safe.w * 0.36, y, size: u * 5.4, font: 'display', align: 'left', at: cue });
       s.text(d, { x: s.cx - s.safe.w * 0.06, y, size: u * 4.4, align: 'left', at: cue, maxWidth: s.safe.w * 0.5 });
     });
     s.text('Handbook 3.63 says Wei where 3.35 says Qiao for the stepping vessels; Qiao is right', { y: s.safe.bottom - u * 3, size: u * 3.4, color: 'muted', at: '#qiao' });
@@ -385,11 +357,10 @@ export default {
   'table-2'(s) {
     const u = unit(s);
     s.camera([]);
-    const F = fig(s, s.cx - s.safe.w * 0.26);
-    body(s, F, 0);
+    const F = pair(s, 0);
     drawChannels(s, F, PRIMARY, { at: '#dzrrt', dur: 3, sinew: true, alpha: 0.9 });
-    panel(s, 'Restorative Therapy', [['works mainly on the myofascial channels', '#dzrrt'], ['head to toe, medial to lateral', '#moves'], ['smooths the channels', '#moves'], ['moves the Qi, improves circulation', '#moves']]);
-    s.text('A traditional framework for the work. It does not replace medical care.', { x: s.cx - s.safe.w * 0.02, y: s.safe.bottom - u * 4, size: u * 3.6, color: 'muted', align: 'left', at: '#care', maxWidth: s.safe.w * 0.5 });
+    panel(s, 'Restorative Therapy', [['works mainly on the sinew channels', '#dzrrt'], ['head to toe, medial to lateral', '#moves'], ['smooths the channels', '#moves'], ['moves the Qi, improves circulation', '#moves']], PAIR_X(s));
+    s.text('A traditional framework for the work. It does not replace medical care.', { x: PAIR_X(s).x, y: s.safe.bottom - u * 6, size: u * 3.6, color: 'muted', align: 'left', at: '#care', maxWidth: s.safe.w * 0.4 });
   },
 
   // ---------- Recap ----------
@@ -405,12 +376,10 @@ export default {
   closing(s) {
     const u = unit(s);
     s.camera([]);
-    const Ff = fig(s, s.cx - s.safe.w * 0.36), Fb = fig(s, s.cx - s.safe.w * 0.1);
-    body(s, Ff, 0); body(s, Fb, 0);
-    drawChannels(s, Ff, [...PRIMARY, 'REN'], { at: '#exam', dur: 3 });
-    drawChannels(s, Fb, [...PRIMARY, 'DU'], { view: 'back', at: '#exam', dur: 3 });
-    panel(s, 'Fourteen to trace', [['the twelve primary channels', '#exam'], ['plus Du and Ren', '#exam'], ['drawn one by one in the next videos', '#next']], { x: s.cx + s.safe.w * 0.06 });
-    s.text('Study site: the Atlas and Depth tabs', { x: s.cx + s.safe.w * 0.06, y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', align: 'left', at: '#site' });
+    const F = pair(s, 0);
+    drawChannels(s, F, [...PRIMARY, 'REN', 'DU'], { at: '#exam', dur: 3 });
+    panel(s, 'Fourteen to trace', [['the twelve primary channels', '#exam'], ['plus Du and Ren', '#exam'], ['drawn one by one in the next videos', '#next']], PAIR_X(s));
+    s.text('Study site: Atlas, Depth & Pain', { x: PAIR_X(s).x, y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', align: 'left', at: '#site' });
   },
 };
 

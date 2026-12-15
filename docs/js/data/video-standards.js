@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["standards"] = {
   "title": "Standards of Practice",
-  "video": "media/standards/standards-v1.mp4",
-  "captions": "media/standards/standards-v1.vtt",
-  "poster": "media/standards/standards-v1.jpg",
-  "duration": 291,
+  "video": "media/standards/standards-v2.mp4",
+  "captions": "media/standards/standards-v2.vtt",
+  "poster": "media/standards/standards-v2.jpg",
+  "duration": 289,
   "chapters": [
     {
       "t": 0,
@@ -43,11 +43,11 @@ Atlas.VIDEOS["standards"] = {
         "1.7"
       ],
       "text": [
-        "Know the bodywork regulations where you work; they differ from place to place. A graduate may work on family and friends, unless the state forbids it. The training is not a license. Never diagnose disease, never prescribe medication, and never work beyond your training. Keep what clients tell you private, even family and friends. The one exception: a client who discloses abuse may need to be reported to the right agency."
+        "Know the bodywork regulations where you work; they differ from place to place. A graduate may work on family and friends, unless the state forbids it. Never diagnose disease, never prescribe medication, and never work beyond your training. Keep what clients tell you private, even family and friends. The one exception: a client who discloses abuse may need to be reported to the right agency."
       ]
     },
     {
-      "t": 90.9,
+      "t": 88.7,
       "title": "Hygiene",
       "refs": [
         "5.9",
@@ -64,7 +64,7 @@ Atlas.VIDEOS["standards"] = {
       ]
     },
     {
-      "t": 182.9,
+      "t": 180.8,
       "title": "Relationships",
       "refs": [
         "5.14",
@@ -79,7 +79,7 @@ Atlas.VIDEOS["standards"] = {
       ]
     },
     {
-      "t": 241.2,
+      "t": 239,
       "title": "Client records",
       "refs": [
         "5.20",
@@ -90,14 +90,14 @@ Atlas.VIDEOS["standards"] = {
       ]
     },
     {
-      "t": 263.1,
+      "t": 260.9,
       "title": "Recap",
       "refs": [
         "5.4"
       ],
       "text": [
         "To recap. You may give restorative bodywork within your training, keep records, and refer. You may not diagnose, prescribe, or share a client's information. Clean the same way for everyone. And the bodyworker always keeps the boundaries. When in doubt, check it out.",
-        "The study site's DZRSI Exam tab covers every Standards of Practice topic, with quiz questions."
+        "The study site's Standards and History page covers every Standards of Practice topic, and its quizzes test you on them."
       ]
     }
   ]

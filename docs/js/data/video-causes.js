@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["causes"] = {
   "title": "Causes of Disease",
-  "video": "media/causes/causes-v1.mp4",
-  "captions": "media/causes/causes-v1.vtt",
-  "poster": "media/causes/causes-v1.jpg",
-  "duration": 345,
+  "video": "media/causes/causes-v2.mp4",
+  "captions": "media/causes/causes-v2.vtt",
+  "poster": "media/causes/causes-v2.jpg",
+  "duration": 344,
   "chapters": [
     {
       "t": 0,
@@ -133,7 +133,7 @@ Atlas.VIDEOS["causes"] = {
       ],
       "text": [
         "To recap. External: Wind, Cold, Heat, Damp, Dryness and Summer Heat, which enter a weakened body. Internal: the seven emotions, each with its organ. And miscellaneous: diet, work, exercise, sleep, injury and epidemics.",
-        "This is the traditional way of thinking about illness, not a diagnosis. When a client has real symptoms, the rule is: when in doubt, check it out. The study site's Study tab has treatment questions on the emotions."
+        "This is the traditional way of thinking about illness, not a diagnosis. When a client has real symptoms, the rule is: when in doubt, check it out. The study site's quizzes have treatment questions on the emotions."
       ]
     }
   ]

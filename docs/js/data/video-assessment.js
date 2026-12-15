@@ -6,9 +6,9 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["assessment"] = {
   "title": "Assessment and Treatment",
-  "video": "media/assessment/assessment-v1.mp4",
-  "captions": "media/assessment/assessment-v1.vtt",
-  "poster": "media/assessment/assessment-v1.jpg",
+  "video": "media/assessment/assessment-v2.mp4",
+  "captions": "media/assessment/assessment-v2.vtt",
+  "poster": "media/assessment/assessment-v2.jpg",
   "duration": 260,
   "chapters": [
     {
@@ -97,7 +97,7 @@ Atlas.VIDEOS["assessment"] = {
       ],
       "text": [
         "To recap. Four ways to assess: looking, listening and smelling, asking, and palpating. Bu fills what is deficient; Xie empties what is in excess. Injuries heal in three stages: cool, then move, then warm.",
-        "This is a traditional framework for bodywork, not a medical diagnosis. When in doubt, check it out. The study site's Study tab has questions on all of these."
+        "This is a traditional framework for bodywork, not a medical diagnosis. When in doubt, check it out. The study site's study guides have questions on all of these."
       ]
     }
   ]

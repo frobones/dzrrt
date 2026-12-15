@@ -44,5 +44,5 @@
 [#recap] To recap. [#neck] In the neck: platysma, sternocleidomastoid, the scalenes, and the splenius muscles. [#back] Over the back: trapezius, latissimus dorsi, levator scapulae, the rhomboids, and the two serratus posterior muscles. [#deep] Along the spine: the erector spinae, semispinalis, multifidi, and quadratus lumborum. [#front] And in front: the four abdominal muscles, and the diaphragm.
 
 ## closing
-[#site] The Anatomy tab on the study site shows each muscle's line of pull on the body, with its origin, insertion and action, and quizzes you on them.
+[#site] The Anatomy page on the study site shows each muscle in 3D, with its origin, insertion and action, and the quizzes test you on them.
 > Handbook 4.55-4.57

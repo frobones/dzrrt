@@ -80,3 +80,7 @@ also made by `tools/anatomy/export_body.py`. These files are licensed under
 To re-render them, download Acu361's `data/points.json`, `data/meridians.json` and
 `data/body/skin.glb` into `temp/acu361/`, and `site/display/garment.glb` into
 `temp/acu361-site/`, then run the command in `tools/anatomy/render_2d.py`.
+
+The narrated videos draw the body's outline and its whole channel lines from
+`video/_shared/figure.js`, which `tools/anatomy/video_figure.py` makes from the same files. That
+file, and the body and channel drawings in the videos, stay under CC BY-SA 4.0 too.

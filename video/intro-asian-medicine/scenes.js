@@ -101,11 +101,9 @@ export default {
   opening(s) {
     const u = unit(s);
     s.camera([]);
-    const lx = s.cx - s.safe.w * 0.24, rx = s.cx + s.safe.w * 0.24;
-    s.icon('bone', { x: lx, y: s.cy - u * 10, size: u * 22, color: 'muted', at: -1 });
-    s.text('What is it made of?', { x: lx, y: s.cy + u * 18, size: u * 5.5, at: '#west' });
-    // Five ink nodes joined in a ring: parts that exist through their relations.
-    s.draw({ x: rx, y: s.cy - u * 10, at: '#east', dur: 3, box: { x: 0, y: 0, w: u * 36, h: u * 36, round: true } }, (ctx, life) => {
+    const rx = s.cx;
+    // Five ink nodes joined in a ring.
+    s.draw({ x: rx, y: s.cy - u * 10, at: '#new', dur: 3, box: { x: 0, y: 0, w: u * 36, h: u * 36, round: true } }, (ctx, life) => {
       bloom(ctx, 0, 0, u * 18, life.p, INK, { alpha: 0.08 });
       const r = u * 14;
       const nodes = [0, 1, 2, 3, 4].map((i) => [Math.cos(-Math.PI / 2 + (i * TAU) / 5) * r, Math.sin(-Math.PI / 2 + (i * TAU) / 5) * r]);
@@ -116,7 +114,8 @@ export default {
       });
       nodes.forEach(([a, b], i) => bloom(ctx, a, b, u * 3.4, life.p * 1.6 - i * 0.12, i === 0 ? CINNABAR : INK, { alpha: 0.45, rings: 3 }));
     });
-    s.text('How does it move and relate?', { x: rx, y: s.cy + u * 18, size: u * 5.5, at: '#east' });
+    s.text('Understanding things in a new way', { x: rx, y: s.cy + u * 20, size: u * 6.5, font: 'display', at: '#new' });
+    s.text('Traditional Asian Medicine, and its relation to DZRRT', { x: rx, y: s.cy + u * 31, size: u * 4.6, color: 'muted', at: '#relate' });
   },
 
   roadmap(s) {
@@ -322,10 +321,10 @@ export default {
     s.text('skin and muscles · Yang', { x: rx, y: s.cy - u * 6, size: u * 4.2, color: 'red', at: '#inout' });
     s.draw({ x: bx, y: s.cy, at: '#limbs', dur: 2 }, (ctx, life) => {
       const arm = (pts, color, seed) => brush(ctx, pts.map(([x, y]) => bodyAt(h, x, y)), { p: life.p, w: u * 0.9, color, seed });
-      arm([[90, 160], [82, 230], [74, 300], [66, 360]], CINNABAR, 51); // outer (lateral) arm
-      arm([[210, 160], [218, 230], [226, 300], [234, 360]], CINNABAR, 52);
-      arm([[101, 200], [97, 250], [92, 300]], INK, 53); // inner (medial) arm
-      arm([[199, 200], [203, 250], [208, 300]], INK, 54);
+      arm([[69, 145], [66, 200], [55, 250], [46, 318]], CINNABAR, 51); // outer (lateral) arm
+      arm([[231, 145], [234, 200], [245, 250], [254, 318]], CINNABAR, 52);
+      arm([[87, 200], [80, 250], [66, 318]], INK, 53); // inner (medial) arm
+      arm([[213, 200], [220, 250], [234, 318]], INK, 54);
     });
     s.text('inner limbs · Yin', { x: lx, y: s.cy + u * 18, size: u * 4.2, at: '#limbs' });
     s.text('outer limbs · Yang', { x: rx, y: s.cy + u * 18, size: u * 4.2, color: 'red', at: '#limbs' });
@@ -663,7 +662,7 @@ export default {
     const h = s.safe.h * 0.72, bx = s.cx + s.safe.w * 0.3, by = s.cy - u * 2;
     s.draw({ x: bx, y: by, at: '#dantien', dur: 2.5, box: { x: 0, y: 0, w: h * 0.47, h } }, (ctx, life) => {
       inkBody(ctx, h, Math.min(1, life.p * 1.5), { wash: 0.06 });
-      [[150, 62], [150, 190], [150, 300]].forEach(([gx, gy], i) => {
+      [[150, 48], [150, 162], [150, 280]].forEach(([gx, gy], i) => {
         const [px, py] = bodyAt(h, gx, gy);
         bloom(ctx, px, py, h * 0.035, life.p * 2 - 0.6 - i * 0.15, i === 0 ? CINNABAR : INK, { alpha: 0.7, rings: 3 });
       });
@@ -681,8 +680,8 @@ export default {
       const line = (pts, seed) => brush(ctx, pts.map(([x, y]) => bodyAt(h, x, y)), { p: life.p, w: u * 0.8, color: CINNABAR, alpha: 0.8, seed });
       line([[138, 40], [130, 130], [118, 250], [116, 380], [118, 500], [122, 600]], 131);
       line([[162, 40], [170, 130], [182, 250], [184, 380], [182, 500], [178, 600]], 132);
-      line([[108, 140], [86, 220], [74, 320], [64, 390]], 133);
-      line([[192, 140], [214, 220], [226, 320], [236, 390]], 134);
+      line([[98, 132], [77, 185], [64, 250], [47, 345]], 133);
+      line([[202, 132], [223, 185], [236, 250], [253, 345]], 134);
     });
     const rx = s.cx + s.safe.w * 0.16;
     s.text('where theory meets the table', { x: rx, y: s.cy - u * 24, size: u * 4.8, font: 'display', at: '#table' });

@@ -102,11 +102,11 @@ export default {
     const dy = u * 13;
     const F = { ...F0, y: F0.y + dy, at: (gx, gy) => { const [x, y] = F0.at(gx, gy); return [x, y + dy]; } };
     drawFigure(s, F, 0);
-    const [tx, ty] = F.at(150, 250);
-    s.draw({ x: tx, y: ty, at: '#int', dur: 1.2 }, (ctx, life) => { ctx.save(); ctx.globalAlpha = 0.3 * life.p; ctx.fillStyle = COLD; ctx.beginPath(); ctx.ellipse(0, 0, 38 * F.K, 110 * F.K, 0, 0, TAU); ctx.fill(); ctx.restore(); });
-    for (const [gx, gy, rx, ry] of [[70, 300, 16, 90], [230, 300, 16, 90], [122, 520, 18, 100], [178, 520, 18, 100]]) {
+    const [tx, ty] = F.at(150, 224);
+    s.draw({ x: tx, y: ty, at: '#int', dur: 1.2 }, (ctx, life) => { ctx.save(); ctx.globalAlpha = 0.3 * life.p; ctx.fillStyle = COLD; ctx.beginPath(); ctx.ellipse(0, 0, 38 * F.K, 98 * F.K, 0, 0, TAU); ctx.fill(); ctx.restore(); });
+    for (const [gx, gy, rx, ry, turn] of [[66, 240, 15, 105, 0.17], [234, 240, 15, 105, -0.17], [119, 480, 20, 125, 0], [181, 480, 20, 125, 0]]) {
       const [x, y] = F.at(gx, gy);
-      s.draw({ x, y, at: '#ext', dur: 1.2 }, (ctx, life) => { ctx.save(); ctx.globalAlpha = 0.25 * life.p; ctx.fillStyle = CINNABAR; ctx.beginPath(); ctx.ellipse(0, 0, rx * F.K, ry * F.K, 0, 0, TAU); ctx.fill(); ctx.restore(); });
+      s.draw({ x, y, at: '#ext', dur: 1.2 }, (ctx, life) => { ctx.save(); ctx.globalAlpha = 0.25 * life.p; ctx.fillStyle = CINNABAR; ctx.beginPath(); ctx.ellipse(0, 0, rx * F.K, ry * F.K, turn, 0, TAU); ctx.fill(); ctx.restore(); });
     }
     sidePanel(s, null, [['Interior', '#int', 'blue'], ['chronic · deep · on the torso', '#int']], { x: s.cx - s.safe.w * 0.46, width: 0.3 });
     sidePanel(s, null, [['Exterior', '#ext', 'red'], ['acute · near the surface · on the limbs', '#ext']], { x: s.cx + s.safe.w * 0.14, width: 0.32 });
@@ -233,7 +233,7 @@ export default {
     s.camera([]);
     heading(s, 'Recap', -1);
     pairTable(s, { at: -1, top: s.safe.top + u * 18 });
-    s.text('Study site: pain questions in Study, and the Two Lenses tab', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', at: '#site' });
+    s.text('Study site: pain questions in Quizzes, and Two Lenses', { y: s.safe.bottom - u * 4, size: u * 4.4, font: 'display', at: '#site' });
   },
 };
 

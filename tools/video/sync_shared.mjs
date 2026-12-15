@@ -6,17 +6,21 @@
  * fails), so each project imports its own copy. Run this before `voice`, `check` or
  * `render`; lib/ is gitignored, and video/_shared/ stays the one place to edit.
  *
+ * The body figure in video/_shared/figure.js is generated from the site's 2D figure. This stops
+ * if that figure has changed since, so a video never draws an older body than the site does.
+ *
  * It also writes lib/channels.js, the study site's channels and point positions
- * (docs/js/data/body-2d.js, channels.js, points-*.js) as an ES module, so videos draw them as the site does,
+ * (docs/js/data/body-2d.js, channels.js, points-*.js) as an ES module, so videos mark them as the site does,
  * and lib/anatomy.js: the exam muscles' views and attachment landmarks, and the landmark
  * positions (docs/js/data/anatomy-muscles.js, anatomy-bones.js).
  *
  * Usage: node tools/video/sync_shared.mjs <project dir>
  *   e.g. node tools/video/sync_shared.mjs video/five-phases
  */
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 
 const project = process.argv[2];
@@ -26,6 +30,12 @@ if (!project || !existsSync(join(project, "video.json"))) {
 }
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const shared = join(root, "video", "_shared");
+const { MADE_FROM } = await import(pathToFileURL(join(shared, "figure.js")).href);
+for (const [file, hash] of Object.entries(MADE_FROM)) {
+  if (createHash("sha256").update(readFileSync(join(root, "docs", file))).digest("hex") === hash) continue;
+  console.error(`docs/${file} has changed since video/_shared/figure.js was made from it. Run tools/anatomy/video_figure.py again (the command is at its top).`);
+  process.exit(1);
+}
 const lib = join(project, "lib");
 mkdirSync(lib, { recursive: true });
 const files = readdirSync(shared).filter((f) => f.endsWith(".js"));
@@ -37,12 +47,7 @@ site.window = site;
 for (const f of ["body-2d.js", "channels.js", "points-1.js", "points-2.js"]) {
   runInNewContext(readFileSync(join(root, "docs", "js", "data", f), "utf8"), site);
 }
-const { CH2D, ELEMENTS, POINTS } = site.window.Atlas;
-/* Each channel's lines as `paths` keyed front, front2, back, ..., the shape trace.js reads. */
-const CHANNELS = Object.fromEntries(Object.entries(site.window.Atlas.CHANNELS).map(([code, c]) => [code, {
-  ...c,
-  paths: Object.fromEntries(Object.entries(CH2D[code]).flatMap(([view, lines]) => lines.map((l, i) => [i ? view + (i + 1) : view, l]))),
-}]));
+const { CHANNELS, ELEMENTS, POINTS } = site.window.Atlas;
 const points = Object.fromEntries(
   Object.entries(POINTS).map(([id, p]) => [id, { ch: p.ch, py: p.py, en: p.en, v: p.v, dx: p.dx, y: p.y, bilateral: p.bilateral }]),
 );

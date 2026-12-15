@@ -320,7 +320,8 @@ The Videos tab plays narrated videos made with
 such as `video/five-phases/`. In each, `script.md`
 holds the narration with a handbook reference for each scene, and `scenes.js` the
 drawings. Every video shares the ink-wash look (`video/_shared/look.json`) and the drawing
-helpers in `video/_shared/`: `ink.js` for every video, `trace.js` for the channel figures,
+helpers in `video/_shared/`: `ink.js` for every video, `figure.js` for the body's outline and
+the whole channels, `trace.js` for the channel figures,
 `signs.js` for the pathogen and pain signs, `pull.js` for the muscles' lines of pull, and
 `cards.js` for the Standards and History cards and timeline. The voice and the renderer run on your computer; nothing
 is uploaded.
@@ -357,6 +358,11 @@ chapters and transcript in `docs/js/data/video-five-phases.js`. It refuses to ov
 version that is already published. explainroo and the re-encode both need ffmpeg
 installed.
 
+The videos draw the same body as the site's 2D figures. `video/_shared/figure.js` holds its
+outline and the channels, made from those figures by `tools/anatomy/video_figure.py`. If the
+figures or their points change, the second command stops and says to run that script again;
+then look over each video's pictures, since labels placed by hand may need to move.
+
 A new episode also needs an entry in `SERIES` in `docs/js/videos.js` (its order and
 summary) and a script tag for its data file in `docs/index.html`.
 
@@ -389,10 +395,12 @@ The site loads these fonts from Google Fonts:
 - IBM Plex Mono
 
 The 3D anatomy models in `docs/models/` are derived from Z-Anatomy (CC BY-SA 4.0),
-which is built on BodyParts3D (CC BY 4.0). The 2D figures in `docs/img/` are renders of
-the same body. The point locations and channel lines (`docs/js/data/body-2d.js`, and
-their 3D versions in `body-3d.js`) are adapted from Acu361 (CC BY-SA 4.0). Those files
-stay under CC BY-SA 4.0; see `docs/models/README.md` for the attribution.
+which is built on BodyParts3D (CC BY 4.0). The 2D figures in `docs/img/` are renders
+of the same body, and the videos' outline (`video/_shared/figure.js`) is traced from
+them. The point locations and channel lines (`docs/js/data/body-2d.js`, and their 3D
+versions in `body-3d.js` and the videos' copy in `figure.js`) are adapted from Acu361
+(CC BY-SA 4.0). Those files stay under CC BY-SA 4.0; see `docs/models/README.md` for
+the attribution.
 
 Google Fonts lists all three under the SIL Open Font License 1.1.
 

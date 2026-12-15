@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["five-phases"] = {
   "title": "The Five Phases",
-  "video": "media/five-phases/five-phases-v1.mp4",
-  "captions": "media/five-phases/five-phases-v1.vtt",
-  "poster": "media/five-phases/five-phases-v1.jpg",
-  "duration": 454,
+  "video": "media/five-phases/five-phases-v2.mp4",
+  "captions": "media/five-phases/five-phases-v2.vtt",
+  "poster": "media/five-phases/five-phases-v2.jpg",
+  "duration": 410,
   "chapters": [
     {
       "t": 0,
@@ -69,12 +69,11 @@ Atlas.VIDEOS["five-phases"] = {
       ],
       "text": [
         "The phases are linked by two cycles. The first is the Sheng cycle, the cycle of creation, drawn as a circle. In the Sheng cycle, each phase nourishes the next, the way a mother feeds her child.",
-        "Wood feeds Fire. Fire feeds Earth. Earth feeds Metal. Metal feeds Water. And Water feeds Wood, which closes the circle.",
-        "A common way to remember the order: wood burns to make fire, fire leaves ash that becomes earth, earth holds metal ore, metal gathers water as dew, and water makes trees grow."
+        "Wood feeds Fire. Fire feeds Earth. Earth feeds Metal. Metal feeds Water. And Water feeds Wood, which closes the circle."
       ]
     },
     {
-      "t": 244.7,
+      "t": 232.1,
       "title": "The Ko cycle",
       "refs": [
         "3.39",
@@ -83,12 +82,11 @@ Atlas.VIDEOS["five-phases"] = {
       ],
       "text": [
         "The second is the Ko cycle, the cycle of control, drawn as a star inside the circle. In the Ko cycle, each phase restrains another, the way a grandmother guides and limits a grandchild.",
-        "Wood controls Earth. Earth controls Water. Water controls Fire. Fire controls Metal. And Metal controls Wood.",
-        "To remember it: roots hold the soil, a bank of earth holds back water, water puts out fire, fire melts metal, and an axe cuts wood. Notice that on the circle, each phase controls the phase two steps ahead of it."
+        "Wood controls Earth. Earth controls Water. Water controls Fire. Fire controls Metal. And Metal controls Wood."
       ]
     },
     {
-      "t": 282.3,
+      "t": 254.6,
       "title": "Drawing the diagram",
       "refs": [
         "3.5",
@@ -100,19 +98,18 @@ Atlas.VIDEOS["five-phases"] = {
       ]
     },
     {
-      "t": 310.1,
+      "t": 282.4,
       "title": "Balance and imbalance",
       "refs": [
         "3.37",
         "3.39"
       ],
       "text": [
-        "When the phases are in balance, the Sheng cycle nourishes and the Ko cycle contains, and neither gets out of hand. When they fall out of balance, the phases overact on one another, or insult one another.",
-        "In general Chinese medicine, overacting means the controlling phase presses too hard along the star. Insulting means the control runs backward, and the phase that should be held in check pushes back. Either way, the cycles are also the way back: balance is restored through the relationships between the phases."
+        "When the phases are in balance, the Sheng cycle nourishes and the Ko cycle contains, and neither gets out of hand. When they fall out of balance, the phases overact on one another, or insult one another. The way back runs through the same relationships between the phases."
       ]
     },
     {
-      "t": 344.4,
+      "t": 300.2,
       "title": "The Five Spirits",
       "refs": [
         "3.92",
@@ -125,7 +122,7 @@ Atlas.VIDEOS["five-phases"] = {
       ]
     },
     {
-      "t": 383.2,
+      "t": 339,
       "title": "Five personality types",
       "refs": [
         "3.94",
@@ -138,7 +135,7 @@ Atlas.VIDEOS["five-phases"] = {
       ]
     },
     {
-      "t": 421,
+      "t": 376.8,
       "title": "Recap",
       "refs": [
         "3.37",
@@ -148,7 +145,7 @@ Atlas.VIDEOS["five-phases"] = {
       ],
       "text": [
         "To recap. The Five Phases are Wood, Fire, Earth, Metal and Water, each with its season, organs, emotion and more. The Sheng circle nourishes: each phase feeds the next. The Ko star controls: each phase restrains the one two steps ahead.",
-        "To drill the table and the cycles, open the Five Phases tab on the study site. Like the rest of this system, the Five Phases are a traditional framework that guides the work. They do not replace medical care."
+        "To drill the table and the cycles, open the Five Phases page on the study site. Like the rest of this system, the Five Phases are a traditional framework that guides the work. They do not replace medical care."
       ]
     }
   ]

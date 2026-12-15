@@ -6,10 +6,10 @@ window.Atlas = window.Atlas || {};
 Atlas.VIDEOS = Atlas.VIDEOS || {};
 Atlas.VIDEOS["arm-channels"] = {
   "title": "Tracing the Arm Channels",
-  "video": "media/arm-channels/arm-channels-v1.mp4",
-  "captions": "media/arm-channels/arm-channels-v1.vtt",
-  "poster": "media/arm-channels/arm-channels-v1.jpg",
-  "duration": 260,
+  "video": "media/arm-channels/arm-channels-v2.mp4",
+  "captions": "media/arm-channels/arm-channels-v2.vtt",
+  "poster": "media/arm-channels/arm-channels-v2.jpg",
+  "duration": 262,
   "chapters": [
     {
       "t": 0,
@@ -37,12 +37,12 @@ Atlas.VIDEOS["arm-channels"] = {
         "2.41"
       ],
       "text": [
-        "The Lung channel is Arm Tai Yin, a Metal channel, busiest from three to five in the morning. It begins on the upper chest, just below the outer end of the collarbone. It runs down the front of the arm on the thumb side, through the elbow crease and over the wrist, and ends at the corner of the thumbnail.",
-        "Its myofascial channel runs the other way, from the thumb up the front of the arm into the chest. In the kata, step twenty seven works the hollow below the collarbone, right beside the first Lung point."
+        "The Lung channel is Arm Tai Yin, a Metal channel, busiest from three to five in the morning. It begins on the upper chest, just below the outer end of the collarbone. It runs down the front of the arm on the thumb side, through the elbow crease and over the wrist, and ends at the thumb.",
+        "Its myofascial channel runs the other way, from the thumb up the front of the arm into the chest. In the kata, step twenty seven works the subclavicular fossa, the hollow below the collarbone. And at step twenty nine, on the biceps, the third line is the Lung channel."
       ]
     },
     {
-      "t": 91.7,
+      "t": 95.3,
       "title": "Large Intestine",
       "refs": [
         "3.29",
@@ -58,7 +58,7 @@ Atlas.VIDEOS["arm-channels"] = {
       ]
     },
     {
-      "t": 132.8,
+      "t": 136.4,
       "title": "Heart",
       "refs": [
         "3.29",
@@ -66,49 +66,52 @@ Atlas.VIDEOS["arm-channels"] = {
         "3.79"
       ],
       "text": [
-        "The Heart channel is Arm Shao Yin, a Fire channel, from eleven in the morning to one in the afternoon. It begins deep in the armpit. It runs down the front of the arm on the little finger side, along the inner elbow and the wrist crease, and ends at the tip of the little finger."
+        "The Heart channel is Arm Shao Yin, a Fire channel, from eleven in the morning to one in the afternoon. It begins in the armpit. It runs down the front of the arm on the little finger side, past the elbow and the wrist, and ends at the little finger. Its myofascial channel runs the other way, from the little finger to the chest."
       ]
     },
     {
-      "t": 150.6,
+      "t": 157.8,
       "title": "Small Intestine",
       "refs": [
         "3.29",
+        "3.31",
         "3.32",
         "2.37",
         "3.8"
       ],
       "text": [
-        "The Small Intestine channel is Arm Tai Yang, the Heart's Fire partner, from one to three in the afternoon. It begins at the tip of the little finger. It climbs the back of the arm on the little finger side, past the elbow. At the shoulder it zigzags across the shoulder blade, then climbs the neck and ends just in front of the ear.",
-        "On the shoulder blade sits Tian Zong, Small Intestine eleven, a Long Life point, worked at step six of the kata. Its myofascial channel runs from the little finger to the forehead."
+        "The Small Intestine channel is Arm Tai Yang, the Heart's Fire partner, from one to three in the afternoon. Like the other arm Yang channels, it flows from the hand: up the back of the arm, on the little finger side, over the back of the shoulder and on to the head.",
+        "On the infraspinatus, over the shoulder blade, sits Tian Zong, Small Intestine eleven, a Long Life point, worked at step six of the kata. Its myofascial channel runs from the little finger to the forehead."
       ]
     },
     {
-      "t": 185,
+      "t": 189.8,
       "title": "Pericardium",
       "refs": [
         "3.29",
+        "3.31",
         "3.32"
       ],
       "text": [
-        "The Pericardium channel is Arm Jue Yin, a Fire channel, from seven to nine in the evening. It begins on the chest, just outside the nipple. It runs down the very middle of the front of the arm, and ends at the tip of the middle finger."
+        "The Pericardium channel is Arm Jue Yin, a Fire channel, from seven to nine in the evening. Like the other arm Yin channels, it flows from the chest: down the very middle of the front of the arm, to the hand. Its myofascial channel runs the other way, from the middle finger up to the chest."
       ]
     },
     {
-      "t": 200.7,
+      "t": 209.2,
       "title": "Triple Burner",
       "refs": [
         "3.29",
+        "3.31",
         "3.32",
         "3.28"
       ],
       "text": [
-        "The Triple Burner channel, or San Jiao, is Arm Shao Yang, the Pericardium's Fire partner, from nine to eleven at night. It begins at the tip of the ring finger. It climbs the middle of the back of the arm and over the back of the shoulder. Then it circles behind the ear and ends at the outer end of the eyebrow.",
+        "The Triple Burner channel, or San Jiao, is Arm Shao Yang, the Pericardium's Fire partner, from nine to eleven at night. It flows from the hand, up the middle of the back of the arm, to the head.",
         "Its myofascial channel runs from the fourth finger to the forehead. Like the other two arm Yang channels, it ends on the head."
       ]
     },
     {
-      "t": 229.4,
+      "t": 230.9,
       "title": "Recap",
       "refs": [
         "3.4"

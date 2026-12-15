@@ -71,10 +71,6 @@
 [#order] Wood feeds Fire. Fire feeds Earth. Earth feeds Metal. Metal feeds Water. And Water feeds Wood, which closes the circle.
 > Handbook 3.40, "Nourishes" row
 
-## sheng-3
-[#memory] A common way to remember the order: wood burns to make fire, fire leaves ash that becomes earth, earth holds metal ore, metal gathers water as dew, and water makes trees grow.
-> A memory aid from general Five Phases teaching, not from the handbook
-
 ## ko {chapter="The Ko cycle"}
 [#star] The second is the Ko cycle, the cycle of control, drawn as a star inside the circle. [#grandmother] In the Ko cycle, each phase restrains another, the way a grandmother guides and limits a grandchild.
 > Handbook 3.39, 3.91
@@ -82,10 +78,6 @@
 ## ko-2
 [#order] Wood controls Earth. Earth controls Water. Water controls Fire. Fire controls Metal. And Metal controls Wood.
 > Handbook 3.40, "Controls" row
-
-## ko-3
-[#memory] To remember it: roots hold the soil, a bank of earth holds back water, water puts out fire, fire melts metal, and an axe cuts wood. [#skip] Notice that on the circle, each phase controls the phase two steps ahead of it.
-> A memory aid from general Five Phases teaching, not from the handbook
 
 ## draw {chapter="Drawing the diagram"}
 [#exam] The exam asks you to draw this diagram, so here is one way to build it. [#fire] Put Fire at the top. [#clockwise] Then go clockwise: Earth on the right, Metal at the lower right, Water at the lower left, and Wood on the left.
@@ -96,12 +88,8 @@
 > Handbook 3.38
 
 ## balance {chapter="Balance and imbalance"}
-[#balance] When the phases are in balance, the {Sheng|shung} cycle nourishes and the Ko cycle contains, and neither gets out of hand. [#imbalance] When they fall out of balance, the phases overact on one another, or insult one another.
+[#balance] When the phases are in balance, the {Sheng|shung} cycle nourishes and the Ko cycle contains, and neither gets out of hand. [#imbalance] When they fall out of balance, the phases overact on one another, or insult one another. [#rebalance] The way back runs through the same relationships between the phases.
 > Handbook 3.37, 3.39
-
-## balance-2
-[#over] In general Chinese medicine, overacting means the controlling phase presses too hard along the star. [#insult] Insulting means the control runs backward, and the phase that should be held in check pushes back. [#rebalance] Either way, the cycles are also the way back: balance is restored through the relationships between the phases.
-> Overacting and insulting are named on 3.37; their explanation is general TCM, outside the course material
 
 ## spirits {chapter="The Five Spirits"}
 [#five] Every Yin organ also houses a spirit. [#shen] The Heart houses the {Shen|shun}, the spirit and personality. [#hun] The Liver houses the {Hun|hoon}, the spiritual soul, our sense of right and wrong. [#yi] The Spleen houses the {Yi|ee}, the thinking mind.
@@ -132,5 +120,5 @@
 > Handbook 3.37 to 3.40, 3.91 to 3.95
 
 ## closing
-[#site] To drill the table and the cycles, open the Five Phases tab on the study site. [#care] Like the rest of this system, the Five Phases are a traditional framework that guides the work. They do not replace medical care.
+[#site] To drill the table and the cycles, open the Five Phases page on the study site. [#care] Like the rest of this system, the Five Phases are a traditional framework that guides the work. They do not replace medical care.
 > Not medical advice: AGENTS.md boundaries

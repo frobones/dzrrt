@@ -41,12 +41,13 @@
 > Handbook 6.9-6.10
 
 ## west {chapter="Europe and America"}
-[#ling] In Sweden, Henrik Ling, a fencing master and gymnastics teacher, cured his own rheumatism with massage. He created the Ling System, Swedish Movement Treatment. [#institute] In eighteen thirteen, his institute in Stockholm became the first European college to teach bodywork. [#kellogg] In America, Doctor John Kellogg wrote The Art of Massage, and opened the Battle Creek Sanatorium in Michigan in eighteen seventy-six.
-> Handbook 6.11-6.12
+[#ling] In Sweden, Henrik Ling, a fencing master and gymnastics teacher, cured his own rheumatism with massage. He created the Ling System, Swedish Movement Treatment. [#institute] In eighteen thirteen, his institute in Stockholm became the first European college to teach bodywork. [#kellogg] In America, Doctor John Kellogg wrote The Art of Massage, which the handbook also calls The Art of Bodywork, and opened the Battle Creek Sanatorium in Michigan in eighteen seventy-six.
+> Handbook 6.11-6.12, 2.50
 
 ## recap {chapter="Recap"}
-[#recap] To recap. [#ajjf] The {AJJF|A J J F}: nineteen fifty-eight, Loyalty, Friendship and Service. [#dzrsi] The {DZRSI|D Z R S I}: nineteen eighty-three. [#okazaki] Professor {Okazaki|oh-kah-zah-kee} joined jujitsu, Lomi Lomi and the Japanese healing arts in Hawaii. [#asia] China's four texts and Japan's medical arts lie behind it, [#west] and Ling and Kellogg brought bodywork to the West.
+[#recap] To recap. [#ajjf] The {AJJF|A J J F}: nineteen fifty-eight, Loyalty, Friendship and Service. [#dzrsi] The {DZRSI|D Z R S I}: nineteen eighty-three. [#okazaki] Professor {Okazaki|oh-kah-zah-kee} joined jujitsu, Lomi Lomi and the Japanese healing arts in Hawaii. [#asia] China's four texts and Japan's medical arts lie behind it. [#west] In Sweden, Ling created the Swedish Movement Treatment and the first European college to teach bodywork. And in America, Kellogg advanced therapeutic bodywork.
+> Handbook 6.4, 6.5, 6.8, 6.9, 6.12
 
 ## closing
-[#site] The study site's {DZRSI|D Z R S I} Exam tab covers every history topic, with quiz questions.
+[#site] The study site's Standards and History page covers every history topic, and its quizzes test you on them.
 > Handbook 6.3

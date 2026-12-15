@@ -100,5 +100,5 @@
 [#recap] To recap. [#order] From surface to depth: cutaneous, myofascial, {Luo|lu-woh}, primary, divergent and extraordinary. [#sinew] Myofascial channels run from the digits to the trunk, with no points. [#primary] Primary channels carry the points, in a twenty four hour circuit. [#inward] And disease moves from the surface inward.
 
 ## closing
-[#exam] For the exam, you also need to trace fourteen channels: the twelve primary channels, {Du|doo} and {Ren|run}. [#next] The next videos draw each one. [#site] To practice now, open the Atlas or the Depth tab on the study site.
+[#exam] For the exam, you also need to trace fourteen channels: the twelve primary channels, {Du|doo} and {Ren|run}. [#next] The next videos draw each one. [#site] To practice now, open the Atlas, or the Depth and Pain page, on the study site.
 > Handbook 3.4

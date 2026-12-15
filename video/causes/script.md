@@ -80,5 +80,5 @@
 [#recap] To recap. [#ext] External: Wind, Cold, Heat, Damp, Dryness and Summer Heat, which enter a weakened body. [#int] Internal: the seven emotions, each with its organ. [#misc] And miscellaneous: diet, work, exercise, sleep, injury and epidemics.
 
 ## closing
-[#care] This is the traditional way of thinking about illness, not a diagnosis. When a client has real symptoms, the rule is: when in doubt, check it out. [#site] The study site's Study tab has treatment questions on the emotions.
+[#care] This is the traditional way of thinking about illness, not a diagnosis. When a client has real symptoms, the rule is: when in doubt, check it out. [#site] The study site's quizzes have treatment questions on the emotions.
 > Handbook 2.9, 3.50

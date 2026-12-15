@@ -1,53 +1,47 @@
 // Scenes for "Bones and Landmarks": one function per scene in script.md.
 // Helpers come from ../_shared (ink.js, trace.js), copied into lib/ by
-// tools/video/sync_shared.mjs. Landmark positions are the study site's
-// (docs/js/data/anatomy-bones.js), as [dx from midline, y] on the 300 x 640 figure.
+// tools/video/sync_shared.mjs, with the study site's landmark positions (lib/anatomy.js).
 import { TAU, INK, CINNABAR, brush, bloom, unit, heading } from './lib/ink.js';
 import { figure, figurePair, drawFigure, sidePanel, HEX } from './lib/trace.js';
+import { LANDMARKS } from './lib/anatomy.js';
 
 const BLUE = '#3c5f8f';
 const BONE = '#8a7d66';
 
-/** Palpable landmarks (Handbook 4.64): view and [dx, y]. */
+/** Palpable landmarks (Handbook 4.64) and the view that shows each. */
 const LM = {
-  eop: ['back', [0, 98]],
-  mastoid: ['back', [26, 84]],
-  scap_spine: ['back', [34, 148]],
-  acromion: ['back', [56, 140]],
-  infra_fossa: ['back', [28, 178]],
-  med_epi: ['front', [58, 268]],
-  lat_epi: ['front', [76, 268]],
-  olecranon: ['back', [66, 262]],
-  ulnar_styloid: ['back', [70, 352]],
-  iliac_crest: ['back', [43, 303]],
-  asis: ['front', [38, 330]],
-  psis: ['back', [14, 322]],
-  isch_tub: ['back', [22, 378]],
-  gr_troch: ['front', [44, 360]],
-  tib_tub: ['front', [28, 498]],
-  med_mall: ['front', [12, 596]],
-  lat_mall: ['front', [34, 598]],
+  eop: 'back', mastoid: 'back', scap_spine: 'back', acromion: 'back', infra_fossa: 'back',
+  med_epi: 'front', lat_epi: 'front', olecranon: 'back', ulnar_styloid: 'back',
+  iliac_crest: 'back', asis: 'front', psis: 'back', isch_tub: 'back', gr_troch: 'front',
+  tib_tub: 'front', med_mall: 'front', lat_mall: 'front',
 };
+
+/** The landmarks whose number sits on their right; the others' would touch the outline there. */
+const NUMBER_RIGHT = ['mastoid', 'acromion', 'lat_epi', 'lat_mall', 'psis', 'isch_tub'];
+/** Grid distances from the midline for the numbers that fit on neither side of their mark, set outside the limb. */
+const NUMBER_OUT = { olecranon: 104, ulnar_styloid: 122, tib_tub: 60 };
 
 /**
  * Mark landmarks on the figure pair, on the figure's right-hand side of the screen, each
- * with a small number that the panel's numbered lines name, left of a medial landmark. Numbers start at `n`.
+ * with a small number that the panel's numbered lines name. Numbers start at `n`.
  */
 function marks(s, F, ids, at, { n = null } = {}) {
   const u = unit(s);
   ids.forEach((id, k) => {
-    const [view, [dx, y]] = LM[id];
+    const view = LM[id], [dx, y] = LANDMARKS[id].at;
     const [x, yy] = F[view].at(150 + dx, y);
     s.draw({ x, y: yy, at, dur: 0.8 }, (ctx, life) => bloom(ctx, 0, 0, u * 1.4, life.p, CINNABAR, { alpha: 0.95, rings: 2 }));
-    const left = id.startsWith('med_');
-    if (n !== null) s.text(String(n + k), { x: x + (left ? -u * 2.6 : u * 2.6), y: yy, size: u * 3, color: 'red', align: left ? 'right' : 'left', at });
+    const left = !NUMBER_RIGHT.includes(id);
+    const out = NUMBER_OUT[id];
+    const nx = out ? F[view].at(150 + out, y)[0] : x + (left ? -u * 2.6 : u * 2.6);
+    if (n !== null) s.text(String(n + k), { x: nx, y: yy, size: u * 3, color: 'red', align: left && !out ? 'right' : 'left', at });
   });
 }
 
-/** The bones of the limbs as ink strokes on a figure, by grid coordinates. */
+/** The bones of the limbs as ink strokes on the front figure, measured from the site's 3D bones. */
 const LIMB_BONES = {
-  arm: [['clavicle', [[154, 134], [198, 134]]], ['humerus', [[206, 150], [211, 262]]], ['radius', [[217, 272], [227, 366]]], ['ulna', [[211, 274], [220, 368]]]],
-  leg: [['hip bone', [[150, 320], [186, 300], [196, 326], [176, 350], [152, 352]]], ['femur', [[194, 360], [176, 480]]], ['patella', [[176, 486], [177, 492]]], ['tibia', [[170, 500], [165, 592]]], ['fibula', [[180, 506], [175, 592]]]],
+  arm: [['clavicle', [[156, 130], [199, 118]]], ['humerus', [[208, 128], [223, 233]]], ['radius', [[236, 238], [251, 318]]], ['ulna', [[228, 232], [237, 318]]]],
+  leg: [['hip bone', [[152, 318], [160, 284], [180, 268], [194, 286], [186, 308], [176, 332], [160, 328], [152, 320]]], ['femur', [[184, 314], [198, 326], [179, 466]]], ['patella', [[180, 462], [181, 470]]], ['tibia', [[177, 476], [170, 594]]], ['fibula', [[193, 480], [186, 602]]]],
 };
 
 function limbBones(s, F, which, at) {
@@ -243,7 +237,7 @@ export default {
     heading(s, 'Recap', -1);
     const rows = ['spine: 7 cervical · 12 thoracic · 5 lumbar · sacrum · coccyx', 'limbs hang from the shoulder and hip girdles', 'know where to feel each landmark', 'knee: 2 collaterals · 2 cruciates · 2 menisci'];
     rows.forEach((str, i) => s.text(str, { y: s.safe.top + u * (26 + i * 11), size: u * 4.6, at: -1 }));
-    s.text('Study site: the Anatomy tab, in 2D and 3D', { y: s.safe.bottom - u * 4, size: u * 4.6, font: 'display', color: 'red', at: '#site' });
+    s.text('Study site: the Anatomy page, in 3D', { y: s.safe.bottom - u * 4, size: u * 4.6, font: 'display', color: 'red', at: '#site' });
   },
 };
 
