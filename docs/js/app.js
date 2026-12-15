@@ -297,11 +297,11 @@ window.Atlas = window.Atlas || {};
     if (view === "lenses" && arg) Atlas.lensesGo(arg);
   }
   /*
-   * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #organ-<organ>, #lm-<landmark>,
+   * Deep links: #p-<point>, #ch-<channel>, #kata-<step>, #m-<muscle>, #bone-<name>, #organ-<organ>, #knee-<part>, #lm-<landmark>,
    * #joint-<name>, #g-<muscle group>, #r-<body region>, #art-<number>, #c-<node>, #v-<video> (or #v-<video>~<chapter>), #sg-<study guide>,
    * #case-<client case>, #ph-<phase>, #dz-<DZRSI section>, #tm-<body term card id>, #cx-<complaint>, #r-<region>~<movement>~<muscle picked in its tour>, and a reading page section: #am-<Asian Medicine section>, #or-<organs section>,
  * #kt-<kata theory section>. The Atlas takes a point id or {ch}; Anatomy a muscle
-   * id, {group}, {region} (with an optional move and muscle), {organ}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
+   * id, {group}, {region} (with an optional move and muscle), {organ}, {knee}, {bone}, {lm} or {joint}; Connections a graph node key such as "p:LI4".
    */
   function hashFor(view, arg) {
     if (arg === undefined || arg === null || arg === "") return view;
@@ -319,6 +319,7 @@ window.Atlas = window.Atlas || {};
     if (view === "connections") return "c-" + encodeURIComponent(arg);
     if (view === "anatomy") {
       if (arg.organ) return "organ-" + arg.organ;
+      if (arg.knee) return "knee-" + arg.knee;
       if (arg.bone) return "bone-" + encodeURIComponent(arg.bone);
       if (arg.lm) return "lm-" + arg.lm;
       if (arg.joint) return "joint-" + encodeURIComponent(arg.joint);
@@ -334,7 +335,7 @@ window.Atlas = window.Atlas || {};
     foundations: "#view-foundations .am-card", chuden: "#view-chuden .am-card",
     organs: "#view-organs .am-card", katatheory: "#view-katatheory .am-card", dzrsi: "#view-dzrsi .dz-card" };
   /* The tab a deep link opens, from its prefix; a bare tab name is that tab. */
-  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["organ-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
+  const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["organ-", "anatomy"], ["knee-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
   const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
   /* Tabs whose bare address shows a card of its own, so a pick from it is a step of its own. */
@@ -375,6 +376,7 @@ window.Atlas = window.Atlas || {};
     if (h.startsWith("ch-")) return show("atlas", { ch: h.slice(3) });
     if (h.startsWith("bone-")) return show("anatomy", { bone: decodeURIComponent(h.slice(5)) });
     if (h.startsWith("organ-")) return show("anatomy", { organ: h.slice(6) });
+    if (h.startsWith("knee-")) return show("anatomy", { knee: h.slice(5) });
     if (h.startsWith("lm-")) return show("anatomy", { lm: h.slice(3) });
     if (h.startsWith("joint-")) return show("anatomy", { joint: decodeURIComponent(h.slice(6)) });
     if (h.startsWith("c-")) return show("connections", decodeURIComponent(h.slice(2)));

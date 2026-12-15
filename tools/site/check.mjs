@@ -112,6 +112,7 @@ const RESOLVERS = [
   [/^tm-g-(.+)$/, (m) => Atlas.TERMS.glossary.some((x) => x.t.toLowerCase() === decodeURIComponent(m[1]))],
   [/^bone-(.+)$/, (m) => Atlas.BONES.some((x) => x.name === decodeURIComponent(m[1]))],
   [/^organ-(.+)$/, (m) => m[1] === "all" || Atlas.ORGAN_LIST.some((o) => o.id === m[1])],
+  [/^knee-(.+)$/, (m) => m[1] === "all" || Atlas.KNEE_PARTS.some((o) => o.id === m[1])],
   [/^joint-(.+)$/, (m) => Atlas.JOINTS.some((x) => x.name === decodeURIComponent(m[1]))],
   [/^lm-(.+)$/, (m) => Boolean(Atlas.LANDMARKS[m[1]])],
   [/^sg-([^~]+)(?:~(.+))?$/, (m) => Atlas.GUIDES.some((g) => g.id === m[1] && (!m[2] || g.items.some((it) => it.id === m[2])))],

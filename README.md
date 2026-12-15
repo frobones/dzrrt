@@ -249,6 +249,10 @@ the study guides and the practice exams always use course material.
   - the 22 major organs on the 3D body, colored by body system: click one, or pick it from
     the list, for its name, where it sits and its system. **Hide the names** turns it into
     a self-test
+  - the structure of the knee in 3D (Handbook 4.54): its bones, cartilage, ligaments and
+    tendons. Click one, or pick it from the list, for what it attaches and what it does, and
+    peel the joint from the outside in: the capsule, then the inside with both cruciates,
+    then the menisci from above. It has the same self-test
   - bones and joints on the 3D skeleton: pick a bone, or click one on the model, to
     light it and mark its landmarks. The list beside the body switches between Bones
     and Palpable, all the palpable landmarks from Handbook 4.64, including the

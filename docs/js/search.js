@@ -18,7 +18,7 @@ window.Atlas = window.Atlas || {};
   const esc = (s) => Atlas.esc(s);
   const FUSE_URL = new URL("../vendor/fuse-7.5.0/fuse.basic.min.mjs", document.currentScript.src).href;
   /* Result groups show in this order, after any group with a closer match: pages, reading, then anatomy (muscle groups before single muscles), then points, then the rest. */
-  const KINDS = { page: "Pages", reading: "Reading pages", dzrsi: "Standards and History", phase: "Five Phases", term: "Body terms", region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", organ: "Organs", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts",
+  const KINDS = { page: "Pages", reading: "Reading pages", dzrsi: "Standards and History", phase: "Five Phases", term: "Body terms", region: "Body regions", group: "Muscle groups", muscle: "Muscles", bone: "Bones", organ: "Organs", knee: "The knee", point: "Points", landmark: "Landmarks", joint: "Joints", channel: "Channels", kata: "Kata steps", art: "Seifukujitsu arts",
     complaint: "Complaints", video: "Video chapters", guide: "Study guides", case: "Client cases" };
   const PER_KIND = 6;
   /* Lower case, accents dropped ("Hégǔ" -> "hegu"), so typing needs no special characters. */
@@ -75,6 +75,9 @@ window.Atlas = window.Atlas || {};
     }
     for (const o of Atlas.ORGAN_LIST) {
       add("organ", o.n, `Organ · ${Atlas.ORGAN_SYSTEMS[o.sys].n}`, [o.n], [o.where, Atlas.ORGAN_SYSTEMS[o.sys].n].join(" "), true, () => Atlas.go("anatomy", { organ: o.id }));
+    }
+    for (const o of Atlas.KNEE_PARTS) {
+      add("knee", o.n, `The knee · ${o.kind || Atlas.KNEE_GROUPS[o.sys].one}`, [o.n, o.aka], [o.joins, o.does, o.note, "knee"].join(" "), true, () => Atlas.go("anatomy", { knee: o.id }));
     }
     /* Landmarks off the bone list (fascia, the hyoid) have nowhere to open. */
     for (const [id, l] of Object.entries(Atlas.LANDMARKS)) {
