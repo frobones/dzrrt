@@ -442,27 +442,27 @@ Atlas.views = Atlas.views || {};
   /**
    * A muscle's facts from the book, shared by the Anatomy card and the Connections card.
    * pic: show the muscle's picture from the 3D model (the Anatomy page leaves it off beside its own 3D view).
+   * keys: the color each end has on the 3D body beside the card, { o, i }, as swatch html. extra: more folds, html.
    */
-  Atlas.muscleFacts = function (m, { pic = true } = {}) {
+  Atlas.muscleFacts = function (m, { pic = true, keys = {}, extra = "" } = {}) {
     const g = Atlas.MUSCLE_GUIDE[m.id], rs = regionsOf[m.id] || [];
     const gen = g && !Atlas.examOnly();
     const plates = fromPlates([m.plate, ...(RELATED_PLATES[m.id] || [])], false);
     const img = pic && Atlas.MUSCLE_THUMBS.has(m.id)
       ? `<button class="pic-btn" type="button" data-muscle="${m.id}" title="Open it on the 3D body"><img src="models/thumbs/${m.id}.webp" alt="${esc(m.n)} highlighted on the 3D body" width="132" height="132" loading="lazy"></button>` : "";
-    const tiles = [["Origin", m.o], ["Insertion", m.i], ["Action", m.a]].filter(([, v]) => v).map(([k, v]) => [k, esc(v), "", true]);
-    return `<div class="card-top"><span class="eyebrow">${esc(m.group || m.region)}</span>${examTag(m)}</div>
-      <h3 class="lens-muscle">${esc(m.n)}</h3>
-      <p class="card-sub">Netter plate ${esc(m.plate)}</p>
+    const rows = [["Action", m.a, true], [`${keys.o || ""}Origin`, m.o], [`${keys.i || ""}Insertion`, m.i], ["Exam chart", m.chart], ["Note", m.note]]
+      .filter(([, v]) => v).map(([k, v, lead]) => [k, esc(v), "", lead]);
+    const part = m.group || m.region;
+    return `<div class="card-top"><h3 class="lens-muscle">${esc(m.n)}</h3>${examTag(m)}</div>
+      <p class="card-sub">${esc(part[0].toUpperCase() + part.slice(1))} · Netter plate ${esc(m.plate)}</p>
       ${gen || img ? `<div class="glance"><div class="glance-in${img ? "" : " no-pic"}">${gen ? `<p class="guide-does">${esc(g.does)} ${GEN_ANAT}</p>` : "<span></span>"}${img ? `<div class="glance-pic">${img}</div>` : ""}</div></div>` : ""}
-      ${tiles.length ? Atlas.glance(tiles) : ""}
+      ${rows.length ? Atlas.glance(rows) : ""}
       ${!m.o && !m.i ? `<p class="muted" style="margin:0">The book names this muscle without giving its attachments.</p>` : ""}
-      ${m.chart ? `<div class="note-box">${Atlas.badge("exam", "Exam chart")} ${esc(m.chart)}</div>` : ""}
-      ${m.note ? `<div class="note-box">${esc(m.note)}</div>` : ""}
+      ${g && g.course.length ? `<h4 class="card-h">In the course</h4><ul class="card-list">${g.course.map((c) => `<li>${Atlas.linkText(c.t, "m-" + m.id)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul>` : ""}
       <div class="folds">
+        ${extra}
         ${gen ? Atlas.fold("m-find", `How to find it ${GEN_ANAT}`, `<p>${esc(g.find)}</p>`) : ""}
         ${gen ? Atlas.fold("m-tight", `When it's tight or weak ${GEN_ANAT}`, `<p>${esc(g.tight)}</p>`) : ""}
-        ${g && g.course.length ? Atlas.fold("m-course", `In the course <span class="fold-sum">${g.course.length} note${g.course.length > 1 ? "s" : ""}</span>`,
-          `<ul class="guide-course">${g.course.map((c) => `<li>${esc(c.t)} <span class="src">${esc(c.ref)}</span></li>`).join("")}</ul>`) : ""}
         ${m.nerve || rs.length ? Atlas.fold("m-nerve", `Nerve and region tours <span class="fold-sum">${esc(m.nerve || "")}</span>`,
           `${m.nerve ? `<p>${esc(m.nerve)}</p>` : ""}${Atlas.linkRows([["Region tours", rs.map((r) => `<button class="chip" data-region="${r.id}">${esc(r.n)}</button>`).join("")]])}`) : ""}
         ${plates ? Atlas.fold("m-plates", "From the book", plates) : ""}
@@ -503,8 +503,8 @@ Atlas.views = Atlas.views || {};
         ${r.areas.map((a) => `<div class="team"><b>${esc(a.n)}</b><p class="muted">${esc(a.d)}</p>
           ${LAYERS.filter(([k]) => a[k].length).map(([k, label]) => `<div class="layer-row"><span class="layer-${k}">${label}</span><div class="chips">${a[k].map(chip).join("")}</div></div>`).join("")}
           ${a === home ? regionMuscle(r, mid) : ""}</div>`).join("")}</div>`,
-      `${r.cautions.length ? `<div class="caution"><b>Cautions</b><ul class="card-list">${r.cautions.map((c) => `<li>${esc(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul></div>` : ""}
-      <h4 class="card-h">In the course</h4><ul class="card-list">${r.course.map((c) => `<li>${esc(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul>
+      `${r.cautions.length ? `<div class="caution"><b>Cautions</b><ul class="card-list">${r.cautions.map((c) => `<li>${Atlas.linkText(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul></div>` : ""}
+      <h4 class="card-h">In the course</h4><ul class="card-list">${r.course.map((c) => `<li>${Atlas.linkText(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul>
       ${fromPlates(r.plates)}
       ${regionCheck(r)}
       ${fn.list()}`,
@@ -569,32 +569,31 @@ Atlas.views = Atlas.views || {};
     const { pts, chs } = overBody([m]);
     const kata = kataFor(pts), moves = movesFor(m);
     $("#mus-card").innerHTML = `
-      ${Atlas.muscleFacts(m, { pic: S.no3d })}
-      ${S.no3d ? "" : pull3d(m)}
-      ${onBody({ moves, chs, pts, kata })}`;
+      ${Atlas.muscleFacts(m, { pic: S.no3d, keys: S.no3d ? {} : endKeys(m), extra: onBody({ moves, chs, pts, kata }) })}
+      ${!S.no3d && viewer && viewer.map && !viewer.map[m.id] ? '<p class="muted pull-why">This muscle isn\'t in the 3D model.</p>' : ""}`;
   }
 
-  /** The movements, channels, points and kata steps over a muscle or group, as one row of links. */
+  /** The movements, channels, points and kata steps over a muscle or group, folded: labeled rows of links. */
   function onBody({ moves = [], chs, pts, kata }) {
     const rows = Atlas.linkRows([
       ["Movement", moves.map(([, id, t]) => `<button class="chip" data-move="${id}">${t}</button>`).join("")],
-      ["Channels", chs.map((c) => `<span class="chip" style="color:${Atlas.elColor(c)}"><span class="dot"></span>${esc(Atlas.CHANNELS[c].name)}</span>`).join("")],
+      ["Channels", chs.map((c) => Atlas.chLink(c, { chip: true })).join("")],
       ["Points", pts.map((id) => Atlas.ptLink(id)).join("")],
       ["Kata", kata.map(kataChip).join("")],
     ]);
-    return rows ? `<h4 class="card-h">On the body</h4>${rows}
-      ${pts.length ? `<p class="muted" style="font-size:12.5px;margin:8px 0 0">The points and kata steps come from approximate landmark positions.</p>` : ""}` : "";
+    const count = (list, word) => (list.length ? `${list.length} ${word}${list.length > 1 ? "s" : ""}` : "");
+    const sum = [count(chs, "channel"), count(pts, "point")].filter(Boolean).join(", ");
+    return rows ? Atlas.fold("m-body", `On the body <span class="fold-sum">${sum}</span>`, `${rows}
+      ${pts.length ? `<p class="muted" style="font-size:12.5px;margin:8px 0 0">The points and kata steps come from approximate landmark positions.</p>` : ""}`) : "";
   }
 
 
   /** A muscle group's location, actions and members, in the card beside the figures. */
   function groupFacts(g) {
     const chip = (id) => `<button class="chip" data-muscle="${id}">${esc(byId[id].n)}${inPool(byId[id]) ? "" : ' <span class="muted">(Everything)</span>'}</button>`;
-    return `<div class="card-top"><span class="eyebrow">Muscle group</span>${g.exam ? '<span class="exam-tag" title="On the Chuden exam list, Handbook 4.55-4.61">Exam</span>' : ""}</div>
-      <h3 class="lens-muscle">${esc(g.n)}</h3>
-      <p class="card-sub">${esc(g.ref)} · Netter plate ${g.plates.map(esc).join(", ")}</p>
-      ${Atlas.glance([["Where it is", esc(g.loc), "", true], ["What it does", esc(g.act), "", true]])}
-      ${g.note ? `<div class="note-box">${esc(g.note)}</div>` : ""}
+    return `<div class="card-top"><h3 class="lens-muscle">${esc(g.n)}</h3>${g.exam ? '<span class="exam-tag" title="On the Chuden exam list, Handbook 4.55-4.61">Exam</span>' : ""}</div>
+      <p class="card-sub">Muscle group · ${esc(g.ref)} · Netter plate ${g.plates.map(esc).join(", ")}</p>
+      ${Atlas.glance([["What it does", esc(g.act), "", true], ["Where it is", esc(g.loc)], ...(g.note ? [["Note", esc(g.note)]] : [])])}
       <h4 class="card-h">Its muscles</h4><div class="linked">${g.members.map(chip).join("")}</div>`;
   }
   function showGroup(g) {
@@ -609,19 +608,21 @@ Atlas.views = Atlas.views || {};
     $("#mus-card").innerHTML = `
       ${groupFacts(g)}
       <p class="muted pull-why">${S.no3d ? "" : "All of its muscles are highlighted in orange on the 3D body, with their origins and insertions on the bone. "}Pick one of its muscles to see it alone.</p>
-      ${onBody({ chs, pts, kata })}
+      <div class="folds">${onBody({ chs, pts, kata })}</div>
       ${fromPlates(g.plates)}`;
   }
 
-  /* What the 3D view shows for a muscle, read from the model's muscle map once it has loaded. */
-  function pull3d(m) {
+  /*
+   * The color of each end of a muscle on the 3D body, as a swatch for its row's label, once the
+   * model has loaded. An end the model has no area for gets none.
+   */
+  function endKeys(m) {
     const map = viewer && viewer.map && viewer.map[m.id];
-    if (viewer && viewer.map && !map) return `<p class="muted pull-why">This muscle isn't in the 3D model.</p>`;
-    const ends = map ? [["o", "origin"], ["i", "insertion"]].map(([k, word]) => {
+    if (!map) return {};
+    return Object.fromEntries([["o", "Origin"], ["i", "Insertion"]].map(([k, word]) => {
       const on = [map[k].length ? "bone" : "", ...Atlas.tissueAt(m.id, k).map((t) => t.n.toLowerCase())].filter(Boolean);
-      return on.length ? `its <span class="v3d-key ${k}">${word}</span> on the ${on.join(" and the ")}` : "";
-    }).filter(Boolean) : [];
-    return `<p class="muted pull-why">Highlighted in orange on the 3D body${ends.length ? `, with ${ends.join(" and ")}` : ""}. A muscle pulls its insertion toward its origin.</p>`;
+      return [k, on.length ? `<span class="end-key ${k}" title="${word}: this color on the ${esc(on.join(" and the "))} of the 3D body"></span>` : ""];
+    }));
   }
 
   /* ---------- Bones and joints ---------- */
@@ -981,13 +982,13 @@ Atlas.views = Atlas.views || {};
 
   function jointRow(j) {
     const exam = /knee \(tibiofemoral\)/i.test(j.name);
-    const tiles = [
-      ...((j.movements || []).length ? [["Moves", esc(j.movements.join(", ")), "", true]] : []),
-      ...((j.ligaments || []).length ? [["Ligaments and structures", esc(j.ligaments.join(", ")), "", true]] : []),
+    const rows = [
+      ...((j.movements || []).length ? [["Moves", esc(j.movements.join(", "))]] : []),
+      ...((j.ligaments || []).length ? [["Ligaments and structures", esc(j.ligaments.join(", "))]] : []),
     ];
     return openRow(`data-joint="${esc(j.name)}"`, esc(j.name), exam ? `<span class="exam-tag" title="Handbook 4.54">Exam: knee structure</span>` : "",
       `<p class="card-sub">${esc(j.type || "")} · plate ${esc(j.plate)}</p>
-      ${tiles.length ? Atlas.glance(tiles) : ""}${exam ? `<p><a class="chip" href="#knee-all">Take the knee apart in 3D</a></p>` : ""}
+      ${rows.length ? Atlas.glance(rows) : ""}${exam ? `<p><a class="chip" href="#knee-all">Take the knee apart in 3D</a></p>` : ""}
       ${j.notes ? `<p class="muted">${esc(j.notes)}</p>` : ""}`);
   }
 })();

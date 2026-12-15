@@ -44,12 +44,12 @@ window.Atlas = window.Atlas || {};
   }, true);
 
   /* ---------- At a glance ---------- */
-  /*
-   * A card opens with its exam facts as tiles beside one picture of its subject, so they can be
-   * taken in at a glance. tiles: [label, value html, note html?, wide?]. A wide tile takes the whole row, for a sentence rather than a name.
+  /**
+   * A card's facts as aligned rows, beside one picture of its subject when it has one.
+   * rows: [label html, value html, note html?, lead?]. A lead row is the card's key fact, set larger.
    */
-  Atlas.glance = (tiles, pic = "") => `<div class="glance"><div class="glance-in${pic ? "" : " no-pic"}"><div class="tiles">${tiles.map(([label, value, note, wide]) =>
-    `<div class="tile${wide ? " wide" : ""}"><span class="tile-k">${esc(label)}</span><span class="tile-v">${value}</span>${note ? `<span class="tile-n">${note}</span>` : ""}</div>`).join("")}</div>${pic ? `<div class="glance-pic">${pic}</div>` : ""}</div></div>`;
+  Atlas.glance = (rows, pic = "") => `<div class="glance"><div class="glance-in${pic ? "" : " no-pic"}"><dl class="facts">${rows.map(([label, value, note, lead]) =>
+    `<div${lead ? ' class="lead"' : ""}><dt>${label}</dt><dd>${value}${note ? `<span class="fact-n">${note}</span>` : ""}</dd></div>`).join("")}</dl>${pic ? `<div class="glance-pic">${pic}</div>` : ""}</div></div>`;
   /**
    * Sources as numbered notes: cite(ref) gives the mark to put after a sentence, list() the
    * notes for the foot of the card. A ref cited twice keeps its first number.
@@ -67,18 +67,18 @@ window.Atlas = window.Atlas || {};
   /** One list item as a tile: the words before its first colon are the heading, the rest the note. */
   function itemTile(item) {
     const k = item.indexOf(": ");
-    if (k < 1 || k >= 48) return `<div class="tile"><span class="am-tile-p">${esc(item)}</span></div>`;
-    return `<div class="tile"><span class="tile-v">${esc(item.slice(0, k))}</span><span class="tile-n">${esc(item.slice(k + 2))}</span></div>`;
+    if (k < 1 || k >= 48) return `<div class="tile"><span class="am-tile-p">${Atlas.linkText(item)}</span></div>`;
+    return `<div class="tile"><span class="tile-v">${esc(item.slice(0, k))}</span><span class="tile-n">${Atlas.linkText(item.slice(k + 2))}</span></div>`;
   }
   /** One list item as a dated row: an item that starts "<year>: " shows the year beside the rest. */
   function itemDated(item) {
     const m = /^(\d{3,4}): (.*)$/.exec(item);
-    return `<li><span class="tl-y">${m ? esc(m[1]) : ""}</span><span class="tl-dot"></span><span>${esc(m ? m[2] : item)}</span></li>`;
+    return `<li><span class="tl-y">${m ? esc(m[1]) : ""}</span><span class="tl-dot"></span><span>${Atlas.linkText(m ? m[2] : item)}</span></li>`;
   }
   /** One item whose words before its first colon are a lead-in, shown bold. */
   function itemLead(item) {
     const k = item.indexOf(": ");
-    return k > 0 && k < 48 ? `<b>${esc(item.slice(0, k))}.</b> ${esc(item.slice(k + 2))}` : esc(item);
+    return k > 0 && k < 48 ? `<b>${esc(item.slice(0, k))}.</b> ${Atlas.linkText(item.slice(k + 2))}` : Atlas.linkText(item);
   }
   /*
    * A group's items as tiles (show: "tiles"), dated rows ("timeline"), numbered steps ("steps"),
@@ -88,11 +88,11 @@ window.Atlas = window.Atlas || {};
   const groupBody = (g) => (g.show === "tiles"
     ? `<div class="tiles am-tiles${g.wide ? " am-wide" : ""}">${g.items.map(itemTile).join("")}</div>`
     : g.show === "timeline" ? `<ol class="timeline">${g.items.map(itemDated).join("")}</ol>`
-    : g.show === "steps" ? `<ol class="steps">${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>`
+    : g.show === "steps" ? `<ol class="steps">${g.items.map((i) => `<li>${Atlas.linkText(i)}</li>`).join("")}</ol>`
     : g.show === "rule" || g.show === "refer" ? `<div class="callout callout-${g.show}">${g.items.map((i) => `<p>${itemLead(i)}</p>`).join("")}</div>`
     : g.show === "table" ? `<div class="g-table-wrap"><table class="g-table">${g.cols.some(Boolean) ? `<thead><tr>${g.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>` : ""}
-        <tbody>${g.items.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody></table></div>`
-    : `<ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`);
+        <tbody>${g.items.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${Atlas.linkText(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody></table></div>`
+    : `<ul>${g.items.map((i) => `<li>${Atlas.linkText(i)}</li>`).join("")}</ul>`);
   /**
    * Content groups ({h, items, show, fold, fig, half, gen}) in order. A group with a figure shows
    * the figure and folds its words away, unless figWords shows them beside it (with no words, the
@@ -158,6 +158,38 @@ window.Atlas = window.Atlas || {};
   Atlas.code = code;
   const ptLink = (id) => (Atlas.POINTS[id] ? `<button class="pt" data-pt="${id}">${esc(code(id))}</button>` : `<span class="mono">${esc(id)}</span>`);
   Atlas.ptLink = ptLink;
+  /** A channel's name as a link that shows it in the Atlas; chip: as a chip in its phase color. */
+  Atlas.chLink = (c, { chip = false } = {}) => `<a href="#ch-${c}"${chip ? ` class="chip" style="color:${Atlas.elColor(c)}"><span class="dot"></span>` : ">"}${esc(Atlas.CHANNELS[c].name)}</a>`;
+  /*
+   * The names linkText links, lower case: every exam muscle and muscle group (but not
+   * an acronym such as SITS, which would match the word "sits"), and each channel as "<name> channel". */
+  const linkNames = () => {
+    const names = new Map();
+    for (const m of Atlas.MUSCLES) if (m.exam) names.set(m.n.toLowerCase(), "m-" + m.id);
+    for (const g of Atlas.MUSCLE_GROUPS) for (const n of [g.n, ...(g.aka || [])]) if (n !== n.toUpperCase() && !names.has(n.toLowerCase())) names.set(n.toLowerCase(), "g-" + g.id);
+    for (const [c, ch] of Object.entries(Atlas.CHANNELS)) names.set(`${ch.name.toLowerCase()} channel`, "ch-" + c);
+    names.set("bladder channel", "ch-UB");
+    return names;
+  };
+  let linkable = null;
+  /**
+   * Text as html with what it names linked to its page: point codes ("SI 11"), kata steps
+   * ("steps 8 and 28"), exam muscles, muscle groups and channels. A name links once per text.
+   * self is the hash of the thing the text is about, which it never links.
+   */
+  Atlas.linkText = (text, self = "") => {
+    if (!linkable) {
+      const names = linkNames(), words = [...names.keys()].sort((x, y) => y.length - x.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      linkable = { names, re: new RegExp(`\\b(?:([A-Z]{2}) ?(\\d{1,2})|([Ss]teps? )(\\d+(?:(?:-|, and |, | and )\\d+)*)|(${words.map((w) => w.replace(/[a-z]/g, (l) => `[${l}${l.toUpperCase()}]`)).join("|")}))(?![\\w-])`, "g") };
+    }
+    const done = new Set([self]);
+    const link = (hash, html) => { if (done.has(hash)) return html; done.add(hash); return `<a href="#${hash}">${html}</a>`; };
+    return esc(text).replace(linkable.re, (all, ch, n, word, list, name) => {
+      if (ch) return Atlas.POINTS[ch + n] ? link(`p-${ch}${n}`, all) : all;
+      if (name) return link(linkable.names.get(name.toLowerCase()), all);
+      return word + list.replace(/\d+/g, (num) => { const i = Atlas.KATA.findIndex((st) => String(st.n) === num); return i < 0 ? num : link(`kata-${i}`, num); });
+    });
+  };
   const chName = (c) => (Atlas.CHANNELS[c] ? Atlas.CHANNELS[c].name : "Extra");
 
   /* ---------- Theme ---------- */
@@ -679,10 +711,9 @@ window.Atlas = window.Atlas || {};
     const p = Atlas.POINTS[id];
     const ch = p.ch ? Atlas.CHANNELS[p.ch] : null;
     const part = Atlas.pointParts(p);
-    const steps = kataSteps(id);
-    const near = Atlas.musclesNear ? Atlas.musclesNear(id) : [];
+    const near = Atlas.musclesNear(id).filter((m) => m.exam || !Atlas.examOnly());
     const shown = near.slice(0, NEAR_SHOWN), more = near.slice(NEAR_SHOWN);
-    const muscleChips = (list) => list.map((m) => `<button class="chip" data-muscle="${m.id}">${esc(m.n)}</button>`).join("");
+    const muscleLinks = (list) => list.map((m) => `<a href="#m-${m.id}">${esc(m.n)}</a>`).join(", ");
     const web = `${webSVG(p)}
         <div class="legend">${WEB_KINDS.map(([k, t]) => `<span><svg class="web-key" viewBox="0 0 24 8" aria-hidden="true"><path class="edge edge-${k}" d="M1,4 H23"/>${k === "pair" ? '<path class="edge edge-pair-gap" d="M1,4 H23"/>' : ""}</svg>${t}</span>`).join("")}</div>
         <div class="legend web-phases"><span>Dot color = Five Phase:</span>${Object.values(Atlas.ELEMENTS).map((e) => `<span><b class="web-dot" style="color:var(${e.color})"></b>${e.name}</span>`).join("")}<span><b class="web-dot" style="color:var(--extra)"></b>Du / Ren</span><span><b class="web-dot hollow"></b>No phase (kata step)</span></div>
@@ -696,16 +727,13 @@ window.Atlas = window.Atlas || {};
       <button class="chip back-chip" type="button" data-view="atlas">← Start here: the Long Life points</button>
       ${part.head}
       ${Atlas.pointGlance(p, fn, { pic: false })}
-      <div class="linked" style="margin-top:12px">
-        ${ch ? `<button class="chip" id="solo" style="color:${Atlas.elColor(p.ch)}" title="Show only this channel on the body"><span class="dot"></span>Show only ${esc(p.ch)}</button>` : ""}
-        ${steps.map((st) => `<button class="chip" data-kata="${Atlas.KATA.indexOf(st)}">Kata step ${esc(st.n)} · ${esc(st.t)}</button>`).join("")}
-      </div>
+      ${ch ? `<div class="linked" style="margin-top:12px"><button class="chip" id="solo" style="color:${Atlas.elColor(p.ch)}" title="Show only this channel on the body"><span class="dot"></span>Show only ${esc(p.ch)}</button></div>` : ""}
+      ${near.length ? `<h4 class="card-h">Muscles near it</h4><p class="near-list">${muscleLinks(shown)}</p>
+        ${more.length ? `<details class="fold-more"><summary>${more.length} more nearby</summary><p class="near-list">${muscleLinks(more)}</p></details>` : ""}
+        <p class="muted near-note">Closest first, and approximate: from the muscles' drawn lines of pull.</p>` : ""}
       <div class="folds">
         ${general ? Atlas.fold("pt-find", `Finding it by touch ${GENERAL}`, `<p>${esc(p.find)}</p>`) : ""}
         ${general ? Atlas.fold("pt-fx", `Traditional actions ${GENERAL}`, part.fx) : ""}
-        ${near.length ? Atlas.fold("pt-muscles", `Muscles near it <span class="fold-sum">${esc(shown.map((m) => m.n).join(", "))}${more.length ? ` +${more.length}` : ""}</span>`,
-          `<p class="muted">Closest first, from the muscles' drawn lines of pull, so treat it as approximate.</p><div class="chips">${muscleChips(shown)}</div>
-          ${more.length ? `<details class="fold-more"><summary>${more.length} more nearby</summary><div class="chips">${muscleChips(more)}</div></details>` : ""}`) : ""}
         ${general && p.combos && p.combos.length ? Atlas.fold("pt-combos", `Classical pairings ${GENERAL} <span class="fold-sum">${esc(p.combos.map((c) => code(c.w)).join(", "))}</span>`,
           p.combos.map((c) => `<div class="combo"><div>${ptLink(c.w)} <b>${esc(c.n)}</b></div><div class="muted" style="font-size:13.5px">${esc(c.t)}</div></div>`).join("")) : ""}
         ${Atlas.fold("pt-web", "Connection web", web)}
@@ -748,22 +776,23 @@ window.Atlas = window.Atlas || {};
     };
   };
   /**
-   * A point's tested facts at a glance: caution, where, channel and what the course says.
+   * A point's tested facts: caution, where, channel, its kata steps and what the course says.
    * Where is the course's own wording; the WHO location joins it under Everything, labelled
    * general. fn collects the sources. pic adds the window on the body,
    * for a card that sits away from the body figures.
    */
   Atlas.pointGlance = function (p, fn, { pic = true } = {}) {
     const ch = p.ch ? Atlas.CHANNELS[p.ch] : null;
-    const tiles = [];
-    if (p.where) tiles.push(["Where", `${esc(p.where.t)}${fn.cite(p.where.ref)}`, "", true]);
-    if (p.use) tiles.push(["Used for", `${esc(p.use.t)}${fn.cite(p.use.ref)}`, "", true]);
-    if (!Atlas.examOnly()) tiles.push(["Standard location", esc(p.loc), GENERAL, true]);
-    tiles.push(["Channel", ch ? esc(ch.name) : "Extra point", ch ? Atlas.channelMeta(p.ch) : "Not on one of the 14 channels"]);
+    const rows = [], steps = kataSteps(p.id);
+    if (p.where) rows.push(["Where", `${esc(p.where.t)}${fn.cite(p.where.ref)}`, "", true]);
+    if (p.use) rows.push(["Used for", `${esc(p.use.t)}${fn.cite(p.use.ref)}`, "", !p.where]);
+    if (!Atlas.examOnly()) rows.push(["Standard location", esc(p.loc), GENERAL]);
+    rows.push(["Channel", ch ? Atlas.chLink(p.ch) : "Extra point", ch ? Atlas.channelMeta(p.ch) : "Not on one of the 14 channels"]);
+    if (steps.length) rows.push(["Kata", steps.map((st) => `<button class="linkish" type="button" data-kata="${Atlas.KATA.indexOf(st)}">${String(st.n).includes("-") ? "Steps" : "Step"} ${esc(st.n)}, ${esc(st.t)}</button>`).join("<br>")]);
     const html = `${p.caut ? `<div class="caution"><b>Caution.</b> ${esc(p.caut)}</div>` : ""}
-      ${Atlas.glance(tiles, pic ? Atlas.pointPic(p) : "")}
+      ${Atlas.glance(rows, pic ? Atlas.pointPic(p) : "")}
       ${p.course && p.course.length ? `<h4 class="card-h">In the course</h4>
-        <ul class="card-list">${p.course.map((c) => `<li>${esc(c.t)}${fn.cite(c.ref)}</li>`).join("")}</ul>` : ""}`;
+        <ul class="card-list">${p.course.map((c) => `<li>${Atlas.linkText(c.t, "p-" + p.id)}${fn.cite(c.ref)}</li>`).join("")}</ul>` : ""}`;
     return html;
   };
   /** A channel's limb, Yin/Yang division, phase and horary time on one line. */
@@ -775,7 +804,7 @@ window.Atlas = window.Atlas || {};
   Atlas.channelFacts = function (c) {
     const ch = Atlas.CHANNELS[c], fn = Atlas.footnotes();
     return `${Atlas.glance([
-        ["On the surface", esc(ch.surface), "", true],
+        ["On the surface", esc(ch.surface)],
         ...(ch.sinewStart ? [["Sinew channel", `${esc(ch.sinewStart)} to ${esc(ch.sinewEnd)}`]] : []),
         ...(ch.time ? [["Its two hours", fmtTime(ch.time)]] : []),
       ])}

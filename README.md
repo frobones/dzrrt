@@ -40,7 +40,8 @@ The header has five places:
   define labelled general anatomy), the palpable landmarks and the common complaints.
   The kata steps aren't asked: they're learned by performing the kata. Each card is
   asked one part at a time (a muscle's origin, then its insertion, then its action) as
-  multiple choice, marked for you; a part with no fair options is shown for you to check.
+  multiple choice, marked for you as soon as you pick; a part with no fair options is shown
+  for you to check. A point's answer comes with a close-up of the spot on the body.
   **Flash cards** use the same cards with no choices, one question to a card: a card with
   several parts (a muscle's origin, insertion and action) becomes that many flash cards in
   a row. Say the answer, turn the card over, and mark yourself Got it or Missed it; the
@@ -68,7 +69,7 @@ The header has five places:
   Practice also has the **Study guides**: each exam's handbook study guide as a list of
   topics. Pick a topic to see its handbook pages, the pages and video chapters that teach
   it, and every review card that counts towards it with its answers, grouped by section
-  or body region. A link opens the guide's quiz on the Quizzes page.
+  or body region. Links open a quiz on the whole guide or on the picked topic.
   **Client
   cases** are made-up clients whose sessions you work out step by step: read a case
   worked, then with some steps blank, then with all of them blank. Each case always

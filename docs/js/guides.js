@@ -84,7 +84,8 @@ Atlas.views = Atlas.views || {};
     return `<section class="panel sg-topic" id="sg-topic" aria-labelledby="sg-topic-h">
       <h3 id="sg-topic-h" tabindex="-1">${esc(it.t)}</h3>
       <div class="sg-meta"><span class="src">Handbook ${esc(it.ref)}</span>${it.go.map(([h, l]) => `<a href="#${esc(h)}">${esc(l)}</a>`).join("")}</div>
-      ${body}</section>`;
+      ${body}
+      ${testedOf(it).length ? `<a class="btn ghost" href="#quiz-${g.id}~${it.id}">Quiz yourself on this topic</a>` : ""}</section>`;
   }
 
   function render() {

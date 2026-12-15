@@ -37,7 +37,7 @@ Atlas.views = Atlas.views || {};
             const hidden = blank(st) && !S.open.has(i);
             return `<li><b>${esc(st.q)}</b>
               ${hidden ? `<button type="button" class="case-blank" data-open="${i}" aria-label="Show the answer to step ${i + 1}"></button>`
-                : `<p>${esc(st.a)}${st.go ? ` <a href="#${esc(st.go[0])}">${esc(st.go[1])}</a>` : ""}</p><div class="src">${esc(st.ref)}</div>`}</li>`;
+                : `<p>${Atlas.linkText(st.a)}${st.go ? ` <a href="#${esc(st.go[0])}">${esc(st.go[1])}</a>` : ""}</p><div class="src">${esc(st.ref)}</div>`}</li>`;
           }).join("")}</ol>
           <div class="caution case-refer"><b>Always check.</b><ul>${c.refer.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
             <p>When in doubt, check it out (Handbook 2.9).</p></div>

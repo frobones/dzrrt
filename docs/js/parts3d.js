@@ -25,7 +25,7 @@ window.Atlas = window.Atlas || {};
 
   /*
    * One panel each. items and groups: what it lists (an item's sys is its group). layers: the
-   * model files. head: the group's name over a picked part. tiles and foot: its card. draw(v):
+   * model files. head: the group's name over a picked part. rows and foot: its card. draw(v):
    * once loaded, returns { paint(S), turn(side) }. stages: steps that peel it, when it has them.
    */
   const KINDS = {
@@ -35,7 +35,7 @@ window.Atlas = window.Atlas || {};
       title: "The major organs",
       intro: `<p>The exam asks three things about each: its name, where it sits and its system (Handbook 4.54). Pick one from the list, or click it on the body.</p>
         <p class="muted">The 3D body is male, so it has no uterus or ovaries.</p><div class="chips"><a class="chip" href="#or-regions">Read where they sit</a></div>`,
-      tiles: (o, G) => [["System", tagged(G[o.sys], [o.sys, o.also].filter(Boolean).map((k) => G[k].n).join("; also ")), "", true], ["Where it sits", esc(o.where), "", true]],
+      rows: (o, G) => [["System", tagged(G[o.sys], [o.sys, o.also].filter(Boolean).map((k) => G[k].n).join("; also "))], ["Where it sits", Atlas.linkText(o.where), "", true]],
       more: (o) => `<a class="chip" href="#or-${o.sec}">Read more</a>`,
       /* The bones are see-through, to place the organs by. With one picked, the other organs are too. */
       draw(v, K) {
@@ -61,7 +61,7 @@ window.Atlas = window.Atlas || {};
       intro: `<p>The exam asks for the knee's cartilage, ligaments, tendons and bones (Handbook 4.54). Pick a part from the list, or click it. The buttons above the knee peel it from the outside in.</p>
         <p class="muted">This is a left knee. Netter also draws a posterior meniscofemoral ligament, from the back of the lateral meniscus to the medial condyle of the femur (plate 2-18), which the 3D model leaves out.</p>
         <div class="chips"><a class="chip" href="#${esc("joint-" + encodeURIComponent("Knee (tibiofemoral) joint"))}">The joint and its injuries</a></div>`,
-      tiles: (o, G) => [["Kind", tagged(G[o.sys], o.kind || G[o.sys].one), o.aka ? `Also called: ${esc(o.aka)}` : "", true], ["Attaches", esc(o.joins), "", true], ["What it does", esc(o.does), o.note ? esc(o.note) : "", true]],
+      rows: (o, G) => [["Kind", tagged(G[o.sys], o.kind || G[o.sys].one), o.aka ? `Also called: ${esc(o.aka)}` : ""], ["Attaches", Atlas.linkText(o.joins)], ["What it does", esc(o.does), o.note ? esc(o.note) : "", true]],
       more: () => "",
       /* Each stage hides what has been peeled away. Inside the joint the femur is see-through, since it hides the cruciates. */
       draw(v, K) {
@@ -128,7 +128,7 @@ window.Atlas = window.Atlas || {};
           : `${head(K.title)}${K.intro}`
         : ask
           ? `${head(`Which ${K.one} is this?`)}<p>Say ${K.say}.</p><div class="chips"><button type="button" class="chip" data-tell>Show the answer</button>${next}</div>`
-          : `${head(esc(o.n))}${Atlas.glance(K.tiles(o, K.groups))}<p class="src">${esc(o.ref)}</p><div class="chips">${S.test ? next : K.more(o)}</div>`;
+          : `${head(esc(o.n))}${Atlas.glance(K.rows(o, K.groups))}<p class="src">${esc(o.ref)}</p><div class="chips">${S.test ? next : K.more(o)}</div>`;
       if (body) { body.paint(S); viewer.render(); }
     }
     const turn = (side) => { if (body) body.turn(side); };
