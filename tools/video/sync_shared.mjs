@@ -7,7 +7,7 @@
  * `render`; lib/ is gitignored, and video/_shared/ stays the one place to edit.
  *
  * It also writes lib/channels.js, the study site's channels and point positions
- * (docs/js/data/channels.js, points-*.js) as an ES module, so videos draw them as the site does,
+ * (docs/js/data/body-2d.js, channels.js, points-*.js) as an ES module, so videos draw them as the site does,
  * and lib/anatomy.js: the exam muscles' views and attachment landmarks, and the landmark
  * positions (docs/js/data/anatomy-muscles.js, anatomy-bones.js).
  *
@@ -34,10 +34,15 @@ console.log(`Copied ${files.join(", ")} into ${lib}`);
 
 const site = {};
 site.window = site;
-for (const f of ["channels.js", "points-1.js", "points-2.js"]) {
+for (const f of ["body-2d.js", "channels.js", "points-1.js", "points-2.js"]) {
   runInNewContext(readFileSync(join(root, "docs", "js", "data", f), "utf8"), site);
 }
-const { CHANNELS, ELEMENTS, POINTS } = site.window.Atlas;
+const { CH2D, ELEMENTS, POINTS } = site.window.Atlas;
+/* Each channel's lines as `paths` keyed front, front2, back, ..., the shape trace.js reads. */
+const CHANNELS = Object.fromEntries(Object.entries(site.window.Atlas.CHANNELS).map(([code, c]) => [code, {
+  ...c,
+  paths: Object.fromEntries(Object.entries(CH2D[code]).flatMap(([view, lines]) => lines.map((l, i) => [i ? view + (i + 1) : view, l]))),
+}]));
 const points = Object.fromEntries(
   Object.entries(POINTS).map(([id, p]) => [id, { ch: p.ch, py: p.py, en: p.en, v: p.v, dx: p.dx, y: p.y, bilateral: p.bilateral }]),
 );

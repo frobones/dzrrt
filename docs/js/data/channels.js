@@ -1,12 +1,11 @@
 /*
  * Channel data: the 12 primary channels plus Du and Ren.
  *
- * Paths are drawn on a 300 x 640 figure. Each path vertex is [dx, y], where dx is
- * the distance from the midline (bilateral channels are mirrored). Vertices run in
- * the direction the primary channel flows (Handbook 3.31-3.32), so animating
- * along the path shows that flow. Sinew (myofascial) flow always runs from the
- * digits toward the trunk (Handbook 3.27-3.28); `sinewReverse` marks channels
- * whose primary flow runs the other way.
+ * The lines drawn on the figures are Atlas.CH2D (body-2d.js), from Acu361. They run in
+ * the order of the point numbers, which is the direction the primary channel flows
+ * (Handbook 3.31-3.32), so animating along them shows that flow. Sinew (myofascial)
+ * flow always runs from the digits toward the trunk (Handbook 3.27-3.28);
+ * `sinewReverse` marks channels whose primary flow runs the other way.
  */
 window.Atlas = window.Atlas || {};
 
@@ -18,6 +17,22 @@ Atlas.ELEMENTS = {
   water: { name: "Water", hz: "水", color: "--water" },
 };
 
+/*
+ * The sinew (myofascial) channels in four groups of three, by where they lie on the limbs and
+ * where they end (Meridian Theory pt 2 slides; each channel's start and end, Handbook 3.27-3.28).
+ * The figures shade each group's area: docs/img/sinew-<id>-<view>.png and docs/models/sinew.glb,
+ * made by tools/anatomy/export_body.py from the skin near the group's channels. The areas are
+ * approximate. The colors only tell the groups apart; they are not Five Phase colors.
+ */
+Atlas.SINEW_GROUPS = [
+  { id: "armYin", name: "Arm Yin", chs: ["LU", "HT", "PC"], on: "the front of the arm", end: "the chest", color: "#d06aa8" },
+  { id: "armYang", name: "Arm Yang", chs: ["LI", "SI", "SJ"], on: "the back of the arm", end: "the forehead", color: "#e8893d" },
+  { id: "legYin", name: "Leg Yin", chs: ["SP", "KD", "LV"], on: "the inner leg", end: "the lower abdomen and genitals", color: "#2ea7a0" },
+  { id: "legYang", name: "Leg Yang", chs: ["ST", "UB", "GB"], on: "the outer leg", end: "the cheek and face", color: "#7f86d6" },
+];
+/** The sinew group a channel belongs to; Du and Ren have none. */
+Atlas.sinewGroup = (code) => Atlas.SINEW_GROUPS.find((g) => g.chs.includes(code));
+
 Atlas.CHANNELS = {
   LU: {
     name: "Lung", hz: "肺", yy: "yin", limb: "Arm", div: "Tai Yin", el: "metal",
@@ -26,7 +41,6 @@ Atlas.CHANNELS = {
     sinewReverse: true,
     organ: "Governs Qi and respiration; disperses and descends Qi; controls skin and hair; opens into the nose; houses the Po.",
     ref: "Handbook 3.29, 3.31-3.32, 3.42",
-    paths: { front: [[44,155],[50,176],[56,205],[63,240],[70,268],[76,300],[83,336],[85,356],[87,380],[89,404]] },
   },
   LI: {
     name: "Large Intestine", hz: "大肠", yy: "yang", limb: "Arm", div: "Yang Ming", el: "metal",
@@ -34,10 +48,6 @@ Atlas.CHANNELS = {
     surface: "Posterior arm, radial side, over the shoulder to the face",
     organ: "Separates pure from turbid, forms stool, reabsorbs fluids.",
     ref: "Handbook 3.29, 3.31-3.32, 3.45",
-    paths: {
-      back: [[84,408],[83,374],[80,355],[77,320],[75,266],[66,220],[58,170],[56,142],[40,128]],
-      front: [[40,130],[30,118],[20,102],[12,88],[7,76]],
-    },
   },
   ST: {
     name: "Stomach", hz: "胃", yy: "yang", limb: "Leg", div: "Yang Ming", el: "earth",
@@ -46,7 +56,6 @@ Atlas.CHANNELS = {
     sinewReverse: true,
     organ: "Rots and ripens food; sends Qi downward; origin of fluids.",
     ref: "Handbook 3.29, 3.31-3.32, 3.45",
-    paths: { front: [[24,34],[26,70],[12,64],[9,88],[25,92],[12,116],[16,140],[32,170],[32,200],[26,240],[18,270],[18,300],[18,345],[26,368],[31,410],[32,462],[31,485],[30,506],[33,545],[28,580],[24,598],[24,606],[22,620]] },
   },
   SP: {
     name: "Spleen", hz: "脾", yy: "yin", limb: "Leg", div: "Tai Yin", el: "earth",
@@ -54,7 +63,6 @@ Atlas.CHANNELS = {
     surface: "Medial foot, medial leg, lateral abdomen and chest",
     organ: "Governs transformation and transport; holds Blood in the vessels; raises Qi; controls muscles and limbs; houses the Yi.",
     ref: "Handbook 3.29, 3.31-3.32, 3.42",
-    paths: { front: [[10,620],[10,612],[10,606],[12,594],[14,566],[14,530],[13,494],[16,458],[22,420],[27,378],[32,340],[34,300],[38,262],[46,236],[48,228]] },
   },
   HT: {
     name: "Heart", hz: "心", yy: "yin", limb: "Arm", div: "Shao Yin", el: "fire",
@@ -63,7 +71,6 @@ Atlas.CHANNELS = {
     sinewReverse: true,
     organ: "Governs Blood and the vessels; houses the Shen; opens into the tongue; shows in the complexion.",
     ref: "Handbook 3.29, 3.31-3.32, 3.41",
-    paths: { front: [[46,186],[50,215],[55,245],[58,270],[64,310],[70,344],[70,355],[72,380],[73,404]] },
   },
   SI: {
     name: "Small Intestine", hz: "小肠", yy: "yang", limb: "Arm", div: "Tai Yang", el: "fire",
@@ -71,10 +78,6 @@ Atlas.CHANNELS = {
     surface: "Posterior arm, ulnar side, around the scapula to the ear",
     organ: "Receives and transforms; separates pure from turbid.",
     ref: "Handbook 3.29, 3.31-3.32, 3.43",
-    paths: {
-      back: [[72,405],[71,384],[71,366],[64,310],[58,268],[52,222],[44,178],[30,182],[30,160],[22,140],[16,124]],
-      front: [[22,112],[25,94],[27,64]],
-    },
   },
   UB: {
     name: "Urinary Bladder", hz: "膀胱", yy: "yang", limb: "Leg", div: "Tai Yang", el: "water",
@@ -83,11 +86,6 @@ Atlas.CHANNELS = {
     sinewReverse: true,
     organ: "Stores and excretes urine; removes water by Qi transformation.",
     ref: "Handbook 3.29, 3.31-3.32, 3.45",
-    paths: {
-      front: [[5,60],[6,52],[6,36],[6,22]],
-      back: [[6,22],[6,60],[7,106],[10,134],[10,200],[10,278],[10,338],[16,362],[22,410],[25,480],[25,540],[30,575],[34,594],[35,602],[34,622]],
-      back2: [[18,126],[22,156],[22,244],[22,290],[30,340],[32,400],[28,470],[25,480]],
-    },
   },
   KD: {
     name: "Kidney", hz: "肾", yy: "yin", limb: "Leg", div: "Shao Yin", el: "water",
@@ -95,10 +93,6 @@ Atlas.CHANNELS = {
     surface: "Sole, medial ankle, medial leg, close to the midline of the trunk",
     organ: "Stores Jing; foundation of Yin and Yang; Ming Men; governs water, bones, marrow; receives Qi; houses the Zhi.",
     ref: "Handbook 3.29, 3.31-3.32, 3.42",
-    paths: {
-      back: [[20,618],[16,594]],
-      front: [[10,594],[10,602],[13,566],[13,520],[15,480],[19,440],[22,400],[8,360],[4,336],[4,300],[5,262],[10,236],[10,200],[10,146]],
-    },
   },
   PC: {
     name: "Pericardium", hz: "心包", yy: "yin", limb: "Arm", div: "Jue Yin", el: "fire",
@@ -107,7 +101,6 @@ Atlas.CHANNELS = {
     sinewReverse: true,
     organ: "Protects the Heart; shares most Heart functions; calms or stimulates the mind.",
     ref: "Handbook 3.29, 3.31-3.32, 3.41",
-    paths: { front: [[36,200],[44,194],[50,218],[57,245],[64,268],[71,300],[78,333],[78,355],[79,385],[80,408]] },
   },
   SJ: {
     name: "San Jiao", hz: "三焦", yy: "yang", limb: "Arm", div: "Shao Yang", el: "fire",
@@ -116,10 +109,6 @@ Atlas.CHANNELS = {
     alias: "Triple Burner / Triple Warmer",
     organ: "System of body cavities; moves Yuan Qi; controls the water passages (upper mist, middle foam, lower ditch).",
     ref: "Handbook 3.29, 3.31-3.32, 3.44",
-    paths: {
-      back: [[78,408],[78,382],[78,356],[78,333],[72,300],[68,266],[60,220],[54,145],[40,130],[26,100],[26,82]],
-      front: [[29,70],[29,58],[22,52]],
-    },
   },
   GB: {
     name: "Gall Bladder", hz: "胆", yy: "yang", limb: "Leg", div: "Shao Yang", el: "wood",
@@ -128,11 +117,6 @@ Atlas.CHANNELS = {
     sinewReverse: true,
     organ: "Stores and excretes bile; governs judgement and decisiveness.",
     ref: "Handbook 3.29, 3.31-3.32, 3.45",
-    paths: {
-      front: [[20,60],[28,62],[30,48],[22,32],[10,44],[24,38]],
-      back: [[24,40],[16,80],[12,100],[30,132],[44,236],[44,270],[38,330],[36,362]],
-      front2: [[44,236],[30,236],[44,272],[44,296],[43,345],[44,380],[43,420],[40,460],[37,498],[36,555],[35,574],[35,600],[30,612],[28,620]],
-    },
   },
   LV: {
     name: "Liver", hz: "肝", yy: "yin", limb: "Leg", div: "Jue Yin", el: "wood",
@@ -140,7 +124,6 @@ Atlas.CHANNELS = {
     surface: "Top of the foot, medial leg, groin, side of the ribs",
     organ: "Stores Blood; ensures the smooth flow of Qi; controls the sinews; opens into the eyes; houses the Hun.",
     ref: "Handbook 3.29, 3.31-3.32, 3.43",
-    paths: { front: [[13,621],[15,617],[16,610],[11,598],[14,560],[14,520],[15,482],[18,440],[20,400],[14,370],[30,330],[44,272],[30,222]] },
   },
   REN: {
     name: "Ren Mai", hz: "任脉", yy: "yin", limb: "Trunk", div: "Extraordinary", el: null,
@@ -148,7 +131,6 @@ Atlas.CHANNELS = {
     surface: "Anterior midline, pubis to chin",
     organ: "Sea of Yin; associated with conception; one of only two extraordinary vessels with its own points.",
     ref: "Handbook 3.34-3.36",
-    paths: { front: [[0,362],[0,300],[0,200],[0,126],[0,96]] },
   },
   DU: {
     name: "Du Mai", hz: "督脉", yy: "yang", limb: "Trunk", div: "Extraordinary", el: null,
@@ -156,7 +138,6 @@ Atlas.CHANNELS = {
     surface: "Posterior midline, coccyx over the head to the upper lip",
     organ: "Sea of Yang; governs the spine and brain; one of only two extraordinary vessels with its own points.",
     ref: "Handbook 3.34-3.36",
-    paths: { back: [[0,365],[0,278],[0,128],[0,100],[0,24]], front: [[0,22],[0,52],[0,82]] },
   },
 };
 

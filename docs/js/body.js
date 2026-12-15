@@ -9,15 +9,14 @@ window.Atlas = window.Atlas || {};
   const NS = "http://www.w3.org/2000/svg";
   const W = 300, H = 640, CX = 150;
 
-  /* Left half of the silhouette, viewer's left, from the crown down and back up to the crotch. */
-  const HALF = [
-    [150, 16], [134, 20], [123, 34], [119, 56], [120, 78], [126, 94], [136, 104], [141, 116], [139, 125], [118, 131],
-    [99, 137], [89, 149], [84, 175], [80, 215], [76, 255], [72, 292], [68, 330], [64, 354], [60, 372], [58, 395],
-    [62, 412], [70, 411], [74, 393], [77, 372], [80, 356], [86, 320], [92, 280], [96, 240], [100, 207], [104, 192],
-    [106, 216], [108, 256], [110, 290], [106, 326], [104, 362], [106, 402], [110, 442], [114, 482], [116, 522],
-    [118, 562], [121, 591], [114, 609], [116, 622], [140, 624], [142, 610], [138, 592], [136, 560], [134, 520],
-    [136, 482], [140, 442], [144, 402], [148, 380], [150, 378],
-  ];
+  /*
+   * The body is a render of the Z-Anatomy body framed exactly on the 300 x 640 figure
+   * (tools/anatomy/render_2d.py), so points and channel lines from it line up.
+   */
+  /** The credit every view that shows the body figure or its points carries (CC BY-SA 4.0 attribution). */
+  Atlas.BODY_CREDIT = `Body: rendered from <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), built on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a>, © The Database Center for Life Science (CC BY 4.0). Point locations and channel lines: <a href="https://github.com/Elwyn921/Acu361">Acu361</a> (CC BY-SA 4.0), adapted. See <a href="models/README.md">models/README.md</a>.`;
+  let sinewIds = 0;
+  const bodyImage = (view, parent) => el("image", { href: `img/body-${view}.webp`, width: W, height: H, class: "body-img" }, parent);
 
   function catmull(pts, closed) {
     if (pts.length < 2) return "";
@@ -36,11 +35,6 @@ window.Atlas = window.Atlas || {};
   }
   Atlas.catmull = catmull;
 
-  function silhouette() {
-    const right = HALF.slice(1, -1).reverse().map(([x, y]) => [2 * CX - x, y]);
-    return catmull(HALF.concat(right), true);
-  }
-
   function el(tag, attrs, parent) {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -48,30 +42,6 @@ window.Atlas = window.Atlas || {};
     return e;
   }
   Atlas.svgEl = el;
-
-  /* Faint landmark lines that help orient the eye. */
-  function details(view, g) {
-    const line = (pts) => el("path", { d: catmull(pts, false), class: "body-detail" }, g);
-    const mirror = (pts) => { line(pts); line(pts.map(([x, y]) => [2 * CX - x, y])); };
-    if (view === "front") {
-      mirror([[142, 128], [128, 132], [110, 136]]); // clavicle
-      mirror([[122, 238], [134, 252], [146, 258]]); // rib margin
-      el("circle", { cx: CX, cy: 300, r: 2, class: "body-detail" }, g); // navel
-      mirror([[136, 92], [146, 97]]);
-      mirror([[128, 486], [126, 474], [128, 464], [134, 466], [134, 482], [128, 486]]); // patella
-      mirror([[132, 58], [140, 58]]); // eyes
-      line([[146, 76], [150, 78], [154, 76]]); // nose
-      line([[143, 87], [150, 88], [157, 87]]); // mouth
-      mirror([[121, 54], [118, 64], [121, 72]]); // ear
-    } else {
-      line([[150, 108], [150, 370]]); // spine
-      mirror([[136, 146], [118, 150], [112, 178], [120, 204], [138, 160]]); // scapula
-      mirror([[150, 372], [138, 384], [116, 380]]); // gluteal crease
-      mirror([[116, 480], [134, 480]]); // popliteal crease
-      mirror([[121, 54], [118, 64], [121, 72]]); // ear
-      line([[132, 98], [150, 102], [168, 98]]); // skull base
-    }
-  }
 
   function elColor(code) {
     const c = Atlas.CHANNELS[code];
@@ -103,7 +73,7 @@ window.Atlas = window.Atlas || {};
     const [x, y] = positions(p, p.v)[0];
     const x0 = Math.min(Math.max(x - PIC / 2, -10), W + 10 - PIC), y0 = Math.min(Math.max(y - PIC / 2, -10), H + 10 - PIC);
     return `<figure class="point-pic"><svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${PIC} ${PIC}" role="img" aria-label="${p.code || p.id} on the ${p.v} of the body">
-      <path d="${silhouette()}" class="pp-body"/><circle cx="${x}" cy="${y}" r="9" class="pp-ring" style="stroke:${Atlas.pointColor(p)}"/><circle cx="${x}" cy="${y}" r="4" style="fill:${Atlas.pointColor(p)}"/></svg>
+      <image href="img/body-${p.v}.webp" width="${W}" height="${H}" class="body-img"/><circle cx="${x}" cy="${y}" r="9" class="pp-ring" style="stroke:${Atlas.pointColor(p)}"/><circle cx="${x}" cy="${y}" r="4" style="fill:${Atlas.pointColor(p)}"/></svg>
       <figcaption>${p.v === "back" ? "Back" : "Front"} of the body</figcaption></figure>`;
   };
 
@@ -146,8 +116,7 @@ window.Atlas = window.Atlas || {};
       host.appendChild(this.svg);
       if (opts.zoom !== false) this.addZoomControls();
       this.root = el("g", { class: "layer-primary" }, this.svg);
-      el("path", { d: silhouette(), class: "body-fill" }, this.root);
-      details(view, el("g", {}, this.root));
+      bodyImage(view, this.root);
       this.chLayer = el("g", {}, this.root);
       this.overlay = el("g", {}, this.root);
       this.ptLayer = el("g", {}, this.root);
@@ -163,13 +132,11 @@ window.Atlas = window.Atlas || {};
         const c = Atlas.CHANNELS[code];
         const g = el("g", { class: "ch-g", "data-ch": code, style: `color:${elColor(code)}` }, this.chLayer);
         this.chGroups[code] = g;
-        for (const key in c.paths) {
-          if (key.replace(/\d+$/, "") !== this.view) continue;
-          const sides = c.paths[key].some(([dx]) => dx !== 0) ? [1, -1] : [1];
+        for (const line of Atlas.CH2D[code][this.view]) {
+          const sides = line.some(([dx]) => dx !== 0) ? [1, -1] : [1];
           for (const s of sides) {
-            const pts = c.paths[key].map(([dx, y]) => [CX + s * dx, y]);
+            const pts = line.map(([dx, y]) => [CX + s * dx, y]);
             const d = catmull(pts, false);
-            el("path", { d, class: "ch-path ch-sinew", stroke: "currentColor" }, g);
             el("path", { d, class: "ch-path ch-base", stroke: "currentColor" }, g);
             el("path", { d, class: "ch-path ch-flow primary", stroke: "currentColor" }, g);
             el("path", { d, class: "ch-path ch-flow sinew" + (c.sinewReverse ? " rev" : ""), stroke: "currentColor" }, g);
@@ -207,8 +174,40 @@ window.Atlas = window.Atlas || {};
       }
     }
 
-    setLayer(mode) { this.root.setAttribute("class", `layer-${mode}`); }
+    /* primary: the channel lines with their points; sinew: the four sinew groups' areas, with flow dashes clipped to them. */
+    setLayer(mode) {
+      this.root.setAttribute("class", `layer-${mode}`);
+      if (mode === "sinew") this.drawSinew();
+      for (const code in this.chGroups) {
+        const g = Atlas.sinewGroup(code);
+        if (mode === "sinew" && g) this.chGroups[code].setAttribute("mask", `url(#${this.sinewId}-${g.id})`);
+        else this.chGroups[code].removeAttribute("mask");
+      }
+    }
+
+    /* The sinew areas, drawn on first use so figures that never show them don't load the masks. */
+    drawSinew() {
+      if (this.sinewG) return;
+      this.sinewId = `sinew${++sinewIds}`;
+      this.sinewG = el("g", { class: "sinew-g" });
+      this.root.insertBefore(this.sinewG, this.chLayer);
+      this.sinewAreas = {};
+      for (const g of Atlas.SINEW_GROUPS) {
+        const mask = el("mask", { id: `${this.sinewId}-${g.id}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, this.sinewG);
+        el("image", { href: `img/sinew-${g.id}-${this.view}.png`, width: W, height: H, preserveAspectRatio: "none" }, mask);
+        this.sinewAreas[g.id] = el("rect", { width: W, height: H, fill: g.color, mask: `url(#${this.sinewId}-${g.id})`, class: "sinew-area" }, this.sinewG);
+      }
+      this.showSinewGroups();
+    }
+
+    /* A sinew group's area shows while any of its channels does. */
+    showSinewGroups() {
+      if (!this.sinewG) return;
+      for (const g of Atlas.SINEW_GROUPS) this.sinewAreas[g.id].style.display = !this.chSet || g.chs.some((c) => this.chSet.has(c)) ? "" : "none";
+    }
     setFlow(on) { this.svg.classList.toggle("no-flow", !on); }
+    /* Show or hide the channel lines; the points stay. */
+    setLines(on) { this.chLayer.style.display = on ? "" : "none"; }
     setLabels(on) { this.forceLabels = on; this.applyBox(); }
 
     /* Highlight channels/points; empty lists clear the highlight. */
@@ -221,7 +220,9 @@ window.Atlas = window.Atlas || {};
 
     /* Hide channels not in the set (null = all). */
     showChannels(set) {
+      this.chSet = set;
       for (const code in this.chGroups) this.chGroups[code].style.display = !set || set.has(code) ? "" : "none";
+      this.showSinewGroups();
     }
 
     filterPoints(pred) {

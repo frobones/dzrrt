@@ -9,6 +9,9 @@ site's 3D views.
 | `muscles.glb` | Skeletal muscles, one node per muscle, part or head |
 | `joints.glb` | Ligaments, joint capsules, menisci and intervertebral discs |
 | `attach.glb` | Origin and insertion surfaces on the bones |
+| `skin.glb` | Acu361's skin of the body, in fitted shorts, which the 3D points sit on |
+| `organs.glb` | The organs, one node per organ, each with its body system (`skin.json` and `organs.json` list the parts) |
+| `sinew.glb` | The four sinew channel groups' areas on the skin, one node per group (`sinew.json` lists them) |
 | `muscle-map.json` | Maps each muscle on the site to its model nodes and attachment surfaces |
 | `thumbs/<muscle id>.webp` | A small picture of each mapped muscle, lit and framed on the 3D body, for the muscle cards |
 
@@ -32,3 +35,36 @@ As a derivative of Z-Anatomy, the files in this folder are licensed under
 the originals by selecting the musculoskeletal parts, simplifying the meshes and
 converting them to glTF; the pictures in `thumbs/` are renders of those
 models. The rest of the site is not covered by this license.
+
+`organs.glb` is made by `tools/anatomy/export_body.py`. Z-Anatomy's own kidney model
+is under a non-commercial license (CC BY-NC 4.0), so it is left out. The kidneys,
+ureters, urethra, oesophagus, jejunum, ileum, cecum and rectum come from BodyParts3D
+instead, placed on the Z-Anatomy body by a part both share (the right suprarenal
+gland). To re-export the organs, download BodyParts3D 4.0's "partof" OBJ files and
+element list from the source above into `temp/bp3d/` (see the script's docstring).
+
+## The 2D figures, points and channel lines
+
+The front and back figures in `docs/img/` are renders of the Z-Anatomy body, made by
+`tools/anatomy/render_2d.py`. The point locations and channel lines on them
+(`docs/js/data/body-2d.js`), and their 3D versions in `docs/js/data/body-3d.js`, are
+adapted from **Acu361**:
+
+- "Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints", by
+  the Human Motion & Molecular Health Lab, Purdue University, licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  Source: <https://github.com/Elwyn921/Acu361>
+- The fitted shorts on the figures are the garment model from Acu361's explorer
+  (`site/display/garment.glb`), under Acu361's MIT code license.
+
+They were changed by projecting the points and lines onto the front and back figures,
+keeping the parts each figure sees, and placing the 3D ones on Acu361's skin, which
+`skin.glb` (made by `tools/anatomy/export_body.py`) is, without the faces under the
+shorts. The sinew channel areas (`sinew.glb`, and the masks `docs/img/sinew-<group>-<view>.png`
+that shade the 2D figures) are the parts of that skin near each group's Acu361 channel lines,
+also made by `tools/anatomy/export_body.py`. These files are licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+To re-render them, download Acu361's `data/points.json`, `data/meridians.json` and
+`data/body/skin.glb` into `temp/acu361/`, and `site/display/garment.glb` into
+`temp/acu361-site/`, then run the command in `tools/anatomy/render_2d.py`.

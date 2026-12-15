@@ -13,7 +13,6 @@ Atlas.views = Atlas.views || {};
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => Atlas.esc(s);
-  const el = (tag, attrs, parent) => Atlas.svgEl(tag, attrs, parent);
   const CX = 150, NEAR = 13;
   const REGIONS = [
     ["Head and neck", ["face", "eye", "jaw", "tongue", "pharynx", "larynx", "neck"]],
@@ -64,7 +63,7 @@ Atlas.views = Atlas.views || {};
       <details class="plate-more"><summary>Plate ${esc(p.id)}: ${esc(p.t)}${p.clin && p.clin.length ? ` <span class="fold-sum">${p.clin.length} clinical note${p.clin.length > 1 ? "s" : ""}</span>` : ""}</summary><p>${esc(p.d)}</p>
       ${(p.clin || []).map((c) => `<div class="note-box"><b>${esc(c.t)}.</b> ${esc(c.d)}</div>`).join("")}</details>`).join("")}</div>` : "";
   }
-  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, tstep: 0, dim: Atlas.dim("anatomy") };
+  const S = { panel: "muscles", muscle: null, group: null, region: null, move: null, rmus: null, tstep: 0, no3d: false, redraw: null };
   /* A region tour runs as steps; "See it all" shows every step on one card, and is remembered. */
   const TOUR = ["The region", "Movements", "Layers by area", "Course and cautions"];
   const tourAll = () => Atlas.store.get("tourAll", false);
@@ -73,12 +72,19 @@ Atlas.views = Atlas.views || {};
   async function makeViewer(host, opts) {
     const request = ++viewerRequest;
     dropViewer();
-    const v = await Atlas.load3D(host, opts);
-    if (!v) return null;
+    const v = await Atlas.load3D(host, { ...opts, only3d: true });
+    if (!v) { noViewer(); return null; }
     if (request !== viewerRequest) { v.dispose(); return null; }
     viewer = v;
     Atlas.viewer3d = v;
+    v.loaded.then((ok) => { if (!ok && v === viewer) noViewer(); });
     return v;
+  }
+  /* Without WebGL the panel redraws its card with the muscle's picture in place of the body. */
+  function noViewer() {
+    if (S.no3d) return;
+    S.no3d = true;
+    if (S.redraw) S.redraw();
   }
   /* Browsers allow only a few WebGL contexts, so a panel's viewer goes when the panel does. */
   function dropViewer() {
@@ -89,58 +95,59 @@ Atlas.views = Atlas.views || {};
     if (v) v.loaded.then((ok) => { if (ok && v === viewer) fn(v); });
   }
 
-  const CREDIT = `3D model: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), built on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a>, © The Database Center for Life Science (CC BY 4.0). Simplified for the web; see <a href="models/README.md">models/README.md</a>.`;
+  const CREDIT = `3D model: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), built on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a>, © The Database Center for Life Science (CC BY 4.0). Skin: <a href="https://github.com/Elwyn921/Acu361">Acu361</a> (CC BY-SA 4.0). Simplified for the web; see <a href="models/README.md">models/README.md</a>.`;
+  /* The skin starts off here, and see-through when turned on, since these panels are about what lies under it. */
+  const SKIN = Atlas.skinRows(false, 40, 'data-layer="skin"', 'data-opt="skin"');
+  const layerRow = (name, layer, on) => Atlas.switchRow({ name, swatch: Atlas.LAYER_SWATCH[layer], on, attrs: `data-layer="${layer}"` });
+  const optRow = (name, opt) => Atlas.switchRow({ name, on: false, attrs: `data-opt="${opt}"` });
   const TURN = `<div class="seg" role="group" aria-label="Turn the body"><button data-side="front">Front</button><button data-side="back">Back</button></div>`;
   /*
-   * The 3D/2D switch, the 3D toolbar and both figure hosts, for every panel that shows the body.
-   * both: controls that apply to either figure type, so they stay visible in 2D.
+   * The 3D toolbar and viewer host, for every panel that shows the body.
+   * layers: switch rows for a panel that floats over the body and folds away, remembered for every panel.
    */
-  function figColumn(id, tools, both = "") {
-    const d3 = S.dim === "3d";
-    return `<div class="anat-figcol">
+  function figColumn(id, tools, layers = "") {
+    const open = Atlas.store.get("fold:anat-layers", true);
+    return `<div class="anat-figcol" id="${id}-col">
       <div class="v3d-bar">
-        <div class="seg" id="${id}-dim" role="group" aria-label="Figure type">
-          <button data-dim="3d" aria-pressed="${d3}">3D</button><button data-dim="2d" aria-pressed="${!d3}">2D</button>
-        </div>
-        <div class="v3d-tools" id="${id}-tools" ${d3 ? "" : "hidden"}>${TURN}${tools}</div>
-        ${both}
+        <div class="v3d-tools" id="${id}-tools">${TURN}${tools}</div>
       </div>
-      <div class="v3d-host" id="${id}-3d" ${d3 ? "" : "hidden"}></div>
-      <p class="v3d-credit" id="${id}-credit" ${d3 ? "" : "hidden"}>${CREDIT}</p>
-      <div class="figures" id="${id}-figs" ${d3 ? "hidden" : ""}></div>
+      <div class="v3d-stage">
+        <div class="v3d-host" id="${id}-3d"></div>
+        ${layers ? `<details class="layer-float" data-fold="anat-layers"${open ? " open" : ""}><summary>Layers</summary>${layers}</details>` : ""}
+      </div>
+      <p class="v3d-credit">${CREDIT}</p>
     </div>`;
   }
   /**
-   * Wire a figure column: start3d builds the viewer the first time 3D shows, and redraw
-   * shows the current selection after the figure type changes. The toolbar turns the
-   * body, toggles layers (data-layer) and sets viewer options (data-opt).
+   * Wire a figure column and build its viewer with start3d. Its controls turn the body,
+   * toggle layers (data-layer) and set viewer options (data-opt).
    */
-  function bindFigures(id, start3d, redraw) {
-    $(`#${id}-dim`).addEventListener("click", (e) => {
-      const b = e.target.closest("[data-dim]"); if (!b || b.dataset.dim === S.dim) return;
-      S.dim = b.dataset.dim;
-      Atlas.setDim("anatomy", S.dim);
-      $(`#${id}-dim`).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      const d3 = S.dim === "3d";
-      $(`#${id}-3d`).hidden = $(`#${id}-tools`).hidden = $(`#${id}-credit`).hidden = !d3;
-      $(`#${id}-figs`).hidden = d3;
-      if (d3 && !$(`#${id}-3d`).childElementCount) start3d();
-      redraw();
-    });
-    $(`#${id}-tools`).addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b && viewer) viewer.view(b.dataset.side); });
-    $(`#${id}-tools`).addEventListener("change", (e) => {
+  function bindFigures(id, start3d) {
+    const col = $(`#${id}-col`);
+    col.addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b && viewer) viewer.view(b.dataset.side); });
+    col.addEventListener("change", (e) => {
       if (!viewer) return;
       const t = e.target;
+      if (t.dataset.layer === "skin") {
+        const op = col.querySelector("[data-opt='skin']");
+        op.disabled = !t.checked;
+        viewer.setSkinOpacity(Number(op.value) / 100);
+      }
       if (t.dataset.layer) viewer.setLayer(t.dataset.layer, t.checked);
       else if (t.dataset.opt === "fade") viewer.setFade(t.checked);
       else if (t.dataset.opt === "clickhide") viewer.setClickHides(t.checked);
     });
-    if (S.dim === "3d") start3d();
+    col.addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.dataset.opt !== "skin") return;
+      t.nextElementSibling.textContent = `${t.value}%`;
+      if (viewer) viewer.setSkinOpacity(Number(t.value) / 100);
+    });
+    start3d();
   }
 
   /* ---------- Geometry: lines of pull and what lies under them ---------- */
   const at = (id) => { const [dx, y] = Atlas.LANDMARKS[id].at; return [CX - dx, y]; };
-  const mean = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
   function segDist([px, py], [ax, ay], [bx, by]) {
     const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
     const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
@@ -243,38 +250,8 @@ Atlas.views = Atlas.views || {};
     ({ muscles, bones, quiz })[p]();
   }
 
-  /* ---------- Figures ---------- */
-  function figures(host) {
-    host.innerHTML = "<div></div><div></div>";
-    const figs = ["front", "back"].map((v, i) => new Atlas.Figure(host.children[i], v, { onPoint: (id) => Atlas.go("atlas", id) }));
-    figs.forEach((f) => f.svg.classList.add("hide-off"));
-    return figs;
-  }
-  /** Each muscle's line of pull on one flat figure, then zoom to take them all in. */
-  function drawLines(f, ms) {
-    const all = ms.flatMap((m) => drawLine(f, m)), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
-    const pad = 40, x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
-    f.zoomTo([x0, y0, Math.max(...xs) + pad - x0, Math.max(...ys) + pad - y0]);
-  }
-  function drawLine(f, m) {
-    const g = f.overlay, o = m.ol.map(at), i = m.il.map(at), co = mean(o), ci = mean(i);
-    o.forEach((p) => el("path", { d: `M${p[0]},${p[1]} L${co[0]},${co[1]}`, class: "pull-fan" }, g));
-    i.forEach((p) => el("path", { d: `M${p[0]},${p[1]} L${ci[0]},${ci[1]}`, class: "pull-fan" }, g));
-    el("path", { d: `M${co[0]},${co[1]} L${ci[0]},${ci[1]}`, class: "pull-band" }, g);
-    const dot = (p, id, cls, letter) => {
-      const d = el("g", { class: cls }, g);
-      el("circle", { cx: p[0], cy: p[1], r: 5 }, d);
-      el("text", { x: p[0], y: p[1] + 3, "text-anchor": "middle" }, d).textContent = letter;
-      el("title", {}, d).textContent = `${letter === "O" ? "Origin" : "Insertion"}: ${Atlas.LANDMARKS[id].n}`;
-    };
-    m.ol.forEach((id, k) => dot(o[k], id, "pull-o", "O"));
-    m.il.forEach((id, k) => dot(i[k], id, "pull-i", "I"));
-    return o.concat(i);
-  }
-
   /* ---------- Muscles ---------- */
   function muscles() {
-    S.dim = Atlas.dim("anatomy");
     const list = Atlas.MUSCLES.filter(inPool);
     if (!S.muscle || !list.some((m) => m.id === S.muscle)) S.muscle = (list.find((m) => m.v) || list[0]).id;
     $("#anat-body").innerHTML = `
@@ -285,8 +262,6 @@ Atlas.views = Atlas.views || {};
           <div id="mus-items" class="anat-list"></div>
         </div>
         ${figColumn("mus", `
-          <label><input type="checkbox" data-layer="bones" checked> Bones</label>
-          <label><input type="checkbox" data-layer="joints"> Ligaments</label>
           <div class="v3d-peel" role="group" aria-label="Peel muscle layers">
             <label for="mus-peel">Peel</label>
             <button class="peel-step" type="button" data-peel="-1" aria-label="Put back one layer" disabled>‹</button>
@@ -294,12 +269,11 @@ Atlas.views = Atlas.views || {};
             <button class="peel-step" type="button" data-peel="1" aria-label="Peel off one more layer">›</button>
             <output id="mus-peel-out" for="mus-peel">${PEEL[0]}</output>
           </div>
-          <label><input type="checkbox" data-opt="clickhide"> Hide on click</label>
-          <button class="chip" id="mus-showall" type="button" hidden>Show all</button>
-          <label><input type="checkbox" data-opt="fade"> Fade others</label>`)}
+          <button class="chip" id="mus-showall" type="button" hidden>Show all</button>`, `
+          <h3>Body</h3><div class="sw-list">${layerRow("Bones", "bones", true)}${layerRow("Ligaments", "joints", false)}${layerRow("Organs", "organs", false)}${SKIN}</div>
+          <h3>Overlays</h3><div class="sw-list">${optRow("Hide on click", "clickhide")}${optRow("Fade others", "fade")}</div>`)}
         <div class="panel anat-card" id="mus-card"></div>
       </div>`;
-    const figs = figures($("#mus-figs"));
     const onPick = (id) => (list.some((m) => m.id === id) ? userPick(id) : Atlas.go("anatomy", id));
     /* The Show all button counts the muscles hidden by click. */
     const onHidden = (n) => {
@@ -319,14 +293,15 @@ Atlas.views = Atlas.views || {};
     /* A new viewer picks up the toolbar as it stands. */
     const start3d = () => makeViewer($("#mus-3d"), { onPick, onHidden })
       .then((v) => whenLoaded(v, () => {
-        v.setFade($("#mus-tools [data-opt='fade']").checked);
-        v.setClickHides($("#mus-tools [data-opt='clickhide']").checked);
+        v.setFade($("#mus-col [data-opt='fade']").checked);
+        v.setClickHides($("#mus-col [data-opt='clickhide']").checked);
         peelTo(v, Number($("#mus-peel").value));
         showCurrent();
       }));
-    const showCurrent = () => (S.region ? showRegion(regionById[S.region], figs)
-      : S.group ? showGroup(groupById[S.group], figs) : showMuscle(byId[S.muscle], figs));
-    bindFigures("mus", start3d, showCurrent);
+    const showCurrent = () => (S.region ? showRegion(regionById[S.region])
+      : S.group ? showGroup(groupById[S.group]) : showMuscle(byId[S.muscle]));
+    S.redraw = showCurrent;
+    bindFigures("mus", start3d);
     $("#mus-peel").addEventListener("input", (e) => { if (viewer) peelTo(viewer, Number(e.target.value)); });
     /* The arrows step one layer at a time, for anyone who doesn't spot the slider. */
     $("#mus-tools").addEventListener("click", (e) => {
@@ -372,13 +347,13 @@ Atlas.views = Atlas.views || {};
       S.group = null;
       S.region = null;
       press();
-      showMuscle(byId[id], figs);
+      showMuscle(byId[id]);
     };
     const pickGroup = (id) => {
       S.group = id;
       S.region = null;
       press();
-      showGroup(groupById[id], figs);
+      showGroup(groupById[id]);
     };
     /* A muscle or group you pick is a step for the Back button; Back reselects it through S.reselect. */
     const userPick = (id) => { pick(id); Atlas.setHash("m-" + id); };
@@ -391,7 +366,7 @@ Atlas.views = Atlas.views || {};
       S.rmus = muscle;
       S.tstep = tourStep(regionById[id], move, muscle);
       press();
-      showRegion(regionById[id], figs);
+      showRegion(regionById[id]);
     };
     $("#mus-card").addEventListener("click", (e) => {
       if (!S.region) return;
@@ -399,7 +374,7 @@ Atlas.views = Atlas.views || {};
       if (ts || ta) {
         if (ts) S.tstep = Number(ts.dataset.tstep);
         else Atlas.store.set("tourAll", !tourAll());
-        showRegion(regionById[S.region], figs);
+        showRegion(regionById[S.region]);
         const card = $("#mus-card");
         if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
         return;
@@ -409,7 +384,7 @@ Atlas.views = Atlas.views || {};
       if (m) {
         S.rmus = m.dataset.rmus === S.rmus ? null : m.dataset.rmus || null;
         Atlas.setHash(Atlas.hashFor("anatomy", { region: S.region, move: S.move, muscle: S.rmus }));
-        showRegion(regionById[S.region], figs);
+        showRegion(regionById[S.region]);
         return;
       }
       const b = e.target.closest("[data-rmove]");
@@ -417,7 +392,7 @@ Atlas.views = Atlas.views || {};
       S.move = b.dataset.rmove === S.move ? null : b.dataset.rmove || null;
       Atlas.setHash(Atlas.hashFor("anatomy", { region: S.region, move: S.move }));
       S.rmus = null;
-      showRegion(regionById[S.region], figs);
+      showRegion(regionById[S.region]);
       /* On a narrow screen the card sits under the body: bring the lit muscles back into view. */
       const fig = $("#anat-body .anat-figcol");
       if (fig.getBoundingClientRect().bottom < 120) fig.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -440,22 +415,10 @@ Atlas.views = Atlas.views || {};
     if (S.region) pickRegion(S.region, S.move, S.rmus); else if (S.group) pickGroup(S.group); else pick(S.muscle);
   }
 
-  /*
-   * Muscles' lines of pull, and the points and channels over them, on the 2D figures they are
-   * drawn on; an empty list clears them. A group can have members on both figures.
-   */
-  function drawFigures(ms, figs) {
+  /* The points and channels over muscles' lines of pull, which the card links to. */
+  function overBody(ms) {
     const pts = [...new Set(ms.flatMap(pointsOver))];
     const chs = [...new Set(pts.map((id) => Atlas.POINTS[id].ch).filter(Boolean))];
-    figs.forEach((f) => {
-      f.clearOverlay();
-      const here = ms.filter((m) => m.v === f.view), on = here.length > 0;
-      f.host.classList.toggle("fig-dim", ms.length > 0 && !on);
-      f.showChannels(new Set(on ? chs : []));
-      f.highlight(on ? chs : [], on ? pts : []);
-      f.filterPoints((p) => on && pts.includes(p.id));
-      if (on) drawLines(f, here); else f.zoomTo(Atlas.REGIONS.full);
-    });
     return { pts, chs };
   }
 
@@ -504,13 +467,13 @@ Atlas.views = Atlas.views || {};
     const home = mid && !inMove ? r.areas.find((a) => Atlas.areaMuscles(a).includes(mid)) : null;
     const moveRow = (of, label) => `<div class="move-row"><span class="eyebrow">${label}</span><div class="chips">${r.moves.filter((x) => x.of === of).map((x) =>
       `<button class="chip" data-rmove="${x.id}" aria-pressed="${Boolean(mv && mv.id === x.id)}" title="${esc(x.term)}">${esc(x.n)}</button>`).join("")}</div></div>`;
-    const d3 = S.dim === "3d", fn = Atlas.footnotes();
+    const fn = Atlas.footnotes();
     const box = mv ? `<div class="move-box" aria-live="polite">
         <p><b>${esc(mv.n)}</b> <span class="muted">(${esc(mv.term)})</span></p>
-        ${Atlas.testCard(`mv:${r.id}:${mv.id}`, `<div class="oia"><span class="eyebrow">${d3 ? '<span class="swatch prime"></span>' : ""}Main movers</span><div class="chips">${Atlas.ans(mv.prime.map(chip).join(""), "Main movers")}</div></div>`)}
-        ${mv.help.length ? `<div class="oia"><span class="eyebrow">${d3 ? '<span class="swatch help"></span>' : ""}Helpers</span><div class="chips">${mv.help.map(chip).join("")}</div></div>` : ""}
+        ${Atlas.testCard(`mv:${r.id}:${mv.id}`, `<div class="oia"><span class="eyebrow"><span class="swatch prime"></span>Main movers</span><div class="chips">${Atlas.ans(mv.prime.map(chip).join(""), "Main movers")}</div></div>`)}
+        ${mv.help.length ? `<div class="oia"><span class="eyebrow"><span class="swatch help"></span>Helpers</span><div class="chips">${mv.help.map(chip).join("")}</div></div>` : ""}
         ${inMove ? regionMuscle(r, mid) : ""}
-        <p class="muted" style="margin:6px 0 0">${d3 ? `Main movers are bright orange on the 3D body and helpers pale, with the other muscles faded${mv.help.some((id) => (Atlas.MUSCLE_LAYERS[id] ?? 0) < Math.min(...mv.prime.map((p) => Atlas.MUSCLE_LAYERS[p] ?? 0))) ? "; helpers that lie over the main movers are peeled away" : ""}.` : "Their lines of pull are drawn on the figures."} Main movers follow ${r.plates.includes("3-24") ? "the book's summary of upper limb muscles (plate 3-24)" : r.plates.includes("3-32") ? "the book's summary of lower limb muscles (plate 3-32)" : "each muscle's action in the book"}; helpers come from each muscle's own action.</p>
+        <p class="muted" style="margin:6px 0 0">${`Main movers are bright orange on the 3D body and helpers pale, with the other muscles faded${mv.help.some((id) => (Atlas.MUSCLE_LAYERS[id] ?? 0) < Math.min(...mv.prime.map((p) => Atlas.MUSCLE_LAYERS[p] ?? 0))) ? "; helpers that lie over the main movers are peeled away" : ""}.`} Main movers follow ${r.plates.includes("3-24") ? "the book's summary of upper limb muscles (plate 3-24)" : r.plates.includes("3-32") ? "the book's summary of lower limb muscles (plate 3-32)" : "each muscle's action in the book"}; helpers come from each muscle's own action.</p>
         <button class="chip" data-rmove="">Show the whole ${esc(r.n.toLowerCase())}</button>
       </div>` : "";
     const steps = [
@@ -560,13 +523,12 @@ Atlas.views = Atlas.views || {};
       <div class="chips"><button class="chip" data-muscle="${id}">Open full card</button><button class="chip" data-rmus="">Show the whole ${esc(r.n.toLowerCase())}</button></div>
     </div>`;
   }
-  function showRegion(r, figs) {
+  function showRegion(r) {
     const mv = S.move && r.moves.find((x) => x.id === S.move);
     const mid = S.rmus && byId[S.rmus] ? S.rmus : null;
     if (mid) {
       const m = byId[mid], v = viewer;
-      if (S.dim === "3d" && v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(Atlas.MUSCLE_LAYERS[mid] ?? 0); v.setGhost(false); v.focusMuscle(mid, { side: m.v }); });
-      drawFigures(m.v ? [m] : [], figs);
+      if (v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(Atlas.MUSCLE_LAYERS[mid] ?? 0); v.setGhost(false); v.focusMuscle(mid, { side: m.v }); });
       $("#mus-card").innerHTML = regionFacts(r, mv, mid);
       return;
     }
@@ -579,21 +541,18 @@ Atlas.views = Atlas.views || {};
     const sides = all.map((id) => byId[id].v).filter(Boolean);
     const side = sides.filter((v) => v === "back").length > sides.length / 2 ? "back" : "front";
     const v = viewer;
-    if (S.dim === "3d" && v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(layer); v.setGhost(Boolean(mv)); v.focusMuscles(lit, { side, help, attach: false, reveal: Boolean(mv) }); });
-    drawFigures(all.map((id) => byId[id]).filter((m) => m.v), figs);
+    if (v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(layer); v.setGhost(Boolean(mv)); v.focusMuscles(lit, { side, help, attach: false, reveal: Boolean(mv) }); });
     $("#mus-card").innerHTML = regionFacts(r, mv, null);
   }
 
-  function showMuscle(m, figs) {
+  function showMuscle(m) {
     const v = viewer;
-    if (S.dim === "3d" && v) v.loaded.then((ok) => { if (ok) { v.setGhost(false); v.focusMuscle(m.id, { side: m.v }); } });
-    const { pts, chs } = drawFigures([m], figs);
+    if (v) v.loaded.then((ok) => { if (ok) { v.setGhost(false); v.focusMuscle(m.id, { side: m.v }); } });
+    const { pts, chs } = overBody([m]);
     const kata = kataFor(pts), moves = movesFor(m);
     $("#mus-card").innerHTML = `
-      ${Atlas.muscleFacts(m, { pic: S.dim !== "3d" })}
-      ${S.dim === "3d" ? pull3d(m)
-        : m.v ? `<p class="muted pull-why">A muscle pulls its insertion (I) toward its origin (O). The band on the ${m.v} figure shows that line of pull.</p>`
-        : `<p class="muted pull-why">Not drawn on the figure: it is internal or too small to place.</p>`}
+      ${Atlas.muscleFacts(m, { pic: S.no3d })}
+      ${S.no3d ? "" : pull3d(m)}
       ${onBody({ moves, chs, pts, kata })}`;
   }
 
@@ -620,18 +579,18 @@ Atlas.views = Atlas.views || {};
       ${g.note ? `<div class="note-box">${esc(g.note)}</div>` : ""}
       <h4 class="card-h">Its muscles</h4><div class="linked">${g.members.map(chip).join("")}</div>`;
   }
-  function showGroup(g, figs) {
+  function showGroup(g) {
     const ms = g.members.map((id) => byId[id]);
     const sides = ms.map((m) => m.v).filter(Boolean);
     const side = sides.filter((v) => v === "back").length > sides.length / 2 ? "back" : "front";
     const v = viewer;
     const layer = Math.min(...g.members.map((id) => Atlas.MUSCLE_LAYERS[id] ?? 0));
-    if (S.dim === "3d" && v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(layer); v.setGhost(false); v.focusMuscles(g.members, { side }); });
-    const { pts, chs } = drawFigures(ms.filter((m) => m.v), figs);
+    if (v) v.loaded.then((ok) => { if (!ok) return; S.peelGroup(layer); v.setGhost(false); v.focusMuscles(g.members, { side }); });
+    const { pts, chs } = overBody(ms);
     const kata = kataFor(pts);
     $("#mus-card").innerHTML = `
       ${groupFacts(g)}
-      <p class="muted pull-why">${S.dim === "3d" ? "All of its muscles are highlighted in orange on the 3D body, with their origins and insertions on the bone." : "Each muscle's line of pull is drawn on the figure it is seen from."} Pick one of its muscles to see it alone.</p>
+      <p class="muted pull-why">${S.no3d ? "" : "All of its muscles are highlighted in orange on the 3D body, with their origins and insertions on the bone. "}Pick one of its muscles to see it alone.</p>
       ${onBody({ chs, pts, kata })}
       ${fromPlates(g.plates)}`;
   }
@@ -639,7 +598,7 @@ Atlas.views = Atlas.views || {};
   /* What the 3D view shows for a muscle, read from the model's muscle map once it has loaded. */
   function pull3d(m) {
     const map = viewer && viewer.map && viewer.map[m.id];
-    if (viewer && viewer.map && !map) return `<p class="muted pull-why">This muscle isn't in the 3D model; switch to 2D for its line of pull.</p>`;
+    if (viewer && viewer.map && !map) return `<p class="muted pull-why">This muscle isn't in the 3D model.</p>`;
     const ends = map ? [map.o.length ? '<span class="v3d-key o">origin</span>' : "", map.i.length ? '<span class="v3d-key i">insertion</span>' : ""].filter(Boolean) : [];
     return `<p class="muted pull-why">Highlighted in orange on the 3D body${ends.length ? `, with its ${ends.join(" and ")} on the bone` : ""}. A muscle pulls its insertion toward its origin.</p>`;
   }
@@ -692,7 +651,7 @@ Atlas.views = Atlas.views || {};
   }
 
   function bones() {
-    S.dim = Atlas.dim("anatomy");
+    S.redraw = null;
     /* Hiding the dots lets you find a landmark on the bare bone first; one picked from the card still shows. */
     let marks = Atlas.store.get("anatMarks", true);
     $("#anat-body").innerHTML = `
@@ -707,42 +666,18 @@ Atlas.views = Atlas.views || {};
             return bs.length ? `<h4>${label}</h4>${bs.map((b) => `<button data-bone="${esc(b.name)}">${esc(b.name)}</button>`).join("")}` : "";
           }).join("")}</div>
         </div>
-        ${figColumn("bone", `
-          <label><input type="checkbox" data-layer="muscles"> Muscles</label>
-          <label><input type="checkbox" data-layer="joints"> Ligaments</label>`,
-          `<label class="v3d-opt"><input type="checkbox" id="bone-marks" ${marks ? "checked" : ""}> Landmarks</label>`)}
+        ${figColumn("bone", "", `
+          <h3>Body</h3><div class="sw-list">${layerRow("Muscles", "muscles", false)}${layerRow("Ligaments", "joints", false)}${SKIN}</div>
+          <h3>Overlays</h3><div class="sw-list">${Atlas.switchRow({ name: "Landmarks", on: marks, attrs: 'id="bone-marks"' })}</div>`)}
         <div class="panel anat-card" id="bone-card"></div>
       </div>`;
-    const figs = figures($("#bone-figs"));
-    /* What is on show, so a switch between 3D and 2D redraws it: palp, a bone, a landmark or a joint. */
+    /* What is on show: palp, a bone, a landmark or a joint. */
     let sel = { kind: "palp" };
-    /* Labels sit on the side of each dot away from the group's center, so pairs like the condyles don't collide. */
-    const mark = (ids) => figs.forEach((f) => {
-      f.clearOverlay(); f.showChannels(new Set()); f.filterPoints(() => false); f.host.classList.remove("fig-dim");
-      const cx = ids.length ? mean(ids.map(at))[0] : CX;
-      ids.forEach((id) => {
-        const [x, y] = at(id), lm = Atlas.LANDMARKS[id], left = x <= cx;
-        const g = el("g", { class: "lm" + (lm.palp ? " palp" : "") }, f.overlay);
-        el("circle", { cx: x, cy: y, r: 4.5 }, g);
-        el("text", { x: x + (left ? -8 : 8), y: y + 3, "text-anchor": left ? "end" : "start" }, g).textContent = lm.n;
-      });
-    });
-    const zoom2d = (ids) => {
-      if (!ids.length) { figs.forEach((f) => f.zoomTo(Atlas.REGIONS.full)); return; }
-      const pts = ids.map(at), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), pad = 50;
-      figs.forEach((f) => f.zoomTo([Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad]));
-    };
     const palpIds = Object.keys(Atlas.LANDMARKS).filter((k) => Atlas.LANDMARKS[k].palp);
     const boneIds = (name) => Object.keys(Atlas.LANDMARKS).filter((k) => Atlas.LANDMARKS[k].b === name);
     function draw() {
       const side = sel.side || "L";
       const shown = (ids) => (marks || sel.kind === "lm" ? ids : []);
-      if (S.dim === "2d") {
-        const ids = sel.kind === "palp" ? palpIds : sel.kind === "bone" ? boneIds(sel.name) : sel.kind === "lm" ? [sel.id] : [];
-        mark(shown(ids));
-        if (sel.kind === "palp") zoom2d([]); else if (sel.kind === "bone") zoom2d(ids);
-        return;
-      }
       const v = viewer;
       if (!v) return;
       let spec;
@@ -763,7 +698,7 @@ Atlas.views = Atlas.views || {};
     }
     const start3d = () => makeViewer($("#bone-3d"), { onBone: pickPiece })
       .then((v) => whenLoaded(v, () => { v.setGhost(true); v.setLayer("muscles", false); draw(); }));
-    bindFigures("bone", start3d, draw);
+    bindFigures("bone", start3d);
     $("#bone-marks").addEventListener("change", (e) => {
       marks = e.target.checked;
       Atlas.store.set("anatMarks", marks);
@@ -819,12 +754,11 @@ Atlas.views = Atlas.views || {};
       const b = e.target.closest("[data-bone]");
       if (b) { showBone(b.dataset.bone); Atlas.setHash("bone-" + encodeURIComponent(b.dataset.bone)); }
     });
-    /* Joints show on the 3D body only, so picking one in 2D switches the tab to 3D. */
     function showJoint(name) {
       sel = { kind: "joint", name, side: sel.side };
       const card = $("#bone-card").querySelector(`[data-joint="${CSS.escape(name)}"]`);
       if (card) card.closest(".joint").scrollIntoView({ block: "nearest" });
-      if (S.dim === "2d") $("#bone-dim [data-dim='3d']").click(); else draw();
+      draw();
     }
     function selectLandmark(id) {
       $("#bone-card").querySelectorAll("[data-lm]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.lm === id)));
@@ -870,9 +804,9 @@ Atlas.views = Atlas.views || {};
   }
 
   /* ---------- Quiz ---------- */
-  const Q = { mode: "name", right: 0, total: 0, q: null, figs: [] };
+  const Q = { mode: "name", right: 0, total: 0, q: null };
   function quiz() {
-    S.dim = Atlas.dim("anatomy");
+    S.redraw = showQ;
     $("#anat-body").innerHTML = `
       <div class="anat-quiz-grid">
       <div class="panel anat-quiz">
@@ -886,10 +820,9 @@ Atlas.views = Atlas.views || {};
       </div>
       ${figColumn("aq", "")}
       </div>`;
-    Q.figs = figures($("#aq-figs"));
     /* quiet: hovering must not name the muscle the question is about. */
     bindFigures("aq", () => makeViewer($("#aq-3d"), { quiet: true })
-      .then((v) => whenLoaded(v, () => { v.setFade(true); showQ(); })), showQ);
+      .then((v) => whenLoaded(v, () => { v.setFade(true); showQ(); })));
     $("#aq-mode").addEventListener("click", (e) => {
       const b = e.target.closest("[data-q]"); if (!b) return;
       Q.mode = b.dataset.q; Q.right = Q.total = 0;
@@ -937,9 +870,9 @@ Atlas.views = Atlas.views || {};
     if (!q) return;
     const m = q.shown ? q.m : null, hint = $("#aq-hint"), where = $("#aq-where");
     if (hint) hint.hidden = q.shown;
-    if (S.dim === "2d") {
-      drawFigures(m ? [m] : [], Q.figs);
-      where.textContent = m && !m.v ? "This muscle isn't drawn on the 2D figure; switch to 3D." : "";
+    if (S.no3d) {
+      where.innerHTML = m && Atlas.MUSCLE_THUMBS.has(m.id)
+        ? `<img src="models/thumbs/${m.id}.webp" alt="${esc(m.n)} highlighted on the 3D body" width="132" height="132">` : "";
       return;
     }
     const v = viewer;
@@ -948,7 +881,7 @@ Atlas.views = Atlas.views || {};
       if (!ok || Q.q !== q) return;
       v.focusMuscle(m ? m.id : null, { side: m && m.v });
       if (!m) v.view("front");
-      where.textContent = m && !v.map[m.id] ? "This muscle isn't in the 3D model; switch to 2D." : m ? "Orange: the muscle. Red: origin. Blue: insertion." : "";
+      where.textContent = m && !v.map[m.id] ? "This muscle isn't in the 3D model." : m ? "Orange: the muscle. Red: origin. Blue: insertion." : "";
     });
   }
   function answer(k) {

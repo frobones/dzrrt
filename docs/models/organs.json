@@ -1,0 +1,374 @@
+[
+{
+"name": "(Accessory parotid gland).l",
+"system": "digestive",
+"tris": 15,
+"ratio": 1.0
+},
+{
+"name": "(Accessory parotid gland).r",
+"system": "digestive",
+"tris": 15,
+"ratio": 1.0
+},
+{
+"name": "Adenohypophysis",
+"system": "endocrine",
+"tris": 680,
+"ratio": 0.7615
+},
+{
+"name": "Ascending colon",
+"system": "digestive",
+"tris": 539,
+"ratio": 0.7615
+},
+{
+"name": "Corpus cavernosum of penis",
+"system": "genital",
+"tris": 1288,
+"ratio": 0.7615
+},
+{
+"name": "Corpus spongiosum of penis",
+"system": "genital",
+"tris": 560,
+"ratio": 0.7615
+},
+{
+"name": "Descending colon",
+"system": "digestive",
+"tris": 765,
+"ratio": 0.7615
+},
+{
+"name": "Duodenum",
+"system": "digestive",
+"tris": 1750,
+"ratio": 0.7615
+},
+{
+"name": "Epididymis.l",
+"system": "genital",
+"tris": 72,
+"ratio": 1.0
+},
+{
+"name": "Epididymis.r",
+"system": "genital",
+"tris": 72,
+"ratio": 1.0
+},
+{
+"name": "Epiglottis",
+"system": "digestive",
+"tris": 3376,
+"ratio": 0.7615
+},
+{
+"name": "Gallbladder",
+"system": "digestive",
+"tris": 722,
+"ratio": 0.7615
+},
+{
+"name": "Glans penis",
+"system": "genital",
+"tris": 1391,
+"ratio": 0.7615
+},
+{
+"name": "Inferior lobe of left lung",
+"system": "respiratory",
+"tris": 2275,
+"ratio": 0.7615
+},
+{
+"name": "Inferior lobe of right lung",
+"system": "respiratory",
+"tris": 2074,
+"ratio": 0.7615
+},
+{
+"name": "Left atrium",
+"system": "heart",
+"tris": 5105,
+"ratio": 0.7615
+},
+{
+"name": "Left lobe of thymus",
+"system": "lymphoid",
+"tris": 9188,
+"ratio": 0.7615
+},
+{
+"name": "Left ventricle",
+"system": "heart",
+"tris": 5532,
+"ratio": 0.7615
+},
+{
+"name": "Liver",
+"system": "digestive",
+"tris": 2989,
+"ratio": 0.7615
+},
+{
+"name": "Middle lobe of right lung",
+"system": "respiratory",
+"tris": 1818,
+"ratio": 0.7615
+},
+{
+"name": "Neurohypophysis",
+"system": "endocrine",
+"tris": 592,
+"ratio": 0.7615
+},
+{
+"name": "Pharynx.j",
+"system": "digestive",
+"tris": 2,
+"ratio": 1.0
+},
+{
+"name": "Pancreas",
+"system": "digestive",
+"tris": 5222,
+"ratio": 0.7615
+},
+{
+"name": "Parotid gland.l",
+"system": "digestive",
+"tris": 170,
+"ratio": 1.0
+},
+{
+"name": "Parotid gland.r",
+"system": "digestive",
+"tris": 170,
+"ratio": 1.0
+},
+{
+"name": "Pineal gland",
+"system": "endocrine",
+"tris": 634,
+"ratio": 0.7615
+},
+{
+"name": "Prostate",
+"system": "genital",
+"tris": 468,
+"ratio": 0.7615
+},
+{
+"name": "Right atrium",
+"system": "heart",
+"tris": 5641,
+"ratio": 0.7615
+},
+{
+"name": "Right lobe of thymus",
+"system": "lymphoid",
+"tris": 6452,
+"ratio": 0.7615
+},
+{
+"name": "Right ventricle",
+"system": "heart",
+"tris": 5533,
+"ratio": 0.7615
+},
+{
+"name": "Seminal gland.l",
+"system": "genital",
+"tris": 360,
+"ratio": 0.7615
+},
+{
+"name": "Seminal gland.r",
+"system": "genital",
+"tris": 360,
+"ratio": 0.7615
+},
+{
+"name": "Sigmoid colon",
+"system": "digestive",
+"tris": 1665,
+"ratio": 0.7615
+},
+{
+"name": "Spleen",
+"system": "lymphoid",
+"tris": 1330,
+"ratio": 0.7615
+},
+{
+"name": "Stomach",
+"system": "digestive",
+"tris": 1586,
+"ratio": 0.7615
+},
+{
+"name": "Sublingual gland.l",
+"system": "digestive",
+"tris": 324,
+"ratio": 0.7615
+},
+{
+"name": "Sublingual gland.r",
+"system": "digestive",
+"tris": 324,
+"ratio": 0.7615
+},
+{
+"name": "Submandibular gland.l",
+"system": "digestive",
+"tris": 392,
+"ratio": 0.7615
+},
+{
+"name": "Submandibular gland.r",
+"system": "digestive",
+"tris": 392,
+"ratio": 0.7615
+},
+{
+"name": "Superior lobe of left lung",
+"system": "respiratory",
+"tris": 2265,
+"ratio": 0.7615
+},
+{
+"name": "Superior lobe of right lung",
+"system": "respiratory",
+"tris": 1910,
+"ratio": 0.7615
+},
+{
+"name": "Suprarenal gland.l",
+"system": "endocrine",
+"tris": 3996,
+"ratio": 0.7615
+},
+{
+"name": "Suprarenal gland.r",
+"system": "endocrine",
+"tris": 2294,
+"ratio": 0.7615
+},
+{
+"name": "Testis.l",
+"system": "genital",
+"tris": 226,
+"ratio": 1.0
+},
+{
+"name": "Testis.r",
+"system": "genital",
+"tris": 226,
+"ratio": 1.0
+},
+{
+"name": "Thyroid gland",
+"system": "endocrine",
+"tris": 125,
+"ratio": 1.0
+},
+{
+"name": "Tongue",
+"system": "digestive",
+"tris": 682,
+"ratio": 0.7615
+},
+{
+"name": "Trachea",
+"system": "respiratory",
+"tris": 4756,
+"ratio": 0.7615
+},
+{
+"name": "Transverse colon",
+"system": "digestive",
+"tris": 511,
+"ratio": 0.7615
+},
+{
+"name": "Urinary bladder",
+"system": "urinary",
+"tris": 506,
+"ratio": 0.7615
+},
+{
+"name": "Uvula of palate",
+"system": "digestive",
+"tris": 1502,
+"ratio": 0.7615
+},
+{
+"name": "Vermiform appendix",
+"system": "digestive",
+"tris": 442,
+"ratio": 0.7615
+},
+{
+"name": "Kidney.r",
+"system": "urinary",
+"tris": 2310,
+"ratio": 0.7615
+},
+{
+"name": "Kidney.l",
+"system": "urinary",
+"tris": 2982,
+"ratio": 0.7615
+},
+{
+"name": "Ureter.r",
+"system": "urinary",
+"tris": 1924,
+"ratio": 0.7615
+},
+{
+"name": "Ureter.l",
+"system": "urinary",
+"tris": 2062,
+"ratio": 0.7615
+},
+{
+"name": "Urethra",
+"system": "urinary",
+"tris": 440,
+"ratio": 0.7615
+},
+{
+"name": "Oesophagus",
+"system": "digestive",
+"tris": 578,
+"ratio": 0.7615
+},
+{
+"name": "Jejunum",
+"system": "digestive",
+"tris": 6026,
+"ratio": 0.7615
+},
+{
+"name": "Ileum",
+"system": "digestive",
+"tris": 8172,
+"ratio": 0.7615
+},
+{
+"name": "Cecum",
+"system": "digestive",
+"tris": 288,
+"ratio": 0.8333
+},
+{
+"name": "Rectum",
+"system": "digestive",
+"tris": 2118,
+"ratio": 0.7615
+}
+]

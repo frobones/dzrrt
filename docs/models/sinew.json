@@ -1,0 +1,26 @@
+[
+{
+"name": "armYin",
+"system": "armYin",
+"tris": 9224,
+"ratio": 0.8584
+},
+{
+"name": "armYang",
+"system": "armYang",
+"tris": 15869,
+"ratio": 0.8584
+},
+{
+"name": "legYin",
+"system": "legYin",
+"tris": 7316,
+"ratio": 0.8584
+},
+{
+"name": "legYang",
+"system": "legYang",
+"tris": 14190,
+"ratio": 0.8584
+}
+]

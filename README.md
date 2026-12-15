@@ -111,23 +111,32 @@ and one choice applies across the site.
   player.
 - **Atlas.** Flat front and back figures with every course point plus the classical
   points that link the channels. A 3D toggle shows a body you can turn, with the
-  points on the muscle surface. Atlas and Kata start in 2D and Anatomy in 3D; each tab
-  remembers your choice.
+  points on the skin, and **Front**, **Back**, **Left** and **Right** buttons to turn it.
+  The Atlas starts in 2D and remembers your choice; Anatomy shows only
+  the 3D body, where the skin (off at first) and the organs are layers too.
+  - The controls beside the figure are switches in groups: **Channels** (one switch per
+    channel, with how many of the points shown sit on it), **Body** in 3D (the skin, its
+    opacity, the muscles and the bones), and **Overlays** (the points, the channel lines,
+    the flow and the labels). In Anatomy the same switches float over the body in a
+    **Layers** panel that folds away.
   - Filter the points by text ("headache" shows every headache point), with quick
-    **Long Life point** and **In the kata** filters beside it; channel, layer and point
-    type filters fold under **More filters**, which shows how many are on.
-  - Switch between the primary and sinew channel layers, and watch the direction of Qi
-    flow: moving dashes in 2D, arrowheads travelling along the channels in 3D.
-  - Point names appear as you zoom in, or all the time with **Always show labels**.
+    **Long Life point** and **In the kata** filters beside it; the other point
+    categories fold under **Point categories**, which shows how many are on.
+  - Switch between the **Primary** channels, with their points, and the **Sinew** channels,
+    shaded as the four groups' areas on the body (Arm Yin, Arm Yang, Leg Yin, Leg Yang;
+    approximate). Watch the direction of Qi flow: moving dashes in 2D, arrowheads
+    travelling along the channels in 3D.
+  - Point names show all the time; turn off **Always show labels** to see them only as you
+    zoom in.
   - Click a point for:
     - its location and how to find it
     - what the course says, with page references
     - its traditional actions and cautions
     - its classical pairings
     - a web of everything it connects to, in the same shapes and colors as Connections
-- **Kata.** Steps through the 60-step kata. Each step turns the body to the working
-  area, on the correct side, and highlights the channels and points under your hands.
-  The three back lines of steps 1 and 3 are drawn in both 2D and 3D.
+- **Kata.** Steps through the 60-step kata on the flat figure. Each step zooms to the
+  working area, on the correct side, and highlights the channels and points under your
+  hands, and steps 1 and 3 draw the three back lines.
 - **Seifukujitsu.** The Chuden Ichi arts, #1 to 22 and #50 (Handbook 2.49-2.59): each
   art's Japanese name and the condition it addresses, where the work goes, the
   technique in our own words, and the handbook's advice on when to refer a client to a
@@ -213,8 +222,8 @@ and one choice applies across the site.
     is in plain view. A **Peel** slider removes the
     muscles layer by layer, from the surface to the deepest, and **Hide on click** lets
     you remove single muscles that are in the way. Otherwise, click any muscle on
-    the model to open it. A 2D toggle shows its line of pull on
-    the flat figure instead
+    the model to open it. Where the 3D body can't load, the card shows the muscle's
+    picture instead
   - bones and joints on the 3D skeleton: pick a bone, or click one on the model, to
     light it and mark its landmarks; all 18 palpable landmarks from Handbook 4.64 are
     marked too, including the calcaneal spur (an abnormality, marked where one forms)
@@ -321,7 +330,9 @@ summary) and a script tag for its data file in `docs/index.html`.
   *Netter's Anatomy Coloring Book*. References point to handbook page
   labels (for example "Handbook 2.42").
 - **Labelling.** Material from general Traditional Chinese Medicine is labelled as such.
-- **Positions.** Point positions on the figures are approximate study guides.
+- **Positions.** The WHO points and channel lines are where Acu361's panel of
+  acupuncturists placed them on one model body; the few points outside that set are
+  approximate. Use them as study guides; the handbook's location text is what counts.
 - **Not medical advice.** This is a study aid, not medical advice.
 
 The handbook is © DZRSI/AJJF, and the anatomy book is copyrighted by its publisher.
@@ -341,8 +352,10 @@ The site loads these fonts from Google Fonts:
 - IBM Plex Mono
 
 The 3D anatomy models in `docs/models/` are derived from Z-Anatomy (CC BY-SA 4.0),
-which is built on BodyParts3D (CC BY 4.0). Those model files stay under CC BY-SA 4.0;
-see `docs/models/README.md` for the attribution.
+which is built on BodyParts3D (CC BY 4.0). The 2D figures in `docs/img/` are renders of
+the same body. The point locations and channel lines (`docs/js/data/body-2d.js`, and
+their 3D versions in `body-3d.js`) are adapted from Acu361 (CC BY-SA 4.0). Those files
+stay under CC BY-SA 4.0; see `docs/models/README.md` for the attribution.
 
 Google Fonts lists all three under the SIL Open Font License 1.1.
 

@@ -22,6 +22,13 @@ window.Atlas = window.Atlas || {};
    * material; its source is in tip or beside it) and "general" (general TCM or anatomy, or an
    * approximation). .exam-tag and .tag-outside are the exam and general looks too.
    */
+  /**
+   * One row of a layer panel, in the Atlas and Anatomy figures: an optional color swatch and code,
+   * a name, an optional count, and an on/off switch. attrs go on the switch's checkbox.
+   */
+  Atlas.switchRow = ({ name, swatch, code, count, on, attrs = "", tip }) => `<label class="sw-row"${tip ? ` title="${esc(tip)}"` : ""}>${
+    swatch ? `<span class="sw-swatch" style="background:${swatch}"></span>` : ""}${code ? `<span class="sw-code">${esc(code)}</span>` : ""}<span class="sw-name">${esc(name)}</span>${
+    count != null ? `<span class="sw-count">${count}</span>` : ""}<input class="sw" type="checkbox" role="switch"${on ? " checked" : ""} ${attrs}></label>`;
   Atlas.badge = (kind, text, tip) => `<span class="badge badge-${kind}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</span>`;
 
   /* ---------- Folding card sections ---------- */
@@ -250,7 +257,8 @@ window.Atlas = window.Atlas || {};
     if (view === "cases") Atlas.casesGo(arg);
     if (Atlas.READING[view]) Atlas.readingGo(view, arg);
     if (view === "intro" && arg !== undefined && arg !== null) Atlas.introGo(arg);
-    if (view === "atlas" && arg && arg.ch) showChannel(arg.ch);
+    if (view === "atlas" && !arg) clearPoint();
+    else if (view === "atlas" && arg.ch) showChannel(arg.ch);
     else if (view === "atlas" && arg && Atlas.POINTS[arg]) {
       /* A classical point only shows under Everything; a search or channel filter hiding it is cleared. */
       if (!Atlas.isCourse(Atlas.POINTS[arg])) Atlas.setExam(false);
@@ -314,17 +322,20 @@ window.Atlas = window.Atlas || {};
   const PREFIX_VIEW = [["p-", "atlas"], ["ch-", "atlas"], ["kata-", "kata"], ["art-", "arts"], ["m-", "anatomy"], ["bone-", "anatomy"], ["lm-", "anatomy"], ["joint-", "anatomy"], ["g-", "anatomy"], ["r-", "anatomy"], ["c-", "connections"], ["v-", "videos"], ["sg-", "guides"], ["case-", "cases"], ["intro~", "intro"], ["ph-", "phases"], ["dz-", "dzrsi"], ["tm-", "terms"], ["cx-", "lenses"]];
   const viewOf = (h) => Atlas.readingPageOf(h) || (PREFIX_VIEW.find(([pre]) => h.startsWith(pre)) || [null, h])[1];
   let shownHash = null; // the hash the page shows now, so one navigation is handled once
+  /* Tabs whose bare address shows a card of its own, so a pick from it is a step of its own. */
+  const OWN_BARE = new Set(["atlas"]);
 
   /**
    * Record where the page is in the address, as a new step for the browser's Back button.
    * replace overwrites the current step instead: for automatic moves such as kata Play. The
    * first pick on a bare tab address (#kata) also replaces it, so a tab click and a pick are
-   * one step back, not two.
+   * one step back, not two; except on a tab whose bare address shows a card of its own (the
+   * Atlas's Start here card), which Back returns to.
    */
   Atlas.setHash = function (hash, replace = false) {
     if (location.hash === "#" + hash) return;
     const cur = location.hash.slice(1) || "today";
-    if (replace || (VIEWS.includes(cur) && viewOf(hash) === cur)) history.replaceState(null, "", "#" + hash);
+    if (replace || (VIEWS.includes(cur) && !OWN_BARE.has(cur) && viewOf(hash) === cur)) history.replaceState(null, "", "#" + hash);
     else {
       history.replaceState({ y: window.scrollY }, "");
       history.pushState(null, "", "#" + hash);
@@ -381,14 +392,13 @@ window.Atlas = window.Atlas || {};
   });
 
   /* ---------- Atlas view ---------- */
-  const A = { figs: [], figs2d: [], fig3d: null, dim: Atlas.dim("atlas"), chans: new Set(Object.keys(Atlas.CHANNELS)), cats: new Set(), course: Atlas.examOnly(), q: "", layer: "primary", sel: null };
+  const A = { figs: [], figs2d: [], fig3d: null, dim: Atlas.dim("atlas"), chans: new Set(Object.keys(Atlas.CHANNELS)), cats: new Set(), course: Atlas.examOnly(), q: "", layer: "primary", sel: null, points: true };
 
   function initAtlas() {
     const root = $("#view-atlas");
-    const chBtns = Object.keys(Atlas.CHANNELS).map((c) => {
-      const ch = Atlas.CHANNELS[c];
-      return `<button class="ch-btn" data-ch="${c}" aria-pressed="true" title="${esc(ch.name)}"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:${Atlas.elColor(c)}"></span><span class="code">${c}</span><span>${esc(ch.name.split(" ")[0])}</span></button>`;
-    }).join("");
+    const chRows = Object.keys(Atlas.CHANNELS).map((c) => Atlas.switchRow({
+      name: Atlas.CHANNELS[c].name, code: c, swatch: Atlas.elColor(c), count: "", on: true, attrs: `data-ch="${c}" aria-label="${esc(Atlas.CHANNELS[c].name)}"`,
+    })).join("");
     const catBtns = Object.keys(Atlas.CATEGORIES).map((k) => `<button class="chip" data-cat="${k}" aria-pressed="false" title="${esc(Atlas.CATEGORIES[k].tip)}">${esc(Atlas.CATEGORIES[k].label)}</button>`).join("");
     root.innerHTML = `
       <p class="view-intro">Tap a dot to open its card. Filled dots are the points the course names, a ring marks a Long Life point, and moving dashes show the direction Qi flows.</p>
@@ -400,36 +410,36 @@ window.Atlas = window.Atlas || {};
             ${Atlas.scopeSwitch("Exam: the points the course names. Everything adds the classical points that link the channels.")}
             <div class="chips quick-filters" id="quick" role="group" aria-label="Quick filters">${QUICK.map((c) =>
               `<button class="chip" data-cat="${c}" aria-pressed="false" title="${esc(Atlas.CATEGORIES[c].tip)}">${esc(Atlas.CATEGORIES[c].label)}</button>`).join("")}</div></div>
-          <details class="panel fold rail-more" data-fold="atlas-filters">
-            <summary>More filters <span class="filter-count" id="filter-count"></span></summary>
-            <div class="rail-more-body">
-          <div class="panel">
-            <h3>Layer</h3>
-            <div class="seg" id="layer">
-              <button data-layer="primary" aria-pressed="true">Primary</button><button data-layer="sinew" aria-pressed="false">Sinew</button><button data-layer="both" aria-pressed="false">Both</button>
+          <div class="panel sw-panel">
+            <h3>Channels</h3>
+            <div class="sw-list" id="chs" role="group" aria-label="Channels">${chRows}</div>
+            <div class="chips" style="margin-top:8px"><button class="chip" id="ch-all">All</button><button class="chip" id="ch-none">None</button></div>
+            <p class="muted" style="font-size:12px;margin:6px 0 0">The number is how many of the points shown sit on that channel. Shift-click a channel to show only that one.</p>
+          </div>
+          <div class="panel sw-panel" id="atlas-body" hidden></div>
+          <div class="panel sw-panel">
+            <h3>Overlays</h3>
+            <div class="sw-list" role="group" aria-label="Overlays">
+              ${Atlas.switchRow({ name: "Points", on: true, attrs: 'id="ov-points"' })}
+              ${Atlas.switchRow({ name: "Channel lines", on: true, attrs: 'id="ov-lines"' })}
+              ${Atlas.switchRow({ name: "Animate flow", on: true, attrs: 'id="flow"' })}
+              ${Atlas.switchRow({ name: "Always show labels", on: true, attrs: 'id="labels"' })}
+            </div>
+            <div class="seg" id="layer" style="margin-top:10px" role="group" aria-label="Channel layer">
+              <button data-layer="primary" aria-pressed="true">Primary</button><button data-layer="sinew" aria-pressed="false">Sinew</button>
             </div>
             <p class="muted" style="font-size:12.5px;margin:8px 0 0" id="layer-note"></p>
-            <label class="toggle" style="margin-top:8px"><input type="checkbox" id="flow" checked> Animate flow</label>
-            <label class="toggle"><input type="checkbox" id="labels"> Always show labels</label>
           </div>
-          <div class="panel">
-            <h3>Channels</h3>
-            <div class="ch-list" id="chs">${chBtns}</div>
-            <div class="chips" style="margin-top:8px"><button class="chip" id="ch-all">All</button><button class="chip" id="ch-none">None</button></div>
-            <p class="muted" style="font-size:12px;margin:6px 0 0">Shift-click a channel to show only that one.</p>
-          </div>
-          <div class="panel">
-            <h3>Point categories</h3>
-            <div class="chips" id="cats">${catBtns}</div>
-          </div>
-            </div>
+          <details class="panel fold rail-more" data-fold="atlas-filters">
+            <summary>Point categories <span class="filter-count" id="filter-count"></span></summary>
+            <div class="chips" id="cats" style="padding-bottom:14px">${catBtns}</div>
           </details>
         </aside>
         <section class="stage">
           <div class="stage-bar">
             <div class="region-bar" id="regions">
               ${[["full", "Whole body"], ["head", "Head"], ["upperBack", "Upper back"], ["abdomen", "Torso"], ["armL", "Arm"], ["handL", "Hand"], ["legL", "Leg"], ["footL", "Foot"]]
-                .map(([k, l]) => `<button class="chip" data-region="${k}">${l}</button>`).join("")}
+                .map(([k, l]) => `<button class="chip" data-zoom="${k}">${l}</button>`).join("")}
             </div>
             <span class="muted" id="count" style="font-size:13px"></span>
             <div class="seg" id="atlas-dim" role="group" aria-label="Figure type"><button data-dim="3d">3D</button><button data-dim="2d">2D</button></div>
@@ -437,12 +447,14 @@ window.Atlas = window.Atlas || {};
           <div class="figures" id="atlas-figs"><div id="fig-front"></div><div id="fig-back"></div></div>
           <div class="body3d" id="atlas-3d" hidden></div>
           <p class="muted" style="font-size:12.5px;margin:0" id="atlas-help"></p>
+          <p class="v3d-credit">${Atlas.BODY_CREDIT}</p>
         </section>
         <aside class="detail panel sheet" id="detail" aria-live="polite"></aside>
       </div>`;
 
     const onPoint = (id) => selectPoint(id, true);
     A.figs2d = [new Atlas.Figure($("#fig-front"), "front", { onPoint }), new Atlas.Figure($("#fig-back"), "back", { onPoint })];
+    A.figs2d.forEach((f) => f.setLabels($("#labels").checked));
     /* 3D shows one rotatable body in place of the two flat figures; the same filters drive both. */
     const setDim = (dim) => {
       A.dim = dim;
@@ -450,14 +462,16 @@ window.Atlas = window.Atlas || {};
       $("#atlas-dim").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dim === dim)));
       $("#atlas-figs").hidden = dim === "3d";
       $("#atlas-3d").hidden = dim !== "3d";
+      $("#atlas-body").hidden = dim !== "3d";
       const moves = Atlas.coarse
         ? (dim === "3d" ? "Use two fingers to turn the body and pinch to zoom, and double-tap a spot to center on it; one finger scrolls the page. " : "Use two fingers to pan and pinch to zoom; one finger scrolls the page. ")
         : dim === "3d" ? "Drag to turn the body, scroll or pinch to zoom, right-drag to move. " : "Scroll or pinch to zoom, drag to pan. ";
-      $("#atlas-help").textContent = moves + (dim === "3d" ? "Points sit on the muscle surface. " : "") + "Positions are approximate study guides; always locate points by palpation.";
+      $("#atlas-help").textContent = moves + (dim === "3d" ? "Points sit on the skin; turn it off or fade it to see the muscles under them. " : "") + "Positions are approximate study guides; always locate points by palpation.";
       if (dim === "3d" && !A.fig3d) {
-        A.fig3d = new Atlas.Figure3D($("#atlas-3d"), { onPoint });
+        A.fig3d = new Atlas.Figure3D($("#atlas-3d"), { onPoint, panel: $("#atlas-body") });
         A.fig3d.setFlow($("#flow").checked);
         A.fig3d.setLabels($("#labels").checked);
+        A.fig3d.setLines($("#ov-lines").checked);
       }
       A.figs = dim === "3d" ? [A.fig3d] : A.figs2d;
       refresh();
@@ -476,11 +490,13 @@ window.Atlas = window.Atlas || {};
     const allFigs = () => [...A.figs2d, A.fig3d].filter(Boolean);
     $("#flow").addEventListener("change", (e) => allFigs().forEach((f) => f.setFlow(e.target.checked)));
     $("#labels").addEventListener("change", (e) => allFigs().forEach((f) => f.setLabels(e.target.checked)));
+    $("#ov-lines").addEventListener("change", (e) => allFigs().forEach((f) => f.setLines(e.target.checked)));
+    $("#ov-points").addEventListener("change", (e) => { A.points = e.target.checked; refresh(); });
     $("#chs").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-ch]"); if (!b) return;
+      const b = e.target.closest("input[data-ch]"); if (!b) return;
       const c = b.dataset.ch;
-      if (e.shiftKey) { A.chans = new Set([c]); }
-      else if (A.chans.has(c)) A.chans.delete(c); else A.chans.add(c);
+      if (e.shiftKey) A.chans = new Set([c]);
+      else if (b.checked) A.chans.add(c); else A.chans.delete(c);
       refresh();
     });
     $("#ch-all").addEventListener("click", () => { A.chans = new Set(Object.keys(Atlas.CHANNELS)); refresh(); });
@@ -495,8 +511,8 @@ window.Atlas = window.Atlas || {};
     $("#cats").addEventListener("click", toggleCat);
     $("#quick").addEventListener("click", toggleCat);
     $("#regions").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-region]"); if (!b) return;
-      A.figs.forEach((f) => f.zoomTo(Atlas.REGIONS[b.dataset.region]));
+      const b = e.target.closest("[data-zoom]"); if (!b) return;
+      A.figs.forEach((f) => f.zoomTo(Atlas.REGIONS[b.dataset.zoom]));
     });
     setDim(A.dim);
     Atlas.bindSheet($("#detail"));
@@ -506,6 +522,12 @@ window.Atlas = window.Atlas || {};
   function matches(p) {
     if (p.ch && !A.chans.has(p.ch)) return false;
     if (!p.ch && A.chans.size === 0) return false;
+    return matchesBesideChannel(p);
+  }
+
+  /** The point filters other than the channel switches. */
+  function matchesBesideChannel(p) {
+    if (!A.points) return false;
     if (A.course && !Atlas.isCourse(p)) return false;
     if (A.cats.size && ![...A.cats].some((c) => p.cats.includes(c))) return false;
     if (A.q) {
@@ -518,18 +540,23 @@ window.Atlas = window.Atlas || {};
   }
 
   function refresh() {
-    document.querySelectorAll("#chs [data-ch]").forEach((b) => b.setAttribute("aria-pressed", A.chans.has(b.dataset.ch) ? "true" : "false"));
+    /* Each channel's count is how many points it would show, whatever the channel switches say. */
+    const shown = {};
+    Object.values(Atlas.POINTS).forEach((p) => { if (p.ch && matchesBesideChannel(p)) shown[p.ch] = (shown[p.ch] || 0) + 1; });
+    document.querySelectorAll("#chs input[data-ch]").forEach((b) => {
+      b.checked = A.chans.has(b.dataset.ch);
+      b.closest(".sw-row").querySelector(".sw-count").textContent = shown[b.dataset.ch] || 0;
+    });
     document.querySelectorAll("#cats [data-cat], #quick [data-cat]").forEach((b) => b.setAttribute("aria-pressed", A.cats.has(b.dataset.cat) ? "true" : "false"));
-    const notes = {
-      primary: "Primary channels: the organ pathways. Points live here. Dashes run in the direction of Qi flow.",
-      sinew: "Sinew (myofascial) channels: the broad layer DZRRT massages directly. No points. Flow always runs from the fingers and toes toward the trunk.",
-      both: "Both layers. Compare where the sinew bands run against the narrower primary lines.",
-    };
-    $("#layer-note").textContent = notes[A.layer];
+    $("#layer-note").innerHTML = A.layer === "primary"
+      ? "Primary channels: the organ pathways. Points live here. Dashes run in the direction of Qi flow."
+      : `Sinew (myofascial) channels: the layer DZRRT massages directly, in four groups of three. They have no points, and their flow runs from the fingers and toes toward where each group ends. ${Atlas.badge("general", "Areas approximate", "Drawn as the skin near each group's channels; the course describes the groups, not their exact edges.")}
+        <span class="sinew-key">${Atlas.SINEW_GROUPS.map((g) => `<span><span class="sw-swatch" style="background:${g.color}"></span><b>${esc(g.name)}</b> (${g.chs.join(", ")}): ${esc(g.on)}, ending on ${esc(g.end)}</span>`).join("")}</span>
+        <span class="muted">Meridian Theory pt 2 slides; Handbook 3.27-3.28.</span>`;
     A.figs.forEach((f) => { f.setLayer(A.layer); f.showChannels(A.chans); f.filterPoints(matches); });
     const n = Object.values(Atlas.POINTS).filter(matches).length;
     $("#count").textContent = `${n} of ${Object.keys(Atlas.POINTS).length} points`;
-    const on = (A.chans.size < Object.keys(Atlas.CHANNELS).length ? 1 : 0) + [...A.cats].filter((c) => !QUICK.includes(c)).length + (A.layer !== "primary" ? 1 : 0);
+    const on = [...A.cats].filter((c) => !QUICK.includes(c)).length;
     $("#filter-count").textContent = on ? `${on} on` : "";
   }
 
@@ -583,6 +610,13 @@ window.Atlas = window.Atlas || {};
     A.figs.forEach((f) => { f.highlight([code], []); f.zoomTo(Atlas.REGIONS.full); });
   }
   Atlas.selectPoint = selectPoint;
+  /* The Atlas with no point picked (#atlas, or Back from a point): nothing selected, and the Start here card. */
+  function clearPoint() {
+    if (!A.sel) return;
+    A.sel = null;
+    A.figs.forEach((f) => { f.select(null); f.highlight([], []); });
+    renderDetail(null);
+  }
 
   /* Categories offered beside the search, before More filters. */
   const QUICK = ["longlife", "kata"];
@@ -624,6 +658,7 @@ window.Atlas = window.Atlas || {};
     const fn = Atlas.footnotes();
     box.innerHTML = `
       ${Atlas.sheetBar("Close the point details")}
+      <button class="chip back-chip" type="button" data-view="atlas">← Start here: the Long Life points</button>
       ${part.head}
       ${Atlas.pointGlance(p, fn, { pic: false })}
       <div class="linked" style="margin-top:12px">

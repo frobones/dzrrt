@@ -11,7 +11,7 @@ How it works: Z-Anatomy labels bony features with a two-vertex leader line (obje
 "<feature>.j") whose bone end marks the feature. A landmark that names such a
 feature takes that spot. A landmark that spans whole bones (a run of vertebrae, a
 set of ribs) lights those bones instead. The few left over are lifted from the 2D
-figure with project_2d.py's thin-plate spline, cast onto the bones only. Soft
+figure through its frame (body_frame.py), cast onto the bones only. Soft
 tissue the model lacks (fascia, aponeuroses, retinacula) gets no 3D position.
 
 Bones and joints map to the model's pieces by the hand-written tables below. Every
@@ -27,13 +27,13 @@ import sys
 from pathlib import Path
 
 import bpy
-import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export_models import select  # importable once the line above puts this folder on the path
-from project_2d import CX, TPS, cast, gl, pairs
+from body_frame import CX, from_fig
+from project_2d import cast, gl
 
 ORD = [
     "First",
@@ -78,15 +78,16 @@ CUNEIFORMS = [f"{k} cuneiform bone.l" for k in ("Medial", "Intermediate", "Later
 HAND_PHALANGES = phalanges("Proximal+Distal", range(1, 6), "hand") + phalanges("Middle", range(2, 6), "hand")
 FOOT_PHALANGES = phalanges("Proximal+Distal", range(1, 6), "foot") + phalanges("Middle", range(2, 6), "foot")
 
-# Landmark id -> ("label", Z-Anatomy feature) | ("parts", [pieces]) | ("tps", view) | None (not in the model).
+# Landmark id -> ("label", Z-Anatomy feature) | ("parts", [pieces]) | ("fig", view) | None (not in the model).
+# "fig" places the landmark from its 2D figure position.
 LANDMARKS = {
     "eop": ("label", "External occipital protuberance"),
     "nuchal": ("label", "Superior nuchal line"),
     "mastoid": ("label", "Mastoid process"),
     "tempfossa": ("label", "Squamous part of temporal bone"),
-    "zyg": ("tps", "front"),
-    "maxsinus": ("tps", "front"),
-    "ramus": ("tps", "front"),
+    "zyg": ("fig", "front"),
+    "maxsinus": ("fig", "front"),
+    "ramus": ("fig", "front"),
     "mandible": ("label", "Body of mandible"),
     "hyoid": ("parts", ["Hyoid bone"]),
     "nuchlig": ("parts", ["Nuchal ligament"]),
@@ -148,7 +149,7 @@ LANDMARKS = {
     "tibia_lat": ("label", "Lateral surface of tibia"),
     "tibia_post": ("label", "Soleal line"),
     "fibula_lat": ("label", "Lateral surface of fibula"),
-    "fibula_low": ("tps", "front"),
+    "fibula_low": ("fig", "front"),
     "med_mall": ("label", "Medial malleolus"),
     "lat_mall": ("label", "Lateral malleolus"),
     "calcaneus": ("parts", ["Calcaneus.l"]),
@@ -176,7 +177,7 @@ LANDMARKS = {
     "delt_tub": ("label", "Deltoid tuberosity"),
     "humerus_post": ("label", "Posterior surface of humerus"),
     "humerus_med": ("label", "Medial border of humerus"),
-    "humerus_ant": ("tps", "front"),
+    "humerus_ant": ("fig", "front"),
     "lat_supracond": ("label", "Lateral supracondylar ridge"),
     "med_epi": ("label", "Medial epicondyle of humerus"),
     "lat_epi": ("label", "Lateral epicondyle of humerus"),
@@ -188,7 +189,7 @@ LANDMARKS = {
     "radius_dist": ("label", "Radial styloid process"),
     "ulna_post": ("label", "Posterior border of ulna"),
     "ulna_ant": ("label", "Anterior border of ulna"),
-    "ulna_dist": ("tps", "front"),
+    "ulna_dist": ("fig", "front"),
     "ulnar_styloid": ("label", "Ulnar styloid process"),
     "pisiform": ("parts", ["Pisiform bone.l", "Hamate bone.l"]),
     "retinaculum": None,
@@ -597,7 +598,6 @@ def main() -> None:
         if gaps:
             raise SystemExit(f"{kind} tables and site data disagree on: {gaps}")
 
-    tps = {v: TPS(*pairs(v)) for v in ("front", "back")}
     lm = {}
     for x in data["landmarks"]:
         spec = LANDMARKS[x["id"]]
@@ -611,7 +611,7 @@ def main() -> None:
             # Front figure: the client's left is on the viewer's right.
             view = spec[1]
             x2d = CX + x["dx"] if view == "front" else CX - x["dx"]
-            hit = cast(bones, view, tps[view](np.array([x2d, x["y"]]))[0])
+            hit = cast(bones, view, from_fig(x2d, x["y"], view))
             if hit is None:
                 raise SystemExit(f"{x['id']}: the 2D position misses the bones")
             lm[x["id"]] = {"p": gl(hit[0]) + [round(c, 3) for c in gl(hit[1])]}
