@@ -57,6 +57,8 @@ Atlas.views = Atlas.views || {};
   const emoMore = ([el, e]) => `<div class="d-section"><h4>${esc(e.e)} · ${esc(Atlas.ELEMENTS[el].name)}</h4><p style="margin:0">${esc(e.effect)}</p>
     <div class="course-note"><b>DZRRT approach.</b> ${esc(e.tx)} <b>Zone:</b> ${esc(e.zone)}. <b>Points:</b> ${e.pts.map(Atlas.ptLink).join(", ")}<div class="src">Pathogens and Emotions handout; Handbook 3.55</div></div>
     <div><button class="pt" data-view="phases">Open Five Phases</button></div></div>`;
+  /* Labelled facts, one per row: a question's `rows`, and the muscle picked by mistake. */
+  const factRows = (rows) => `<dl class="fact-rows">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
   const painMore = (t) => `<div class="d-section"><h4>${esc(t.k)} pain</h4><p style="margin:0"><b>Feels:</b> ${esc(t.feel)}. <b>Worse:</b> ${esc(t.worse)}.${t.better ? ` <b>Better:</b> ${esc(t.better)}.` : ""}</p>
     <div class="course-note"><b>Approach.</b> ${esc(t.tx)}<div class="src">Types of Pain handout; Handbook 3.97</div></div>
     <div><button class="pt" data-view="depth">Open Depth &amp; Pain</button></div></div>`;
@@ -81,7 +83,7 @@ Atlas.views = Atlas.views || {};
       opts: choose(x, others(EMO, x, (y) => y[1].tx), (y) => y[1].tx), more: emoMore(x) }) })),
     ...PAIN.map((t) => ({ id: `pain-type-${t.k}`, miss: `Recognize ${t.k.toLowerCase()} pain`, make: () => ({
       prompt: "Which type of pain is this?",
-      clues: [`Feels: ${t.feel}`, `Worse: ${t.worse}`, ...(t.better ? [`Better: ${t.better}`] : [])].map((c) => c.replace(new RegExp(`\\b${t.k}\\w*`, "gi"), "____")),
+      rows: [["Feels", t.feel], ["Worse", t.worse], ...(t.better ? [["Better", t.better]] : [])].map(([k, v]) => [k, v.replace(new RegExp(`\\b${t.k}\\w*`, "gi"), "____")]),
       opts: choose(t, others(PAIN, t, (y) => y.k), (y) => `${y.k} pain`), more: painMore(t) }) })),
     ...PAIN.map((t) => ({ id: `pain-tx-${t.k}`, miss: `${t.k} pain: approach`, make: () => ({
       prompt: `How does the handout approach <b>${esc(t.k.toLowerCase())}</b> pain?`,
@@ -112,7 +114,7 @@ Atlas.views = Atlas.views || {};
    */
   const muscleMore = (m, wrong, byAction) => `${wrong ? `<div class="wrong-pick">
       <h4><span aria-hidden="true">✕</span> ${byAction ? `Your pick is what ${esc(wrong.n)} does` : `Your pick: ${esc(wrong.n)}`}</h4>
-      <dl>${[["Origin", wrong.o], ["Insertion", wrong.i], ...(byAction ? [] : [["Action", wrong.a]])].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      ${factRows([["Origin", wrong.o], ["Insertion", wrong.i], ...(byAction ? [] : [["Action", wrong.a]])])}
       <div class="src">Netter plate ${esc(wrong.plate)}</div></div>` : ""}
     <div class="d-section"><h4>More on ${esc(m.n)}</h4>
       ${[m.note, m.chart].filter(Boolean).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
@@ -121,11 +123,11 @@ Atlas.views = Atlas.views || {};
       <div><button class="pt" data-muscle="${m.id}">Open ${esc(m.n)} in Anatomy</button></div></div>`;
   const MUSCLE_NAME = MUSCLES.map((m) => ({ id: `mn-${m.id}`, exam: Boolean(m.exam), miss: m.n, make: () => ({
     prompt: "Which muscle is this?", muscle: m, hidden: true,
-    clues: [`Origin: ${m.o}`, `Insertion: ${m.i}`, `Action: ${m.a}`].map((c) => maskMuscle(c, m)),
+    rows: [["Origin", m.o], ["Insertion", m.i], ["Action", m.a]].map(([k, v]) => [k, maskMuscle(v, m)]),
     opts: choose(m, muscleOthers(m, false), (x) => x.n) }) }));
   const MUSCLE_ACTION = MUSCLES.map((m) => ({ id: `ma-${m.id}`, exam: Boolean(m.exam), miss: `${m.n}: its action`, make: () => ({
     prompt: `What does <b>${esc(m.n)}</b> do?`, muscle: m, hidden: false,
-    sub: `Origin: ${esc(m.o)}. Insertion: ${esc(m.i)}.`,
+    rows: [["Origin", m.o], ["Insertion", m.i]],
     opts: choose(m, muscleOthers(m, true), (x) => x.a) }) }));
   /* Modes that ask written questions instead of pointing at the 2D body. Treatments and DZRSI are all course material. */
   for (const t of [...TREATMENTS, ...DZRSI]) t.exam = true;
@@ -396,6 +398,7 @@ Atlas.views = Atlas.views || {};
         ${S.deckMode ? `<div class="d-section"><span class="eyebrow">${DECKS[deckKey()] ? "Question" : "Point"} ${seen} of ${S.deckSize}</span>
           <div class="progress"><span style="width:${(seen / S.deckSize) * 100}%"></span></div></div>` : ""}
         <div class="quiz-q">${q.prompt}</div>
+        ${q.rows ? factRows(q.rows) : ""}
         ${q.clues ? `<ol class="clues">${q.clues.slice(0, S.answered ? q.clues.length : q.shown).map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
           ${!S.answered && q.shown < q.clues.length ? `<div><button class="btn ghost" id="q-clue" type="button">Show another clue</button></div>` : ""}` : ""}
         ${q.sub ? `<p style="margin:0"${q.clues ? ' class="muted"' : ""}>${q.sub}</p>` : ""}

@@ -533,9 +533,10 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 /* The muscle picked by mistake, in the wrong option's red so it can't be read as the answer's facts. */
 .wrong-pick { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line)); border-left: 3px solid var(--bad); border-radius: 8px; }
 .wrong-pick h4 { margin: 0; font-size: 15px; color: var(--bad); }
-.wrong-pick dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
-.wrong-pick dt { color: var(--muted); }
-.wrong-pick dd { margin: 0; }
+.wrong-pick .fact-rows { font-size: 14px; }
+.fact-rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; }
+.fact-rows dt { color: var(--muted); }
+.fact-rows dd { margin: 0; }
 .score { display: flex; gap: 18px; font-variant-numeric: tabular-nums; }
 .score b { font-family: var(--f-display); font-size: 26px; display: block; line-height: 1; }
 
