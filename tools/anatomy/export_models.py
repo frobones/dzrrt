@@ -19,17 +19,24 @@ in three bone materials. split_hip() cuts it into those three pieces.
 A few of its left and right pieces sit on the other side of the body. own_side()
 mirrors them back, and the script stops if any piece still ends up on the wrong side.
 A few attachment surfaces exist on one side only; add_twins() mirrors those across.
+The muscles layer takes the wrist's flexor retinaculum from BodyParts3D, whose files it reads in
+temp/bp3d (see export_body.py), and the attach layer gains the gluteus minimus insertion, worked
+out from where the muscle meets the femur; see added_pieces.py.
 attach.json also lists the bones each attachment surface lies on, for map_muscles.py.
 """
 
 import json
 import re
 import sys
+from pathlib import Path
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from added_pieces import add_touch_areas, swap_retinaculum  # on the path from the line above
 
 SKELETAL = "1: Skeletal system"
 MUSCULAR = "4: Muscular system"
@@ -200,6 +207,10 @@ def main() -> None:
         raise SystemExit(f"unknown layer {layer!r}; expected one of {sorted(BUDGET)}")
     if layer in ("bones", "attach"):
         split_hip()
+    if layer == "attach":
+        add_touch_areas(INSERTIONS)
+    if layer == "muscles":
+        swap_retinaculum()
     picked = select(layer)
     own_side(picked)
     if layer == "attach":

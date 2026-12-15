@@ -14,8 +14,8 @@ middle of their attachment areas. A landmark that spans whole bones (a run of ve
 set of ribs) lights those bones instead. Soft tissue that muscles attach to (the iliotibial
 tract, the linea alba) names its pieces in the muscles layer. The few left over are lifted from the 2D
 figure through its frame (body_frame.py), cast onto the bones only. Soft
-tissue the exported layers lack or misplace (the thoracolumbar fascia, the palmar
-aponeurosis, the flexor retinaculum) gets no 3D position.
+tissue the exported layers lack (the thoracolumbar fascia, the palmar aponeurosis) gets no
+3D position.
 
 Bones and joints map to the model's pieces by the hand-written tables below. Every
 landmark, bone and joint in the site data must have an entry, and every piece named
@@ -196,8 +196,7 @@ LANDMARKS = {
     "ulna_dist": ("fig", "front"),
     "ulnar_styloid": ("label", "Ulnar styloid process"),
     "pisiform": ("parts", ["Pisiform bone.l", "Hamate bone.l"]),
-    # Z-Anatomy's "Flexor retinaculum of wrist" wraps the ends of the forearm bones, clear of the thumb muscles.
-    "retinaculum": None,
+    "retinaculum": ("tissue", ["Flexor retinaculum of wrist.l"]),
     "mc1": ("parts", METACARPALS[:1]),
     "mc2": ("parts", METACARPALS[1:3]),
     "mc5": ("parts", METACARPALS[4:]),
@@ -675,7 +674,7 @@ def main() -> None:
         ' * Paired structures are given for the client\'s left (".l", +x); mirror for the right.\n'
         " * LM3D: landmark id -> {p: [x, y, z, nx, ny, nz]} (a spot on the bone), {parts: [pieces]}\n"
         " *   (whole bones or ligaments to light), {tissue: [pieces]} (soft tissue in the muscles\n"
-        " *   layer), or null (soft tissue the models lack or misplace).\n"
+        " *   layer), or null (soft tissue the models lack).\n"
         " * BONE3D: bone name -> pieces. JOINT3D: joint name -> {bones, parts: ligaments and discs}.\n */\n"
         "window.Atlas = window.Atlas || {};\n"
         f"Atlas.LM3D = {json.dumps(lm, separators=(',', ':'))};\n"
