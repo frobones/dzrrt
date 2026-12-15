@@ -57,9 +57,6 @@ Atlas.EXAM_WRONG = {
   "bn:pelvis": {
     "Bones": ["Coxal (hip) bone, Ilium, Femur, Patella", "Ilium, Ischium, Pubis, Tibia", "Coxal (hip) bone, Scapula, Ischium, Clavicle"]
   },
-  "tm:move-circ": {
-    "Who does it": ["Only the muscles that flex the joint.", "Only the deepest muscle at the joint.", "No muscle: gravity swings the limb around."]
-  },
   "tm:plane-sag": {
     "How it divides the body": ["A horizontal plane that divides the body into upper and lower parts. The midsagittal plane runs exactly through the navel.", "A vertical plane that divides the body into front and back parts. The midsagittal plane runs exactly through the ears.", "A slanted plane that divides the body into left and right halves at an angle. The midsagittal plane is any diagonal cut."]
   },
@@ -132,7 +129,7 @@ Atlas.EXAM_WRONG = {
   },
   "cx:shoulder": {
     "The Western view": ["Tight lower trapezius and rhomboids, or irritated rotator cuff muscles: supraspinatus, infraspinatus, teres major and deltoid.", "Tight upper trapezius and levator scapulae, or irritated rotator cuff muscles: biceps, triceps, teres major and pectoralis major.", "Tight sternocleidomastoid and scalenes, or irritated rotator cuff muscles: supraspinatus, latissimus dorsi, deltoid and subscapularis."],
-    "The Chinese medicine view": ["Three channels cross the shoulder: Heart over the back of the shoulder blade, Lung and Pericardium over the joint, Liver over the top. Stress and fear make Kidney Qi sink, and the handout points to the front of the chest.", "Three channels cross the shoulder: Stomach over the back of the shoulder blade, Spleen and Kidney over the joint, Urinary Bladder over the top. Worry knots the Spleen's Qi, and the handout points to the belly.", "Two channels cross the shoulder: Large Intestine over the back of the shoulder blade and Gall Bladder over the joint. Grief makes Lung Qi rise, and the handout points to the base of the skull."]
+    "The Chinese medicine view": ["The Heart channel covers the back of the shoulder, and the kata's triceps lines follow the Heart, Lung and Pericardium. Stress and fear make Kidney Qi sink, and the handout points to the front of the chest.", "The Stomach channel covers the back of the shoulder, and the kata's triceps lines follow the Stomach, Spleen and Kidney. Grief and worry knot the Lung Qi, and the handout points to the lower back.", "The Gall Bladder channel covers the back of the shoulder, and the kata's triceps lines follow the Gall Bladder, Liver and Urinary Bladder. Joy scatters the Heart Qi, and the handout points to the soles of the feet."]
   },
   "cx:stress": {
     "The Western view": ["A stress response driven by the parasympathetic nervous system. Relaxation shifts the body toward sympathetic 'rest and digest'.", "A stress response driven by the somatic nervous system. Relaxation shifts the body toward the spinal cord's reflexes.", "A hormone shortage driven by the thyroid gland. Relaxation shifts the body toward a faster metabolism and growth."],
@@ -140,6 +137,6 @@ Atlas.EXAM_WRONG = {
   },
   "cx:digest": {
     "The Western view": ["The lungs and diaphragm: breathing, gas exchange, and the diaphragm's sensitivity to stress.", "The kidneys and bladder: filtering, storing urine, and the bladder's sensitivity to cold.", "The heart and arteries: circulation, blood pressure, and the heart's sensitivity to stress."],
-    "The Chinese medicine view": ["Digestion belongs to the Liver and Gall Bladder, the Wood phase. Anger 'knots' the Liver's Qi; Wind clogs it. LV 2 is the classic point for building Qi from food.", "Digestion belongs to the Lung and Large Intestine, the Metal phase. Grief 'knots' the Lung's Qi; Dryness clogs it. LI 4 is the classic point for building Qi from food.", "Digestion belongs to the Kidney and Bladder, the Water phase. Fear 'knots' the Kidney's Qi; Cold clogs it. KD 1 is the classic point for building Qi from food."]
+    "The Chinese medicine view": ["Digestion belongs to the Liver and Gall Bladder, the Wood phase. Anger 'knots' the Liver's Qi; Wind clogs it. LV 2, a Long Life point, sits in the depths of the foot.", "Digestion belongs to the Lung and Large Intestine, the Metal phase. Grief 'knots' the Lung's Qi; Dryness clogs it. LI 11, a Long Life point, sits in the depths of the arm.", "Digestion belongs to the Kidney and Urinary Bladder, the Water phase. Fear 'knots' the Kidney's Qi; Cold clogs it. KD 1, a Long Life point, sits in the depths of the leg."]
   },
 };
