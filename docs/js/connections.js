@@ -114,8 +114,8 @@ Atlas.views = Atlas.views || {};
     switch (n.type) {
       case "point": {
         const p = Atlas.POINTS[id], parts = Atlas.pointParts(p), fn = Atlas.footnotes();
-        return parts.head + Atlas.pointGlance(p, fn) + Atlas.fold("cx-pt-find", "Finding it by touch", `<p>${esc(p.find)}</p>`)
-          + Atlas.fold("cx-pt-fx", `Traditional actions <span class="tag-outside">general TCM</span>`, parts.fx) + fn.list();
+        return parts.head + Atlas.pointGlance(p, fn) + (Atlas.examOnly() ? "" : Atlas.fold("cx-pt-find", `Finding it by touch ${Atlas.badge("general", "general TCM")}`, `<p>${esc(p.find)}</p>`))
+          + (Atlas.examOnly() ? "" : Atlas.fold("cx-pt-fx", `Traditional actions ${Atlas.badge("general", "general TCM")}`, parts.fx)) + fn.list();
       }
       case "muscle": return Atlas.muscleFacts(Atlas.MUSCLES.find((m) => m.id === id));
       case "kata": return Atlas.kataFacts(Number(id)) + Atlas.kataReminder;

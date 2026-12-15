@@ -37,8 +37,8 @@ window.Atlas = window.Atlas || {};
       out.push({ kind, label, sub, names: names.filter(Boolean).map(norm), text: norm(text), onExam, go });
     for (const p of Object.values(Atlas.POINTS)) {
       const ch = p.ch && Atlas.CHANNELS[p.ch];
-      add("point", `${Atlas.code(p.id)} ${p.en}`, [p.py, ch && ch.name].filter(Boolean).join(" · "),
-        [p.id, p.code, p.py, p.en, p.alt], [p.loc, ...(p.fx || []), ...(p.course || []).map((c) => c.t), ch && ch.name].join(" "),
+      add("point", Atlas.pointLabel(p.id), [p.py, ch && ch.name].filter(Boolean).join(" · "),
+        [p.id, p.code, p.name && p.name.t, p.py, p.en, p.alt], [p.loc, ...(p.fx || []), ...(p.course || []).map((c) => c.t), ch && ch.name].join(" "),
         Atlas.isCourse(p), () => Atlas.go("atlas", p.id));
     }
     for (const [code, c] of Object.entries(Atlas.CHANNELS)) {

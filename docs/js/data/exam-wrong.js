@@ -8,11 +8,20 @@
 window.Atlas = window.Atlas || {};
 
 Atlas.EXAM_WRONG = {
+  "p:LV3": {
+    "Used for": ["Grief (Metal, Lung): a useful point for invigorating the body.", "Fear (Water, Kidney): a useful point for strengthening the spine.", "Pensiveness (Earth, Spleen): a useful point for focusing on the hara."]
+  },
+  "p:YINTANG": {
+    "Used for": ["Anger (Wood, Liver): with Liver 3, moves Liver Qi outward.", "Grief (Metal, Lung): with Lung 1, invigorates the body.", "Fear (Water, Kidney): with Line 1, strengthens the spine."]
+  },
+  "k:1": {
+    "Points pressed": ["GB20 Wind Pool, Feng Chi, Shu Points", "HTJJ Huato Jiaji, SI11 Celestial Gathering", "SI11 Celestial Gathering, Tian Zong"]
+  },
   "k:43": {
-    "Points pressed": ["KD1 Bubbling Spring, LV3 Great Surge", "LV2 Moving Between, KD1 Bubbling Spring", "ST36 Leg Three Miles, LV2 Moving Between"]
+    "Points pressed": ["GB30 Huantiao", "GB29 Ju Liao", "KD1 Bubbling Spring, Yong Quan"]
   },
   "k:53": {
-    "Points pressed": ["ST35 Calf's Nose", "Yintang Hall of Impression", "GV26 Water Trough"]
+    "Points pressed": ["Greater Yang, Taiyang", "LI11 Pool at the Crook, Qu Chi", "Yintang"]
   },
   "art:10": {
     "Where you work": ["Back from the base of the skull to T7; Side of the nose and cheek; Inner back of the legs; Chest: beside the breastbone", "Back from T7 down to the end of the spine; Around the ears; Inner arms and palms; Chest: under the collarbones", "Shoulder blades and the top of the shoulders; Scalp and back of the neck; Soles of the feet; Abdomen: below the ribs only"]
@@ -23,26 +32,20 @@ Atlas.EXAM_WRONG = {
   "art:20": {
     "Condition": ["Shoulder dislocation", "Stiffness of the jaw", "Weakness of the arm"]
   },
-  "p:GB21": {
-    "Where": ["Back of the shoulder, in the hollow at the center of the shoulder blade, below its spine.", "Base of the neck, beside the spinous process of C7, on the inner edge of the trapezius.", "Front of the shoulder, in the hollow below the outer end of the collarbone."]
-  },
-  "p:CV8": {
-    "Where": ["Midline, 1.5 cun below the navel.", "Midline, 4 cun above the navel.", "2 cun to the side of the navel."]
-  },
   "p:LV2": {
-    "Where": ["Top of the foot, in the hollow between the 1st and 2nd metatarsal bones.", "Sole of the foot, in the hollow between the 2nd and 3rd metatarsals, a third of the way from the toes.", "Top of the foot, at the edge of the web between the 4th and 5th toes."]
+    "Where": ["On the sole, a spot in the center of the foot, worked with the thumb or elbow.", "Below the lateral malleolus, where the ankle rotation starts.", "Between the 4th and 5th toes, where the strokes along the phalanges begin."]
   },
   "p:BITONG": {
-    "Where": ["Side of the nose, beside the widest part of the nostril, in the nasolabial groove.", "Between the eyebrows, at the midpoint above the bridge of the nose.", "Below the nose, a third of the way down the groove above the upper lip."]
+    "Where": ["The temples.", "The lateral elbow.", "Between the eyebrows."]
   },
   "p:HTJJ": {
-    "Where": ["A column of points 1.5 cun either side of the spine, level with each spinous process from T1 to L5 (shown here at T8).", "A column of points 3 cun either side of the spine, along the medial border of the scapula (shown here at T8).", "A column of points on the midline of the back, below each spinous process from C7 to the sacrum (shown here at T8)."]
+    "Where": ["Kata Line 2, the inner Bladder line on the longissimus.", "Kata Line 3, the outer Bladder line beside the scapula.", "The midline of the back, on the spinous processes."]
   },
   "p:SHU": {
-    "Where": ["A column of points 0.5 cun either side of the spine, beside each spinous process from T1 to L5 (shown here at T9).", "A column of points on the outer Bladder line, 3 cun either side of the spine, along the scapula's inner border (shown here at T9).", "A column of points on the midline of the back, in the hollow below each spinous process from C7 to the sacrum (shown here at T9)."]
+    "Where": ["Kata Line 1, alongside the spinous processes of the spine.", "Kata Line 3, the outer Bladder line beside the scapula's inner edge.", "The midline of the back, directly on each spinous process."]
   },
   "k:3": {
-    "Points pressed": ["GB20 Wind Pool, SI11 Heavenly Gathering", "HTJJ Hua Tuo's Paravertebral Points, GB21 Shoulder Well", "GB21 Shoulder Well, SI11 Heavenly Gathering"]
+    "Points pressed": ["GB20 Wind Pool, Feng Chi, Shu Points", "HTJJ Huato Jiaji, SI11 Celestial Gathering", "SI11 Celestial Gathering, Tian Zong"]
   },
   "tx:pain-damp": {
     "How it feels": ["Sharp, stabbing, fixed; bruising", "Hot, red, burning; inflammation", "Wandering, shifting, comes and goes; tingling"],

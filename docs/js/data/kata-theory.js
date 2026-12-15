@@ -13,7 +13,7 @@ Atlas.KATA_THEORY = {
   note: "This is the course's traditional framework for a bodywork session, not medical advice. When in doubt, check it out (Handbook 2.9).",
   sections: [
     {
-      id: "channels", t: "What the kata works", ref: "3.58; Meridian Theory slides",
+      id: "channels", t: "What the kata works", ref: "3.27-3.28, 3.58; Meridian Theory slides",
       lead: "DZRRT works mainly the myofascial (sinew) channels; the primary channels are reached only at points.",
       groups: [
         { items: [
@@ -51,19 +51,19 @@ Atlas.KATA_THEORY = {
       see: [["kata-1", "Kata step 1"]],
     },
     {
-      id: "map", t: "Channels under the kata", ref: "Meridian Theory pt 2 slides 2-6; Meridian Theory pt 1",
+      id: "map", t: "Channels under the kata", ref: "Meridian Theory pt 2 slides 2-6; Meridian Theory pt 1; Handbook 2.39-2.40, 2.44",
       lead: "Which channel lies under each part of the kata.",
       groups: [
         { show: "tiles", wide: true, items: [
           "Hamstrings and calf (gastrocnemius): the Urinary Bladder channel.",
-          "Lateral hip and thigh, over the iliotibial band and tensor fasciae latae (steps 16-19): the Gall Bladder channel.",
+          "Side of the hip and thigh, over the iliotibial band and tensor fasciae latae: the Gall Bladder channel. Line 3 of the hamstrings and the calf (steps 19 and 20) follows it.",
           "Medial lower leg, supine (step 41): the Liver and Spleen channels.",
           "Back of the shoulder and the ulnar side of the arm: the Small Intestine channel.",
           "LI 4 (step 32) is a \"shallows\" point and ST 36 (step 40) a \"depths\" point, in the class's ocean picture of channel depth.",
         ] },
       ],
       cards: [
-        { id: "map-lateral", q: "Which channel lies under the lateral hip and thigh work (steps 16-19)?", a: "The Gall Bladder channel, over the iliotibial band and tensor fasciae latae.", x: ["The Stomach channel, over the iliotibial band and tensor fasciae latae.","The Urinary Bladder channel, over the hamstrings and gastrocnemius.","The Liver channel, over the adductors on the inner thigh."] },
+        { id: "map-lateral", q: "Which channel runs down the side of the body over the iliotibial band and tensor fasciae latae?", a: "The Gall Bladder channel; Line 3 of steps 19 and 20 follows it.", x: ["The Stomach channel; Line 3 of steps 19 and 20 follows it.","The Urinary Bladder channel; Line 2 of steps 19 and 20 follows it.","The Kidney channel; Line 1 of steps 19 and 20 follows it."] },
         { id: "map-medial", q: "Which channels does the supine medial lower leg work (step 41) cover?", a: "The Liver and Spleen channels.", x: ["The Stomach and Gall Bladder channels.","The Lung and Large Intestine channels.","The Heart and Small Intestine channels."] },
         { id: "map-hams", q: "Which channel lies under the hamstrings and calf?", a: "The Urinary Bladder channel.", x: ["The Gall Bladder channel.","The Small Intestine channel.","The Large Intestine channel."] },
         { id: "map-shoulder", q: "Which channel runs over the back of the shoulder and the ulnar side of the arm?", a: "The Small Intestine channel.", x: ["The Large Intestine channel.","The Pericardium channel.","The Gall Bladder channel."] },

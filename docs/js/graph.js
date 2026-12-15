@@ -63,7 +63,7 @@ window.Atlas = window.Atlas || {};
     }
     for (const p of Object.values(Atlas.POINTS)) {
       if (exam && !Atlas.isCourse(p)) continue;
-      node({ key: "p:" + p.id, type: "point", label: Atlas.code(p.id), sub: p.en, col: Atlas.pointColor(p), go: ["atlas", p.id] });
+      node({ key: "p:" + p.id, type: "point", label: Atlas.code(p.id), sub: Atlas.pointName(p), col: Atlas.pointColor(p), go: ["atlas", p.id] });
     }
     for (const [k, e] of Object.entries(Atlas.PHASES.emotions)) {
       node({ key: "em:" + k, type: "emotion", label: e.e, col: phaseCol(k), go: ["phases"] });

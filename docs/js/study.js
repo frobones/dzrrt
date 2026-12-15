@@ -26,10 +26,16 @@ Atlas.views = Atlas.views || {};
   function mask(text, p) {
     const ch = p.ch && Atlas.CHANNELS[p.ch];
     const num = (p.code || p.id).replace(/^[A-Z]+/, "");
-    const words = [p.code, p.id, p.py, p.en, p.alt, ch && num && `${ch.name} ${num}`, ch && num && `${p.ch} ${num}`]
+    const words = [p.code, p.id, p.name && p.name.t, ...(p.name ? p.name.t.split(", ") : []), p.py, p.en, p.alt,
+      ch && num && `${ch.name} ${num}`, ch && num && `${p.ch} ${num}`]
       .filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     return words.reduce((t, w) => t.replace(new RegExp(`\\b${w}\\b`, "gi"), "____"), text);
   }
+  /* A point's clues: its course notes, and under Everything its traditional actions too. */
+  const pointNotes = (p) => [...(p.course || []).map((c) => c.t), ...(Atlas.examOnly() ? [] : p.fx)].filter((t) => t.length > 18);
+  /* Where a point is: the course's words, and under Everything the standard (WHO) location. */
+  const pointWhere = (p) => [p.where && `Where: ${p.where.t}`, p.use && `Used for: ${p.use.t}`,
+    !Atlas.examOnly() && `Standard location (general TCM): ${p.loc}`].filter(Boolean);
 
   /*
    * Treatment questions: each item has an id and builds its question with fresh distractors.
@@ -252,7 +258,7 @@ Atlas.views = Atlas.views || {};
       if (S.mode === "locate") {
         figs.forEach((f) => { f.filterPoints(() => false); f.setLayer("primary"); f.showChannels(new Set()); });
         q.prompt = `Where is <b class="mono">${esc(Atlas.code(p.id))}</b>?`;
-        q.sub = `${esc(p.py)} · ${esc(p.en)}${p.ch ? ` · ${esc(Atlas.CHANNELS[p.ch].name)} channel` : ""}. Click the spot on the front or back figure. Bilateral points count on either side.`;
+        q.sub = `${esc(Atlas.pointName(p))}${p.ch ? ` · ${esc(Atlas.CHANNELS[p.ch].name)} channel` : ""}. Click the spot on the front or back figure. Bilateral points count on either side.`;
       } else if (S.mode === "name") {
         const view = p.v, f = figs[view === "front" ? 0 : 1];
         figs.forEach((g) => { g.filterPoints((x) => x.id === p.id); g.showChannels(new Set(p.ch ? [p.ch] : [])); g.setLabels(false); });
@@ -262,25 +268,25 @@ Atlas.views = Atlas.views || {};
         const [x, y] = Atlas.positions(p, view)[0];
         f.zoomTo([x - 45, y - 60, 90, 120]);
         q.prompt = "Which point is highlighted?";
-        q.opts = shuffle([p, ...distractors(p, 3, (x) => x.id)]).map((o) => ({ ok: o.id === p.id, id: o.id, label: `${Atlas.code(o.id)} · ${o.en}` }));
+        q.opts = shuffle([p, ...distractors(p, 3, (x) => x.id)]).map((o) => ({ ok: o.id === p.id, id: o.id, label: Atlas.pointLabel(o.id) }));
       } else if (S.mode === "function") {
-        /* Clues: course notes and actions in random order, then the location as the strongest hint. */
-        const notes = shuffle([...(p.course || []).map((c) => c.t), ...p.fx].filter((t) => t.length > 18));
-        q.clues = [...notes, `Location: ${p.loc}`].map((t) => mask(t, p));
+        /* Clues: course notes (and under Everything, actions) in random order, then the location as the strongest hint. */
+        const notes = shuffle(pointNotes(p));
+        q.clues = [...notes, ...pointWhere(p)].map((t) => mask(t, p));
         q.shown = Math.min(2, q.clues.length);
         q.prompt = "Which point is this?";
         q.sub = "Its four candidates are marked on the body. Hover an answer to see where it is.";
-        q.opts = shuffle([p, ...distractors(p, 3, (x) => x.id)]).map((o) => ({ ok: o.id === p.id, id: o.id, label: `${Atlas.code(o.id)} · ${o.en}` }));
+        q.opts = shuffle([p, ...distractors(p, 3, (x) => x.id)]).map((o) => ({ ok: o.id === p.id, id: o.id, label: Atlas.pointLabel(o.id) }));
         const ids = q.opts.map((o) => o.id);
         const chs = [...new Set(ids.map((id) => Atlas.POINTS[id].ch).filter(Boolean))];
         figs.forEach((g) => { g.filterPoints((x) => ids.includes(x.id)); g.showChannels(new Set(chs)); g.setLabels(true); });
       } else {
-        /* The point's code names its channel, so the question uses its pinyin and English names instead. */
-        q.prompt = `Which channel is <b>${esc(p.py)}</b> (${esc(p.en)}) on?`;
+        /* The point's code, and some course names (Lung 1), name its channel, so the question points at it instead. */
+        q.prompt = "Which channel is the marked point on?";
         const chs = shuffle(Object.keys(Atlas.CHANNELS).filter((c) => c !== p.ch)).slice(0, 3);
         q.opts = shuffle([p.ch, ...chs]).map((c) => ({ ok: c === p.ch, ch: c, label: `${Atlas.CHANNELS[c].name}${Atlas.CHANNELS[c].el ? ` (${Atlas.ELEMENTS[Atlas.CHANNELS[c].el].name})` : ""}` }));
-        const notes = shuffle([...(p.course || []).map((c) => c.t), ...p.fx].filter((t) => t.length > 18));
-        q.clues = [`Location: ${p.loc}`, ...notes].map((t) => maskChannel(mask(t, p), p.ch));
+        const notes = shuffle(pointNotes(p));
+        q.clues = [...pointWhere(p), ...notes].map((t) => maskChannel(mask(t, p), p.ch));
         q.shown = Math.min(2, q.clues.length);
         q.sub = "The point is marked on the body with the four candidate channels drawn. Hover an answer to trace that channel.";
         figs.forEach((g) => {
@@ -363,7 +369,7 @@ Atlas.views = Atlas.views || {};
         ${q.muscle && q.hidden && !S.answered && !S.no3d ? `<div><button class="chip" id="q-show" type="button">Show on the body</button></div>` : ""}
         ${opts}
         ${S.answered ? `<div class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</div>
-          ${q.more || `<div class="d-section"><h4>${esc(Atlas.code(p.id))} ${esc(p.py)} · ${esc(p.en)}</h4><p style="margin:0">${esc(p.loc)}</p>
+          ${q.more || `<div class="d-section"><h4>${esc(Atlas.pointLabel(p.id))}</h4>${pointWhere(p).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
           ${p.course && p.course[0] ? `<div class="course-note">${esc(p.course[0].t)}<div class="src">${esc(p.course[0].ref)}</div></div>` : ""}
           <div><button class="pt" data-pt="${p.id}">Open ${esc(Atlas.code(p.id))} in the Atlas</button></div></div>`}` : ""}
         <div class="kata-nav"><button class="btn" id="q-next">${S.answered ? "Next question" : "Skip"}</button></div>`;

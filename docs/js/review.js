@@ -120,13 +120,17 @@ Atlas.views = Atlas.views || {};
     const ptRank = (p) => (p.cats.includes("longlife") ? 0 : p.cats.includes("kata") ? 1 : 2);
     const mRank = (m) => Atlas.EXAM_MUSCLE_ORDER.indexOf(m.id);
     Object.values(Atlas.POINTS).filter((p) => Atlas.isCourse(p)).sort((a, b) => ptRank(a) - ptRank(b)).forEach((p) => deck.push({
-      key: "p:" + p.id, exam: "Asian Medicine", kind: "Point", title: Atlas.code(p.id), sub: `${p.py} · ${p.en}`,
+      key: "p:" + p.id, exam: "Asian Medicine", kind: "Point", title: Atlas.code(p.id), sub: Atlas.pointName(p),
       /*
+       * Only what the course says is asked: its location in its own words and, for a point the
+       * course locates nowhere, what it is used for. The WHO location is general and never asked.
        * The point's course notes stay on its page: they mix several facts, which can't be asked as
        * one. Points share a few cautions (most are about pregnancy), so another point's caution is
        * often true of this one too: the caution is shown, not asked.
        */
-      facts: facts([["Where", p.loc], ["Channel", p.ch ? plainMeta(p.ch) : "An extra point, on none of the 14 channels"], ["Caution", p.caut]]),
+      facts: facts([["Where", p.where && p.where.t], ["Used for", p.use && p.use.t],
+        ["Channel", p.ch ? plainMeta(p.ch) : "An extra point, on none of the 14 channels"], ["Caution", p.caut]]),
+      ref: [p.name, p.where, p.use].filter(Boolean).map((f) => f.ref).filter((r, i, all) => all.indexOf(r) === i).join("; "),
       near: p.ch, notAsked: ["Channel", "Caution"],
       context: Atlas.kataSteps(p.id).length ? `Pressed at kata step ${Atlas.kataSteps(p.id).map((s) => s.n).join(", ")}.` : "",
       open: "#p-" + p.id,
@@ -152,7 +156,7 @@ Atlas.views = Atlas.views || {};
       const ll = pts.filter((id) => Atlas.POINTS[id].cats.includes("longlife"));
       deck.push({
         key: "k:" + s.n, exam: "Kata and arts", kind: "Kata step", title: `Step ${s.n}`, sub: s.t,
-        facts: facts([["Points pressed", pts.map((id) => `${Atlas.code(id)} ${Atlas.POINTS[id].en}`).join(", ")],
+        facts: facts([["Points pressed", pts.map(Atlas.pointLabel).join(", ")],
           ["Why it matters", ll.length ? `${ll.map(Atlas.code).join(", ")} ${ll.length > 1 ? "are Long Life points" : "is a Long Life point"}, never pressed for a pregnant client (Handbook 2.7, 2.33).` : ""]]),
         context: before ? `Comes after step ${before.n}, ${before.t.toLowerCase()}.` : "", ref: "Handbook " + s.ref, open: "#kata-" + Atlas.KATA.indexOf(s),
       });
@@ -178,7 +182,7 @@ Atlas.views = Atlas.views || {};
       context: [ch.organ, ch.time ? `Peak hours ${ch.time[0]}-${ch.time[1]}.` : ""].filter(Boolean).join(" "),
       ref: ch.ref, open: "#ch-" + code,
     }));
-    const ptList = (ids) => ids.map((id) => (Atlas.POINTS[id] ? `${Atlas.code(id)} ${Atlas.POINTS[id].en}` : id)).join(", ");
+    const ptList = (ids) => ids.map((id) => (Atlas.POINTS[id] ? Atlas.pointLabel(id) : id)).join(", ");
     P.order.forEach((k) => {
       const e = P.emotions[k];
       deck.push({
