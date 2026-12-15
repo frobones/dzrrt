@@ -44,7 +44,7 @@ Atlas.views = Atlas.views || {};
         <div class="seg" id="cx-mode" role="group" aria-label="View">
           <button data-m="explore">Explore</button><button data-m="path">How are these connected?</button><button data-m="sky">Constellation</button>
         </div>
-        ${Atlas.scopeSwitch("Exam: the points the course names and the exam muscles. Everything adds the classical points and all 188 muscles.")}
+        ${Atlas.scopeNote("the points the course names and the exam muscles.", "also the classical points and all 188 muscles.")}
       </div>
       <div id="cx-body"></div>`;
     $("#cx-mode").addEventListener("click", (e) => { const b = e.target.closest("[data-m]"); if (b) { C.mode = b.dataset.m; draw(); } });

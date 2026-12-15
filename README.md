@@ -102,10 +102,11 @@ open upward from it. One finger scrolls the page
 and two fingers move, zoom and turn the figures; on the 3D body, double-tap a spot to
 center on it. A point's details slide up from the bottom of the screen.
 
-An **Exam | Everything** switch on the Atlas, Study, Anatomy and Connections pages
-narrows each one to what the written exams cover: the points the course names, and
-the muscles and bones in the anatomy study guide (Handbook 4.54). It starts on Exam,
-and one choice applies across the site.
+An **Exam | Everything** switch in the header (in the menus on a phone) applies across
+the site. Exam, the starting choice, narrows the pages and the search to what the written
+exams cover: the points the course names, and the muscles and bones in the anatomy study
+guide (Handbook 4.54). Everything adds general knowledge, labelled. Review, Flash cards,
+the study guides and the practice exams always use course material.
 
 - **Videos.** Narrated, animated videos, each with captions, a chapter list that jumps
   through the video, and the full transcript. A link such as `#v-causes~7` opens one cued

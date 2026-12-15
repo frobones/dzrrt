@@ -156,10 +156,10 @@ Atlas.views = Atlas.views || {};
               <button data-k="name" aria-pressed="true">Name the muscle</button><button data-k="action" aria-pressed="false">Pick the action</button>
             </div>
             <div class="chips" style="align-items:center;gap:14px">
-              ${Atlas.scopeSwitch("Exam: quiz on the points the course names and the exam muscles. Everything adds the classical points and the rest of Netter's muscles.")}
               <label class="toggle"><input type="checkbox" id="study-deck"> Every question once</label>
               <button class="btn ghost" id="study-reset" type="button">Reset score</button>
             </div>
+            ${Atlas.scopeNote("the points the course names and the exam muscles.", "also the classical points and the rest of Netter's muscles.")}
           </div>
           <div class="figures" id="study-figs"><div id="sf-front"></div><div id="sf-back"></div></div>
           <div class="body3d-view study-3d" id="study-3d" hidden><div class="body3d-canvas" id="study-3d-canvas"></div>${Atlas.TURNS}</div>

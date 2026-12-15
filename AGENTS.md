@@ -568,9 +568,12 @@ the scroll position with the step it leaves, and Back restores it once the view
 has rebuilt. Never call
 `history.replaceState` or `pushState` directly.
 
-The Atlas, Study, Anatomy, Connections, Body Terms and reading pages carry an Exam | Everything switch
-(`Atlas.scopeSwitch()`); the choice is site-wide (`Atlas.examOnly()`, event
-`scopechange`) and defaults to Exam. A page that adds exam-scoped content should use it.
+The header carries one Exam | Everything switch for the whole site (on a phone, at the top of
+the Learn, Practice and Explore menus). Read the choice with `Atlas.examOnly()` and redraw on
+the `scopechange` event; it defaults to Exam. The Atlas, Quizzes, Anatomy, Connections, Body
+Terms, reading pages and search follow it; Review, Flash cards, the study guides and the
+practice exams never do. Don't add a second switch to a page: say what each state shows there
+with `Atlas.scopeNote(exam, everything)`.
 
 On touch screens (`Atlas.coarse`), one finger scrolls the page and two fingers move the
 figures: `Atlas.twoFingerGestures` sets this up for the 2D figures and the 3D viewer, and

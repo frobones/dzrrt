@@ -190,7 +190,6 @@ Atlas.views = Atlas.views || {};
         <div class="seg" id="anat-panels" role="group" aria-label="Section">
           <button data-p="muscles" aria-pressed="true">Muscles</button><button data-p="bones" aria-pressed="false">Bones and joints</button>
         </div>
-        ${Atlas.scopeSwitch("Exam: the anatomy study guide's muscles and bones (Handbook 4.54). Everything: all 188 muscles and 55 bones.")}
       </div>
       <div id="anat-body"></div>`;
     $("#anat-panels").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) panel(b.dataset.p); });

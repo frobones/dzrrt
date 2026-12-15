@@ -61,10 +61,7 @@ Atlas.views = Atlas.views || {};
     };
     const root = $("#view-terms");
     root.innerHTML = `
-      <div class="terms-head">
-        <p class="view-intro">The Western words for directions, planes and movements. Handbook 4.6-4.8 asks you to define them, and Netter plates 1-1 to 1-3 give the definitions. Each term also shows the everyday word this atlas uses in its point locations, and the points and kata steps it describes.</p>
-        ${Atlas.scopeSwitch("Exam: the terms the worksheets ask for. Everything adds more terms, labelled general.")}
-      </div>
+      <p class="view-intro">The Western words for directions, planes and movements. Handbook 4.6-4.8 asks you to define them, and Netter plates 1-1 to 1-3 give the definitions. Each term also shows the everyday word this atlas uses in its point locations, and the points and kata steps it describes.</p>
 
       <section class="lens-section">
         <h2>Two starting positions</h2>

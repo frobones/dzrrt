@@ -134,19 +134,24 @@ window.Atlas = window.Atlas || {};
 
   /* ---------- Exam scope ---------- */
   /*
-   * One site-wide choice: Exam narrows each page to what the written exams cover, Everything
-   * shows it all. Changing it anywhere updates every switch and fires "scopechange" on document.
+   * One site-wide choice, switched in the header (in the menus on a phone): Exam narrows each
+   * page and the search to what the written exams cover, Everything shows it all. A change
+   * fires "scopechange" on document. The review deck, guides and practice exams ignore it.
    */
   Atlas.examOnly = () => store.get("exam", true);
   Atlas.setExam = (on) => {
     if (on === Atlas.examOnly()) return;
     store.set("exam", on);
     document.querySelectorAll("[data-scope]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.scope === "exam") === on)));
+    document.querySelectorAll("[data-scope-note]").forEach((p) => { p.hidden = (p.dataset.scopeNote === "exam") !== on; });
     document.dispatchEvent(new CustomEvent("scopechange", { detail: on }));
   };
-  /** The Exam | Everything switch. tip says what Exam keeps on this page. */
-  Atlas.scopeSwitch = (tip) => `<div class="seg scope-seg" role="group" aria-label="Show exam material or everything">
-    <button data-scope="exam" title="${esc(tip)}" aria-pressed="${Atlas.examOnly()}">Exam</button><button data-scope="all" aria-pressed="${!Atlas.examOnly()}">Everything</button></div>`;
+  const SCOPE_TIP = "Exam shows course material only. Everything adds general knowledge, labelled. Review, flash cards, study guides and practice exams always use course material.";
+  const scopeSwitch = () => `<div class="seg" role="group" aria-label="Show exam material or everything" title="${esc(SCOPE_TIP)}">
+    <button type="button" data-scope="exam" aria-pressed="${Atlas.examOnly()}">Exam</button><button type="button" data-scope="all" aria-pressed="${!Atlas.examOnly()}">Everything</button></div>`;
+  /** A line saying what a page shows in each state of the header's Exam | Everything switch. */
+  Atlas.scopeNote = (exam, all) => [["exam", "Exam", exam], ["all", "Everything", all]].map(([k, n, t]) =>
+    `<p class="muted scope-note" data-scope-note="${k}"${(k === "exam") === Atlas.examOnly() ? "" : " hidden"}><b>${n}:</b> ${esc(t)}</p>`).join("");
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-scope]"); if (b) Atlas.setExam(b.dataset.scope === "exam"); });
 
   const code = (id) => (Atlas.POINTS[id] && Atlas.POINTS[id].code) || id;
@@ -225,8 +230,9 @@ window.Atlas = window.Atlas || {};
       const groups = p.groups.map((g) => `<div class="nav-group">${g.n ? `<p class="eyebrow">${esc(g.n)}</p>` : ""}${g.items.map(([v, n, d]) =>
         `<a href="#${v}">${esc(n)}${d ? `<span class="muted">${esc(d)}</span>` : ""}</a>`).join("")}</div>`).join("");
       return `<div class="nav-place"><button class="nav-top" type="button" data-place="${p.id}" aria-expanded="false" aria-controls="menu-${p.id}">${esc(p.n)}<span class="caret" aria-hidden="true"></span></button>
-        <div class="nav-menu" id="menu-${p.id}" hidden>${groups}</div></div>`;
+        <div class="nav-menu" id="menu-${p.id}" hidden><div class="nav-scope">${scopeSwitch()}<p class="muted">${esc(SCOPE_TIP)}</p></div>${groups}</div></div>`;
     }).join("");
+    $("#scope").innerHTML = scopeSwitch();
     const close = (focus) => nav.querySelectorAll('button[aria-expanded="true"]').forEach((b) => {
       b.setAttribute("aria-expanded", "false");
       $("#" + b.getAttribute("aria-controls")).hidden = true;
@@ -415,7 +421,7 @@ window.Atlas = window.Atlas || {};
           <div class="panel"><label class="eyebrow" for="q">Filter points</label>
             <input id="q" class="search" type="search" placeholder="headache, LI4, anger…" aria-describedby="q-hint" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
             <p class="muted" id="q-hint" style="font-size:12.5px;margin:6px 0 10px">Shows only the matching points on the body.</p>
-            ${Atlas.scopeSwitch("Exam: the points the course names. Everything adds the classical points that link the channels.")}
+            ${Atlas.scopeNote("the points the course names.", "also the classical points that link the channels.")}
             <div class="chips quick-filters" id="quick" role="group" aria-label="Quick filters">${QUICK.map((c) =>
               `<button class="chip" data-cat="${c}" aria-pressed="false" title="${esc(Atlas.CATEGORIES[c].tip)}">${esc(Atlas.CATEGORIES[c].label)}</button>`).join("")}</div></div>
           <div class="panel sw-panel">
