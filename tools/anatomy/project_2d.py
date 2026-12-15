@@ -48,7 +48,10 @@ def build_bvh(skin: bpy.types.Object) -> BVHTree:
 
 
 def cast(bvh: BVHTree, view: str, xz: tuple[float, float]) -> tuple[Vector, Vector] | None:
-    """Surface point and outward normal at (x, z), seen from the front or back.
+    """Surface point and the surface's own normal at (x, z), seen from the front or back.
+
+    A normal that faces away from the viewer means the ray passed through an opening, or
+    that the mesh's faces are not wound outward; the caller decides which.
 
     Points near the body's outline can land just off the 3D silhouette, so a miss
     retries at growing offsets in every direction, up to 4.5 cm.
@@ -63,8 +66,6 @@ def cast(bvh: BVHTree, view: str, xz: tuple[float, float]) -> tuple[Vector, Vect
         origin = Vector((xz[0] + ox, sign * 3.0, xz[1] + oz))
         hit, normal, _, _ = bvh.ray_cast(origin, Vector((0, -sign, 0)))
         if hit is not None:
-            if normal.y * sign < 0:
-                normal = -normal
             return hit, normal
     return None
 
@@ -80,10 +81,12 @@ def acu(p: list[float]) -> Vector:
 
 
 def surface(bvh: BVHTree, p: Vector) -> tuple[Vector, Vector, float]:
-    """The nearest skin surface to a position, its outward normal, and how far it is."""
+    """The nearest skin surface to a position, its outward normal, and how far it is.
+
+    The skin's faces are wound outward, so its own normal is the answer. The side of the skin
+    the position falls on is not: Acu361's points sit on it to within rounding, on either side.
+    """
     loc, normal, _, dist = bvh.find_nearest(p)
-    if (p - loc).dot(normal) < 0:
-        normal = -normal
     return loc, normal, dist
 
 
@@ -102,8 +105,13 @@ def main() -> None:
     bvh = build_bvh(skin)
     misses = []
 
-    def lift(view: str, x2d: float, y: float) -> tuple[Vector, Vector] | None:
-        return cast(bvh, view, from_fig(x2d, y, view))
+    def lift(pid: str, view: str, x2d: float, y: float) -> tuple[Vector, Vector] | None:
+        hit = cast(bvh, view, from_fig(x2d, y, view))
+        if hit and hit[1].y * (-1 if view == "front" else 1) < 0:
+            raise SystemExit(
+                f"{pid}: its {view} position passes through an opening in the skin, such as an eye; move it"
+            )
+        return hit
 
     points = {}
     for p in data["points"]:
@@ -119,7 +127,7 @@ def main() -> None:
         sides = (1, -1) if p["bilateral"] and p["dx"] else (1,)
         out = []
         for s in sides:
-            r = lift(p["v"], CX + s * p["dx"], p["y"])
+            r = lift(p["id"], p["v"], CX + s * p["dx"], p["y"])
             if r is None:
                 misses.append(f"{p['id']} side {s}")
                 continue

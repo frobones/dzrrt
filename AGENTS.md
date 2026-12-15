@@ -411,6 +411,7 @@ It loads the site's scripts in Node and fails, saying what to fix, when:
 - a review card counts towards no study guide item
 - a guide or reading page link, or a review card's own link, opens nothing
 - a point, kata step or emotion names a point that doesn't exist
+- a point's 3D position is missing, or faces away from the figure that shows the point
 - a kata step names a point the course doesn't name (one without a course category)
 - a point without a course category has course notes, or a course point lacks a course `name`
   or both `where` and `use`
@@ -700,7 +701,8 @@ The site will be public, so these rules apply to everything added to it:
   it only the view or views it is drawn on (`v`, `also`), and pick views that see it
   (the third number in its `Atlas.PT2D` entry is 1). A point outside the WHO set gives
   `dx` from the midline plus `y` on the 300 × 640 figure; check it against its
-  neighbours in the browser.
+  neighbours in the browser, then regenerate the 3D positions. Keep it off the eyes: the skin
+  is open there, and `project_2d.py` stops if a position passes through an opening.
 - **Which points are course points.** Give a point a course category (`kata`, `handout`,
   `handbook`, `longlife`) and a `course` note only when a course source names that point. Where
   the course names points only as a set, as with the back Shu points, one marker point stands for

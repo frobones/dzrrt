@@ -13,6 +13,7 @@
  * - Every review card counts towards at least one study guide checklist item.
  * - Every link in the guides and reading pages, and every review card's own link, opens something that exists.
  * - Every point a point, kata step or emotion names exists.
+ * - Every point's 3D position faces the way the figures show it: one seen on the front figure faces forward.
  * - Every point a kata step names is one the course names (a course category), so a step never
  *   shows a point the course doesn't teach.
  * - Each written exam can make a full 50-question practice exam, and can ask every one of its cards.
@@ -163,6 +164,18 @@ const point = (id, where) => {
 for (const p of Object.values(Atlas.POINTS)) {
   (p.rel || []).forEach((r) => point(r, `Point ${p.id}'s rel`));
   (p.combos || []).forEach((c) => point(c.w, `Point ${p.id}'s combos`));
+}
+/* A point the 2D figure sees from the front or back has skin facing that way in 3D. Points on the
+   edge of a hand, a foot or the waist show on both figures, so they may face a little away from one. */
+const FACES_AWAY = -0.5;
+for (const p of Object.values(Atlas.POINTS)) {
+  const at = Atlas.PT2D[p.id], spots = Atlas.P3D[p.id];
+  if (!spots || !spots.length) { fail(`Point ${p.id} has no 3D position.`, "Regenerate data/body-3d.js (AGENTS.md, Study site)."); continue; }
+  for (const [view, sign] of [["front", 1], ["back", -1]]) {
+    const seen = at ? at[view][2] === 1 : p.v === view;
+    if (seen && spots.some((s) => s[5] * sign < FACES_AWAY)) fail(`Point ${p.id} shows on the ${view} figure, but its 3D position faces the other way.`,
+      "Its label and dot would sink into the body. Check its 2D position, then regenerate data/body-3d.js (AGENTS.md, Study site).");
+  }
 }
 Atlas.KATA.forEach((s) => (s.pts || []).forEach((r) => point(r, `Kata step ${s.n}`)));
 Atlas.KATA.forEach((s) => (s.pts || []).filter((r) => Atlas.POINTS[r] && !Atlas.isCourse(Atlas.POINTS[r])).forEach((r) =>

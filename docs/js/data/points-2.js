@@ -364,7 +364,7 @@ Atlas.P("SHU", { code: "Shu", py: "Bèishū", hz: "背俞", en: "Back Shu Points
            { t: "Shu points on the back are palpated to read the Zang-Fu organs.", ref: "Handbook 3.61" }],
   rel: ["HTJJ", "UB13", "UB15", "UB18", "UB20", "UB23"] });
 
-Atlas.P("YINTANG", { code: "Yintang", py: "Yìntáng", hz: "印堂", en: "Hall of Impression", ch: null, v: "front", dx: 0, y: 44.3, z: "h",
+Atlas.P("YINTANG", { code: "Yintang", py: "Yìntáng", hz: "印堂", en: "Hall of Impression", ch: null, v: "front", dx: 0, y: 50.5, z: "h",
   name: { t: "Yintang", ref: "Pathogens and Emotions handout" },
   use: { t: "Joy (Fire, Heart): with Kidney 1, settles the Shen.", ref: "Pathogens and Emotions handout" },
   cats: ["extra", "handout"], loc: "Midway between the inner ends of the eyebrows.", find: "The point between the eyebrows.",
@@ -373,13 +373,13 @@ Atlas.P("YINTANG", { code: "Yintang", py: "Yìntáng", hz: "印堂", en: "Hall o
   combos: [{ w: "HT7", n: "Settle the Shen", t: "Classical calming pair." }],
   rel: ["UB2", "GV20", "TAIYANG"] });
 
-Atlas.P("TAIYANG", { code: "Taiyang", py: "Tàiyáng", hz: "太阳", en: "Greater Yang", ch: null, v: "front", dx: 28.8, y: 47.2, z: "h",
+Atlas.P("TAIYANG", { code: "Taiyang", py: "Tàiyáng", hz: "太阳", en: "Greater Yang", ch: null, v: "front", dx: 23, y: 54, z: "h",
   name: { t: "Greater Yang, Taiyang", ref: "Handbook 2.47" },
   where: { t: "The temples.", ref: "Handbook 2.47" },
   cats: ["extra", "kata"], loc: "Temple, in the hollow about one finger-width behind the midpoint between the outer end of the eyebrow and the outer corner of the eye.", find: "The soft hollow at the temple.",
   fx: ["Temporal and one-sided headache, eye strain"], course: [{ t: "Kata step 56 (temples) names Taiyang, 'Greater Yang'.", ref: "Handbook 2.47" }], rel: ["GB1", "SJ23", "ST8"] });
 
-Atlas.P("BITONG", { code: "Bitong", py: "Bítōng", hz: "鼻通", en: "Penetrating the Nose", ch: null, v: "front", dx: 6.6, y: 58.5, z: "h",
+Atlas.P("BITONG", { code: "Bitong", py: "Bítōng", hz: "鼻通", en: "Penetrating the Nose", ch: null, v: "front", dx: 5.2, y: 65, z: "h",
   name: { t: "Penetrating the Nose, Bitong", ref: "Handbook 2.46" },
   where: { t: "Alongside the nose.", ref: "Handbook 2.46" },
   cats: ["extra", "kata"], loc: "Side of the nose, at the top of the nasolabial groove where the nasal bone meets the cartilage.", find: "Slide up the side of the nose from LI 20 to where bone becomes cartilage.",
