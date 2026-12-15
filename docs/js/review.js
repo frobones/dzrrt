@@ -7,6 +7,9 @@
  * schedule: remembered cards come back after 1, 3, 7, 16, then 35 days; a missed card starts
  * again tomorrow. Progress lives in this browser (Atlas.store); Atlas.progress is the only
  * code that reads or writes it, so another store could replace it without touching the views.
+ *
+ * Daily review is an endless stream: the due cards, then new ones, then cards ahead of their
+ * schedule, until you stop; stopping grades the session against the written exams' pass marks.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -38,8 +41,9 @@ Atlas.views = Atlas.views || {};
 
   const KEY = "progress";
   /* checks: study guide ticks from before topics were measured by their cards; kept so older saved copies still open. */
-  const EMPTY = () => ({ v: 1, cards: {}, days: {}, checks: {}, exams: {} });
-  const load = () => ({ checks: {}, exams: {}, ...Atlas.store.get(KEY, EMPTY()) });
+  /* session: the latest graded Daily review session, or null. */
+  const EMPTY = () => ({ v: 1, cards: {}, days: {}, checks: {}, exams: {}, session: null });
+  const load = () => ({ checks: {}, exams: {}, session: null, ...Atlas.store.get(KEY, EMPTY()) });
   const save = (p) => { Atlas.store.set(KEY, p); document.dispatchEvent(new CustomEvent("progresschange")); };
 
   Atlas.progress = {
@@ -68,20 +72,30 @@ Atlas.views = Atlas.views || {};
       p.exams[id] = { pct, day: today() };
       save(p);
     },
+    /** The latest graded Daily review session: { day, right, total, pass }, or null. */
+    session: () => load().session,
+    recordSession(right, total, pass) {
+      const p = load();
+      p.session = { day: today(), right, total, pass };
+      save(p);
+    },
     started: () => Object.keys(load().cards).length > 0,
     export: () => JSON.stringify({ app: "chuden-point-atlas", ...load() }, null, 1),
     /** Replace progress with a saved copy; throws on a file that isn't one. */
     import(text) {
       const p = JSON.parse(text);
       const obj = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
-      if (!obj(p) || p.app !== "chuden-point-atlas" || p.v !== 1 || !obj(p.cards) || !obj(p.days) || (p.checks !== undefined && !obj(p.checks)) || (p.exams !== undefined && !obj(p.exams))) {
+      if (!obj(p) || p.app !== "chuden-point-atlas" || p.v !== 1 || !obj(p.cards) || !obj(p.days) || (p.checks !== undefined && !obj(p.checks)) || (p.exams !== undefined && !obj(p.exams))
+        || (p.session !== undefined && p.session !== null && !obj(p.session))) {
         throw new Error("This file is not a saved copy of your Atlas progress.");
       }
       const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
       const valid = Object.values(p.cards).every((r) => Number.isInteger(r.box) && isDay(r.due))
-        && Object.values(p.exams || {}).every((r) => obj(r) && Number.isInteger(r.pct) && r.pct >= 0 && r.pct <= 100 && isDay(r.day));
+        && Object.values(p.exams || {}).every((r) => obj(r) && Number.isInteger(r.pct) && r.pct >= 0 && r.pct <= 100 && isDay(r.day))
+        && (!p.session || (isDay(p.session.day) && Number.isInteger(p.session.right) && Number.isInteger(p.session.total)
+          && p.session.right >= 0 && p.session.right <= p.session.total && typeof p.session.pass === "boolean"));
       if (!valid) throw new Error("This saved copy is damaged, so nothing was changed.");
-      save({ v: 1, cards: p.cards, days: p.days, checks: p.checks || {}, exams: p.exams || {} });
+      save({ v: 1, cards: p.cards, days: p.days, checks: p.checks || {}, exams: p.exams || {}, session: p.session || null });
     },
     reset: () => save(EMPTY()),
     today,
@@ -112,9 +126,13 @@ Atlas.views = Atlas.views || {};
     const mRank = (m) => Atlas.EXAM_MUSCLE_ORDER.indexOf(m.id);
     Object.values(Atlas.POINTS).filter((p) => Atlas.isCourse(p)).sort((a, b) => ptRank(a) - ptRank(b)).forEach((p) => deck.push({
       key: "p:" + p.id, exam: "Asian Medicine", kind: "Point", title: Atlas.code(p.id), sub: `${p.py} · ${p.en}`,
-      facts: facts([["Where", p.loc], ["Channel", p.ch ? plainMeta(p.ch) : "An extra point, on none of the 14 channels"],
-        ["In the course", (p.course || []).map((c) => `${c.t} (${c.ref})`).join(" ")], ["Caution", p.caut]]),
-      near: p.ch, notAsked: ["Channel"],
+      /*
+       * The point's course notes stay on its page: they mix several facts, which can't be asked as
+       * one. Points share a few cautions (most are about pregnancy), so another point's caution is
+       * often true of this one too: the caution is shown, not asked.
+       */
+      facts: facts([["Where", p.loc], ["Channel", p.ch ? plainMeta(p.ch) : "An extra point, on none of the 14 channels"], ["Caution", p.caut]]),
+      near: p.ch, notAsked: ["Channel", "Caution"],
       context: Atlas.kataSteps(p.id).length ? `Pressed at kata step ${Atlas.kataSteps(p.id).map((s) => s.n).join(", ")}.` : "",
       open: "#p-" + p.id,
     }));
@@ -288,6 +306,12 @@ Atlas.views = Atlas.views || {};
   let deckCache = null;
   Atlas.deck = () => deckCache || (deckCache = buildDeck());
   /** Whether a card key is a review card, so a page can offer Test me on it. */
+  /*
+   * The cards Daily review asks: every deck card but the kata steps, which are learned by
+   * performing the kata (Handbook 2.2), not by recall. Only these can become known.
+   */
+  Atlas.inReview = (c) => c.kind !== "Kata step";
+  const reviewDeck = () => Atlas.deck().filter(Atlas.inReview);
   Atlas.inDeck = (key) => Atlas.deck().some((c) => c.key === key);
   /** A deck card's facts as a Test me card, for a page that shows the card the way the review does. */
   Atlas.deckTestCard = (key) => {
@@ -295,9 +319,12 @@ Atlas.views = Atlas.views || {};
     return Atlas.testCard(key, Atlas.glance(c.facts.map(([l, v]) => [l, esc(v), "", v.length > 40])));
   };
 
-  /** Cards to review today: every due card, then new ones up to the day's allowance, mixed across exams. */
+  /**
+   * The day's suggested review, for Today: every due card, then new ones up to the day's
+   * allowance, mixed across exams. The Daily review stream itself goes on past it.
+   */
   Atlas.dueToday = function () {
-    const day = today(), deck = Atlas.deck();
+    const day = today(), deck = reviewDeck();
     const due = deck.filter((c) => { const r = Atlas.progress.get(c.key); return r && r.due <= day; });
     const room = Math.max(0, NEW_PER_DAY - Atlas.progress.addedOn(day));
     const fresh = interleave(deck.filter((c) => !Atlas.progress.get(c.key))).slice(0, room);
@@ -311,7 +338,7 @@ Atlas.views = Atlas.views || {};
     return out;
   }
   Atlas.examProgress = () => EXAMS.map((e) => {
-    const cards = Atlas.deck().filter((c) => c.exam === e);
+    const cards = reviewDeck().filter((c) => c.exam === e);
     return { exam: e, total: cards.length, known: cards.filter((c) => Atlas.progress.known(c.key)).length };
   });
 
@@ -403,28 +430,160 @@ Atlas.views = Atlas.views || {};
   window.addEventListener("DOMContentLoaded", initSwitch);
 
   /* ---------- The Daily review view ---------- */
-  const R = { queue: [], i: 0, shown: false, missed: [], done: 0 };
+  /*
+   * One session: the cards shown (seen, so the stream doesn't repeat itself), each result, and
+   * the exam whose turn is next, so the stream keeps switching topics.
+   */
+  const R = { seen: new Set(), results: [], cur: null, phase: "", turn: 0, report: null };
+  /*
+   * The card being answered: each fact's way of asking (`modes`: given, choice or check) and its
+   * question, the fact asked now (`fi`), what has been marked, the option picked, and whether
+   * the answer is showing. `outcome` is set once it's graded. In Hard mode the card is asked
+   * whole: every part hidden until you show the answer, then graded by you.
+   */
+  const F = { hard: false, modes: [], qs: [], fi: 0, marks: [], shown: false, picked: null, outcome: null };
+  const hardMode = () => Atlas.store.get("reviewHard", false);
 
   function startSession() {
-    const { due, fresh } = Atlas.dueToday();
-    R.queue = interleave([...due, ...fresh]);
-    R.i = 0; R.shown = false; R.missed = []; R.done = 0;
+    Object.assign(R, { seen: new Set(), results: [], cur: null, phase: "", report: null });
+    nextCard();
+  }
+  /* The first card of the next exam in turn that has one. */
+  function pickFrom(list) {
+    for (let k = 0; k < EXAMS.length; k += 1) {
+      const e = EXAMS[(R.turn + k) % EXAMS.length], c = list.find((x) => x.exam === e);
+      if (c) { R.turn = (R.turn + k + 1) % EXAMS.length; return c; }
+    }
+    return null;
+  }
+  /*
+   * Due cards first, then new ones in deck order (most examined first), then the cards ahead of
+   * their schedule, least known and longest unseen first. Once every card has been shown, the
+   * stream starts over.
+   */
+  function nextCard() {
+    const day = today(), deck = reviewDeck().filter((c) => !R.seen.has(c.key)), rec = (c) => Atlas.progress.get(c.key);
+    const ahead = () => deck.filter((c) => rec(c)).sort((x, y) => rec(x).box - rec(y).box || (rec(x).last || "").localeCompare(rec(y).last || ""));
+    for (const [phase, list] of [["due", () => deck.filter((c) => rec(c) && rec(c).due <= day)], ["new", () => deck.filter((c) => !rec(c))], ["ahead", ahead]]) {
+      const c = pickFrom(list());
+      if (c) { Object.assign(R, { cur: c, phase }); R.seen.add(c.key); beginCard(c); return; }
+    }
+    if (R.seen.size) { R.seen.clear(); nextCard(); }
   }
 
+  const PHASE = { due: "Due today", new: "New", ahead: "Ahead of schedule" };
+  /*
+   * Each part is multiple choice, marked for you. A part with no fair options (too few
+   * look-alikes among the other cards) is shown and checked by you instead.
+   */
+  function beginCard(c) {
+    const hard = hardMode(), asked = ([label]) => !(c.notAsked || []).includes(label);
+    const qs = c.facts.map((f) => (!hard && asked(f) ? Atlas.factQuestion(c, f[0]) : null));
+    const modes = c.facts.map((f, j) => (!asked(f) ? "given" : qs[j] ? "choice" : "check"));
+    Object.assign(F, { hard, modes, qs, fi: modes.findIndex((m) => m !== "given"), marks: c.facts.map(() => null), shown: false, picked: null, outcome: null });
+    if (F.fi < 0) finishCard();
+  }
+  const STAGE = {
+    easy: "Pick the answer for each part.",
+    hard: "Hard mode: say every part from memory, show the answer, then grade yourself honestly.",
+  };
+
+  function factHtml(c, j) {
+    const [k, v] = c.facts[j], mode = F.modes[j], q = F.qs[j], now = !F.hard && j === F.fi && !F.outcome;
+    const mark = F.marks[j] === null ? "" : `<span class="rv-mark ${F.marks[j] ? "good" : "bad"}">${F.marks[j] ? "✓" : "✗"}</span>`;
+    let dd;
+    if (mode === "given" || F.outcome || (F.hard ? F.shown : j < F.fi)) dd = esc(v);
+    else if (!now && !F.hard) dd = '<span class="rv-blank" aria-label="Asked after the part above"></span>';
+    else if (mode === "choice") {
+      const termWay = q.right === q.label;
+      dd = `${termWay ? `<p class="rv-ask">${esc(q.ask)}</p>` : ""}<div class="options rv-opts">${q.opts.map((o, i) => {
+        const cls = F.picked === null ? "" : o === q.right ? "right" : i === F.picked ? "wrong" : "";
+        return `<button type="button" class="${cls}" data-rv-opt="${i}"${F.picked === null ? "" : " disabled"}><span class="rv-key">${i + 1}</span>${esc(o)}</button>`;
+      }).join("")}</div>`;
+    } else if (F.shown) dd = esc(v);
+    else dd = '<span class="rv-blank" aria-label="Hidden until you show the answer"></span>';
+    return `<div class="${now ? "rv-now" : ""}"><dt>${esc(mode === "choice" && q.right === q.label ? "Term" : k)}${mark}</dt><dd>${dd}</dd></div>`;
+  }
+  function actionsHtml() {
+    if (F.outcome) return `<span class="rv-outcome ${F.outcome.pass ? "good" : "bad"}">${esc(F.outcome.text)}</span><button class="btn" type="button" data-rv="next">Next card</button>`;
+    if (F.hard) return F.shown
+      ? '<button class="btn ghost rv-again" type="button" data-rv="fail">Fail · tomorrow</button><button class="btn rv-good" type="button" data-rv="pass">Pass</button>'
+      : '<button class="btn" type="button" data-rv="show">Show answer</button>';
+    if (F.modes[F.fi] === "choice") return F.picked === null ? "" : `<button class="btn" type="button" data-rv="advance">Next</button>`;
+    if (F.shown) return '<button class="btn ghost rv-again" type="button" data-rv="miss">Missed it</button><button class="btn rv-good" type="button" data-rv="got">Got it</button>';
+    return '<span class="muted rv-self">No multiple choice for this part: say it, then check.</span><button class="btn" type="button" data-rv="show">Show answer</button>';
+  }
   function cardHtml(c) {
     return `<div class="rv-card panel">
-      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${c.gen ? Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : ""}${Atlas.progress.get(c.key) ? "" : '<span class="chip static">New</span>'}</div>
+      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${c.gen ? Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : ""}<span class="chip static rv-phase">${PHASE[R.phase]}</span></div>
       <h2 class="rv-title">${esc(c.title)}</h2>${c.sub ? `<p class="muted rv-sub">${esc(c.sub)}</p>` : ""}
-      <dl class="rv-facts">${c.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${R.shown ? esc(v) : '<span class="rv-blank" aria-label="Hidden until you show the answer"></span>'}</dd></div>`).join("")}</dl>
-      ${R.shown && (c.context || c.ref) ? `<p class="context-line">${esc(c.context || "")} ${c.ref ? `<span class="src">${esc(c.ref)}</span>` : ""} <a href="${c.open}">Open its page</a></p>` : ""}
-      <div class="rv-actions">${R.shown
-        ? `<button class="btn ghost rv-again" type="button" data-rv="again">Again · tomorrow</button><button class="btn rv-good" type="button" data-rv="good">Got it · ${nextLabel(c)}</button>`
-        : `<button class="btn" type="button" data-rv="show">Show answer</button>`}</div>
+      <p class="muted rv-stage">${STAGE[F.hard ? "hard" : "easy"]}</p>
+      <dl class="rv-facts">${c.facts.map((f, j) => factHtml(c, j)).join("")}</dl>
+      ${F.outcome && (c.context || c.ref) ? `<p class="context-line">${esc(c.context || "")} ${c.ref ? `<span class="src">${esc(c.ref)}</span>` : ""} <a href="${c.open}">Open its page</a></p>` : ""}
+      <div class="rv-actions">${actionsHtml()}</div>
     </div>`;
   }
-  function nextLabel(c) {
-    const r = Atlas.progress.get(c.key), box = Math.min(((r && r.box) || 0) + 1, INTERVALS.length), d = INTERVALS[box - 1];
-    return d === 1 ? "tomorrow" : `in ${d} days`;
+  /* A pass moves a card on only when it is new or due: spacing, not repetition, makes it known. */
+  const moves = (c) => { const r = Atlas.progress.get(c.key); return !r || r.due <= today(); };
+  /* Mark the current fact and go on to the next one asked, or grade the card after the last. */
+  function markFact(ok) {
+    F.marks[F.fi] = ok;
+    const next = F.modes.findIndex((m, j) => j > F.fi && m !== "given");
+    Object.assign(F, { shown: false, picked: null });
+    if (next < 0) finishCard(); else F.fi = next;
+  }
+  /* Every part asked right is a pass; anything missed is a fail and brings the card back tomorrow. */
+  function finishCard(whole) {
+    const c = R.cur, pass = whole === undefined ? F.marks.every((m) => m !== false) : whole;
+    const early = pass && !moves(c);
+    const days = early ? 0 : Atlas.progress.rate(c.key, pass);
+    F.outcome = { pass, text: !pass ? "Fail · back tomorrow" : early ? "Pass · it keeps its date" : `Pass · back ${days === 1 ? "tomorrow" : `in ${days} days`}` };
+    R.results.push({ exam: c.exam, pass, title: c.title, kind: c.kind, open: c.open, self: F.hard || F.modes.includes("check") });
+  }
+
+  /*
+   * The session's grade, by written exam (Atlas.WRITTEN_EXAMS), against the handbook's pass
+   * marks (Atlas.PASS_MARKS): each exam asked at least `each` percent, their average at least
+   * `average`. An exam the session didn't ask is left out of the average.
+   */
+  function grade() {
+    const { each, average } = Atlas.PASS_MARKS, pct = (r, n) => Math.round((100 * r) / n);
+    const exams = Atlas.WRITTEN_EXAMS.map((e) => {
+      const rs = R.results.filter((x) => e.decks.includes(x.exam)), right = rs.filter((x) => x.pass).length;
+      return { n: e.n, total: rs.length, right, pct: rs.length ? pct(right, rs.length) : null };
+    });
+    const asked = exams.filter((e) => e.total);
+    const avg = asked.length ? Math.round(asked.reduce((t, e) => t + e.pct, 0) / asked.length) : 0;
+    const right = R.results.filter((x) => x.pass).length, total = R.results.length;
+    const pass = asked.length > 0 && asked.every((e) => e.pct >= each) && avg >= average;
+    return { exams, avg, right, total, pass, each, average };
+  }
+  function stop() {
+    R.report = grade();
+    if (R.report.total) Atlas.progress.recordSession(R.report.right, R.report.total, R.report.pass);
+  }
+  function reportHtml(g) {
+    const day = today(), tomorrow = addDays(day, 1);
+    const back = reviewDeck().filter((c) => { const r = Atlas.progress.get(c.key); return r && r.due <= tomorrow; }).length;
+    const missed = R.results.filter((x) => !x.pass);
+    if (!g.total) {
+      return `<div class="panel rv-card"><h2 class="rv-title">No cards answered</h2>
+        <p class="muted">Answer at least one card, then stop, to get a grade.</p>
+        <div class="rv-actions"><a class="btn ghost" href="#today">Back to Today</a><button class="btn" type="button" data-rv="resume">Keep going</button></div></div>`;
+    }
+    return `<div class="panel rv-card rv-report">
+      <span class="eyebrow">Session graded</span>
+      <h2 class="rv-title">${g.right} of ${g.total} passed · ${Math.round((100 * g.right) / g.total)}%</h2>
+      <p class="rv-verdict ${g.pass ? "good" : "bad"}">${g.pass ? "A pass" : "Not a pass yet"}: the written exams need each at least ${g.each}% and an average of at least ${g.average}% <span class="src">Handbook 1.10-1.11</span></p>
+      <table class="rv-grade"><tbody>${g.exams.map((e) => `<tr><th scope="row">${esc(e.n)}</th>${e.total
+        ? `<td>${e.right} of ${e.total}</td><td class="${e.pct >= g.each ? "good" : "bad"}">${e.pct}%</td>`
+        : '<td colspan="2" class="muted">Not asked this session</td>'}</tr>`).join("")}
+        <tr class="rv-avg"><th scope="row">Average</th><td></td><td class="${g.avg >= g.average ? "good" : "bad"}">${g.avg}%</td></tr></tbody></table>
+      ${g.exams.some((e) => e.total && e.total < 10) ? '<p class="muted">An exam with fewer than 10 cards in a session swings a lot; a longer session gives a steadier grade.</p>' : ""}
+      ${R.results.some((x) => x.self) ? '<p class="muted">Some answers were graded by you, so the grade is only as strict as you are.</p>' : ""}
+      <p class="muted">${missed.length ? `${missed.length} failed card${missed.length > 1 ? "s come" : " comes"} back tomorrow.` : "Nothing failed."} ${back} card${back === 1 ? " is" : "s are"} due by tomorrow.</p>
+      ${missed.length ? `<details class="rv-missed"><summary>The ${missed.length} you failed</summary><ul>${missed.map((x) => `<li><a href="${x.open}">${esc(x.title)}</a> <span class="muted">${esc(x.kind)}</span></li>`).join("")}</ul></details>` : ""}
+      <div class="rv-actions"><a class="btn ghost" href="#today">Back to Today</a><button class="btn" type="button" data-rv="again-session">Start a new session</button></div></div>`;
   }
 
   function progressPanel() {
@@ -441,44 +600,49 @@ Atlas.views = Atlas.views || {};
 
   function render() {
     const root = document.querySelector("#view-review");
-    const total = R.queue.length, c = R.queue[R.i];
-    const bar = total ? Math.round((R.i / total) * 100) : 100;
+    const c = R.cur, n = R.results.length, right = R.results.filter((x) => x.pass).length;
     let body;
-    if (!total) {
-      body = `<div class="panel rv-card"><h2 class="rv-title">Nothing due right now</h2>
-        <p>You've reviewed everything that's due, and today's new cards are done. Come back tomorrow; short daily sessions are what make it stick.</p>
-        <p><a href="#study">Try a quiz</a> or <a href="#today">go back to Today</a>.</p></div>`;
-    } else if (!c) {
-      const right = R.done - R.missed.length, next = Atlas.dueToday();
-      body = `<div class="panel rv-card"><h2 class="rv-title">Done for today</h2>
-        <p class="rv-score">${right} of ${R.done} remembered.</p>
-        <p class="muted">${R.missed.length ? `${R.missed.length} missed card${R.missed.length > 1 ? "s come" : " comes"} back tomorrow.` : "Nothing missed."}${next.due.length + next.fresh.length ? ` ${next.due.length + next.fresh.length} more are ready if you want to keep going.` : ""}</p>
-        <div class="rv-actions"><a class="btn" href="#today">Back to Today</a>${next.due.length + next.fresh.length ? '<button class="btn ghost" type="button" data-rv="again-session">Keep going</button>' : ""}</div></div>`;
-    } else body = cardHtml(c);
+    if (R.report) body = reportHtml(R.report);
+    else if (!c) body = `<div class="panel rv-card"><h2 class="rv-title">No cards</h2><p class="muted">There are no review cards to show.</p></div>`;
+    else body = cardHtml(c);
     root.innerHTML = `<div class="review">
-      <div class="rv-head"><h2>Daily review</h2><span class="muted">${total && c ? `Card ${R.i + 1} of ${total}` : ""}</span></div>
-      <div class="rv-track" aria-hidden="true"><span style="width:${bar}%"></span></div>
+      <div class="rv-head"><h2>Daily review</h2>${R.report ? "" : `<span class="muted">${n ? `${right} of ${n} passed` : "Stop whenever you like"}</span>
+        <button class="chip" type="button" data-rv="hard" aria-pressed="${hardMode()}" title="No multiple choice: recall each card whole and grade yourself">Hard mode</button>
+        <button class="btn ghost" type="button" data-rv="stop">Stop and grade</button>`}</div>
       ${body}
-      <p class="muted rv-why">Say the answer before you show it. Cards mix exams on purpose: switching topics feels harder, and is remembered longer. Missed cards come back tomorrow; remembered ones wait 1, 3, 7, 16, then 35 days.</p>
+      <p class="muted rv-why">Each card is asked one part at a time as multiple choice, and passes when you get every part. Hard mode drops the choices: recall the whole card, show the answer and grade yourself. The kata steps aren't asked here; they're learned by doing the kata. The cards due today come first, then new ones, then cards ahead of their schedule, for as long as you like. They mix exams on purpose: switching topics feels harder, and is remembered longer. Failed cards come back tomorrow; passed ones wait 1, 3, 7, 16, then 35 days, and passing a card early keeps its date.</p>
       ${progressPanel()}
     </div>`;
   }
 
+  /* Put focus on what comes next in the card: an option to pick, else its last action. */
+  function focusCard() {
+    const el = document.querySelector("#view-review .rv-opts button:not([disabled])") || document.querySelector("#view-review .rv-card .rv-actions .btn:last-child");
+    if (el) el.focus({ preventScroll: true });
+  }
+  function pickOption(i) {
+    if (F.outcome || F.modes[F.fi] !== "choice" || F.picked !== null || !F.qs[F.fi].opts[i]) return;
+    F.picked = i;
+    render();
+    focusCard();
+  }
   function onClick(e) {
+    const o = e.target.closest("[data-rv-opt]");
+    if (o) { pickOption(Number(o.dataset.rvOpt)); return; }
     const b = e.target.closest("[data-rv]");
     if (b) {
-      const c = R.queue[R.i];
-      if (b.dataset.rv === "show") R.shown = true;
-      else if (b.dataset.rv === "again-session") startSession();
-      else {
-        const good = b.dataset.rv === "good";
-        Atlas.progress.rate(c.key, good);
-        if (!good) R.missed.push(c.key);
-        R.done += 1; R.i += 1; R.shown = false;
-      }
+      const act = b.dataset.rv;
+      if (act === "show") F.shown = true;
+      else if (act === "pass" || act === "fail") finishCard(act === "pass");
+      else if (act === "hard") { Atlas.store.set("reviewHard", !hardMode()); if (R.cur && !F.outcome) beginCard(R.cur); }
+      else if (act === "got" || act === "miss") markFact(act === "got");
+      else if (act === "advance") markFact(F.qs[F.fi].opts[F.picked] === F.qs[F.fi].right);
+      else if (act === "next") nextCard();
+      else if (act === "again-session") startSession();
+      else if (act === "stop") stop();
+      else if (act === "resume") R.report = null;
       render();
-      const first = document.querySelector("#view-review [data-rv]");
-      if (first) first.focus();
+      focusCard();
       return;
     }
     if (e.target.closest("#rv-export")) {
@@ -512,7 +676,12 @@ Atlas.views = Atlas.views || {};
     const root = document.querySelector("#view-review");
     root.addEventListener("click", onClick);
     root.addEventListener("change", (e) => { if (e.target.id === "rv-import") onImport(e); });
+    /* Keys 1-4 pick a multiple-choice option. */
+    document.addEventListener("keydown", (e) => {
+      if (!root.classList.contains("active") || e.target.matches("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[1-4]$/.test(e.key)) pickOption(Number(e.key) - 1);
+    });
   };
-  /* Each visit starts a fresh session from what is due now. */
-  Atlas.reviewRefresh = () => { startSession(); render(); };
+  /* Each visit starts a fresh session, unless one is under way; a graded one gives way to a new one. */
+  Atlas.reviewRefresh = () => { if (!R.cur || R.report) startSession(); render(); };
 })();

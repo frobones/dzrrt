@@ -11,6 +11,12 @@ Atlas.views = Atlas.views || {};
   const esc = (s) => Atlas.esc(s);
   const SERIES = [
     {
+      id: "intro",
+      exam: "Start here",
+      about: "The ideas the Asian Medicine exam opens with: the Tao and Yi, Yin and Yang, Qi and its types, Blood and Body Fluids, Jing, Shen and the Three Treasures, and how they meet DZRRT.",
+      ref: "Handbook 3.9-3.25, 3.58",
+    },
+    {
       id: "five-phases",
       exam: "Asian Medicine",
       about: "The five phases and what belongs to each, the Sheng and Ko cycles, how to draw the diagram, the Five Spirits, and the personality types.",
@@ -135,7 +141,7 @@ Atlas.views = Atlas.views || {};
     view = document.querySelector("#view-videos");
     view.innerHTML = `
       <p class="view-intro">Narrated videos for the Chuden Ichi written exams, one topic each, in our own words with the
-        handbook pages for every chapter. New to the material? Start with the <a href="#intro">Intro</a>. These are a
+        handbook pages for every chapter. New to the material? Start with the introduction at the top of the list. These are a
         traditional framework for the bodywork, not medical advice.</p>
       <div class="videos-split">
         <nav class="videos-rail" aria-label="Episodes">${EXAMS.map((x) => {

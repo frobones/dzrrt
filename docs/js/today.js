@@ -46,7 +46,7 @@ Atlas.views = Atlas.views || {};
   function startHere() {
     const llSeen = LONG_LIFE.filter((id) => Atlas.seen("p-" + id)).length;
     const steps = [
-      { done: Atlas.seen("intro"), n: "Watch the intro video", d: "The big ideas the Asian Medicine exam opens with.", act: `<a class="btn" href="#intro">Watch</a>` },
+      { done: Atlas.seen("v-intro") || Atlas.seen("intro"), n: "Watch the intro video", d: "The big ideas the Asian Medicine exam opens with.", act: `<a class="btn" href="#v-intro">Watch</a>` },
       { done: llSeen === LONG_LIFE.length, n: "Find the four Long Life points", d: `Open each one on the body: ${llSeen} of ${LONG_LIFE.length} so far (Handbook 3.8).`,
         act: `<span class="today-pts">${LONG_LIFE.map((id) => Atlas.ptLink(id)).join("")}</span>` },
       { done: Atlas.progress.started(), n: "Do your first daily review", d: "Recall a few facts from each exam; the site schedules when each comes back.", act: `<a class="btn" href="#review">Review</a>` },
@@ -62,9 +62,9 @@ Atlas.views = Atlas.views || {};
         <div class="today-act">${s.act}</div></li>`).join("")}</ol></section>`;
   }
 
-  /* The day's review: how many cards wait, and a strip of the last seven days. */
+  /* The day's review: how many cards wait, the last graded session, and a strip of the last seven days. */
   function review() {
-    const { due, fresh } = Atlas.dueToday(), n = due.length + fresh.length, day = Atlas.progress.today();
+    const { due, fresh } = Atlas.dueToday(), n = due.length + fresh.length, day = Atlas.progress.today(), last = Atlas.progress.session();
     const week = [6, 5, 4, 3, 2, 1, 0].map((k) => Atlas.progress.addDays(day, -k));
     const label = (d) => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" });
     return `<section class="panel today-review" aria-labelledby="today-review-h">
@@ -72,7 +72,9 @@ Atlas.views = Atlas.views || {};
       ${n ? `<p class="today-due"><b>${n}</b> card${n > 1 ? "s" : ""} ready${due.length && fresh.length ? ` <span class="muted">(${due.length} due, ${fresh.length} new)</span>` : ""}</p>
         <p class="muted">About ${Math.max(1, Math.round(n * 0.25))} minutes, mixed across your exams.</p>
         <a class="btn" href="#review">Start review</a>`
-        : `<p class="today-due">All caught up</p><p class="muted">Nothing is due until tomorrow.</p>`}
+        : `<p class="today-due">All caught up</p><p class="muted">Nothing is due until tomorrow. The review keeps going with cards ahead of their schedule.</p>
+        <a class="btn ghost" href="#review">Keep practising</a>`}
+      ${last ? `<p class="muted today-last">Last session${last.day === day ? " today" : ""}: ${last.right} of ${last.total} passed (${Math.round((100 * last.right) / last.total)}%), ${last.pass ? "a pass" : "not a pass yet"}.</p>` : ""}
       <div class="today-week" aria-label="Cards reviewed on each of the last seven days">${week.map((d) => {
         const c = Atlas.progress.reviewedOn(d);
         return `<span class="${c ? "on" : ""}${d === day ? " now" : ""}" title="${d}: ${c} card${c === 1 ? "" : "s"}"><i>${esc(label(d))}</i></span>`;

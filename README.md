@@ -26,20 +26,27 @@ The header has five places:
   its sources in our own words, links its video chapter, and ends with a link to the
   study guide topics where you test yourself on it. Each body region tour links its
   questions there too.
-- **Practice** holds the **Daily review** and the Study quizzes. The review shows a few
-  cards each day, mixed across the four exams. Each card asks only what its exam asks: a
-  point's location, channel, course notes and caution; a muscle's origin, insertion and
-  action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; the points a kata step
-  presses; an art's condition and where the work goes; the Standards and History questions; the
+- **Practice** holds the **Daily review** and the Study quizzes. The review is an
+  endless stream of cards, mixed across the four exams: the cards due today first, then
+  new ones, then cards ahead of their schedule, for as long as you like. Each card asks only what its exam asks: a
+  point's location (its channel and caution are shown); a muscle's origin, insertion and
+  action; a phase's Sheng and Ko cycles, Zang and Fu and emotion; an art's condition and where the work goes; the Standards and History questions; the
   questions from the reading pages; each channel's course and partner; how to treat each
   emotion, pain type and external pathogen (from the class handouts and handbook); and
   for anatomy, the bones by region, the knee and the other major joints, the main movers
   of each movement and the region tour questions, the body terms
   (directions, planes, movements and soft tissue, with the movements the handbook doesn't
   define labelled general anatomy), the palpable landmarks and the common complaints.
-  Say the answer, show it, and mark whether you got it. A card you get comes back after
-  1, 3, 7, 16, then 35 days; one you miss comes back tomorrow. Up to 15 new cards join
-  each day, most examined first: the Long Life points, then the Five Phases and the study
+  The kata steps aren't asked: they're learned by performing the kata. Each card is
+  asked one part at a time (a muscle's origin, then its insertion, then its action) as
+  multiple choice, marked for you; a part with no fair options is shown for you to check.
+  **Hard mode** drops the choices: recall the whole card, show the answer and grade
+  yourself Pass or Fail. A card passes when you get every part. A card you pass comes back after
+  1, 3, 7, 16, then 35 days; one you fail comes back tomorrow; passing a card ahead of
+  its schedule keeps its date. **Stop and grade** ends the session with the share you
+  passed for each written exam, against the handbook's pass marks (each at least 70%,
+  the average at least 75%), and Today shows your last session. Today suggests the due
+  cards and up to 15 new ones a day. New cards come most examined first: the Long Life points, then the Five Phases and the study
   guide topics, then the points the kata names and the channels; for anatomy the body
   terms, landmarks and bones, then the organs, the muscles in the order of the handbook's
   exam chart and the knee, then the movements, region questions and complaints. Every item
@@ -57,8 +64,9 @@ The header has five places:
 
   Practice also has the **Study guides**: each exam's handbook study guide as a list of
   topics. Pick a topic to see its handbook pages, the pages and video chapters that teach
-  it, and every review card that counts towards it, grouped by section or body region.
-  Test me hides the answers, and Practice runs the cards one at a time. A topic is known
+  it, and every review card that counts towards it with its answers, grouped by section
+  or body region. **Quiz on the whole guide** asks 25 multiple-choice questions from all
+  its topics, marked like a practice exam. A topic is known
   when all its cards are known. **Client
   cases** are made-up clients whose sessions you work out step by step: read a case
   worked, then with some steps blank, then with all of them blank. Each case always
@@ -97,14 +105,13 @@ narrows each one to what the written exams cover: the points the course names, a
 the muscles and bones in the anatomy study guide (Handbook 4.54). It starts on Exam,
 and one choice applies across the site.
 
-- **Intro.** A narrated, animated video of about nine minutes that introduces the
-  ideas the Asian Medicine exam opens with: the Tao and Yi, Yin and Yang, Qi and its
-  types, Blood and Body Fluids, Jing, Shen and the Three Treasures, and how they meet
-  DZRRT (Handbook 3.9-3.25, 3.58). It has captions, a chapter list that jumps through
-  the video, and the full transcript. A link such as `#intro~3` opens it cued to a
-  chapter, as `#v-causes~7` does for an episode.
-- **Videos.** The exam video series, made the same way: 16 episodes, one topic each,
-  each with captions, chapters and a transcript. Nine cover Asian Medicine (Five
+- **Videos.** Narrated, animated videos, each with captions, a chapter list that jumps
+  through the video, and the full transcript. A link such as `#v-causes~7` opens one cued
+  to a chapter. The list opens with the introduction (**Start here**), about nine minutes
+  on the ideas the Asian Medicine exam opens with: the Tao and Yi, Yin and Yang, Qi and
+  its types, Blood and Body Fluids, Jing, Shen and the Three Treasures, and how they meet
+  DZRRT (Handbook 3.9-3.25, 3.58). Then come the exam series' 16 episodes, one topic
+  each. Nine cover Asian Medicine (Five
   Phases through bodywork traditions), five cover Anatomy (body terms through organs),
   and two cover the DZRSI exam (Standards of Practice and History). The episodes
   are listed beside the player, grouped by exam; on a phone the list follows the
@@ -277,7 +284,7 @@ repository's Pages settings, the source must be **GitHub Actions**.
 
 ## The videos
 
-The Intro and Videos tabs play narrated videos made with
+The Videos tab plays narrated videos made with
 [explainroo](https://github.com/vincentsch/explainroo) 0.6.2, one project per video in
 `video/`: `video/intro-asian-medicine/` for the intro and one folder per exam episode,
 such as `video/five-phases/`. In each, `script.md`
