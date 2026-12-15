@@ -50,6 +50,7 @@ Atlas.views = Atlas.views || {};
           <div class="seg kata-dim" id="kata-dim" role="group" aria-label="Figure type"><button data-dim="3d">3D</button><button data-dim="2d">2D</button></div>
           <div id="kata-fig"></div>
           <div class="body3d" id="kata-3d" hidden></div>
+          <p class="v3d-credit">${Atlas.BODY_CREDIT}</p>
         </div>
         <aside class="panel kata-card" id="kata-card"></aside>
       </div>`;

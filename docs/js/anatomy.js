@@ -106,7 +106,7 @@ Atlas.views = Atlas.views || {};
         ${both}
       </div>
       <div class="v3d-host" id="${id}-3d" ${d3 ? "" : "hidden"}></div>
-      <p class="v3d-credit" id="${id}-credit" ${d3 ? "" : "hidden"}>${CREDIT}</p>
+      <p class="v3d-credit" id="${id}-credit">${d3 ? CREDIT : Atlas.BODY_CREDIT}</p>
       <div class="figures" id="${id}-figs" ${d3 ? "hidden" : ""}></div>
     </div>`;
   }
@@ -122,7 +122,8 @@ Atlas.views = Atlas.views || {};
       Atlas.setDim("anatomy", S.dim);
       $(`#${id}-dim`).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       const d3 = S.dim === "3d";
-      $(`#${id}-3d`).hidden = $(`#${id}-tools`).hidden = $(`#${id}-credit`).hidden = !d3;
+      $(`#${id}-3d`).hidden = $(`#${id}-tools`).hidden = !d3;
+      $(`#${id}-credit`).innerHTML = d3 ? CREDIT : Atlas.BODY_CREDIT;
       $(`#${id}-figs`).hidden = d3;
       if (d3 && !$(`#${id}-3d`).childElementCount) start3d();
       redraw();

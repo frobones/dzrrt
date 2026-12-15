@@ -321,7 +321,9 @@ summary) and a script tag for its data file in `docs/index.html`.
   *Netter's Anatomy Coloring Book*. References point to handbook page
   labels (for example "Handbook 2.42").
 - **Labelling.** Material from general Traditional Chinese Medicine is labelled as such.
-- **Positions.** Point positions on the figures are approximate study guides.
+- **Positions.** The WHO points and channel lines are where Acu361's panel of
+  acupuncturists placed them on one model body; the few points outside that set are
+  approximate. Use them as study guides; the handbook's location text is what counts.
 - **Not medical advice.** This is a study aid, not medical advice.
 
 The handbook is © DZRSI/AJJF, and the anatomy book is copyrighted by its publisher.
@@ -341,8 +343,10 @@ The site loads these fonts from Google Fonts:
 - IBM Plex Mono
 
 The 3D anatomy models in `docs/models/` are derived from Z-Anatomy (CC BY-SA 4.0),
-which is built on BodyParts3D (CC BY 4.0). Those model files stay under CC BY-SA 4.0;
-see `docs/models/README.md` for the attribution.
+which is built on BodyParts3D (CC BY 4.0). The 2D figures in `docs/img/` are renders of
+the same body. The point locations and channel lines (`docs/js/data/body-2d.js`, and
+their 3D versions in `body-3d.js`) are adapted from Acu361 (CC BY-SA 4.0). Those files
+stay under CC BY-SA 4.0; see `docs/models/README.md` for the attribution.
 
 Google Fonts lists all three under the SIL Open Font License 1.1.
 

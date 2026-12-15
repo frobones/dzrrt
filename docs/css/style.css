@@ -14,6 +14,7 @@
   --accent-ink: #ffffff;
   --skin: #dfe4d9;
   --skin-line: #9aa697;
+  --body-filter: brightness(2.1) saturate(0.6) contrast(0.8);
   --wood: #2f7a50;
   --fire: #c23b2a;
   --earth: #b07e1f;
@@ -32,7 +33,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0f1318; --surface: #161b22; --surface-2: #1e252e; --ink: #e5e9e0; --muted: #97a1aa;
-    --line: #2a323c; --accent: #9aa6f0; --accent-ink: #0f1318; --skin: #1c232c; --skin-line: #3e4957;
+    --line: #2a323c; --accent: #9aa6f0; --accent-ink: #0f1318; --skin: #1c232c; --skin-line: #3e4957; --body-filter: none;
     --wood: #5fbf86; --fire: #f0715c; --earth: #e0b356; --metal: #aeb8c2; --water: #7ea3e6; --extra: #b98ae0;
     --good: #5fbf86; --bad: #f2867c; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
     color-scheme: dark;
@@ -40,7 +41,7 @@
 }
 :root[data-theme="dark"] {
   --paper: #0f1318; --surface: #161b22; --surface-2: #1e252e; --ink: #e5e9e0; --muted: #97a1aa;
-  --line: #2a323c; --accent: #9aa6f0; --accent-ink: #0f1318; --skin: #1c232c; --skin-line: #3e4957;
+  --line: #2a323c; --accent: #9aa6f0; --accent-ink: #0f1318; --skin: #1c232c; --skin-line: #3e4957; --body-filter: none;
   --wood: #5fbf86; --fire: #f0715c; --earth: #e0b356; --metal: #aeb8c2; --water: #7ea3e6; --extra: #b98ae0;
   --good: #5fbf86; --bad: #f2867c; --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
@@ -200,8 +201,7 @@ a.pt, button.pt {
 .region-bar { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* SVG figure parts */
-.body-fill { fill: var(--skin); stroke: var(--skin-line); stroke-width: 1.2; }
-.body-detail { fill: none; stroke: var(--skin-line); stroke-width: 0.8; opacity: 0.8; }
+.body-img { filter: var(--body-filter); }
 .ch-path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.2s; }
 .ch-base { stroke-width: 1.4; opacity: 0.75; }
 .ch-sinew { stroke-width: 11; opacity: 0.16; }
@@ -1104,7 +1104,6 @@ sup.fn { color: var(--accent); font-size: 10px; margin-left: 1px; cursor: help; 
 .phase-cycle .pc-label { font: 600 10px var(--f-body); }
 .point-pic { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .point-pic svg { border-radius: 10px; background: var(--surface-2); }
-.point-pic .pp-body { fill: color-mix(in srgb, var(--skin-line) 45%, var(--surface-2)); stroke: var(--skin-line); stroke-width: 1.5; }
 .point-pic .pp-ring { fill: none; stroke-width: 2; opacity: 0.6; }
 .point-pic figcaption { font-size: 12px; color: var(--muted); }
 .tile.wide { grid-column: 1 / -1; }

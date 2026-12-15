@@ -1,18 +1,18 @@
 """
-Lift the 2D figure's points, channel paths, kata regions and kata back lines onto the 3D body.
+Lift the 2D figure's points, channels, kata regions and kata back lines onto the 3D body.
 
 Run inside Blender (5.x) on the Z-Anatomy file, scripts in the .blend disabled:
 
     node tools/anatomy/dump_2d.mjs > temp/proj/input.json
     blender -b --disable-autoexec temp/zanatomy/x/Z-Anatomy/Startup.blend \
-        --python tools/anatomy/project_2d.py -- temp/proj/input.json docs/js/data/body-3d.js [render_prefix]
+        --python tools/anatomy/project_2d.py -- temp/proj/input.json docs/js/data/body-3d.js temp/acu361 [render_prefix]
 
-How it works: the 2D figure (300 x 640, midline at x = 150) and the 3D body share
-about twenty landmarks (crown, acromion, epicondyles, styloids, trochanter, patella,
-malleoli...). A thin-plate spline fitted on those pairs warps any 2D position to a
-height and side-to-side position on the 3D body, separately for the front and back
-figures. A ray cast from in front of (or behind) the body at that position finds the
-muscle or bone surface. Positions are approximate, like the 2D ones they come from.
+How it works: the WHO points and the channel lines are Acu361's positions on the skin
+(temp/acu361 holds its points.json and meridians.json), moved to the nearest muscle or
+bone surface, which is what the 3D viewer shows. Everything else on the 2D figure (the
+extra points, the kata regions and back lines) converts exactly to the body through the
+figure's frame (body_frame.py), and a ray cast from in front of (or behind) the body
+finds the muscle or bone surface there.
 
 Output coordinates are glTF's (y up, metres), matching docs/models: Blender's
 (x, y, z) becomes (x, z, -y).
@@ -25,134 +25,21 @@ from pathlib import Path
 
 import bmesh
 import bpy
-import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export_models import select  # importable once the line above puts this folder on the path
+from body_frame import (
+    CX,
+    SITE_CHANNEL,
+    from_fig,
+    who_point,
+)  # importable once the line above puts this folder on the path
+from export_models import select
 
-CX = 150
-STEP = 3  # 2D units between channel samples (about 8 mm on the body)
+STEP = 3  # 2D units between kata line samples (about 8 mm on the body)
 LIFT = 0.002  # metres a channel line floats above the surface so it isn't hidden in it
-
-
-def verts(name: str) -> np.ndarray:
-    """World-space vertices of one object, as an (n, 3) array."""
-    o = bpy.data.objects[name]
-    m = np.array(o.matrix_world)
-    co = np.array([v.co for v in o.data.vertices])
-    return co @ m[:3, :3].T + m[:3, 3]
-
-
-def pick(name: str, key: str) -> np.ndarray:
-    """One landmark vertex: the extreme of a bone along an axis, or its centroid."""
-    v = verts(name)
-    side = -1 if name.endswith(".r") else 1  # the client's right side lies at -x
-    if key == "centroid":
-        return v.mean(0)
-    if key == "top":
-        return v[v[:, 2].argmax()]
-    if key == "bottom":
-        return v[v[:, 2].argmin()]
-    if key == "front":
-        return v[v[:, 1].argmin()]
-    if key == "back":
-        return v[v[:, 1].argmax()]
-    band = {
-        "top-lateral": v[v[:, 2] > v[:, 2].max() - 0.05],
-        "bottom-lateral": v[v[:, 2] < v[:, 2].min() + 0.04],
-        "bottom-medial": v[v[:, 2] < v[:, 2].min() + 0.04],
-        "top-front": v[v[:, 2] > v[:, 2].max() - 0.08],
-        "top-back": v[v[:, 2] > v[:, 2].max() - 0.08],
-    }[key]
-    if key.endswith("lateral"):
-        return band[(band[:, 0] * side).argmax()]
-    if key.endswith("medial"):
-        return band[(band[:, 0] * side).argmin()]
-    return band[band[:, 1].argmin()] if key == "top-front" else band[band[:, 1].argmax()]
-
-
-# (2D dx, 2D y, bone, which vertex). Paired bones are listed by stem and sampled on both sides.
-SHARED = [
-    (56, 140, "Scapula", "top-lateral"),  # acromion
-    (76, 268, "Humerus", "bottom-lateral"),  # lateral epicondyle
-    (58, 268, "Humerus", "bottom-medial"),  # medial epicondyle
-    (84, 352, "Radius", "bottom"),  # radial styloid
-    (70, 352, "Ulna", "bottom"),  # ulnar styloid
-    (82, 410, "Distal phalanx of third finger of hand", "bottom"),  # middle fingertip
-    (44, 360, "Femur", "top-lateral"),  # greater trochanter
-    (43, 303, "Hip bone", "top"),  # iliac crest
-    (40, 500, "Fibula", "top"),  # head of fibula
-    (12, 596, "Tibia", "bottom"),  # medial malleolus
-    (34, 598, "Fibula", "bottom"),  # lateral malleolus
-]
-FRONT = [
-    (38, 330, "Hip bone", "top-front"),  # ASIS
-    (28, 474, "Patella", "centroid"),
-    (14, 621, "Distal phalanx of first finger of foot", "centroid"),  # big toe
-]
-BACK = [
-    (24, 204, "Scapula", "bottom"),  # inferior angle
-    (14, 322, "Hip bone", "top-back"),  # PSIS
-    (24, 622, "Calcaneus", "bottom"),  # heel
-]
-MID_FRONT = [
-    (16, "Parietal bone.r", "top"),
-    (104, "Mandible", "bottom"),
-    (126, "Manubrium of sternum", "top"),
-    (226, "Xiphoid process", "bottom"),
-    (300, "Vertebra L4", "top"),
-    (366, "Pubic symphysis", "centroid"),
-]
-MID_BACK = [
-    (16, "Parietal bone.r", "top"),
-    (128, "Vertebra C7", "back"),
-    (290, "Vertebra L3", "back"),
-    (342, "Sacrum", "back"),
-]
-
-
-def pairs(view: str) -> tuple[np.ndarray, np.ndarray]:
-    """2D (x, y) and 3D (x, z) landmark pairs for one figure."""
-    src, dst = [], []
-    for dx, y, stem, key in SHARED + (FRONT if view == "front" else BACK):
-        for suffix in (".r", ".l"):
-            p = pick(stem + suffix, key)
-            # Front figure: the client's right is on the viewer's left. Back figure: the reverse.
-            on_left = (suffix == ".r") == (view == "front")
-            src.append((CX - dx if on_left else CX + dx, y))
-            dst.append((p[0], p[2]))
-    for y, name, key in MID_FRONT if view == "front" else MID_BACK:
-        p = pick(name, key)
-        src.append((CX, y))
-        dst.append((0.0, p[2]))
-    return np.array(src, float), np.array(dst, float)
-
-
-class TPS:
-    """Thin-plate spline from 2D figure coordinates to 3D (x, z)."""
-
-    def __init__(self, src: np.ndarray, dst: np.ndarray, smooth: float = 1e-4) -> None:
-        self.src = src / 640.0
-        n = len(src)
-        k = self.kernel(self.src, self.src) + smooth * np.eye(n)
-        p = np.hstack([np.ones((n, 1)), self.src])
-        a = np.zeros((n + 3, n + 3))
-        a[:n, :n], a[:n, n:], a[n:, :n] = k, p, p.T
-        b = np.vstack([dst, np.zeros((3, 2))])
-        self.coef = np.linalg.solve(a, b)
-
-    @staticmethod
-    def kernel(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-        r2 = ((a[:, None, :] - b[None, :, :]) ** 2).sum(-1)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            return np.nan_to_num(r2 * np.log(np.sqrt(r2)))
-
-    def __call__(self, xy: np.ndarray) -> np.ndarray:
-        q = np.atleast_2d(xy) / 640.0
-        n = len(self.src)
-        return self.kernel(q, self.src) @ self.coef[:n] + np.hstack([np.ones((len(q), 1)), q]) @ self.coef[n:]
+GAP = 0.04  # metres: a channel sample farther than this from any muscle or bone breaks the line
 
 
 def build_bvh() -> BVHTree:
@@ -167,7 +54,7 @@ def build_bvh() -> BVHTree:
     return BVHTree.FromPolygons(co, faces)
 
 
-def cast(bvh: BVHTree, view: str, xz: np.ndarray) -> tuple[Vector, Vector] | None:
+def cast(bvh: BVHTree, view: str, xz: tuple[float, float]) -> tuple[Vector, Vector] | None:
     """Surface point and outward normal at (x, z), seen from the front or back.
 
     Points near the body's outline can land just off the 3D silhouette, so a miss
@@ -177,7 +64,7 @@ def cast(bvh: BVHTree, view: str, xz: np.ndarray) -> tuple[Vector, Vector] | Non
     offsets = [(0.0, 0.0)] + [
         (r * math.cos(a), r * math.sin(a))
         for r in (0.005, 0.01, 0.02, 0.03, 0.045)
-        for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)
+        for a in (i * math.pi / 6 for i in range(12))
     ]
     for ox, oz in offsets:
         origin = Vector((xz[0] + ox, sign * 3.0, xz[1] + oz))
@@ -198,25 +85,53 @@ def sample(path: list[list[float]]) -> list[tuple[float, float]]:
     """Points every STEP units along a 2D polyline."""
     out = []
     for (x0, y0), (x1, y1) in zip(path, path[1:]):
-        n = max(1, int(np.hypot(x1 - x0, y1 - y0) // STEP))
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) // STEP))
         out.extend((x0 + (x1 - x0) * t / n, y0 + (y1 - y0) * t / n) for t in range(n))
     out.append(tuple(path[-1]))
     return out
+
+
+def acu(p: list[float]) -> Vector:
+    """Acu361 glTF millimetres to Blender metres."""
+    return Vector((p[0] / 1000, -p[2] / 1000, p[1] / 1000))
+
+
+def surface(bvh: BVHTree, p: Vector) -> tuple[Vector, Vector, float]:
+    """The nearest muscle or bone surface to a skin position, its outward normal, and how far it is."""
+    loc, normal, _, dist = bvh.find_nearest(p)
+    if (p - loc).dot(normal) < 0:
+        normal = -normal
+    return loc, normal, dist
+
+
+def mirror(v: list[float]) -> list[float]:
+    """A glTF position (and normal) on the other side of the body."""
+    return [-c if i % 3 == 0 else c for i, c in enumerate(v)]
 
 
 def main() -> None:
     """Project everything in the input JSON and write the site data file."""
     args = sys.argv[sys.argv.index("--") + 1 :]
     data = json.loads(Path(args[0]).read_text())
-    tps = {v: TPS(*pairs(v)) for v in ("front", "back")}
+    src = Path(args[2])
+    who = {p["id"]: p for p in json.loads((src / "points.json").read_text())["points"]}
     bvh = build_bvh()
     misses = []
 
     def lift(view: str, x2d: float, y: float) -> tuple[Vector, Vector] | None:
-        return cast(bvh, view, tps[view](np.array([x2d, y]))[0])
+        return cast(bvh, view, from_fig(x2d, y, view))
 
     points = {}
     for p in data["points"]:
+        code = who_point(p["id"])
+        if p["who"]:
+            # One entry per side, the figure's own side first, as for the other points.
+            at = who.get(code + "_L") or who[code + "_M"]
+            loc, normal, _ = surface(bvh, acu(at["pos"]))
+            left = gl(loc) + [round(c, 3) for c in gl(normal)]
+            out = [left, mirror(left)] if p["bilateral"] else [left]
+            points[p["id"]] = out if p["v"] == "front" or not p["bilateral"] else out[::-1]
+            continue
         sides = (1, -1) if p["bilateral"] and p["dx"] else (1,)
         out = []
         for s in sides:
@@ -228,24 +143,23 @@ def main() -> None:
         points[p["id"]] = out
 
     channels = {}
-    for code, paths in data["channels"].items():
+    for code, m in json.loads((src / "meridians.json").read_text())["meridians"].items():
         lines = []
-        for key, path in paths.items():
-            view = key.rstrip("0123456789")
-            for s in (1, -1) if any(dx for dx, _ in path) else (1,):
-                # A sample that misses the body breaks the line, so it never cuts across a gap.
+        for segs in m["lines"].values():
+            for seg in segs:
+                # A sample far from the muscles and bones breaks the line, so it never cuts across a gap.
                 line = []
-                for dx, y in sample(path):
-                    r = lift(view, CX + s * dx, y)
-                    if r is not None:
-                        line.append(gl(r[0] + r[1] * LIFT))
-                    else:
-                        if len(line) > 1:
-                            lines.append(line)
-                        line = []
+                for q in seg["points"][::2]:
+                    loc, normal, dist = surface(bvh, acu(q))
+                    if dist <= GAP:
+                        line.append(gl(loc + normal * LIFT))
+                        continue
+                    if len(line) > 1:
+                        lines.append(line)
+                    line = []
                 if len(line) > 1:
                     lines.append(line)
-        channels[code] = lines
+        channels[SITE_CHANNEL.get(code, code)] = lines
 
     # The kata back lines run down both sides of the spine on the back figure.
     kata_lines = []
@@ -262,22 +176,23 @@ def main() -> None:
     for key, (x, y, w, h) in data["regions"].items():
         regions[key] = {}
         for view in ("front", "back"):
-            c = tps[view](np.array([x + w / 2, y + h / 2]))[0]
-            corner = tps[view](np.array([x, y]))[0]
+            c = from_fig(x + w / 2, y + h / 2, view)
+            corner = from_fig(x, y, view)
             hit = cast(bvh, view, c)
             depth = -hit[0].y if hit else 0.0
             regions[key][view] = [
                 round(c[0], 3),
                 round(c[1], 3),
                 round(depth, 3),
-                round(float(np.hypot(*(c - corner))), 3),
+                round(math.hypot(c[0] - corner[0], c[1] - corner[1]), 3),
             ]
 
     Path(args[1]).write_text(
-        "/*\n * 3D positions for the 2D figure's points, channel paths, kata regions and back lines, made by\n"
+        "/*\n * 3D positions for the 2D figure's points, channels, kata regions and back lines, made by\n"
         " * tools/anatomy/project_2d.py. Coordinates are glTF (y up, metres), matching docs/models.\n"
         " * P3D: point id -> [[x, y, z, nx, ny, nz], ...] (one entry per side; n is the outward normal).\n"
-        " * CH3D: channel code -> list of polylines, in the direction of primary flow.\n"
+        " * CH3D: channel code -> list of polylines, in the direction of primary flow. The WHO points and\n"
+        " * the channels are Acu361's (CC BY-SA 4.0), moved onto the muscles and bones.\n"
         " * REG3D: region key -> {front, back: [x, y, z, radius]} for framing the camera.\n"
         " * KATA3D: the kata back lines, [{n, lines: [polyline per side]}], top to bottom.\n */\n"
         "window.Atlas = window.Atlas || {};\n"
@@ -290,8 +205,8 @@ def main() -> None:
         f"PROJECTED {sum(len(v) for v in points.values())} point positions, "
         f"{sum(len(v) for v in channels.values())} channel lines, {len(regions)} regions; misses: {misses}"
     )
-    if len(args) > 2:
-        render(args[2], points, channels)
+    if len(args) > 3:
+        render(args[3], points, channels)
 
 
 def render(prefix: str, points: dict, channels: dict) -> None:

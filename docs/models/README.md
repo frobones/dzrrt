@@ -32,3 +32,26 @@ As a derivative of Z-Anatomy, the files in this folder are licensed under
 the originals by selecting the musculoskeletal parts, simplifying the meshes and
 converting them to glTF; the pictures in `thumbs/` are renders of those
 models. The rest of the site is not covered by this license.
+
+## The 2D figures, points and channel lines
+
+The front and back figures in `docs/img/` are renders of the Z-Anatomy body, made by
+`tools/anatomy/render_2d.py`. The point locations and channel lines on them
+(`docs/js/data/body-2d.js`), and their 3D versions in `docs/js/data/body-3d.js`, are
+adapted from **Acu361**:
+
+- "Acu361: precise, expert-consensus locations of the 361 WHO standard acupoints", by
+  the Human Motion & Molecular Health Lab, Purdue University, licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  Source: <https://github.com/Elwyn921/Acu361>
+- The fitted shorts on the figures are the garment model from Acu361's explorer
+  (`site/display/garment.glb`), under Acu361's MIT code license.
+
+They were changed by projecting the points and lines onto the front and back figures,
+keeping the parts each figure sees, and moving the 3D ones onto the nearest muscle or
+bone. These files are licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+To re-render them, download Acu361's `data/points.json`, `data/meridians.json` and
+`data/body/skin.glb` into `temp/acu361/`, and `site/display/garment.glb` into
+`temp/acu361-site/`, then run the command in `tools/anatomy/render_2d.py`.

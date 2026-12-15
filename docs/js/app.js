@@ -437,6 +437,7 @@ window.Atlas = window.Atlas || {};
           <div class="figures" id="atlas-figs"><div id="fig-front"></div><div id="fig-back"></div></div>
           <div class="body3d" id="atlas-3d" hidden></div>
           <p class="muted" style="font-size:12.5px;margin:0" id="atlas-help"></p>
+          <p class="v3d-credit">${Atlas.BODY_CREDIT}</p>
         </section>
         <aside class="detail panel sheet" id="detail" aria-live="polite"></aside>
       </div>`;
