@@ -108,7 +108,7 @@ window.Atlas = window.Atlas || {};
     for (const g of T.glossary) add("term", g.t, T.cats[g.cat], [g.t, g.alt], g.d, true, () => Atlas.go("terms", "g-" + g.t.toLowerCase()));
     for (const [id, v] of Object.entries(Atlas.VIDEOS)) {
       v.chapters.forEach((c, i) => add("video", c.title, `Video: ${v.title}`, [c.title], v.title, true,
-        () => (id === "intro" ? Atlas.go("intro", i) : Atlas.go("videos", `${id}~${i}`))));
+        () => Atlas.go("videos", `${id}~${i}`)));
     }
     for (const g of Atlas.GUIDES) {
       add("guide", `${g.n} study guide`, `Study guide · ${g.ref}`, [g.n, `${g.n} study guide`], g.items.map((x) => x.t).join(" "), true, () => Atlas.go("guides", g.id));

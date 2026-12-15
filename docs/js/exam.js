@@ -16,6 +16,8 @@ Atlas.views = Atlas.views || {};
     { id: "anatomy", n: "Anatomy and Physiology", what: "Bones, muscles, joints, organs and body terms", decks: ["Anatomy"] },
   ];
   const PASS_EACH = 70, PASS_AVERAGE = 75, LENGTHS = [10, 25, 50], LONGEST = 200;
+  /** The written exams' pass marks (Handbook 1.10-1.11), which Daily review grades a session against too. */
+  Atlas.PASS_MARKS = { each: PASS_EACH, average: PASS_AVERAGE };
 
   /* An answer too long to read as an option is skipped. */
   const usable = (v) => v && v.length <= LONGEST;
@@ -46,56 +48,77 @@ Atlas.views = Atlas.views || {};
   const givesAway = (c, right, wrong) => shares(named(c), right) && !wrong.some((w) => shares(named(c), w));
   const namesItsTopic = (o, v, c) => shares(words(o.title).filter((w) => !named(c).some((t) => same(w, t))), v);
 
-  /**
-   * Multiple-choice questions for one written exam. Each takes one fact of a deck card as the
-   * right answer. Its wrong options are the card's own written ones (`wrong`, by fact label)
-   * when it has them; otherwise the same fact from other cards of the same kind, first from its
-   * neighbourhood (`near`, else the same `sub`), leaving out any that name their own card's
-   * topic, and picked among those nearest the right answer's shape. A card whose facts each
-   * name a term (the body terms) is asked the other way: its definition, with the section's
-   * other terms as wrong options. A fact the title gives away (`notAsked`), or an answer that
-   * gives itself away, is not asked. Returns as many as the deck allows, up to n, each with its
-   * question (`ask`), the line under it (`note`) and how the results list names it (`asked`).
+  /*
+   * One fact of card c as a question, its options drawn from the cards of its written exam, or
+   * null when it can't be asked fairly. A fact is asked as itself: its wrong options are the
+   * card's own written ones (`wrong`, by fact label) when it has them; otherwise the same fact
+   * from other cards of the same kind, first from its neighbourhood (`near`, else the same
+   * `sub`), leaving out any that name their own card's topic, and picked among those nearest
+   * the right answer's shape. A body term's fact is asked the other way: its definition, with
+   * the section's other terms as wrong options. A fact the title gives away (`notAsked`), or an
+   * answer that gives itself away, is not asked.
    */
-  Atlas.examQuestions = function (examId, n, rand = Math.random) {
-    const exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === examId);
-    const cards = Atlas.deck().filter((c) => exam.decks.includes(c.exam));
-    const hood = (c) => c.near || c.sub;
-    const pool = (c, label, right, close) => [...new Set(cards.filter((o) => o !== c && o.kind === c.kind && (!close || hood(o) === hood(c)))
+  const examOf = (c) => Atlas.WRITTEN_EXAMS.find((e) => e.decks.includes(c.exam));
+  const deckOf = (exam) => Atlas.deck().filter((o) => exam.decks.includes(o.exam));
+  const examCards = (c) => deckOf(examOf(c));
+  function asFact(cards, c, label, right, rand) {
+    if (!usable(right) || (c.notAsked || []).includes(label)) return null;
+    const ask = label === "Answer" ? c.title : `${c.title}: ${label}?`, asked = label === "Answer" ? c.title : `${c.title}: ${label}`;
+    const note = label === "Answer" ? "" : c.sub;
+    const own = c.wrong && c.wrong[label];
+    if (own) return { label, right, wrong: shuffle([...own], rand).slice(0, 3), ask, note, asked };
+    const hood = (o) => o.near || o.sub;
+    const pool = (close) => [...new Set(cards.filter((o) => o !== c && o.kind === c.kind && (!close || hood(o) === hood(c)))
       .flatMap((o) => o.facts.filter(([k, v]) => k === label && usable(v) && v !== right && parts(v) === parts(right) && !namesItsTopic(o, v, c))
         .map(([, v]) => v)))];
-    const pick = (list, right) => shuffle(list.sort((a, b) => lengthGap(a, right) - lengthGap(b, right)).slice(0, NEAREST), rand).slice(0, 3);
+    let wrong = pool(true);
+    if (wrong.length < 3) wrong = pool(false);
+    if (wrong.length < 3) return null;
+    wrong = pick(wrong, right, rand);
+    if (standsOut(right, wrong) || givesAway(c, right, wrong)) return null;
+    return { label, right, wrong, ask, note, asked };
+  }
+  function asTerm(cards, c, label, def, rand) {
     /* The section's terms: labels that only one card uses ("Who does it" and "Meaning" are not terms). */
-    const terms = (c) => {
-      const labels = cards.filter((o) => o.kind === c.kind && o.sub === c.sub).flatMap((o) => o.facts.map(([k]) => k));
-      return labels.filter((k) => labels.indexOf(k) === labels.lastIndexOf(k));
-    };
+    const labels = cards.filter((o) => o.kind === c.kind && o.sub === c.sub).flatMap((o) => o.facts.map(([k]) => k));
+    const terms = labels.filter((k) => labels.indexOf(k) === labels.lastIndexOf(k));
+    if (c.kind !== "Body term" || !usable(def) || (c.notAsked || []).includes(label) || def.toLowerCase().includes(label.toLowerCase()) || !terms.includes(label)) return null;
+    const wrong = pick(terms.filter((t) => t !== label), label, rand);
+    if (wrong.length < 3 || standsOut(label, wrong)) return null;
+    return { label, right: label, wrong, ask: `Which term means this? ${def}`, note: c.sub, asked: def };
+  }
+  const pick = (list, right, rand) => shuffle(list.sort((a, b) => lengthGap(a, right) - lengthGap(b, right)).slice(0, NEAREST), rand).slice(0, 3);
+  const withOpts = (q, rand) => q && { ...q, opts: shuffle([q.right, ...q.wrong], rand) };
+
+  /**
+   * One fact of a deck card as a multiple-choice question ({ label, right, wrong, opts, ask,
+   * note, asked }), or null; Daily review asks new cards this way.
+   */
+  Atlas.factQuestion = (c, label, rand = Math.random) => {
+    const cards = examCards(c), v = c.facts.find(([k]) => k === label)[1];
+    return withOpts(asFact(cards, c, label, v, rand) || asTerm(cards, c, label, v, rand), rand);
+  };
+
+  /**
+   * Multiple-choice questions from the given deck cards, one fact of a card each (see asFact and
+   * asTerm), with wrong options from each card's written exam. Returns as many as the cards
+   * allow, up to n, each with its question (`ask`), the line under it (`note`) and how the
+   * results list names it (`asked`).
+   */
+  Atlas.quizQuestions = function (cards, n, rand = Math.random) {
+    const pools = new Map(Atlas.WRITTEN_EXAMS.map((e) => [e, deckOf(e)]));
     const out = [];
     for (const c of shuffle([...cards], rand)) {
       if (out.length >= n) break;
-      const choices = shuffle(c.facts.filter(([label, v]) => usable(v) && !(c.notAsked || []).includes(label)), rand);
-      const q = choices.reduce((found, [label, right]) => {
-        if (found) return found;
-        const ask = label === "Answer" ? c.title : `${c.title}: ${label}?`, asked = label === "Answer" ? c.title : `${c.title}: ${label}`;
-        const note = label === "Answer" ? "" : c.sub;
-        const own = c.wrong && c.wrong[label];
-        if (own) return { label, right, wrong: shuffle([...own], rand).slice(0, 3), ask, note, asked };
-        let wrong = pool(c, label, right, true);
-        if (wrong.length < 3) wrong = pool(c, label, right, false);
-        if (wrong.length < 3) return null;
-        wrong = pick(wrong, right);
-        if (standsOut(right, wrong) || givesAway(c, right, wrong)) return null;
-        return { label, right, wrong, ask, note, asked };
-      }, null) || choices.reduce((found, [label, def]) => {
-        if (found || c.kind !== "Body term" || def.toLowerCase().includes(label.toLowerCase()) || !terms(c).includes(label)) return found;
-        const wrong = pick(terms(c).filter((t) => t !== label), label);
-        if (wrong.length < 3 || standsOut(label, wrong)) return null;
-        return { label, right: label, wrong, ask: `Which term means this? ${def}`, note: c.sub, asked: def };
-      }, null);
-      if (q) out.push({ card: c, ...q, opts: shuffle([q.right, ...q.wrong], rand) });
+      const pool = pools.get(examOf(c)), choices = shuffle([...c.facts], rand);
+      const q = choices.reduce((found, [label, v]) => found || asFact(pool, c, label, v, rand), null)
+        || choices.reduce((found, [label, v]) => found || asTerm(pool, c, label, v, rand), null);
+      if (q) out.push({ card: c, ...withOpts(q, rand) });
     }
     return out;
   };
+  /** Multiple-choice questions for one written exam (Atlas.quizQuestions over its cards). */
+  Atlas.examQuestions = (examId, n, rand = Math.random) => Atlas.quizQuestions(deckOf(Atlas.WRITTEN_EXAMS.find((e) => e.id === examId)), n, rand);
 
   /** Whether the latest scores pass: every exam at least 70%, and the three averaging 75%. */
   Atlas.examVerdict = function (scores) {
@@ -105,7 +128,78 @@ Atlas.views = Atlas.views || {};
     return { avg, pass: done.every((s) => s >= PASS_EACH) && avg >= PASS_AVERAGE };
   };
 
-  const S = { exam: null, qs: [], i: 0, picks: [], len: 25, done: false };
+  /**
+   * A multiple-choice quiz drawn into el(): one question at a time with Back and Next, nothing
+   * marked until you finish, then the score against the 70% mark and what you missed, which you
+   * can send to the Daily review. The Practice exams and the study guides' quizzes both run on
+   * it. title names it; onFinish(pct) records the score; extra() adds html under the result;
+   * again is the label of the button that, like Quit, calls onQuit().
+   */
+  Atlas.Quiz = function ({ el, title, qs, again, onFinish, onQuit, extra }) {
+    const S = { i: 0, picks: qs.map(() => undefined), done: false };
+    const rightCount = () => qs.filter((q, i) => q.opts[S.picks[i]] === q.right).length;
+    function question() {
+      const q = qs[S.i], left = S.picks.filter((p) => p === undefined).length;
+      return `<div class="ex-wrap"><div class="panel quiz-card ex-q">
+        <p class="eyebrow">${esc(title)} · question ${S.i + 1} of ${qs.length}</p>
+        <div class="quiz-q" tabindex="-1">${esc(q.ask)}</div>${q.note ? `<p class="muted">${esc(q.note)}</p>` : ""}
+        <div class="options" role="group" aria-label="Choices">${q.opts.map((o, i) =>
+          `<button type="button" data-ex-pick="${i}" aria-pressed="${S.picks[S.i] === i}" class="${S.picks[S.i] === i ? "picked" : ""}">${esc(o)}</button>`).join("")}</div>
+        <div class="rv-actions">
+          <button class="btn ghost" type="button" data-ex-nav="-1" ${S.i === 0 ? "disabled" : ""}>Back</button>
+          ${S.i < qs.length - 1 ? `<button class="btn" type="button" data-ex-nav="1">Next</button>` : ""}
+          <button class="btn ${S.i === qs.length - 1 ? "" : "ghost"}" type="button" data-ex-finish>Finish${left ? ` (${left} unanswered)` : ""}</button>
+          <button class="btn ghost" type="button" data-ex-quit>Quit</button>
+        </div>
+      </div></div>`;
+    }
+    function result() {
+      const right = rightCount(), pct = Math.round((100 * right) / qs.length);
+      const missed = qs.map((q, i) => ({ q, pick: q.opts[S.picks[i]] })).filter((m) => m.pick !== m.q.right);
+      return `<div class="ex-wrap">
+        <div class="panel ex-result"><p class="eyebrow">${esc(title)}</p>
+          <div class="score" tabindex="-1"><div><b>${pct}%</b>score</div><div><b>${right}/${qs.length}</b>right</div></div>
+          <p>${pct >= PASS_EACH ? `${Atlas.badge("course", "Pass")} At least 70%, the minimum for each written exam.` : `<span class="ex-fail">Below 70%</span>, the minimum for each written exam.`}</p>
+          <div class="chips"><button class="btn" type="button" data-ex-quit>${esc(again)}</button>
+            ${missed.length ? `<button class="btn ghost" type="button" data-ex-review>Add the ${missed.length} you missed to your review</button>` : ""}</div>
+          <p class="rv-io-msg" id="ex-msg" role="status"></p>
+        </div>
+        ${missed.length ? `<div class="panel ex-missed"><h3>What you missed</h3><ol>${missed.map(({ q, pick }) => `<li>
+          <p><b>${esc(q.asked)}</b></p>
+          <p>Right answer: ${esc(q.right)}</p>
+          <p class="muted">${pick === undefined ? "Not answered" : `Your answer: ${esc(pick)}`}</p>
+          <p class="context-line">${q.card.ref ? `<span class="src">${esc(q.card.ref)}</span> ` : ""}<a href="${q.card.open}">Open its page</a></p></li>`).join("")}</ol></div>` : ""}
+        ${extra ? extra() : ""}
+      </div>`;
+    }
+    function render() { el().innerHTML = S.done ? result() : question(); }
+    /** Handle a click inside the quiz; false when it wasn't one of the quiz's buttons. */
+    function click(e) {
+      const t = e.target.closest("button");
+      if (!t) return false;
+      const d = t.dataset;
+      if (d.exPick) S.picks[S.i] = Number(d.exPick);
+      else if (d.exNav) S.i += Number(d.exNav);
+      else if ("exFinish" in d) { S.done = true; onFinish(Math.round((100 * rightCount()) / qs.length)); }
+      else if ("exQuit" in d) { onQuit(); return true; }
+      else if ("exReview" in d) {
+        const keys = [...new Set(qs.filter((q, i) => q.opts[S.picks[i]] !== q.right).map((q) => q.card.key))];
+        keys.forEach((k) => Atlas.progress.rate(k, false));
+        t.disabled = true;
+        el().querySelector("#ex-msg").textContent = `Added. ${keys.length === 1 ? "It comes" : "They come"} back in tomorrow's review.`;
+        return true;
+      } else return false;
+      render();
+      if (d.exNav || "exFinish" in d) el().scrollIntoView({ block: "start" });
+      /* The screen is rebuilt, so put focus back where a keyboard or screen reader user expects it. */
+      const f = el().querySelector(d.exPick ? `[data-ex-pick="${d.exPick}"]` : d.exNav ? ".quiz-q" : ".ex-result .score");
+      if (f) f.focus({ preventScroll: true });
+      return true;
+    }
+    return { render, click, finished: () => S.done };
+  };
+
+  const S = { run: null, len: 25 };
   const $ = (sel) => document.querySelector(sel);
   const root = () => $("#view-exam");
   const latest = (id) => (Atlas.progress.exam(id) || {}).pct;
@@ -135,78 +229,30 @@ Atlas.views = Atlas.views || {};
     </div>`;
   }
 
-  function questionScreen() {
-    const q = S.qs[S.i], exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === S.exam), left = S.picks.filter((p) => p === undefined).length;
-    return `<div class="ex-wrap"><div class="panel quiz-card ex-q">
-      <p class="eyebrow">${esc(exam.n)} · question ${S.i + 1} of ${S.qs.length}</p>
-      <div class="quiz-q" tabindex="-1">${esc(q.ask)}</div>${q.note ? `<p class="muted">${esc(q.note)}</p>` : ""}
-      <div class="options" role="group" aria-label="Choices">${q.opts.map((o, i) =>
-        `<button type="button" data-ex-pick="${i}" aria-pressed="${S.picks[S.i] === i}" class="${S.picks[S.i] === i ? "picked" : ""}">${esc(o)}</button>`).join("")}</div>
-      <div class="rv-actions">
-        <button class="btn ghost" type="button" data-ex-nav="-1" ${S.i === 0 ? "disabled" : ""}>Back</button>
-        ${S.i < S.qs.length - 1 ? `<button class="btn" type="button" data-ex-nav="1">Next</button>` : ""}
-        <button class="btn ${S.i === S.qs.length - 1 ? "" : "ghost"}" type="button" data-ex-finish>Finish${left ? ` (${left} unanswered)` : ""}</button>
-        <button class="btn ghost" type="button" data-ex-quit>Quit</button>
-      </div>
-    </div></div>`;
-  }
-
-  function resultScreen() {
-    const right = S.qs.filter((q, i) => q.opts[S.picks[i]] === q.right).length, pct = Math.round((100 * right) / S.qs.length);
-    const missed = S.qs.map((q, i) => ({ q, pick: q.opts[S.picks[i]] })).filter((m) => m.pick !== m.q.right);
-    const exam = Atlas.WRITTEN_EXAMS.find((e) => e.id === S.exam);
-    return `<div class="ex-wrap">
-      <div class="panel ex-result"><p class="eyebrow">${esc(exam.n)}</p>
-        <div class="score" tabindex="-1"><div><b>${pct}%</b>score</div><div><b>${right}/${S.qs.length}</b>right</div></div>
-        <p>${pct >= PASS_EACH ? `${Atlas.badge("course", "Pass")} At least 70%, the minimum for each written exam.` : `<span class="ex-fail">Below 70%</span>, the minimum for each written exam.`}</p>
-        <div class="chips"><button class="btn" type="button" data-ex-again>Another practice exam</button>
-          ${missed.length ? `<button class="btn ghost" type="button" data-ex-review>Add the ${missed.length} you missed to your review</button>` : ""}</div>
-        <p class="rv-io-msg" id="ex-msg" role="status"></p>
-      </div>
-      ${missed.length ? `<div class="panel ex-missed"><h3>What you missed</h3><ol>${missed.map(({ q, pick }) => `<li>
-        <p><b>${esc(q.asked)}</b></p>
-        <p>Right answer: ${esc(q.right)}</p>
-        <p class="muted">${pick === undefined ? "Not answered" : `Your answer: ${esc(pick)}`}</p>
-        <p class="context-line">${q.card.ref ? `<span class="src">${esc(q.card.ref)}</span> ` : ""}<a href="${q.card.open}">Open its page</a></p></li>`).join("")}</ol></div>` : ""}
-      ${scoreboard()}
-    </div>`;
-  }
-
   function render() {
-    root().innerHTML = !S.exam ? startScreen() : S.done ? resultScreen() : questionScreen();
+    if (S.run) S.run.render(); else root().innerHTML = startScreen();
   }
 
   function onClick(e) {
+    if (S.run && S.run.click(e)) return;
     const t = e.target.closest("button");
     if (!t) return;
     const d = t.dataset;
     if (d.exLen) S.len = Number(d.exLen);
     else if (d.exStart) {
-      S.exam = d.exStart; S.qs = Atlas.examQuestions(S.exam, S.len); S.i = 0; S.picks = S.qs.map(() => undefined); S.done = false;
-    } else if (d.exPick) S.picks[S.i] = Number(d.exPick);
-    else if (d.exNav) S.i += Number(d.exNav);
-    else if ("exFinish" in d) {
-      S.done = true;
-      const right = S.qs.filter((q, i) => q.opts[S.picks[i]] === q.right).length;
-      Atlas.progress.recordExam(S.exam, Math.round((100 * right) / S.qs.length));
-    } else if ("exQuit" in d || "exAgain" in d) S.exam = null;
-    else if ("exReview" in d) {
-      const keys = [...new Set(S.qs.filter((q, i) => q.opts[S.picks[i]] !== q.right).map((q) => q.card.key))];
-      keys.forEach((k) => Atlas.progress.rate(k, false));
-      t.disabled = true;
-      $("#ex-msg").textContent = `Added. ${keys.length === 1 ? "It comes" : "They come"} back in tomorrow's review.`;
-      return;
+      const exam = Atlas.WRITTEN_EXAMS.find((x) => x.id === d.exStart);
+      S.run = Atlas.Quiz({
+        el: root, title: exam.n, qs: Atlas.examQuestions(exam.id, S.len), again: "Another practice exam", extra: scoreboard,
+        onFinish: (pct) => Atlas.progress.recordExam(exam.id, pct),
+        onQuit: () => { S.run = null; render(); const b = root().querySelector("[data-ex-start]"); if (b) b.focus({ preventScroll: true }); },
+      });
     } else return;
     render();
-    if (d.exStart || d.exNav || "exFinish" in d) root().scrollIntoView({ block: "start" });
-    /* The screen is rebuilt, so put focus back where a keyboard or screen reader user expects it. */
-    const next = d.exPick ? `[data-ex-pick="${d.exPick}"]` : d.exLen ? `[data-ex-len="${d.exLen}"]`
-      : d.exStart || d.exNav ? ".quiz-q" : "exFinish" in d ? ".ex-result .score" : "[data-ex-start]";
-    const el = root().querySelector(next);
-    if (el) el.focus({ preventScroll: true });
+    if (d.exStart) { root().scrollIntoView({ block: "start" }); root().querySelector(".quiz-q").focus({ preventScroll: true }); }
+    else root().querySelector(`[data-ex-len="${d.exLen}"]`).focus({ preventScroll: true });
   }
 
   Atlas.views.exam = function () { root().addEventListener("click", onClick); };
   /* Each visit opens on the exam list, unless an exam is under way. */
-  Atlas.examRefresh = () => { if (!S.exam || S.done) S.exam = null; render(); };
+  Atlas.examRefresh = () => { if (S.run && S.run.finished()) S.run = null; render(); };
 })();

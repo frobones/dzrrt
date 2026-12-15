@@ -23,6 +23,12 @@ Atlas.EXAM_WRONG = {
   "art:20": {
     "Condition": ["Shoulder dislocation", "Stiffness of the jaw", "Weakness of the arm"]
   },
+  "p:GB21": {
+    "Where": ["Back of the shoulder, in the hollow at the center of the shoulder blade, below its spine.", "Base of the neck, beside the spinous process of C7, on the inner edge of the trapezius.", "Front of the shoulder, in the hollow below the outer end of the collarbone."]
+  },
+  "p:CV8": {
+    "Where": ["Midline, 1.5 cun below the navel.", "Midline, 4 cun above the navel.", "2 cun to the side of the navel."]
+  },
   "p:LV2": {
     "Where": ["Top of the foot, in the hollow between the 1st and 2nd metatarsal bones.", "Sole of the foot, in the hollow between the 2nd and 3rd metatarsals, a third of the way from the toes.", "Top of the foot, at the edge of the web between the 4th and 5th toes."]
   },

@@ -442,7 +442,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/today.js` | The Today view, the front page: Start here, the day's review, where you left off, and the study pages by exam with how much of each is known |
 | `docs/js/data/exam-wrong.js` | Written wrong answers for the practice exams, by review card key and fact label, for fact cards whose wrong options can't be borrowed from other cards without the topic or the card's name giving the answer away |
 | `docs/js/data/guides.js` | The exam study guides (Handbook 3.4-3.8, 4.54, 2.2-2.3, 5.4, 6.3) as checklist topics in our own words, each with its handbook label, links to the pages and videos that cover it, and the review cards that count towards it |
-| `docs/js/guides.js` | The Study guides view: each guide's topics beside a panel with the picked topic's links and review cards (Test me and Practice); a topic is known when all its cards are known |
+| `docs/js/guides.js` | The Study guides view: each guide's topics beside a panel with the picked topic's links and review cards with their answers, and a multiple-choice quiz on the whole guide (`Atlas.Quiz`); a topic is known when all its cards are known |
 | `docs/js/data/cases.js` | Client cases: a made-up client, the steps of working out the session (each with its source), and the referral notes |
 | `docs/js/cases.js` | The Client cases view: worked, partly blank and blank |
 | `docs/js/data/asian.js` | The Asian Medicine reading pages: Foundations (the 3.4-3.7 study guide topics over 3.9-3.61) and Chuden Ichi additions (3.89-3.101, with the 3.46 topicals). Each section has our-own-words summaries, its handbook label, its video chapter and its questions (review cards `am:<id>`, prefixed by the section id, tested in the study guide). A section can name a figure (`fig`) and a one-line reason to remember it (`why`); a group can show its items as tiles (`show: "tiles"`, the words before the first colon as the heading), as dated rows (`show: "timeline"`, items that start with a year and a colon), as numbered steps (`"steps"`), as a rule or referral callout (`"rule"`, `"refer"`), as a table (`"table"`, with `cols` and rows of cells), side by side with its neighbours (`half: true`), beside its figure (`figWords: true`) or fold away (`fold: true`). Every question card, here and in `organs.js`, `kata-theory.js`, `anatomy-regions.js` and `dzrsi.js`, carries `x`: three wrong answers for the practice exams, clearly wrong by the course and about as long as the right answer |
@@ -450,14 +450,13 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/data/kata-theory.js` | The kata in theory reading page (Kata and arts): what the kata works in channel terms, the three back lines, the channels under the kata, pregnancy and the pre-session questions (review cards `kt:<id>`) |
 | `docs/js/reading.js` | The four reading page views (`Atlas.READING`: Foundations, Chuden Ichi additions, Organs and systems, The kata in theory), with `Atlas.readingGo`, `Atlas.readingPageOf` and `Atlas.readingSections`. A new reading page needs a data file, an entry in `Atlas.READING`, a view section and a place in `Atlas.NAV` |
 | `docs/js/figures.js` | `Atlas.FIGURES`: the labeled diagrams that reading page and DZRSI sections (and their groups) name with `fig`, in Five Phase colors, with labels in the content's own words. `Atlas.groupsHtml` (`app.js`) draws a card's groups: tiles, lists, figures and folds |
-| `docs/js/exam.js` | The Practice exams view: `Atlas.WRITTEN_EXAMS` (the three written exams of Handbook 1.11 and the deck exams each draws on), `Atlas.examQuestions` (multiple-choice questions from the deck's facts, with written wrong answers where a card has them, otherwise options borrowed from the card's neighbourhood, `near`, that don't name their own topic and are nearest in shape), and scoring against the pass marks; results are saved through `Atlas.progress` |
-| `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view |
+| `docs/js/exam.js` | The Practice exams view: `Atlas.WRITTEN_EXAMS` (the three written exams of Handbook 1.11 and the deck exams each draws on), `Atlas.factQuestion` (one fact of a card as multiple choice, which Daily review uses too), `Atlas.quizQuestions` and `Atlas.examQuestions` (multiple-choice questions from deck cards' facts, with written wrong answers where a card has them, otherwise options borrowed from the card's neighbourhood, `near`, that don't name their own topic and are nearest in shape), `Atlas.Quiz` (the multiple-choice screens the practice exams and the study guides' quizzes share), and scoring against the pass marks; results are saved through `Atlas.progress` |
+| `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view: an endless stream (due, then new, then ahead-of-schedule cards), asked a fact at a time as multiple choice (`Atlas.factQuestion` in `exam.js`) or whole and self-graded in Hard mode, leaving out the kata steps (`Atlas.inReview`, which also decides what counts as known), graded on stopping against `Atlas.PASS_MARKS` (`exam.js`) |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, the Muscles questions on the 3D body, and the Standards and History questions |
 | `docs/js/dzrsi.js` | The Standards and History view (the DZRSI written exam's two subjects), laid out like the reading pages |
-| `docs/js/video.js` | `Atlas.videoPlayer`, the player both video tabs use: the video with captions, its chapter list and the transcript |
-| `docs/js/intro.js` | The Intro view: the intro video in the shared player |
-| `docs/js/videos.js` | The Videos view: the episode list beside the player, grouped by exam (`SERIES` sets the order, each episode's exam and its summary), and the chosen episode in the shared player |
+| `docs/js/video.js` | `Atlas.videoPlayer`, the Videos tab's player: the video with captions, its chapter list and the transcript |
+| `docs/js/videos.js` | The Videos view: the intro (under Start here) and the episode list beside the player, grouped by exam (`SERIES` sets the order, each video's exam and its summary), and the chosen episode in the shared player |
 | `docs/js/data/video-<id>.js` | Generated by `tools/video/publish_video.mjs`: one video's title, files, chapters, handbook references and transcript, in `Atlas.VIDEOS` |
 | `docs/media/<id>/` | Each video's rendered files, captions and cover, named by version (`five-phases-v1.mp4`) |
 | `video/_shared/` | What the videos share: the ink-wash look (`look.json`) and the drawing helpers: `ink.js` (all), `trace.js` (channel figures), `signs.js` (pathogen and pain signs), `pull.js` (muscle lines of pull), `cards.js` (text cards and timeline) |
@@ -545,7 +544,7 @@ tour, with the movement left empty when none is picked),
 `#ph-<phase>`, `#dz-<DZRSI section>` (its part, scrolled to the section),
 `#tm-<body term card>` (`dir-<id>`, `plane-<id>`, `move-<id>` or `g-<glossary term>`),
 `#cx-<Two Lenses complaint>`,
-`#v-<video>` (`#v-<video>~<chapter>` cues a chapter, and `#intro~<chapter>` the intro's),
+`#v-<video>` (`#v-<video>~<chapter>` cues a chapter; the old `#intro~<chapter>` links open the intro there),
 `#sg-<study guide>` (`#sg-<study guide>~<topic>` picks a topic), `#case-<client case>`,
 a reading page section (`#am-<section>` on Foundations or Chuden Ichi additions, whichever
 holds it, `#or-<section>` and `#kt-<section>`) and `#c-<node>`, a Connections node key such as `p:LI4` (names URL-encoded).
@@ -618,7 +617,7 @@ it, not where the 2D figure does.
 
 ### Videos
 
-The Intro and Videos tabs play narrated videos made with explainroo, one project per
+The Videos tab plays narrated videos made with explainroo, one project per
 video in `video/`. The README gives the commands to re-render and publish one, and what a
 new episode needs on the site.
 

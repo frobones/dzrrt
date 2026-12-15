@@ -88,7 +88,6 @@ const videoChapter = (id, ch) => {
 const sections = Atlas.readingSections();
 const RESOLVERS = [
   [/^v-([^~]+)(?:~(\d+))?$/, (m) => videoChapter(m[1], m[2])],
-  [/^intro~(\d+)$/, (m) => videoChapter("intro", m[1])],
   [/^kata-(\d+)$/, (m) => Boolean(Atlas.KATA[Number(m[1])])],
   [/^art-(\d+)$/, (m) => Atlas.ARTS.some((a) => String(a.n) === m[1])],
   [/^p-(.+)$/, (m) => Boolean(Atlas.POINTS[m[1]])],

@@ -43,7 +43,7 @@ Atlas.ASIAN = {
           { id: "tao-order", q: "Give the order of creation.", a: "The Tao, then Yin and Yang as it takes form, then the Ten Thousand Things.", x: ["Yin and Yang, then the Tao that joins them, then the Ten Thousand Things.","The Ten Thousand Things, then Yin and Yang as they divide, then the Tao.","The Tao, then the Ten Thousand Things as it takes form, then Yin and Yang."] },
           { id: "tao-yi", q: "What is Yi, which organ does it work through, and what does it do?", a: "Intention (natural law within the Tao, intention rather than thought). It works through the Spleen and directs the Qi.", x: ["Thought (the reasoning mind, thought rather than intention). It works through the Heart and directs the Blood.","Will (the drive held in the Essence, will rather than intention). It works through the Kidney and stores the Jing.","Spirit (the vitality shining out of the eyes, spirit rather than thought). It works through the Heart and houses the Shen."] },
         ],
-        watch: ["intro~1", "Intro: the Tao"],
+        watch: ["v-intro~1", "Intro: the Tao"],
       },
       {
         id: "yinyang", t: "Yin and Yang", ref: "3.10-3.11",
@@ -76,7 +76,7 @@ Atlas.ASIAN = {
           { id: "yinyang-disease", q: "A client is cold, sleepy, pale, wants to be covered and has loose stools. Yin or Yang signs?", a: "Yin signs (also chronic, slow onset, weak voice, no thirst, pale tongue, empty pulse).", x: ["Yang signs (also acute, rapid onset, loud voice, thirst, red tongue, full pulse).","Yang signs (also restless, red face, scanty dark urine, constipation, full pulse).","Yang signs from Heat (also fever, thirst, red tongue with yellow coat, full pulse)."] },
           { id: "yinyang-acute", q: "Is an acute illness with rapid onset Yin or Yang?", a: "Yang. Chronic, gradual illness is Yin.", x: ["Yin. Chronic, gradual illness is Yang.","Yin. Chronic, gradual illness is also Yin.","Neither. Onset speed is not a Yin-Yang sign."] },
         ],
-        watch: ["intro~3", "Intro: Yin and Yang"],
+        watch: ["v-intro~3", "Intro: Yin and Yang"],
         see: [["phases", "Five Phases"]],
       },
       {
@@ -123,7 +123,7 @@ Atlas.ASIAN = {
           { id: "qi-yuan", q: "Where does Yuan Qi live, and where does it come out?", a: "In the Kidney, derived from Jing. It comes out at the Source points.", x: ["In the chest, derived from food and air. It comes out at the Shu points.","In the Spleen, derived from food. It comes out at the Mu points.","In the Heart, derived from Shen. It comes out at the Luo points."] },
           { id: "qi-dis", q: "Name the four disharmonies of Qi and a sign of each.", a: "Deficient (fatigue), collapsed (prolapse, a dropping feeling), stagnant (dull achy pain, worse with activity), rebellious (vomiting, coughing, flatulence).", x: ["Deficient (prolapse, a dropping feeling), collapsed (fatigue), stagnant (vomiting, coughing, flatulence), rebellious (dull achy pain, worse with activity).","Deficient (fatigue), congealed (sharp, stabbing, fixed pain), stagnant (dull achy pain, worse at rest), heated (fever, rash, bleeding).","Excess (bloating, fullness), cold (cramps, stiff joints), damp (swelling, a heavy chest), dry (dry skin, cracked lips, dry stools)."] },
         ],
-        watch: ["intro~4", "Intro: Qi"],
+        watch: ["v-intro~4", "Intro: Qi"],
       },
       {
         id: "blood", t: "Blood", ref: "3.18-3.19",
@@ -151,7 +151,7 @@ Atlas.ASIAN = {
           { id: "blood-stag", q: "Describe the pain of stagnant Blood.", a: "Sharp, stabbing and fixed in place, worse with inactivity.", x: ["Dull and achy, moving about, worse with activity.","Heavy and aching, worse in humid weather and at rest.","Sharp and wandering from place to place, eased by rest."] },
           { id: "blood-def", q: "Give signs of deficient Blood.", a: "Restlessness, insomnia, vague anxiety, irritability, an uneasy mind.", x: ["Fever, rash and bleeding, with a red face and thirst.","Fatigue, prolapse, a dropping feeling, a weak voice and shallow breath.","Sharp, stabbing, fixed pain that is worse with inactivity."] },
         ],
-        watch: ["intro~7", "Intro: Blood and Body Fluids"],
+        watch: ["v-intro~7", "Intro: Blood and Body Fluids"],
       },
       {
         id: "fluids", t: "Body Fluids (Jin-Ye)", ref: "3.20",
@@ -172,7 +172,7 @@ Atlas.ASIAN = {
           { id: "fluids-origin", q: "Which organ is the origin of fluids?", a: "The Stomach.", x: ["The Kidney.","The Spleen.","The Lung."] },
           { id: "fluids-dis", q: "What happens when Body Fluids are deficient, and when they accumulate?", a: "Deficient: dryness and dehydration. Accumulated: phlegm and edema.", x: ["Deficient: phlegm and edema. Accumulated: dryness and dehydration.","Deficient: fever, rash and bleeding. Accumulated: cramps and spasms.","Deficient: fatigue and prolapse. Accumulated: dull, achy pain."] },
         ],
-        watch: ["intro~7", "Intro: Blood and Body Fluids"],
+        watch: ["v-intro~7", "Intro: Blood and Body Fluids"],
       },
       {
         id: "jing", t: "Jing (Essence) and Shen", ref: "3.21-3.22",
@@ -200,7 +200,7 @@ Atlas.ASIAN = {
           { id: "jing-deplete", q: "What depletes Jing?", a: "Excess: overwork, overeating or eating poorly.", x: ["Cold: winter weather, cold food and cold drinks.","Rest: sleeping long, fasting or eating simply.","Wind: drafts, sudden chills and changing weather."] },
           { id: "jing-shen", q: "Where does Shen reside, and where can you see it?", a: "In the Heart. It shines out of the eyes.", x: ["In the Kidneys. It shows in the hair.","In the Liver. It shows in the nails.","In the Spleen. It shows in the lips."] },
         ],
-        watch: ["intro~8", "Intro: Jing and Shen"],
+        watch: ["v-intro~8", "Intro: Jing and Shen"],
       },
       {
         id: "treasures", t: "The Three Treasures", ref: "3.23-3.25",
@@ -222,7 +222,7 @@ Atlas.ASIAN = {
           { id: "treasures-corr", q: "Which treasure corresponds to Heaven, to the person, and to Earth?", a: "Shen to Heaven, Qi to the person, Jing to Earth.", x: ["Jing to Heaven, Qi to the person, Shen to Earth.","Qi to Heaven, Shen to the person, Jing to Earth.","Shen to Heaven, Jing to the person, Qi to Earth."] },
           { id: "treasures-fate", q: "How does the handbook describe Jing with fate and destiny?", a: "Jing is fate, the cards you are dealt at birth; destiny is how you play them.", x: ["Jing is destiny, the cards you are dealt at birth; fate is how you play them.","Jing is destiny, how you play your cards; fate is the Shen you build each day.","Jing is neither; fate is the Qi you make, destiny the Shen you are given."] },
         ],
-        watch: ["intro~9", "Intro: the Three Treasures"],
+        watch: ["v-intro~9", "Intro: the Three Treasures"],
       },
       {
         id: "channels", t: "Channels and how disease moves", ref: "3.26",
