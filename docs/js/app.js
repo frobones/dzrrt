@@ -193,8 +193,20 @@ window.Atlas = window.Atlas || {};
     ] },
     { id: "videos", n: "Videos", view: "videos" },
   ];
-  /* The header place a page belongs to: its first listing, so Anatomy lights Learn. */
-  const placeOf = (view) => Atlas.NAV.find((p) => p.view === view || (p.groups || []).some((g) => g.items.some(([v]) => v === view)));
+  /*
+   * The header place a page belongs to: the menu it was last opened from, otherwise its first
+   * listing, so Anatomy lights Explore when picked there and Learn from a link or search.
+   */
+  let picked = null;
+  const placeOf = (view) => (picked && picked.view === view && Atlas.NAV.find((p) => p.id === picked.place))
+    || Atlas.NAV.find((p) => p.view === view || (p.groups || []).some((g) => g.items.some(([v]) => v === view)));
+
+  function markNav(view) {
+    const place = placeOf(view);
+    document.querySelectorAll("#nav .nav-top").forEach((t) => t.setAttribute("aria-current", place && t.dataset.place === place.id ? "page" : "false"));
+    document.querySelectorAll("#nav .nav-menu a").forEach((a) => a.setAttribute("aria-current",
+      a.getAttribute("href") === "#" + view && place && a.closest(".nav-menu").id === "menu-" + place.id ? "page" : "false"));
+  }
 
   function buildNav() {
     const nav = $("#nav");
@@ -217,6 +229,12 @@ window.Atlas = window.Atlas || {};
         close(false);
         if (!open) { b.setAttribute("aria-expanded", "true"); $("#" + b.getAttribute("aria-controls")).hidden = false; }
         return;
+      }
+      const a = e.target.closest(".nav-menu a");
+      if (a) {
+        picked = { view: a.getAttribute("href").slice(1), place: a.closest(".nav-menu").id.slice("menu-".length) };
+        /* Picking the page already open changes no hash, so nothing else updates the header. */
+        if (location.hash === a.getAttribute("href")) markNav(picked.view);
       }
       if (e.target.closest("a")) close(false);
     });
@@ -245,9 +263,7 @@ window.Atlas = window.Atlas || {};
   function show(view, arg) {
     if (!VIEWS.includes(view)) view = "today";
     VIEWS.forEach((v) => { $("#view-" + v).classList.toggle("active", v === view); });
-    const place = placeOf(view);
-    document.querySelectorAll("#nav .nav-top").forEach((t) => t.setAttribute("aria-current", place && t.dataset.place === place.id ? "page" : "false"));
-    document.querySelectorAll("#nav .nav-menu a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + view ? "page" : "false"));
+    markNav(view);
     remember(view, hashFor(view, arg));
     if (!inited[view]) { inited[view] = true; (view === "atlas" ? initAtlas : Atlas.views[view])(); }
     if (view === "today") Atlas.todayRefresh();

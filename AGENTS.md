@@ -453,7 +453,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/exam.js` | The Practice exams view: `Atlas.WRITTEN_EXAMS` (the three written exams of Handbook 1.11 and the deck exams each draws on), `Atlas.examQuestions` (multiple-choice questions from the deck's facts, with written wrong answers where a card has them, otherwise options borrowed from the card's neighbourhood, `near`, that don't name their own topic and are nearest in shape), and scoring against the pass marks; results are saved through `Atlas.progress` |
 | `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files, Test me on cards (`Atlas.testCard`, `Atlas.ans`) and the header switch, and the Daily review view |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
-| `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, and the Standards and History questions |
+| `docs/js/study.js` | The quiz modes, including the Treatment questions built from the arts, emotions and pain types, the Muscles questions on the 3D body, and the Standards and History questions |
 | `docs/js/dzrsi.js` | The Standards and History view (the DZRSI written exam's two subjects), laid out like the reading pages |
 | `docs/js/video.js` | `Atlas.videoPlayer`, the player both video tabs use: the video with captions, its chapter list and the transcript |
 | `docs/js/intro.js` | The Intro view: the intro video in the shared player |
@@ -467,7 +467,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `tools/video/publish_video.mjs` | Copies a render into `docs/media/<id>/` under a new version, re-encoding the video with ffmpeg to stay under GitHub's file limit, and writes `docs/js/data/video-<id>.js` |
 | `docs/js/arts.js` | The Seifukujitsu view and `Atlas.artFacts`, the art card the Treatment quiz also shows |
 | `docs/js/lenses.js` | The Two Lenses view |
-| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, bones and joints, and muscle quiz |
+| `docs/js/anatomy.js` | The Anatomy view: muscle explorer with body regions and muscle groups, and bones and joints (the muscle quiz is a Quizzes mode in `study.js`) |
 | `docs/models/` | 3D bones, muscles, joints, attachment surfaces, skin, organs and sinew channel areas (CC BY-SA 4.0, see its README), each muscle's card picture in `thumbs/`, and the muscle-to-model map |
 | `tools/site/fingerprint.mjs` | Copies `docs/` for publishing and versions its asset links; run by the Pages workflow |
 | `tools/site/check.mjs` | The site check the Pages workflow runs before publishing (see [Checking the site](#checking-the-site)) |
