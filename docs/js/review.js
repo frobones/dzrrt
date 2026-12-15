@@ -311,10 +311,10 @@ Atlas.views = Atlas.views || {};
   const reviewDeck = () => Atlas.deck().filter(Atlas.inReview);
   /** Whether a card key is a review card. */
   Atlas.inDeck = (key) => Atlas.deck().some((c) => c.key === key);
-  /** A deck card's facts as tiles, for a page that shows the card the way the review does. */
+  /** A deck card's facts as rows, for a page that shows the card the way the review does. */
   Atlas.deckCard = (key, skip = "") => {
     const c = Atlas.deck().find((x) => x.key === key);
-    return Atlas.glance(c.facts.filter(([l]) => l !== skip).map(([l, v]) => [l, esc(v), "", v.length > 40]));
+    return Atlas.glance(c.facts.filter(([l]) => l !== skip).map(([l, v]) => [esc(l), esc(v)]));
   };
 
   /* ---------- The Review view ---------- */
@@ -372,79 +372,111 @@ Atlas.views = Atlas.views || {};
     const qs = c.facts.map((f) => (!hard && asked(f) ? Atlas.factQuestion(c, f[0]) : null));
     const modes = c.facts.map((f, j) => (!asked(f) ? "given" : qs[j] ? "choice" : "check"));
     Object.assign(F, { hard, modes, qs, fi: modes.findIndex((m) => m !== "given"), marks: c.facts.map(() => null), shown: false, picked: null, outcome: null });
-    if (F.fi < 0) finishCard();
   }
-  const STAGE = "Pick the answer for each part.";
 
-  function factHtml(c, j) {
-    const [k, v] = c.facts[j], mode = F.modes[j], q = F.qs[j], now = !F.hard && j === F.fi && !F.outcome;
-    const mark = F.marks[j] === null ? "" : `<span class="rv-mark ${F.marks[j] ? "good" : "bad"}">${F.marks[j] ? "✓" : "✗"}</span>`;
-    let dd;
-    if (mode === "given" || F.outcome || (F.hard ? F.shown : j < F.fi)) dd = esc(v);
-    else if (!now && !F.hard) dd = '<span class="rv-blank" aria-label="Asked after the part above"></span>';
-    else if (mode === "choice") {
-      const termWay = q.right === q.label;
-      dd = `${termWay ? `<p class="rv-ask">${esc(q.ask)}</p>` : ""}<div class="options rv-opts">${q.opts.map((o, i) => {
-        const cls = F.picked === null ? "" : o === q.right ? "right" : i === F.picked ? "wrong" : "";
-        return `<button type="button" class="${cls}" data-rv-opt="${i}"${F.picked === null ? "" : " disabled"}><span class="rv-key">${i + 1}</span>${esc(o)}</button>`;
-      }).join("")}</div>`;
-    } else if (F.shown) dd = esc(v);
-    else dd = '<span class="rv-blank" aria-label="Hidden until you show the answer"></span>';
-    return `<div class="${now ? "rv-now" : ""}"><dt>${esc(mode === "choice" && q.right === q.label ? "Term" : k)}${mark}</dt><dd>${dd}</dd></div>`;
-  }
-  function actionsHtml() {
-    if (F.outcome) return `<span class="rv-outcome ${F.outcome.pass ? "good" : "bad"}">${esc(F.outcome.text)}</span><button class="btn" type="button" data-rv="next">Next card</button>`;
-    if (F.hard) return F.shown
-      ? '<button class="btn ghost rv-again" type="button" data-rv="miss">Missed it</button><button class="btn rv-good" type="button" data-rv="got">Got it</button>'
-      : '<button class="btn" type="button" data-rv="show">Turn over</button>';
-    if (F.modes[F.fi] === "choice") return F.picked === null ? "" : `<button class="btn" type="button" data-rv="advance">Next</button>`;
-    if (F.shown) return '<button class="btn ghost rv-again" type="button" data-rv="miss">Missed it</button><button class="btn rv-good" type="button" data-rv="got">Got it</button>';
-    return '<span class="muted rv-self">No multiple choice for this part: say it, then check.</span><button class="btn" type="button" data-rv="show">Show answer</button>';
-  }
+  /* ---------- A card's question, in words ---------- */
+  /* A name inside a sentence: "Iliac crest" becomes "iliac crest". */
+  const lower = (t) => t[0].toLowerCase() + t.slice(1);
   /*
-   * A flash card: one part of a deck card as its question on the front (a question card's title
-   * is its question, so its "Answer" label is left off); turned over, its answer, with the parts
-   * the card shows but doesn't ask.
+   * How a part is asked, by card kind and part, from the card's name. A part not listed is asked
+   * as the card's name with the part's label under it.
    */
-  function flashHtml(c) {
-    const asked = F.modes.map((m, j) => j).filter((j) => F.modes[j] !== "given"), at = asked.indexOf(F.fi) + 1;
-    const [k, v] = c.facts[F.fi], given = c.facts.filter((f, j) => F.modes[j] === "given");
-    return `<div class="rv-card panel rv-flash${F.shown ? " rv-back" : ""}">
-      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${c.gen ? Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : ""}${asked.length > 1 ? `<span class="muted rv-part">Question ${at} of ${asked.length}</span>` : ""}</div>
-      <h2 class="rv-title">${esc(c.title)}</h2>
-      ${k === "Answer" ? "" : `<p class="rv-q">${esc(k)}</p>`}
-      ${F.shown
-        ? `<p class="rv-answer">${esc(v)}</p>${given.length ? `<dl class="rv-facts rv-given">${given.map(([gk, gv]) => `<div><dt>${esc(gk)}</dt><dd>${esc(gv)}</dd></div>`).join("")}</dl>` : ""}`
-        : ""}
-      <div class="rv-actions">${actionsHtml()}</div>
-    </div>`;
+  const ASK = {
+    Point: { Where: (t) => `Where is ${t}?`, "Used for": (t) => `What is ${t} used for?` },
+    Muscle: { Origin: (t) => `What is the origin of ${lower(t)}?`, Insertion: (t) => `What is the insertion of ${lower(t)}?`, Action: (t) => `What is the action of ${lower(t)}?` },
+    "Seifukujitsu art": { Condition: (t) => `Which condition is this art for: ${t}?`, "Where you work": (t) => `Where do you work in this art: ${t}?` },
+    Bones: { Bones: (t) => `Which bones make up ${lower(t)}?` },
+    Landmark: { Bone: (t) => `Which bone has the ${lower(t)}?`, "Where you feel it": (t) => `Where do you feel the ${lower(t)}?` },
+    Channel: { "Where it runs": (t) => `Where does the ${t} run?`, "Its sinew channel": (t) => `Where does the ${t}'s sinew channel run?`, "Phase and partner": (t) => `What are the phase and partner of the ${t}?` },
+    Movement: { "Main movers": (t) => `Which muscles are the main movers when you ${lower(t)}?` },
+    "Five Phases": { "Zang and Fu": (t) => `Which Zang and Fu belong to ${t}?`, Emotion: (t) => `Which emotion belongs to ${t}?`,
+      "Gives birth to (Sheng)": (t) => `Which phase does ${t} give birth to (Sheng)?`, "Controls (Ko)": (t) => `Which phase does ${t} control (Ko)?` },
+    Joint: { Kind: (t) => `What kind of joint is the ${lower(t)}?`, Movements: (t) => `How does the ${lower(t)} move?` },
+  };
+  /** Part j of card c as a question: its words, and the line under them. */
+  function questionOf(c, j) {
+    const [label] = c.facts[j], q = F.qs[j];
+    if (label === "Answer") return { ask: c.title, under: "" };
+    if (q && q.right === q.label) return { ask: "Which term means this?", under: c.facts[j][1] };
+    const say = ASK[c.kind] && ASK[c.kind][label];
+    return say ? { ask: say(c.title), under: c.sub } : { ask: c.title, under: label };
   }
+
+  /* ---------- Drawing a card ---------- */
+  /* Which written exam and kind the card is, and which of its parts is being asked. */
+  function metaHtml(c) {
+    const asked = F.modes.map((m, j) => j).filter((j) => F.modes[j] !== "given");
+    return `<p class="rv-meta">${esc(c.exam)} · ${esc(c.kind)}${c.gen ? ` ${Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material")}` : ""}${asked.length > 1 ? `<span class="rv-part">Part ${asked.indexOf(F.fi) + 1} of ${asked.length}</span>` : ""}</p>`;
+  }
+  const markHtml = (ok) => (ok === null ? "" : `<span class="rv-mark ${ok ? "good" : "bad"}">${ok ? "✓ right" : "✗ missed"}</span>`);
+  /* The given parts of the card as rows: every one whose index passes keep. */
+  function rowsHtml(c, keep) {
+    const rows = c.facts.map(([k, v], j) => [`${esc(k)}${markHtml(F.marks[j])}`, esc(v), j]).filter(([, , j]) => keep(j));
+    return rows.length ? Atlas.glance(rows.map(([k, v]) => [k, v])) : "";
+  }
+  /* A point's answer comes with the spot on the body, and the figure's credit. */
+  function picOf(c) {
+    const p = c.kind === "Point" && Atlas.POINTS[c.key.slice(2)];
+    return p ? { pic: Atlas.pointPic(p, { close: true }), credit: `<p class="v3d-credit">${Atlas.BODY_CREDIT}</p>` } : { pic: "", credit: "" };
+  }
+  const moreHtml = (c) => (c.context || c.ref ? `<p class="context-line">${esc(c.context || "")} ${c.ref ? `<span class="src">${esc(c.ref)}</span>` : ""} <a href="${c.open}">Open its page</a></p>` : "");
+  const MARK_BTNS = '<button class="btn ghost rv-again" type="button" data-rv="miss">Missed it</button><button class="btn rv-good" type="button" data-rv="got">Got it</button>';
+  const actions = (html) => `<div class="rv-actions">${html}</div>`;
+
+  /*
+   * One part of a card: its question, then its answer. Multiple choice marks your pick and, on
+   * the last part, grades the card on the spot; a part with no fair choices, and every part on
+   * Flash cards, is turned over and marked by you. An answer shows the parts the card doesn't
+   * ask; a graded card shows all its parts.
+   */
   function cardHtml(c) {
-    if (F.hard && !F.outcome) return flashHtml(c);
-    return `<div class="rv-card panel">
-      <div class="chips"><span class="chip static">${esc(c.exam)}</span><span class="chip static">${esc(c.kind)}</span>${c.gen ? Atlas.badge("general", c.gen === true ? "General anatomy" : c.gen, "Not from the course material") : ""}</div>
-      <h2 class="rv-title">${esc(c.title)}</h2>${c.sub ? `<p class="muted rv-sub">${esc(c.sub)}</p>` : ""}
-      ${F.hard ? "" : `<p class="muted rv-stage">${STAGE}</p>`}
-      <dl class="rv-facts">${c.facts.map((f, j) => factHtml(c, j)).join("")}</dl>
-      ${F.outcome && (c.context || c.ref) ? `<p class="context-line">${esc(c.context || "")} ${c.ref ? `<span class="src">${esc(c.ref)}</span>` : ""} <a href="${c.open}">Open its page</a></p>` : ""}
-      <div class="rv-actions">${actionsHtml()}</div>
-    </div>`;
+    const j = F.fi, done = F.outcome, choice = F.modes[j] === "choice", q = F.qs[j], { ask, under } = questionOf(c, j);
+    const head = `${metaHtml(c)}<h2 class="rv-title">${esc(ask)}</h2>${under ? `<p class="rv-sub">${esc(under)}</p>` : ""}`;
+    const given = (k) => F.modes[k] === "given";
+    if (choice) {
+      const picked = F.picked !== null, right = picked && q.opts[F.picked] === q.right, { pic, credit } = done ? picOf(c) : { pic: "", credit: "" };
+      return `<div class="rv-card panel">${head}
+        <div class="options rv-opts">${q.opts.map((o, i) =>
+          `<button type="button" class="${!picked ? "" : o === q.right ? "right" : i === F.picked ? "wrong" : ""}" data-rv-opt="${i}"${picked ? " disabled" : ""}><span class="rv-key">${i + 1}</span>${esc(o)}</button>`).join("")}</div>
+        ${picked ? `<p class="rv-verdict ${right ? "good" : "bad"}" role="status">${right ? "Correct." : `Not quite. The answer is ${q.opts.indexOf(q.right) + 1}.`}</p>` : ""}
+        ${done ? `${pic}${rowsHtml(c, (k) => k !== j)}${moreHtml(c)}` : ""}
+        ${done ? actions('<button class="btn" type="button" data-rv="next">Next card</button>') : picked ? actions('<button class="btn" type="button" data-rv="advance">Next part</button>') : ""}
+        ${credit}</div>`;
+    }
+    if (!F.shown && !done) {
+      return `<div class="rv-card panel rv-front">${metaHtml(c)}
+        <div class="rv-ask"><h2 class="rv-title">${esc(ask)}</h2>${under ? `<p class="rv-sub">${esc(under)}</p>` : ""}</div>
+        ${F.hard ? "" : '<p class="muted rv-self">No multiple choice for this part: say it, then check.</p>'}
+        ${actions(`<button class="btn" type="button" data-rv="show">${F.hard ? "Turn over" : "Show the answer"}</button>`)}</div>`;
+    }
+    const v = c.facts[j][1], { pic, credit } = picOf(c);
+    return `<div class="rv-card panel rv-back">${metaHtml(c)}
+      <p class="rv-was">${esc(ask)}${under ? ` <span class="muted">${esc(under)}</span>` : ""}</p>
+      ${pic}
+      <p class="rv-answer${v.length > LONG_ANSWER ? " long" : ""}">${esc(v)}</p>
+      ${rowsHtml(c, (k) => k !== j && (done || given(k)))}
+      ${done ? moreHtml(c) : ""}
+      ${actions(done ? '<button class="btn" type="button" data-rv="next">Next card</button>' : MARK_BTNS)}
+      ${credit}</div>`;
   }
+  /* An answer longer than this is set as reading text, not as a headline. */
+  const LONG_ANSWER = 110;
   /* A pass moves a card on only when it is new or due: spacing, not repetition, makes it stick. */
   const moves = (c) => { const r = Atlas.progress.get(c.key); return !r || r.due <= today(); };
+  /* The next part asked after this one, or -1. */
+  const nextPart = () => F.modes.findIndex((m, j) => j > F.fi && m !== "given");
   /* Mark the current fact and go on to the next one asked, or grade the card after the last. */
   function markFact(ok) {
     F.marks[F.fi] = ok;
-    const next = F.modes.findIndex((m, j) => j > F.fi && m !== "given");
-    Object.assign(F, { shown: false, picked: null });
-    if (next < 0) finishCard(); else F.fi = next;
+    const next = nextPart();
+    if (next < 0) finishCard(); else Object.assign(F, { shown: false, picked: null, fi: next });
   }
   /* Every part asked right is a pass; anything missed is a fail, which brings the card back sooner. */
   function finishCard() {
     const c = R.cur, pass = F.marks.every((m) => m !== false);
     const early = pass && !moves(c);
     if (!early) Atlas.progress.rate(c.key, pass);
-    F.outcome = { pass, text: pass ? "Pass" : "Fail" };
+    F.outcome = { pass };
     R.results.push({ exam: c.exam, pass, title: c.title, kind: c.kind, open: c.open, self: F.hard || F.modes.includes("check") });
   }
 
@@ -527,6 +559,8 @@ Atlas.views = Atlas.views || {};
   function pickOption(i) {
     if (F.outcome || F.modes[F.fi] !== "choice" || F.picked !== null || !F.qs[F.fi].opts[i]) return;
     F.picked = i;
+    /* The last part grades the card at once, so its answer and the rest of the card show together. */
+    if (nextPart() < 0) markFact(F.qs[F.fi].opts[i] === F.qs[F.fi].right);
     render();
     focusCard();
   }

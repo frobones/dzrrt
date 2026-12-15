@@ -469,7 +469,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/reading.js` | The four reading page views (`Atlas.READING`: Foundations, Chuden Ichi additions, Organs and systems, The kata in theory), with `Atlas.readingGo`, `Atlas.readingPageOf` and `Atlas.readingSections`. A new reading page needs a data file, an entry in `Atlas.READING`, a view section and a place in `Atlas.NAV` |
 | `docs/js/figures.js` | `Atlas.FIGURES`: the labeled diagrams that reading page and DZRSI sections (and their groups) name with `fig`, in Five Phase colors, with labels in the content's own words. `Atlas.groupsHtml` (`app.js`) draws a card's groups: tiles, lists, figures and folds |
 | `docs/js/exam.js` | The Practice exams view: `Atlas.WRITTEN_EXAMS` (the three written exams of Handbook 1.11 and the deck exams each draws on), `Atlas.factQuestion` (one fact of a card as multiple choice, which Review uses too), `Atlas.quizQuestions` and `Atlas.examQuestions` (multiple-choice questions from deck cards' facts, with written wrong answers where a card has them, otherwise options borrowed from the card's neighbourhood, `near`, that don't name their own topic and are nearest in shape), `Atlas.Quiz` (the practice exam's multiple-choice screens), and scoring against the pass marks; results are saved through `Atlas.progress` |
-| `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files (`Atlas.inDeck`, and `Atlas.deckCard`, a deck card's facts as tiles), and the Review view: an endless, shuffled stack that shows no schedule (due, then new, then ahead-of-schedule cards underneath), asked a fact at a time as multiple choice (`Atlas.factQuestion` in `exam.js`), and the Flash cards view (`#flash`), the same stream with each part its own flash card, answer on the back, self-marked, leaving out the kata steps (`Atlas.inReview`, which also decides which topics a guide's quiz offers on their own), graded on stopping against `Atlas.PASS_MARKS` (`exam.js`) |
+| `docs/js/review.js` | Spaced review: `Atlas.progress` (the only reader and writer of saved progress, with export and import), the review deck built from the data files (`Atlas.inDeck`, and `Atlas.deckCard`, a deck card's facts as rows), and the Review view: an endless, shuffled stack that shows no schedule (due, then new, then ahead-of-schedule cards underneath), asked a fact at a time as multiple choice (`Atlas.factQuestion` in `exam.js`) and worded as a question by card kind (`ASK`), and the Flash cards view (`#flash`), the same stream with each part its own flash card, answer on the back, self-marked, leaving out the kata steps (`Atlas.inReview`, which also decides which topics a guide's quiz offers on their own), graded on stopping against `Atlas.PASS_MARKS` (`exam.js`) |
 | `docs/js/views.js` | Kata, Body Clock, Five Phases, and Depth views |
 | `docs/js/study.js` | The Quizzes view: what to study (`SUBJECTS`, or a study guide), how to be asked (`WAYS`, with Mixed shuffling a subject's ways), Every question once, the score, and the Treatment, clue and action questions. A study guide's questions come from its review cards (`Atlas.quizQuestions`). `Atlas.studyGo` opens a quiz from an address |
 | `docs/js/find.js` | The Quizzes on the 3D body, Find it and Name it: `Atlas.FIND`, the muscles, bones, landmarks and organs they ask, and `Atlas.FindBody`, the body that lights the one asked or takes the clicks and judges them. `SHAPES` traces the landmarks that are ridges (iliac crest, spine of the scapula) along the 3D bones: retrace them if the bone models change |
@@ -515,13 +515,23 @@ A new page needs a `view-<name>` section in `index.html`, its name in `VIEWS`
 (`app.js`), and a place in `Atlas.NAV`, which builds both the header menus and Home's
 exam cards.
 
-Cards open at a glance: `Atlas.glance(tiles, pic)` (`app.js`) shows the exam facts as tiles
-beside one picture of the subject, and the rest folds away with `Atlas.fold(key, title,
+Cards read like a fact sheet: `Atlas.glance(rows, pic)` (`app.js`) lines the exam facts up as
+rows, a muted label beside its value, next to one picture of the subject. Mark the card's key
+fact as the `lead` row, which is set larger. The rest folds away with `Atlas.fold(key, title,
 body)`, which remembers each fold's open state by key. A card collects its sources as
 numbered notes with `Atlas.footnotes()` (`cite(ref)` after a sentence, `list()` at the foot)
 instead of a source line after every note. A card shows its picture (`Atlas.phaseCycle`,
 `Atlas.pointPic`, the muscle's `thumbs/` render) only where the page has no figure of its
-own, such as the Connections card. Review cards are keyed by what they test (`p:LI4`,
+own, such as the Connections card, and Review and Flash cards show a point's close-up
+(`Atlas.pointPic(p, { close: true })`) with its answer, never with the question.
+
+Link whatever a card names that has a page. `Atlas.linkText(text, self)` (`app.js`) turns a
+content string into html with its point codes, kata steps, exam muscles, muscle groups and
+channels linked; `Atlas.ptLink` and `Atlas.chLink` link one point or channel. Don't link inside a
+question or a fold's title, and in Exam view link only exam muscles, since opening another one
+switches the site to Everything.
+
+Review cards are keyed by what they test (`p:LI4`,
 `m:<muscle>`, `ph:wood`, `k:<step>`, `art:<n>`, `dz:<question>`, `am:<question>`,
 `or:<question>`, `kt:<question>`, `mv:<region>:<movement>`, `rq:<region>-<question>`,
 `tm:<term>`, `lm:<landmark>`). Some deck cards have no page card of their own: `ch:<channel>`,

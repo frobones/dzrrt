@@ -74,13 +74,17 @@ window.Atlas = window.Atlas || {};
   }
   Atlas.positions = positions;
 
-  /** A small window on the body outline around a point, for the point card. */
-  const PIC = 260;
-  Atlas.pointPic = (p) => {
-    const [x, y] = positions(p, p.v)[0];
-    const x0 = Math.min(Math.max(x - PIC / 2, -10), W + 10 - PIC), y0 = Math.min(Math.max(y - PIC / 2, -10), H + 10 - PIC);
-    return `<figure class="point-pic"><svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${PIC} ${PIC}" role="img" aria-label="${p.code || p.id} on the ${p.v} of the body">
-      <image href="img/body-${p.v}.webp" width="${W}" height="${H}" class="body-img"/><circle cx="${x}" cy="${y}" r="9" class="pp-ring" style="stroke:${Atlas.pointColor(p)}"/><circle cx="${x}" cy="${y}" r="4" style="fill:${Atlas.pointColor(p)}"/></svg>
+  /**
+   * A window on the body around a point, for a card away from the figures. close: a wide view near
+   * enough to see the spot itself, for an answer; otherwise a square that shows where on the body it is.
+   */
+  const PIC = 260, CLOSE = [130, 76];
+  Atlas.pointPic = (p, { close = false } = {}) => {
+    const [x, y] = positions(p, p.v)[0], [w, h] = close ? CLOSE : [PIC, PIC];
+    const x0 = Math.min(Math.max(x - w / 2, -10), W + 10 - w), y0 = Math.min(Math.max(y - h / 2, -10), H + 10 - h);
+    const [ring, dot] = close ? [4.5, 2] : [9, 4];
+    return `<figure class="point-pic${close ? " close" : ""}"><svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w} ${h}" role="img" aria-label="${p.code || p.id} on the ${p.v} of the body">
+      <image href="img/body-${p.v}.webp" width="${W}" height="${H}" class="body-img"/><circle cx="${x}" cy="${y}" r="${ring}" class="pp-ring"${close ? "" : ` style="stroke:${Atlas.pointColor(p)}"`}/><circle cx="${x}" cy="${y}" r="${dot}" style="fill:${Atlas.pointColor(p)}"/></svg>
       <figcaption>${p.v === "back" ? "Back" : "Front"} of the body</figcaption></figure>`;
   };
 

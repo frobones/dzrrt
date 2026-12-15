@@ -19,12 +19,12 @@ Atlas.views = Atlas.views || {};
       <h3 class="lens-muscle">${esc(a.jp)}</h3>
       ${a.words ? `<p class="card-sub">${esc(a.words)}</p>` : ""}
       ${Atlas.glance([
-        ["Condition", esc(a.en)],
-        ["Where the work goes", `<ul class="card-list">${a.areas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, "", true],
+        ["Condition", esc(a.en), "", true],
+        ["Where the work goes", `<ul class="card-list">${a.areas.map((x) => `<li>${Atlas.linkText(x)}</li>`).join("")}</ul>`],
       ])}
       ${a.refer ? `<div class="caution" style="margin-top:12px"><b>Refer.</b> ${esc(Atlas.ARTS_REFER[a.refer])}</div>` : ""}
       <h4 class="card-h">How it's done</h4>
-      <div class="card-prose"><p>${esc(a.tech)}${fn.cite("Handbook " + a.ref)}</p></div>
+      <div class="card-prose"><p>${Atlas.linkText(a.tech)}${fn.cite("Handbook " + a.ref)}</p></div>
       ${a.heritage ? `<div class="folds">${Atlas.fold("art-heritage", "Heritage note", `<p>${esc(a.heritage)}</p>`)}</div>` : ""}
       ${fn.list()}`;
   };
