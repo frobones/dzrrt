@@ -1,18 +1,18 @@
 /*
- * Study view: four quiz modes built from the point data, one on treatments, one on the
- * muscles, one on finding structures on the 3D body, and one for the DZRSI written exam.
- *   locate    - click where the point is on the body
- *   name      - name the highlighted point
- *   function  - which point matches this description
- *   channel   - which channel a point belongs to
- *   treatment - which Seifukujitsu art, handout zone or approach goes with a condition
- *   muscles   - name the muscle from its origin, insertion and action, or pick its action
- *               (Netter chapter 3), on the 3D body
- *   find      - click where a landmark, bone or organ is on the 3D body (find.js)
- *   dzrsi     - Standards of Practice and AJJF and DZRSI History (Atlas.DZRSI.questions)
+ * The Quizzes view. The first row picks what to study: a subject (points, muscles, bones,
+ * landmarks, organs, treatment) or an exam's study guide (Atlas.GUIDES). The second row picks how
+ * to be asked:
+ *   find    - click where it is on the body (points on the 2D figures, the rest in 3D, find.js)
+ *   name    - name the one lit on the body
+ *   clues   - which point or muscle fits this description
+ *   channel - which channel a point belongs to
+ *   action  - what a muscle does
+ *   mixed   - all of the subject's ways, shuffled
+ * or, for a study guide, whether to ask all of it or one topic. Its questions come from its review
+ * cards (Atlas.quizQuestions, exam.js).
  *
- * Questions are random by default. Deck mode instead deals every point in the pool
- * once, in shuffled order, and ends the round with a score and the points missed.
+ * Questions are random by default. Deck mode instead deals every question in the pool
+ * once, in shuffled order, and ends the round with a score and the ones missed.
  */
 window.Atlas = window.Atlas || {};
 Atlas.views = Atlas.views || {};
@@ -65,35 +65,30 @@ Atlas.views = Atlas.views || {};
   const TREATMENTS = [
     ...ARTS.map((a) => ({ id: `art-en-${a.n}`, miss: `${artName(a)}: its condition`, make: () => ({
       prompt: `Seifukujitsu <b>${esc(artName(a))}</b> addresses which condition?`,
-      opts: choose(a, others(ARTS.filter(notTwin(a)), a, (x) => x.en), (x) => x.en), more: artMore(a) }) })),
+      opts: choose(a, others(ARTS.filter(notTwin(a)), a, (x) => x.en), (x) => x.en), more: () => artMore(a) }) })),
     ...ARTS.map((a) => ({ id: `art-jp-${a.n}`, miss: `The art for ${a.en.toLowerCase()}`, make: () => ({
       prompt: `Which Seifukujitsu art addresses <b>${esc(a.en.toLowerCase())}</b>?`,
-      opts: choose(a, others(ARTS.filter(notTwin(a)), a, artName), artName), more: artMore(a) }) })),
+      opts: choose(a, others(ARTS.filter(notTwin(a)), a, artName), artName), more: () => artMore(a) }) })),
     ...ARTS.filter((a) => a.n !== 2).map((a) => ({ id: `art-areas-${a.n}`, miss: `${artName(a)}: its areas`, make: () => ({
       prompt: "Which art works these areas?", clues: a.areas,
-      opts: choose(a, others(ARTS.filter(notTwin(a)), a, artName), (x) => `${artName(x)} · ${x.en}`), more: artMore(a) }) })),
+      opts: choose(a, others(ARTS.filter(notTwin(a)), a, artName), (x) => `${artName(x)} · ${x.en}`), more: () => artMore(a) }) })),
     ...EMO.map((x) => ({ id: `emo-zone-${x[0]}`, miss: `${x[1].e}: zone`, make: () => ({
       prompt: `Which zone does the handout work for <b>${esc(x[1].e.toLowerCase())}</b>?`,
-      opts: choose(x, others(EMO, x, (y) => y[1].zone), (y) => y[1].zone), more: emoMore(x) }) })),
+      opts: choose(x, others(EMO, x, (y) => y[1].zone), (y) => y[1].zone), more: () => emoMore(x) }) })),
     ...EMO.map((x) => ({ id: `emo-pts-${x[0]}`, miss: `${x[1].e}: points`, make: () => ({
       prompt: `Which points does the handout use for <b>${esc(x[1].e.toLowerCase())}</b>?`,
-      opts: choose(x, others(EMO, x, (y) => y[1].pts.join(" ")), (y) => y[1].pts.map(Atlas.code).join(", ")), more: emoMore(x) }) })),
+      opts: choose(x, others(EMO, x, (y) => y[1].pts.join(" ")), (y) => y[1].pts.map(Atlas.code).join(", ")), more: () => emoMore(x) }) })),
     ...EMO.map((x) => ({ id: `emo-tx-${x[0]}`, miss: `${x[1].e}: approach`, make: () => ({
       prompt: `Which DZRRT approach does the handout give for <b>${esc(x[1].e.toLowerCase())}</b>?`,
-      opts: choose(x, others(EMO, x, (y) => y[1].tx), (y) => y[1].tx), more: emoMore(x) }) })),
+      opts: choose(x, others(EMO, x, (y) => y[1].tx), (y) => y[1].tx), more: () => emoMore(x) }) })),
     ...PAIN.map((t) => ({ id: `pain-type-${t.k}`, miss: `Recognize ${t.k.toLowerCase()} pain`, make: () => ({
       prompt: "Which type of pain is this?",
       rows: [["Feels", t.feel], ["Worse", t.worse], ...(t.better ? [["Better", t.better]] : [])].map(([k, v]) => [k, v.replace(new RegExp(`\\b${t.k}\\w*`, "gi"), "____")]),
-      opts: choose(t, others(PAIN, t, (y) => y.k), (y) => `${y.k} pain`), more: painMore(t) }) })),
+      opts: choose(t, others(PAIN, t, (y) => y.k), (y) => `${y.k} pain`), more: () => painMore(t) }) })),
     ...PAIN.map((t) => ({ id: `pain-tx-${t.k}`, miss: `${t.k} pain: approach`, make: () => ({
       prompt: `How does the handout approach <b>${esc(t.k.toLowerCase())}</b> pain?`,
-      opts: choose(t, others(PAIN, t, (y) => y.tx), (y) => y.tx), more: painMore(t) }) })),
+      opts: choose(t, others(PAIN, t, (y) => y.tx), (y) => y.tx), more: () => painMore(t) }) })),
   ];
-  /* Standards and History questions are written out in data/dzrsi.js; each answer shows where it comes from. */
-  const DZRSI = Atlas.DZRSI.questions.map((d) => ({ id: d.id, miss: d.q, make: () => ({
-    prompt: esc(d.q), opts: choose(d.a, shuffle(d.x.slice()), (x) => x),
-    more: `<div class="course-note">${esc(d.a)}<div class="src">${d.part === "history" ? "History" : "Standards of Practice"} · Handbook ${esc(d.ref)}</div></div>
-      <div><button class="pt" data-view="dzrsi">Open the Standards and History page</button></div>` }) }));
   /*
    * Muscle questions (Netter's chapter 3, the muscles with an origin, insertion and action).
    * Wrong answers come from the same body region where it has enough, and from the muscles
@@ -112,32 +107,71 @@ Atlas.views = Atlas.views || {};
    * After an answer: the muscle picked by mistake, to tell the two apart, then what the question didn't
    * already say about the right one: Netter's note, the exam chart's difference and its nerve.
    */
-  const muscleMore = (m, wrong, byAction) => `${wrong ? `<div class="wrong-pick">
+  const muscleMore = (m, wrong, { byAction = false, rows = [] } = {}) => `${wrong ? `<div class="wrong-pick">
       <h4><span aria-hidden="true">✕</span> ${byAction ? `Your pick is what ${esc(wrong.n)} does` : `Your pick: ${esc(wrong.n)}`}</h4>
       ${factRows([["Origin", wrong.o], ["Insertion", wrong.i], ...(byAction ? [] : [["Action", wrong.a]])])}
       <div class="src">Netter plate ${esc(wrong.plate)}</div></div>` : ""}
     <div class="d-section"><h4>More on ${esc(m.n)}</h4>
+      ${rows.length ? factRows(rows) : ""}
       ${[m.note, m.chart].filter(Boolean).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
       <p style="margin:0"><b>Nerve:</b> ${esc(m.nerve)}.</p>
       <div class="src">Netter plate ${esc(m.plate)}</div>
       <div><button class="pt" data-muscle="${m.id}">Open ${esc(m.n)} in Anatomy</button></div></div>`;
-  const MUSCLE_NAME = MUSCLES.map((m) => ({ id: `mn-${m.id}`, exam: Boolean(m.exam), miss: m.n, make: () => ({
-    prompt: "Which muscle is this?", muscle: m, hidden: true,
-    rows: [["Origin", m.o], ["Insertion", m.i], ["Action", m.a]].map(([k, v]) => [k, maskMuscle(v, m)]),
-    opts: choose(m, muscleOthers(m, false), (x) => x.n) }) }));
-  const MUSCLE_ACTION = MUSCLES.map((m) => ({ id: `ma-${m.id}`, exam: Boolean(m.exam), miss: `${m.n}: its action`, make: () => ({
-    prompt: `What does <b>${esc(m.n)}</b> do?`, muscle: m, hidden: false,
-    rows: [["Origin", m.o], ["Insertion", m.i]],
-    opts: choose(m, muscleOthers(m, true), (x) => x.a) }) }));
-  /* Modes that ask written questions instead of pointing at the 2D body. Treatments and DZRSI are all course material. */
-  for (const t of [...TREATMENTS, ...DZRSI]) t.exam = true;
-  const DECKS = { treatment: TREATMENTS, dzrsi: DZRSI, "muscles-name": MUSCLE_NAME, "muscles-action": MUSCLE_ACTION,
-    ...Object.fromEntries(Object.entries(Atlas.FIND).map(([k, items]) => [`find-${k}`, items])) };
-  const deckById = Object.fromEntries(Object.entries(DECKS).map(([m, items]) => [m, Object.fromEntries(items.map((t) => [t.id, t]))]));
-  Atlas.TREATMENT_QUESTIONS = TREATMENTS.length;
-  /* Open the Study view in a given mode; the view sets the real hook once it has been built. */
-  let modeHook = null;
-  Atlas.setStudyMode = (m) => { if (modeHook) modeHook(m); };
+  const attachments = (m) => [["Origin", m.o], ["Insertion", m.i]];
+  const allRows = (m) => [...attachments(m), ["Action", m.a]];
+  const onBody = (m) => ({ kind: "muscle", id: m.id });
+  const MUSCLE_CLUES = MUSCLES.map((m) => ({ id: m.id, exam: Boolean(m.exam), miss: m.n, make: () => ({
+    prompt: "Which muscle is this?", find: onBody(m), stage: "blank", peek: true,
+    rows: allRows(m).map(([k, v]) => [k, maskMuscle(v, m)]),
+    opts: choose(m, muscleOthers(m, false), (x) => x.n), more: (wrong) => muscleMore(m, wrong) }) }));
+  const MUSCLE_ACTION = MUSCLES.map((m) => ({ id: m.id, exam: Boolean(m.exam), miss: m.n, make: () => ({
+    prompt: `What does <b>${esc(m.n)}</b> do?`, find: onBody(m), stage: "shown",
+    rows: attachments(m),
+    opts: choose(m, muscleOthers(m, true), (x) => x.a), more: (wrong) => muscleMore(m, wrong, { byAction: true }) }) }));
+
+  /* Find it and Name it on the 3D body, for one kind of thing in Atlas.FIND. */
+  const bodyMore = (kind, x) => (kind === "muscle" ? (wrong) => { const m = MUSCLES.find((y) => y.id === x.id); return muscleMore(m, wrong, { rows: allRows(m) }); } : x.more);
+  const findDeck = (kind) => Atlas.FIND[kind].items.map((x) => ({ id: x.id, exam: x.exam, miss: x.n, make: () => ({
+    prompt: `Find it: <b>${esc(x.n)}</b>`, find: { kind, id: x.id }, stage: "find", more: bodyMore(kind, x),
+    sub: `${Atlas.FIND[kind].how} The first click zooms in, and the next one answers.` }) }));
+  const nameDeck = (kind) => Atlas.FIND[kind].items.map((x) => ({ id: x.id, exam: x.exam, miss: x.n, make: () => {
+    const pool = Atlas.FIND[kind].items.filter((y) => y.exam || !Atlas.examOnly());
+    const of = (y) => (kind === "muscle" ? MUSCLES.find((m) => m.id === y.id) : y);
+    return { prompt: Atlas.FIND[kind].ask, find: { kind, id: x.id }, stage: "name", more: bodyMore(kind, x),
+      opts: choose(of(x), Atlas.findOthers(kind, x, pool).map(of), (y) => y.n) };
+  } }));
+
+  /* Point questions are drawn on the 2D figures (askPoint). Channel questions need a channel, so extra points sit them out. */
+  const pointDeck = (has = () => true) => Object.values(Atlas.POINTS).filter(has).map((p) => ({ id: p.id, exam: Atlas.isCourse(p), miss: Atlas.pointLabel(p.id), p }));
+  for (const t of TREATMENTS) t.exam = true; // all course material
+  const WAYS = {
+    mixed: ["Mixed", "Every way of asking, shuffled together."],
+    find: ["Find it", "You get the name. Click where it is on the body."],
+    name: ["Name it", "It is lit on the body. Pick its name."],
+    clues: ["From clues", "You get a description. Pick what it describes."],
+    channel: ["Channel", "Pick the channel the marked point is on."],
+    action: ["Action", "You get the muscle. Pick what it does."],
+  };
+  const SUBJECTS = {
+    points: { n: "Points", decks: { find: pointDeck(), name: pointDeck(), clues: pointDeck(), channel: pointDeck((p) => p.ch) } },
+    muscles: { n: "Muscles", decks: { find: findDeck("muscle"), name: nameDeck("muscle"), clues: MUSCLE_CLUES, action: MUSCLE_ACTION } },
+    bones: { n: "Bones", decks: { find: findDeck("bone"), name: nameDeck("bone") } },
+    landmarks: { n: "Landmarks", decks: { find: findDeck("landmark"), name: nameDeck("landmark") } },
+    organs: { n: "Organs", decks: { find: findDeck("organ"), name: nameDeck("organ") } },
+    treatment: { n: "Treatment", decks: { treatment: TREATMENTS }, help: "Which Seifukujitsu art, zone or approach goes with a condition." },
+  };
+  /* An item's id is unique across its subject's ways. */
+  for (const { decks } of Object.values(SUBJECTS)) {
+    for (const [way, items] of Object.entries(decks)) items.forEach((t) => { t.about = t.id; t.id = `${way}:${t.id}`; t.way = way; });
+  }
+  const guideOf = (id) => Atlas.GUIDES.find((g) => g.id === id);
+  /* A study guide's questions: one fact of a review card at a time. make returns null for a card that can't be asked fairly this time. */
+  const cardItem = (g, card) => ({ id: card.key, about: card.key, miss: card.title, card, make: () => {
+    const [q] = Atlas.quizQuestions([card], 1);
+    return q ? { prompt: esc(q.ask), note: q.note, tag: Atlas.guideTopicOf(g, card).t, opts: choose(q.right, q.wrong, (x) => x),
+      more: () => `<div class="d-section">${card.ref ? `<div class="src">${esc(card.ref)}${card.gen ? " " + Atlas.badge("general", card.gen === true ? "General anatomy" : card.gen, "Not from the course material") : ""}</div>` : ""}
+        <div><a class="chip" href="${esc(card.open)}">Open its page</a></div></div>` } : null;
+  } });
 
   /* Hide a channel's names too, for Channel questions. */
   function maskChannel(text, code) {
@@ -148,40 +182,41 @@ Atlas.views = Atlas.views || {};
     return words.reduce((t, w) => t.replace(new RegExp(`\\b${w}\\b`, "gi"), "____"), text);
   }
 
+  const FIRST = { subject: "points", guide: Atlas.GUIDES[0].id };
+  /* Set once the view is built: shows what an address asks for. */
+  let goHook = null;
+  /** Open the quiz named in an address: "muscles~find", "asian" or "asian~<topic>"; nothing keeps the last one. */
+  Atlas.studyGo = (arg) => goHook(arg);
+
   Atlas.views.study = function () {
     const root = $("#view-study");
     const S = {
-      mode: "locate", mkind: "name", fkind: "landmark", course: Atlas.examOnly(), no3d: false, q: null, right: 0, total: 0, streak: 0, best: Atlas.store.get("best", 0), answered: false,
+      what: FIRST.subject, way: "find", topic: null, last: { ...FIRST }, course: Atlas.examOnly(), no3d: false, q: null, right: 0, total: 0, streak: 0, best: Atlas.store.get("best", 0), answered: false,
       deckMode: Atlas.store.get("deck", false), deck: [], deckSize: 0, round: { right: 0, missed: [] }, done: false,
     };
+    const group = (id, label, list) => `<div class="qz-group" data-group="${id}" role="group" aria-label="${label}"><span class="qz-label">${label}</span>
+      ${list.map(([k, n]) => `<button class="chip" type="button" data-what="${k}" aria-pressed="false">${esc(n)}</button>`).join("")}</div>`;
     root.innerHTML = `
-      <p class="view-intro">Practice until the points feel obvious. Locate builds the map in your hands, Name and Channel build recall, and Function connects each point to what it does. Treatment asks which Seifukujitsu art, handout zone or approach goes with a condition. Muscles names a muscle from its origin, insertion and action, or asks what it does, on the 3D body. Find it names a landmark, bone or organ for you to click on the 3D body. Standards &amp; History asks about Standards of Practice and the AJJF and DZRSI history. Turn on <b>Every question once</b> to work through the whole pool without repeats. Your best streak is saved in this browser.</p>
-      <div class="study">
+      <div class="qz-top"><h2>Quizzes</h2>
+        <div class="qz-tools"><label class="toggle"><input type="checkbox" id="study-deck"> Every question once</label>
+          <button class="btn ghost" id="study-reset" type="button">Reset score</button></div></div>
+      <div class="qz-nav" id="qz-nav">
+        <div class="qz-sides" role="group" aria-label="Choose by"><button type="button" data-side="subject">By subject</button><button type="button" data-side="guide">By study guide</button></div>
+        ${group("subject", "By subject", Object.entries(SUBJECTS).map(([k, x]) => [k, x.n]))}
+        ${group("guide", "By study guide", Atlas.GUIDES.map((g) => [g.id, g.n]))}
+        <div class="qz-how"><div class="seg" id="qz-ways" role="group" aria-label="How to be asked">${Object.entries(WAYS).map(([k, [n]]) => `<button type="button" data-way="${k}" aria-pressed="false">${n}</button>`).join("")}</div>
+          <div class="seg" id="qz-scope" role="group" aria-label="How much of the guide"><button type="button" data-scope-of="whole" aria-pressed="true">Whole guide</button><button type="button" data-scope-of="one" aria-pressed="false">One topic</button></div>
+          <select id="qz-topic" aria-label="Topic"></select>
+          <span class="muted" id="qz-help"></span></div>
+        <div class="qz-known" id="qz-known"></div>
+        <div id="qz-scope-note">${Atlas.scopeNote("the points the course names, and the exam muscles and bones.", "also the classical points and the rest of Netter's muscles and bones.")}</div>
+      </div>
+      <div class="study" id="qz-body">
         <div class="stage">
-          <div class="stage-bar">
-            <div class="seg" id="mode">
-              <button data-m="locate" aria-pressed="true">Locate</button><button data-m="name" aria-pressed="false">Name</button>
-              <button data-m="function" aria-pressed="false">Function</button><button data-m="channel" aria-pressed="false">Channel</button>
-              <button data-m="treatment" aria-pressed="false">Treatment</button><button data-m="muscles" aria-pressed="false">Muscles</button>
-              <button data-m="find" aria-pressed="false">Find it</button>
-              <button data-m="dzrsi" aria-pressed="false">Standards &amp; History</button>
-            </div>
-            <div class="seg" id="mq-kind" role="group" aria-label="Muscle question" hidden>
-              <button data-k="name" aria-pressed="true">Name the muscle</button><button data-k="action" aria-pressed="false">Pick the action</button>
-            </div>
-            <div class="seg" id="fq-kind" role="group" aria-label="What to find" hidden>
-              <button data-k="landmark" aria-pressed="true">Landmarks</button><button data-k="bone" aria-pressed="false">Bones</button><button data-k="organ" aria-pressed="false">Organs</button>
-            </div>
-            <div class="chips" style="align-items:center;gap:14px">
-              <label class="toggle"><input type="checkbox" id="study-deck"> Every question once</label>
-              <button class="btn ghost" id="study-reset" type="button">Reset score</button>
-            </div>
-            ${Atlas.scopeNote("the points the course names, and the exam muscles and bones.", "also the classical points and the rest of Netter's muscles and bones.")}
-          </div>
-          <div class="figures" id="study-figs"><div id="sf-front"></div><div id="sf-back"></div></div>
-          <div class="body3d-view study-3d" id="study-3d" hidden><div class="body3d-canvas" id="study-3d-canvas"></div>${Atlas.TURNS}</div>
           <div class="find-ask" id="find-ask" aria-hidden="true" hidden></div>
+          <div class="figures" id="study-figs"><div id="sf-front"></div><div id="sf-back"></div></div>
           <div class="body3d-view study-3d" id="find-3d" hidden><div class="body3d-canvas" id="find-3d-canvas"></div>${Atlas.TURNS}</div>
+          <p class="muted qz-caption" id="qz-caption" hidden></p>
         </div>
         <aside class="panel quiz-card" id="quiz"></aside>
       </div>`;
@@ -189,53 +224,32 @@ Atlas.views = Atlas.views || {};
     const figs = [new Atlas.Figure($("#sf-front"), "front", { onBackground: onBg, onPoint: (id) => answerPoint(id) }),
       new Atlas.Figure($("#sf-back"), "back", { onBackground: onBg, onPoint: (id) => answerPoint(id) })];
 
-    const findBody = new Atlas.FindBody($("#find-3d-canvas"), answerFind);
+    /* Without WebGL, questions in words go on without the body, and a muscle's answer shows its picture. */
+    const findBody = new Atlas.FindBody($("#find-3d-canvas"), answerFind, without3D);
     $("#find-3d").addEventListener("click", (e) => { const t = e.target.closest("[data-turn]"); if (t) findBody.turn(t.dataset.turn); });
 
-    /* The deck the mode asks from, if any: muscles and find have one per question kind. */
-    const deckKey = () => ({ muscles: `muscles-${S.mkind}`, find: `find-${S.fkind}` }[S.mode] || S.mode);
-    /* Channel questions need a channel, so extra points sit that mode out. */
-    const pool = () => (DECKS[deckKey()] ? DECKS[deckKey()].filter((t) => !S.course || t.exam)
-      : Object.values(Atlas.POINTS).filter((p) => (!S.course || Atlas.isCourse(p)) && (S.mode !== "channel" || p.ch)));
-    const itemById = (id) => (DECKS[deckKey()] ? deckById[deckKey()][id] : Atlas.POINTS[id]);
-
-    /* The muscle questions' 3D body, made on first use; without WebGL the answer shows the muscle's picture. */
-    let viewer = null;
-    function body3d() {
-      if (!viewer) {
-        viewer = Atlas.load3D($("#study-3d-canvas"), { quiet: true, only3d: true }).then((v) => {
-          if (!v) { S.no3d = true; return null; }
-          return v.loaded.then((ok) => { if (!ok) { S.no3d = true; return null; } v.setFade(true); return v; });
-        });
-        $("#study-3d").addEventListener("click", (e) => {
-          const t = e.target.closest("[data-turn]");
-          if (t) viewer.then((v) => v && v.view(t.dataset.turn === "reset" ? "front" : t.dataset.turn));
-        });
-      }
-      return viewer;
+    /* The guide being asked, if any; the way in force (one the subject lacks gives way to Mixed); and the questions to ask from. */
+    const guide = () => guideOf(S.what);
+    const way = () => (SUBJECTS[S.what].decks[S.way] ? S.way : "mixed");
+    function pool() {
+      const g = guide();
+      if (g) return Atlas.guideCards(g, S.topic).map((c) => cardItem(g, c));
+      const { decks } = SUBJECTS[S.what];
+      return (decks[way()] || Object.values(decks).flat()).filter((t) => askable(t) && (!S.course || t.exam));
     }
-    /* The muscle asked about, lit with its attachments once it may be seen; a blank body before. */
-    function showMuscle(q) {
-      body3d().then((v) => {
-        if (!v || S.q !== q) return;
-        const m = q.hidden && !S.answered ? null : q.muscle;
-        v.focusMuscle(m ? m.id : null, { side: m && m.v });
-        if (!m) v.view("front");
-      });
-    }
-    /* The id of the asked item: a point, or a treatment question. */
-    const qid = (q) => (q.p ? q.p.id : q.item.id);
+    /* Treatment has one way of asking, so its address names none. */
+    const address = () => [S.what, guide() ? S.topic : S.what === "treatment" ? null : way()].filter(Boolean).join("~");
 
-    /* Start a fresh deck from the current pool, or from a given list of point ids. */
-    function newRound(ids) {
-      S.deck = shuffle(ids ? ids.slice() : pool().map((p) => p.id));
+    /* Start a fresh deck from the current pool, or from a given list of items. */
+    function newRound(items) {
+      S.deck = shuffle(items ? items.slice() : pool());
       S.deckSize = S.deck.length;
       S.round = { right: 0, missed: [] };
       S.done = false;
       S.q = null;
     }
     function distractors(p, n, key) {
-      const others = shuffle(pool().filter((q) => q.id !== p.id && key(q) !== key(p)));
+      const others = shuffle(Object.values(Atlas.POINTS).filter((q) => (!S.course || Atlas.isCourse(q)) && key(q) !== key(p)));
       const seen = new Set([key(p)]), out = [];
       for (const q of others) { if (!seen.has(key(q))) { seen.add(key(q)); out.push(q); } if (out.length === n) break; }
       return out;
@@ -243,47 +257,92 @@ Atlas.views = Atlas.views || {};
 
     function pick() {
       if (S.deckMode) {
-        /* A skipped point goes to the back of the deck so the round still covers it. */
-        if (S.q && !S.answered) S.deck.push(qid(S.q));
-        return S.deck.length ? itemById(S.deck.shift()) : null;
+        /* A skipped question goes to the back of the deck so the round still covers it. */
+        if (S.q && !S.answered) S.deck.push(S.q.item);
+        return S.deck.shift() || null;
       }
-      const ps = pool();
-      let p = ps[Math.floor(Math.random() * ps.length)];
-      if (S.q && ps.length > 1) while (p.id === qid(S.q)) p = ps[Math.floor(Math.random() * ps.length)];
-      return p;
+      /* Not the same thing twice running, even asked another way. */
+      const all = pool(), fresh = all.filter((t) => !S.q || t.about !== S.q.item.about), ps = fresh.length ? fresh : all;
+      return ps[Math.floor(Math.random() * ps.length)];
+    }
+
+    /* Some cards can only be asked with a lucky draw of wrong answers, so each gets a few tries. */
+    const TRIES = 8;
+    function build(item) {
+      for (let i = 0; i < TRIES; i++) { const q = item.make(); if (q) return { item, ...q }; }
+      return null;
     }
 
     function next() {
-      const p = pick();
-      if (!p) return renderSummary();
-      S.answered = false;
-      if (DECKS[deckKey()]) {
-        $("#study-figs").hidden = true;
-        S.q = { item: p, ...p.make() };
-        S.q.shown = S.q.clues ? S.q.clues.length : 0;
-        $("#study-3d").hidden = !S.q.muscle || S.no3d;
-        $("#find-3d").hidden = $("#find-ask").hidden = !S.q.find;
-        if (S.q.muscle) showMuscle(S.q);
-        if (S.q.find) findBody.ask(S.q.find);
-        renderCard();
-        return;
+      S.done = false;
+      let item = pick(), q = null;
+      while (item && !(q = item.p ? askPoint(item) : build(item))) {
+        /* A round leaves out a question that can't be asked. */
+        if (S.deckMode) { S.deckSize--; S.q = null; }
+        item = pick();
       }
-      $("#study-3d").hidden = $("#find-3d").hidden = $("#find-ask").hidden = true;
-      const q = { p };
+      if (!q) return pool().length ? renderSummary() : renderNoBody();
+      S.answered = false;
+      S.q = q;
+      q.shown ??= q.clues ? q.clues.length : 0;
+      showStage();
+      if (q.find && !S.no3d) findBody.ask(q.find, q.stage);
+      renderCard();
+    }
+
+    /* Find it and Name it on the 3D body can't be asked where it can't be drawn. */
+    const askable = (t) => !S.no3d || Boolean(t.p) || !["find", "name"].includes(t.way);
+
+    /* The 3D body failed to load: go on with the questions that don't need it. */
+    function without3D() {
+      S.no3d = true;
+      const left = S.deck.filter(askable);
+      S.deckSize -= S.deck.length - left.length;
+      S.deck = left;
+      if (!S.q) return;
+      if (askable(S.q.item)) { showStage(); renderCard(); return; }
+      if (S.deckMode) S.deckSize--;
+      S.q = null;
+      next();
+    }
+
+    function renderNoBody() {
+      $("#study-figs").hidden = $("#find-3d").hidden = $("#find-ask").hidden = $("#qz-caption").hidden = true;
+      $("#qz-body").classList.add("in-words");
+      $("#quiz").innerHTML = `${scoreHTML()}<div class="quiz-q">These questions need the 3D body, and it couldn't load.</div>
+        <p style="margin:0">Reload the page to try again, or pick a study guide: its questions are all in words.</p>`;
+    }
+
+    /* The figure the question is asked on: the 2D figures, the 3D body, or none. */
+    function showStage() {
+      const { find, item, stage } = S.q, d3 = Boolean(find) && !S.no3d;
+      $("#study-figs").hidden = !item.p;
+      $("#find-3d").hidden = !d3;
+      $("#find-3d").classList.toggle("is-short", stage !== "find");
+      $("#find-ask").hidden = !d3;
+      $("#qz-body").classList.toggle("in-words", !item.p && !d3);
+      const cap = find && find.kind === "muscle" && d3 && (S.answered || stage !== "blank") && !Atlas.MUSCLES_UNSEEN.has(find.id) ? Atlas.muscleCaption(find.id) : "";
+      $("#qz-caption").hidden = !cap;
+      $("#qz-caption").textContent = cap;
+    }
+
+    /* Draw a point question on the 2D figures, and return it. */
+    function askPoint(item) {
+      const { p, way: how } = item, q = { item, p };
       figs.forEach((f) => f.svg.querySelectorAll(".pt-label").forEach((t) => (t.style.display = "")));
       figs.forEach((f) => { f.clearOverlay(); f.select(null); f.highlight([], []); f.zoomTo(Atlas.REGIONS.full, false); });
       $("#study-figs").hidden = false;
       figs.forEach((f) => {
         f.setLabels(false);
-        f.svg.classList.toggle("hide-off", S.mode !== "name");
+        f.svg.classList.toggle("hide-off", how !== "name");
         /* In Channel questions the dot's element color would hint at the answer, so it stays neutral until answered. */
-        f.svg.classList.toggle("neutral-pts", S.mode === "channel");
+        f.svg.classList.toggle("neutral-pts", how === "channel");
       });
-      if (S.mode === "locate") {
+      if (how === "find") {
         figs.forEach((f) => { f.filterPoints(() => false); f.setLayer("primary"); f.showChannels(new Set()); });
         q.prompt = `Where is <b class="mono">${esc(Atlas.code(p.id))}</b>?`;
         q.sub = `${esc(Atlas.pointName(p))}${p.ch ? ` · ${esc(Atlas.CHANNELS[p.ch].name)} channel` : ""}. Click the spot on the front or back figure. Bilateral points count on either side.`;
-      } else if (S.mode === "name") {
+      } else if (how === "name") {
         const view = p.v, f = figs[view === "front" ? 0 : 1];
         figs.forEach((g) => { g.filterPoints((x) => x.id === p.id); g.showChannels(new Set(p.ch ? [p.ch] : [])); g.setLabels(false); });
         f.select(p.id);
@@ -293,7 +352,7 @@ Atlas.views = Atlas.views || {};
         f.zoomTo([x - 45, y - 60, 90, 120]);
         q.prompt = "Which point is highlighted?";
         q.opts = shuffle([p, ...distractors(p, 3, (x) => x.id)]).map((o) => ({ ok: o.id === p.id, id: o.id, label: Atlas.pointLabel(o.id) }));
-      } else if (S.mode === "function") {
+      } else if (how === "clues") {
         /* Clues: course notes (and under Everything, actions) in random order, then the location as the strongest hint. */
         const notes = shuffle(pointNotes(p));
         q.clues = [...notes, ...pointWhere(p)].map((t) => mask(t, p));
@@ -319,19 +378,18 @@ Atlas.views = Atlas.views || {};
           if (g.ptGroups[p.id]) g.ptGroups[p.id].querySelectorAll(".pt-label").forEach((t) => (t.style.display = "none"));
         });
       }
-      S.q = q;
-      renderCard();
+      return q;
     }
 
     function score(ok) {
       S.total++; if (ok) { S.right++; S.streak++; } else S.streak = 0;
-      if (ok) S.round.right++; else S.round.missed.push(qid(S.q));
+      if (ok) S.round.right++; else S.round.missed.push(S.q.item);
       if (S.streak > S.best) { S.best = S.streak; Atlas.store.set("best", S.best); }
       S.answered = true;
     }
 
     function answerLocate(x, y, fig) {
-      if (S.mode !== "locate" || S.answered) return;
+      if (!S.q || !S.q.p || S.q.item.way !== "find" || S.answered) return;
       const p = S.q.p;
       const pos = Atlas.positions(p, fig.view);
       const d = pos.length ? Math.min(...pos.map(([px, py]) => Math.hypot(px - x, py - y))) : Infinity;
@@ -350,39 +408,43 @@ Atlas.views = Atlas.views || {};
       renderCard();
     }
 
-    /* Clicking a candidate point on the body answers a Function question. */
+    /* Clicking a candidate point on the body answers a From clues question. */
     function answerPoint(id) {
-      if (S.mode !== "function" || S.answered || !S.q || !S.q.opts) return;
+      if (!S.q || !S.q.p || S.q.item.way !== "clues" || S.answered) return;
       const i = S.q.opts.findIndex((o) => o.id === id);
       if (i >= 0) answerOpt(i);
     }
 
     /* A click on the Find it body, or Show me, which counts as a miss. */
     function answerFind(fb) {
-      if (S.answered || !S.q || !S.q.find) return;
+      if (S.answered || !S.q || S.q.stage !== "find") return;
       score(fb.ok);
       S.q.fb = fb;
-      S.q.more = S.q.more();
+      S.q.moreHtml = S.q.more(fb.wrong);
       findBody.reveal(!fb.ok);
       renderCard();
     }
 
     function answerOpt(i) {
       if (S.answered) return;
-      const o = S.q.opts[i];
+      const q = S.q, o = q.opts[i], how = q.item.way;
       score(o.ok);
-      S.q.picked = i;
-      S.q.fb = { ok: o.ok, t: o.ok ? "Correct." : "" }; // on a miss, the marked options already say it
-      figs.forEach((f) => f.svg.classList.remove("neutral-pts"));
-      if (S.q.muscle) {
-        S.q.more = muscleMore(S.q.muscle, o.ok ? null : o.of, S.mkind === "action");
-        showMuscle(S.q);
-        if (S.no3d && Atlas.MUSCLE_THUMBS.has(S.q.muscle.id)) {
-          S.q.more = `<img class="mq-thumb" src="models/thumbs/${S.q.muscle.id}.webp" alt="${esc(S.q.muscle.n)} highlighted on the 3D body" width="132" height="132">${S.q.more}`;
+      q.picked = i;
+      q.fb = { ok: o.ok, t: o.ok ? "Correct." : "" }; // on a miss, the marked options already say it
+      if (q.more) q.moreHtml = q.more(o.ok ? null : o.of);
+      if (q.find) {
+        findBody.reveal();
+        showStage();
+        if (S.no3d && q.find.kind === "muscle" && Atlas.MUSCLE_THUMBS.has(q.find.id)) {
+          const { n } = MUSCLES.find((m) => m.id === q.find.id);
+          q.moreHtml = `<img class="mq-thumb" src="models/thumbs/${q.find.id}.webp" alt="${esc(n)} highlighted on the 3D body" width="132" height="132">${q.moreHtml}`;
         }
       }
-      if (S.mode === "function" || S.mode === "channel") figs.forEach((f) => { f.select(S.q.p.id); f.highlight(S.q.p.ch ? [S.q.p.ch] : [], [S.q.p.id]); });
-      if (S.mode === "name" || S.mode === "channel") figs.forEach((f) => f.ptGroups && f.ptGroups[S.q.p.id] && f.ptGroups[S.q.p.id].querySelectorAll(".pt-label").forEach((t) => t.style.display = ""));
+      if (q.p) {
+        figs.forEach((f) => f.svg.classList.remove("neutral-pts"));
+        if (how !== "name") figs.forEach((f) => { f.select(q.p.id); f.highlight(q.p.ch ? [q.p.ch] : [], [q.p.id]); });
+        if (how !== "clues") figs.forEach((f) => f.ptGroups && f.ptGroups[q.p.id] && f.ptGroups[q.p.id].querySelectorAll(".pt-label").forEach((t) => t.style.display = ""));
+      }
       renderCard();
     }
 
@@ -393,37 +455,41 @@ Atlas.views = Atlas.views || {};
         return `<button data-o="${i}" class="${cls}" ${S.answered ? "disabled" : ""}>${esc(o.label)}</button>`;
       }).join("")}</div>` : "";
       const seen = S.deckSize - S.deck.length;
+      /* With Mixed, which way this one is asked; with a whole guide, its topic. */
+      const tag = guide() ? (S.topic ? "" : q.tag) : way() === "mixed" && WAYS[q.item.way] ? WAYS[q.item.way][0] : "";
       $("#quiz").innerHTML = `
         ${scoreHTML()}
-        ${S.deckMode ? `<div class="d-section"><span class="eyebrow">${DECKS[deckKey()] ? "Question" : "Point"} ${seen} of ${S.deckSize}</span>
+        ${S.deckMode ? `<div class="d-section"><span class="eyebrow">Question ${seen} of ${S.deckSize}</span>
           <div class="progress"><span style="width:${(seen / S.deckSize) * 100}%"></span></div></div>` : ""}
+        ${tag ? `<span class="qz-tag">${esc(tag)}</span>` : ""}
         <div class="quiz-q">${q.prompt}</div>
+        ${q.note ? `<p class="muted" style="margin:0">${esc(q.note)}</p>` : ""}
         ${q.rows ? factRows(q.rows) : ""}
         ${q.clues ? `<ol class="clues">${q.clues.slice(0, S.answered ? q.clues.length : q.shown).map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
           ${!S.answered && q.shown < q.clues.length ? `<div><button class="btn ghost" id="q-clue" type="button">Show another clue</button></div>` : ""}` : ""}
         ${q.sub ? `<p style="margin:0"${q.clues ? ' class="muted"' : ""}>${q.sub}</p>` : ""}
-        ${q.muscle && q.hidden && !S.answered && !S.no3d ? `<div><button class="chip" id="q-show" type="button">Show on the body</button></div>` : ""}
-        ${q.find && !S.answered ? `<div><button class="chip" id="q-tell" type="button">Show me where</button></div>` : ""}
+        ${q.peek && !S.answered && !S.no3d ? `<div><button class="chip" id="q-show" type="button">Show on the body</button></div>` : ""}
+        ${q.stage === "find" && !S.answered ? `<div><button class="chip" id="q-tell" type="button">Show me where</button></div>` : ""}
         ${opts}
         ${S.answered ? `${q.fb.t ? `<div class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</div>` : ""}
-          ${q.more || `<div class="d-section"><h4>${esc(Atlas.pointLabel(p.id))}</h4>${pointWhere(p).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
+          ${q.moreHtml || `<div class="d-section"><h4>${esc(Atlas.pointLabel(p.id))}</h4>${pointWhere(p).map((t) => `<p style="margin:0">${esc(t)}</p>`).join("")}
           ${p.course && p.course[0] ? `<div class="course-note">${esc(p.course[0].t)}<div class="src">${esc(p.course[0].ref)}</div></div>` : ""}
           <div><button class="pt" data-pt="${p.id}">Open ${esc(Atlas.code(p.id))} in the Atlas</button></div></div>`}` : ""}
         <div class="kata-nav"><button class="btn" id="q-next">${S.answered ? "Next question" : "Skip"}</button></div>`;
       /* Where the card sits below the body, as on a phone, the question shows above it too. */
-      if (q.find) $("#find-ask").innerHTML = `<span>${q.prompt}</span>${S.answered ? `<span class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</span>` : ""}`;
+      if (q.find) $("#find-ask").innerHTML = `<span>${q.prompt}</span>${S.answered && q.fb.t ? `<span class="feedback ${q.fb.ok ? "ok" : "no"}">${esc(q.fb.t)}</span>` : ""}`;
       $("#quiz").querySelectorAll("[data-o]").forEach((b) => {
         b.addEventListener("click", () => answerOpt(Number(b.dataset.o)));
         const o = q.opts[Number(b.dataset.o)];
         if (S.answered || !(o.id || o.ch)) return;
-        /* Function answers light up a candidate point; Channel answers trace a candidate channel. */
+        /* From clues answers light up a candidate point; Channel answers trace a candidate channel. */
         const on = () => figs.forEach((f) => (o.id ? f.highlight([], [o.id]) : f.highlight([o.ch], [q.p.id])));
         b.addEventListener("mouseenter", on);
         b.addEventListener("focus", on);
         b.addEventListener("mouseleave", () => figs.forEach((f) => f.highlight([], [])));
       });
       const show = $("#q-show");
-      if (show) show.addEventListener("click", () => { q.hidden = false; show.remove(); showMuscle(q); });
+      if (show) show.addEventListener("click", () => { q.peek = false; q.stage = "name"; show.remove(); showStage(); findBody.ask(q.find, "name"); });
       const tell = $("#q-tell");
       if (tell) tell.addEventListener("click", () => answerFind({ ok: false, t: "Here it is." }));
       const clue = $("#q-clue");
@@ -440,21 +506,32 @@ Atlas.views = Atlas.views || {};
       S.done = true;
       S.q = null;
       figs.forEach((f) => { f.clearOverlay(); f.select(null); f.highlight([], []); f.filterPoints(() => true); f.showChannels(null); f.svg.classList.remove("hide-off"); });
-      const missed = [...new Set(S.round.missed)];
+      $("#study-figs").hidden = $("#find-3d").hidden = $("#find-ask").hidden = $("#qz-caption").hidden = true;
+      $("#qz-body").classList.add("in-words");
+      const missed = [...new Set(S.round.missed)], mixed = !guide() && way() === "mixed";
       const pct = S.deckSize ? Math.round((S.round.right / S.deckSize) * 100) : 0;
       $("#quiz").innerHTML = `
         ${scoreHTML()}
         <div class="eyebrow">Round complete</div>
         <div class="quiz-q">${S.round.right} of ${S.deckSize} right (${pct}%)</div>
         ${missed.length
-          ? `<div class="d-section"><h4>Missed (${missed.length})</h4><div class="chips">${missed.map((id) => DECKS[deckKey()]
-            ? `<span class="chip">${esc(deckById[deckKey()][id].miss)}</span>`
-            : `<button class="chip" data-pt="${id}">${esc(Atlas.code(id))} ${esc(Atlas.POINTS[id].en)}</button>`).join("")}</div></div>`
+          ? `<div class="d-section"><h4>Missed (${missed.length})</h4><div class="chips">${missed.map((t) => {
+            const name = esc(t.miss) + (mixed && WAYS[t.way] ? ` <span class="muted">${WAYS[t.way][0]}</span>` : "");
+            return t.p ? `<button class="chip" data-pt="${t.p.id}">${name}</button>` : t.card ? `<a class="chip" href="${esc(t.card.open)}">${name}</a>` : `<span class="chip">${name}</span>`;
+          }).join("")}</div></div>`
           : `<div class="feedback ok">A clean round. Every question right.</div>`}
         <div class="kata-nav">
           ${missed.length ? `<button class="btn" id="q-missed">Practice the ${missed.length} missed</button>` : ""}
           <button class="btn ${missed.length ? "ghost" : ""}" id="q-round">Start a new round</button>
-        </div>`;
+          ${guide() && missed.length ? `<button class="btn ghost" id="q-review">Add the ${missed.length} missed to your review</button>` : ""}
+        </div><p class="muted" id="q-said" role="status" style="margin:0"></p>`;
+      const rv = $("#q-review");
+      if (rv) rv.addEventListener("click", () => {
+        missed.forEach((t) => Atlas.progress.rate(t.card.key, false));
+        rv.disabled = true;
+        $("#q-said").textContent = `Added. ${missed.length === 1 ? "It comes" : "They come"} back in tomorrow's review.`;
+        renderNav();
+      });
       const m = $("#q-missed");
       if (m) m.addEventListener("click", () => { newRound(missed); next(); });
       $("#q-round").addEventListener("click", () => { newRound(); next(); });
@@ -469,28 +546,60 @@ Atlas.views = Atlas.views || {};
       next();
     }
 
-    const setMode = (m) => {
-      S.mode = m;
-      $("#mode").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === m)));
-      $("#mq-kind").hidden = m !== "muscles";
-      $("#fq-kind").hidden = m !== "find";
+    /* Light the choices made, and show the second row that goes with them. */
+    function renderNav() {
+      const g = guide(), side = g ? "guide" : "subject", press = (el, on) => el.setAttribute("aria-pressed", String(on));
+      $("#qz-nav").querySelectorAll("[data-what]").forEach((b) => press(b, b.dataset.what === S.what));
+      $("#qz-nav").querySelectorAll("[data-side]").forEach((b) => press(b, b.dataset.side === side));
+      $("#qz-nav").querySelectorAll("[data-group]").forEach((x) => x.classList.toggle("is-off", x.dataset.group !== side));
+      const decks = g ? {} : SUBJECTS[S.what].decks, ways = Object.keys(decks).length > 1;
+      $("#qz-ways").hidden = !ways;
+      $("#qz-ways").querySelectorAll("[data-way]").forEach((b) => { const k = b.dataset.way; b.hidden = k !== "mixed" && !decks[k]; press(b, ways && k === way()); });
+      $("#qz-scope").hidden = $("#qz-known").hidden = !g;
+      $("#qz-scope-note").hidden = Boolean(g) || S.what === "treatment" || S.what === "landmarks" || S.what === "organs";
+      $("#qz-topic").hidden = !g || !S.topic;
+      $("#qz-help").textContent = !g ? SUBJECTS[S.what].help || WAYS[way()][1] : S.topic ? "" : "Questions from every topic in the guide, shuffled.";
+      if (!g) return;
+      $("#qz-scope").querySelectorAll("button").forEach((b) => press(b, (b.dataset.scopeOf === "one") === Boolean(S.topic)));
+      $("#qz-topic").innerHTML = Atlas.guideTopics(g).map((t) => `<option value="${t.id}"${t.id === S.topic ? " selected" : ""}>${esc(t.t)} (${t.known}/${t.cards})</option>`).join("");
+      const p = Atlas.guideProgress(g);
+      $("#qz-known").innerHTML = `<div class="today-meter"><span style="width:${Math.round((p.done / p.total) * 100)}%"></span></div>
+        <span><b>${p.done} of ${p.total}</b> <span class="muted">topics known · ${p.known} of ${p.cards} cards</span></span>
+        <span class="src">Study guide: ${esc(g.ref)}</span><a href="#sg-${g.id}${S.topic ? "~" + S.topic : ""}">Open the study guide</a>`;
+    }
+    /* Take a pick and ask from it; a link's pick is already in the address. */
+    function choosePick(pick, linked = false) {
+      Object.assign(S, pick);
+      S.last[guide() ? "guide" : "subject"] = S.what;
+      if (!linked) Atlas.setHash("quiz-" + address());
+      renderNav();
       if (S.deckMode) newRound();
       next();
-    };
-    $("#mode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
-    modeHook = setMode;
-    /* Muscles and Find it each ask more than one kind of question. */
-    for (const [row, key] of [["#mq-kind", "mkind"], ["#fq-kind", "fkind"]]) {
-      $(row).addEventListener("click", (e) => {
-        const b = e.target.closest("[data-k]");
-        if (!b || b.dataset.k === S[key]) return;
-        S[key] = b.dataset.k;
-        $(row).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        if (S.deckMode) newRound();
-        next();
-      });
     }
-    document.addEventListener("scopechange", (e) => { S.course = e.detail; if (S.deckMode) newRound(); next(); });
+    const firstTopic = () => { const ts = Atlas.guideTopics(guide()); return (ts.find((t) => t.known < t.cards) || ts[0]).id; };
+    $("#qz-nav").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.getAttribute("aria-pressed") === "true") return;
+      const { what, side, way: w, scopeOf } = b.dataset;
+      if (what) choosePick({ what, topic: null });
+      else if (side) choosePick({ what: S.last[side], topic: null });
+      else if (w) choosePick({ way: w });
+      else if (scopeOf) choosePick({ topic: scopeOf === "one" ? firstTopic() : null });
+    });
+    $("#qz-topic").addEventListener("change", (e) => choosePick({ topic: e.target.value }));
+    goHook = (arg) => {
+      const [what, sub] = String(arg || "").split("~"), g = guideOf(what);
+      const pick = g ? { what, topic: Atlas.guideTopics(g).some((t) => t.id === sub) ? sub : null }
+        : SUBJECTS[what] ? { what, topic: null, way: WAYS[sub] ? sub : S.way } : {};
+      const same = Object.entries(pick).every(([k, v]) => S[k] === v);
+      if (same && (S.q || S.done)) renderNav(); else choosePick(pick, true);
+    };
+    document.addEventListener("scopechange", (e) => {
+      S.course = e.detail;
+      if (guide()) return; // the guides always ask course material
+      if (S.deckMode) newRound();
+      next();
+    });
     $("#study-deck").checked = S.deckMode;
     $("#study-deck").addEventListener("change", (e) => {
       S.deckMode = e.target.checked;
@@ -500,11 +609,9 @@ Atlas.views = Atlas.views || {};
     });
     $("#study-reset").addEventListener("click", reset);
     document.addEventListener("keydown", (e) => {
-      if (!$("#view-study").classList.contains("active") || e.target.matches("input")) return;
-      if (e.key === "Enter" && S.answered && !S.done) next();
+      if (!$("#view-study").classList.contains("active") || e.target.matches("input, select")) return;
+      if (e.key === "Enter" && !e.target.closest("button, a") && S.answered && !S.done) next();
       if (S.q && S.q.opts && !S.answered && /^[1-4]$/.test(e.key)) answerOpt(Number(e.key) - 1);
     });
-    if (S.deckMode) newRound();
-    next();
   };
 })();

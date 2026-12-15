@@ -131,8 +131,7 @@ Atlas.views = Atlas.views || {};
   /**
    * A multiple-choice quiz drawn into el(): one question at a time with Back and Next, nothing
    * marked until you finish, then the score against the 70% mark and what you missed, which you
-   * can send to Review. The Practice exams and the study guides' quizzes both run on
-   * it. title names it; onFinish(pct) records the score; extra() adds html under the result;
+   * can send to Review. title names it; onFinish(pct) records the score; extra() adds html under the result;
    * again is the label of the button that, like Quit, calls onQuit().
    */
   Atlas.Quiz = function ({ el, title, qs, again, onFinish, onQuit, extra }) {

@@ -72,7 +72,7 @@ export class Viewer3D {
    * @param {{onPick?: (muscleId: string) => void, onPoint?: (pointId: string) => void,
    *   onBone?: (piece: string) => void, onPiece?: (piece: string) => void, pieceName?: (piece: string) => string, layers?: string[], quiet?: boolean, onHidden?: (count: number) => void}} opts
    *   quiet: no name on hover. pieceName: what to call an organ or knee piece on hover. layers: loaded first (bones and muscles).
-   *   onAim: instead of picking, called with every hit of a click on the layer named by targets, nearest first, and the click's ray.
+   *   onAim: instead of picking, called with every visible hit of a click on the layers listed in targets, nearest first, and the click's ray.
    *   onHidden: called with how many muscles are hidden by click, after each change.
    */
   constructor(host, opts = {}) {
@@ -582,12 +582,12 @@ export class Viewer3D {
     this.tween(center, center.clone().add(dir.multiplyScalar(dist)));
   }
 
-  /** The whole body from the front, back, or the client's left or right side (left is +x). */
+  /** The whole body from the front, back, the client's left or right side (left is +x), or along a direction [x, y, z]. */
   view(side, animate = true) {
     if (!this.body) return;
     const { center, size } = this.body;
     const dist = (size.y / (2 * Math.tan((this.camera.fov * Math.PI) / 360))) * 1.08;
-    const dir = { front: [0, 0, 1], back: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0] }[side];
+    const dir = Array.isArray(side) ? side : { front: [0, 0, 1], back: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0] }[side];
     const pos = center.clone().add(new THREE.Vector3(...dir).multiplyScalar(dist));
     if (animate) this.tween(center.clone(), pos);
     else { this.controls.target.copy(center); this.camera.position.copy(pos); this.controls.update(); }
@@ -618,7 +618,7 @@ export class Viewer3D {
     };
     const hit = (e) => {
       aim(e);
-      if (this.opts.onAim) return { hits: ray.intersectObject(this.groups[this.opts.targets], true), ray: ray.ray.clone() };
+      if (this.opts.onAim) return { hits: ray.intersectObjects(this.opts.targets.map((t) => this.groups[t]), true).filter((x) => x.object.visible), ray: ray.ray.clone() };
       /* Points sit on the surface, so test them first; then the muscles under them. */
       if (this.groups.points && this.groups.points.visible) {
         const p = ray.intersectObjects([this.groups.points], true).find((x) => x.object.visible);
