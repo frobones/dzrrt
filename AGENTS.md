@@ -167,8 +167,8 @@ this kata step affect" questions.
   former names, and "Chuden Ni" is the next level.
 - **Source tiers.** Answer from the handbook first. Then use the 2026 class handouts,
   which are instructor elaborations and generally agree with the handbook. Then use the
-  user's [class notes](#class-notes). Use general TCM knowledge last, and **label it as
-  outside the course material**. Exam answers
+  user's [class notes](#class-notes), in chat only: they are not a source for the site. Use
+  general TCM knowledge last, and **label it as outside the course material**. Exam answers
   should match the handbook's wording and lists, even where standard TCM texts differ.
 - **The anatomy text.** *Netter's Anatomy Coloring Book* is the course's assigned anatomy book, so it sits
   with the handbook as a course source. Cite it by plate, for example "Netter plate 3-9".
@@ -421,6 +421,10 @@ It loads the site's scripts in Node and fails, saying what to fix, when:
 - a practice exam never asks one of its cards; give it written wrong answers in
   `docs/js/data/exam-wrong.js`
 - a fixed element id is written in two files (every view stays in the page once opened)
+- a review card cites no course source, or anything on the site cites the class notes
+- a review card without a general badge asks general knowledge: a point's WHO location,
+  finding tip, actions or pairings, the muscle guide's text, or a general body term, reading
+  group or pathogen approach
 
 When a card covers a term in other words, fix the term's pattern rather than removing it.
 
@@ -442,7 +446,7 @@ When a card covers a term in other words, fix the term's pattern rather than rem
 | `docs/js/data/dzrsi.js` | The DZRSI written exam: Standards of Practice and History sections in our own words, and the DZRSI quiz questions, each with its handbook label. Each section is laid out by the shape of its content, with nothing folded: its groups take the reading pages' shapes (below) |
 | `docs/js/data/anatomy-muscles.js` | The 188 chapter 3 muscles: attachments, action, nerve, exam flag, and origin/insertion landmarks for the figure |
 | `docs/js/data/anatomy-groups.js` | The muscle groups the exam list names (Handbook 4.55-4.61), plus transversospinalis: members, other names to search by, and location and action summaries |
-| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles by area and layer (surface first), its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs (general anatomy), how to find it, and course links; and `Atlas.REGION_CHECKS`, each region tour's worksheet-style questions (review cards, tested in the study guide) |
+| `docs/js/data/anatomy-regions.js` | Body region tours, head to foot: each region's muscles by area and layer (surface first), its movements with main movers (Netter plates 3-24 and 3-32 for the limbs) and helpers, course links and cautions; and `Atlas.MUSCLE_GUIDE`, each exam muscle's plain-words setting (where it sits, when you use it), tight-or-weak signs and how to find it (all general anatomy, shown only under Everything), and course links; and `Atlas.REGION_CHECKS`, each region tour's worksheet-style questions (review cards, tested in the study guide) |
 | `docs/js/data/anatomy-bones.js` | Figure landmarks, the chapter 2 bones and joints, and plate summaries with their clinical notes |
 | `docs/js/data/terms.js` | Body Terms content: positions, directions, planes, movements, glossary (Handbook 4.5-4.7), and course abbreviations (glossary category `abbr`) |
 | `docs/js/body.js` | The body figure: the rendered body, channels, points, zoom and pan, and `Atlas.BODY_CREDIT`, the credit every view showing the figure carries |
@@ -561,7 +565,7 @@ the scroll position with the step it leaves, and Back restores it once the view
 has rebuilt. Never call
 `history.replaceState` or `pushState` directly.
 
-The Atlas, Study, Anatomy and Connections pages carry an Exam | Everything switch
+The Atlas, Study, Anatomy, Connections, Body Terms and reading pages carry an Exam | Everything switch
 (`Atlas.scopeSwitch()`); the choice is site-wide (`Atlas.examOnly()`, event
 `scopechange`) and defaults to Exam. A page that adds exam-scoped content should use it.
 
@@ -653,18 +657,26 @@ new episode needs on the site.
 
 The site will be public, so these rules apply to everything added to it:
 
+- **Sources.** The site's course sources are the handbook, the 2026 class slides and
+  handouts, and Netter. The class notes are not one: use them in chat, never as a site ref.
+- **General knowledge is Everything only.** Anything no course source says is general
+  knowledge. Show it only under the Everything switch, labelled general TCM or general
+  anatomy, and keep it out of the review deck, the study guides and the practice exams.
+  The one exception is a worksheet question the course asks but never answers, such as
+  the diaphragm openings (4.66) and the head and neck pulse points (4.69): its card stays,
+  with `gen` set so Review badges it general.
 - **Course facts.** Anything from the course goes in a point's `course` list or a
-  view's text, written in your own words and carrying a `ref`. A ref is a handbook label
-  or a handout name. Never paste handbook text.
+  view's text, written in your own words and carrying a `ref`. A ref is a handbook label,
+  a slide, a handout name or a Netter plate. Never paste handbook text.
 - **Seifukujitsu arts.** Summarize each art's technique in your own words and leave out
   the classical descriptions' outdated advice (laxatives, lists of causes, "don't ease
   off"); say in a `heritage` note that the classical text has it. Always carry the
   handbook's Exposition as the art's `refer`.
 - **General TCM.** Facts from general TCM knowledge go in `fx`, which the UI labels
   "general TCM". Do not put them in `course`.
-- **General anatomy.** A muscle guide's `tight` text comes from general anatomy, not the
-  course, and the card labels it so. Keep course links in its `course` list, each with a
-  `ref`.
+- **General anatomy.** A muscle guide's `does`, `find` and `tight` text comes from general
+  anatomy, not the course: the card shows it only under Everything, labelled. Keep course
+  links in its `course` list, each with a `ref`, saying only what the cited page says.
 - **Point positions.** A WHO point takes its position from Acu361 (`body-2d.js`); give
   it only the view or views it is drawn on (`v`, `also`), and pick views that see it
   (the third number in its `Atlas.PT2D` entry is 1). A point outside the WHO set gives
